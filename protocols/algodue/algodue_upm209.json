@@ -1,9 +1,66 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "byteorder": "big",
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "model_codes": {
+    "4": "1/5 A CT, BASIC",
+    "5": "80 A direct, BASIC",
+    "6": "Rogowski, BASIC",
+    "10": "1/5 A CT, ENH",
+    "11": "80 A direct, ENH",
+    "12": "Rogowski, ENH"
+  },
+  "communication_port_codes": {
+    "2": "RS485 (Modbus RTU)",
+    "3": "Ethernet (HTTP, Modbus TCP)"
+  },
+  "error_code_codes": {
+    "b0": "Wrong phase sequence",
+    "b1": "Overflow",
+    "b2": "Date and time lost",
+    "b3": "Pulse output fault"
+  },
+  "baud_rate_codes": {
+    "1": "300",
+    "2": "600",
+    "3": "1200",
+    "4": "2400",
+    "5": "4800",
+    "6": "9600",
+    "7": "19200",
+    "8": "38400",
+    "9": "57600"
+  },
+  "modbus_mode_codes": {
+    "0": "7E2 (ASCII)",
+    "1": "8N1 (RTU)"
+  },
+  "phase_1_ct_secondary_codes": {
+    "1": "1 A",
+    "5": "5 A"
+  },
+  "phase_2_ct_secondary_codes": {
+    "1": "1 A",
+    "5": "5 A"
+  },
+  "phase_3_ct_secondary_codes": {
+    "1": "1 A",
+    "5": "5 A"
+  },
+  "wiring_codes": {
+    "1": "3 phases, 4 wires, 3 currents",
+    "2": "3 phases, 3 wires, 2 currents",
+    "3": "1 phase",
+    "4": "3 phases, 3 wires, 3 currents"
+  },
+  "dmd_calculation_codes": {
+    "0": "Fixed window",
+    "1": "Sliding window",
+    "2": "Fixed window with DI sync"
+  }
 }

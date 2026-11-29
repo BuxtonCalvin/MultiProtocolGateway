@@ -1,0 +1,422 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Algodue UPM209 user manual Ed2111, MODBUS Communication Protocol part (English), as transcribed in the nobrega8/mbmap-library UPM209 map (marked official); the maximum-value block 0x1200-0x1262 was cross-checked against the jibrilsharafi/modbus-database UPM209 table. The manual itself was not machine-readable here, so rows marked as unconfirmed need checking against it.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU/ASCII over RS485 or Modbus TCP over Ethernet; FC03 or FC04 reads. Big-endian, high word first, so the IEEE float copies at 0x1000 and above need no endian adjustment. Each reading also exists as a scaled integer copy from 0x0000 (mV, mA, mW) that this map does not use.",,,,,,,,,,,,
+"# SCOPE: demand, maximum, minimum and harmonic registers need the ENH version of the instrument, so they are read disabled (RD) by default; enable them for ENH models. The setup block is read-only here: changing the CT or PT ratio, wiring or current full scale resets min/max, demand, energy counters and recordings.",,,,,,,,,,,,
+"# STATIC: serial number, firmware, hardware, model, communication port and the setup block are read once per connection (startup). Whether the float values already include the CT and PT ratios is not stated in the sources; compare the first readings with the display.",,,,,,,,,,,,
+0x1000,phase_1_n_voltage,Phase 1-N voltage,V,FLOAT32,,,R,,,voltage,measurement,
+0x1002,phase_2_n_voltage,Phase 2-N voltage,V,FLOAT32,,,R,,,voltage,measurement,
+0x1004,phase_3_n_voltage,Phase 3-N voltage,V,FLOAT32,,,R,,,voltage,measurement,
+0x1006,line_12_voltage,Line 12 voltage,V,FLOAT32,,,R,,,voltage,measurement,
+0x1008,line_23_voltage,Line 23 voltage,V,FLOAT32,,,R,,,voltage,measurement,
+0x100A,line_31_voltage,Line 31 voltage,V,FLOAT32,,,R,,,voltage,measurement,
+0x100C,system_voltage,System voltage,V,FLOAT32,,,R,,,voltage,measurement,
+0x100E,phase_1_current,Phase 1 current,A,FLOAT32,,,R,,,current,measurement,
+0x1010,phase_2_current,Phase 2 current,A,FLOAT32,,,R,,,current,measurement,
+0x1012,phase_3_current,Phase 3 current,A,FLOAT32,,,R,,,current,measurement,
+0x1014,neutral_current,Neutral current,A,FLOAT32,,,R,,,current,measurement,
+0x1016,system_current,System current,A,FLOAT32,,,R,,,current,measurement,
+0x1018,phase_1_active_power,Phase 1 active power,W,FLOAT32,,,R,,Signed; the sign convention is not confirmed in the sources.,power,measurement,
+0x101A,phase_2_active_power,Phase 2 active power,W,FLOAT32,,,R,,Signed; the sign convention is not confirmed in the sources.,power,measurement,
+0x101C,phase_3_active_power,Phase 3 active power,W,FLOAT32,,,R,,Signed; the sign convention is not confirmed in the sources.,power,measurement,
+0x101E,system_active_power,System active power,W,FLOAT32,,,R,,Signed; the sign convention is not confirmed in the sources.,power,measurement,
+0x1020,phase_1_apparent_power,Phase 1 apparent power,VA,FLOAT32,,,R,,,apparent_power,measurement,
+0x1022,phase_2_apparent_power,Phase 2 apparent power,VA,FLOAT32,,,R,,,apparent_power,measurement,
+0x1024,phase_3_apparent_power,Phase 3 apparent power,VA,FLOAT32,,,R,,,apparent_power,measurement,
+0x1026,system_apparent_power,System apparent power,VA,FLOAT32,,,R,,,apparent_power,measurement,
+0x1028,phase_1_reactive_power,Phase 1 reactive power,var,FLOAT32,,,R,,Signed; the sign convention is not confirmed in the sources.,reactive_power,measurement,
+0x102A,phase_2_reactive_power,Phase 2 reactive power,var,FLOAT32,,,R,,Signed; the sign convention is not confirmed in the sources.,reactive_power,measurement,
+0x102C,phase_3_reactive_power,Phase 3 reactive power,var,FLOAT32,,,R,,Signed; the sign convention is not confirmed in the sources.,reactive_power,measurement,
+0x102E,system_reactive_power,System reactive power,var,FLOAT32,,,R,,Signed; the sign convention is not confirmed in the sources.,reactive_power,measurement,
+0x1030,phase_1_power_factor,Phase 1 power factor,,FLOAT32,,,R,,,power_factor,measurement,
+0x1032,phase_2_power_factor,Phase 2 power factor,,FLOAT32,,,R,,,power_factor,measurement,
+0x1034,phase_3_power_factor,Phase 3 power factor,,FLOAT32,,,R,,,power_factor,measurement,
+0x1036,system_power_factor,System power factor,,FLOAT32,,,R,,,power_factor,measurement,
+0x1038,phase_1_dpf,Phase 1 DPF,,FLOAT32,,,R,,,power_factor,measurement,
+0x103A,phase_2_dpf,Phase 2 DPF,,FLOAT32,,,R,,,power_factor,measurement,
+0x103C,phase_3_dpf,Phase 3 DPF,,FLOAT32,,,R,,,power_factor,measurement,
+0x103E,phase_1_tangent_phi,Phase 1 tangent Ø,,FLOAT32,,,R,,,,measurement,
+0x1040,phase_2_tangent_phi,Phase 2 tangent Ø,,FLOAT32,,,R,,,,measurement,
+0x1042,phase_3_tangent_phi,Phase 3 tangent Ø,,FLOAT32,,,R,,,,measurement,
+0x1044,system_tangent_phi,System tangent Ø,,FLOAT32,,,R,,,,measurement,
+0x1046,phase_1_n_voltage_thd,Phase 1-N voltage THD,%,FLOAT32,,,R,,,,measurement,
+0x1048,phase_2_n_voltage_thd,Phase 2-N voltage THD,%,FLOAT32,,,R,,,,measurement,
+0x104A,phase_3_n_voltage_thd,Phase 3-N voltage THD,%,FLOAT32,,,R,,,,measurement,
+0x104C,line_12_voltage_thd,Line 12 voltage THD,%,FLOAT32,,,R,,,,measurement,
+0x104E,line_23_voltage_thd,Line 23 voltage THD,%,FLOAT32,,,R,,,,measurement,
+0x1050,line_31_voltage_thd,Line 31 voltage THD,%,FLOAT32,,,R,,,,measurement,
+0x1052,phase_1_current_thd,Phase 1 current THD,%,FLOAT32,,,R,,,,measurement,
+0x1054,phase_2_current_thd,Phase 2 current THD,%,FLOAT32,,,R,,,,measurement,
+0x1056,phase_3_current_thd,Phase 3 current THD,%,FLOAT32,,,R,,,,measurement,
+0x1058,neutral_current_thd,Neutral current THD,%,FLOAT32,,,R,,,,measurement,
+0x105A,frequency,Frequency,Hz,FLOAT32,,,R,,,frequency,measurement,
+0x110E,phase_1_current_dmd,Phase 1 current DMD,A,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,current,measurement,diagnostic
+0x1110,phase_2_current_dmd,Phase 2 current DMD,A,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,current,measurement,diagnostic
+0x1112,phase_3_current_dmd,Phase 3 current DMD,A,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,current,measurement,diagnostic
+0x1114,neutral_current_dmd,Neutral current DMD,A,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,current,measurement,diagnostic
+0x1116,system_current_dmd,System current DMD,A,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,current,measurement,diagnostic
+0x1118,phase_1_imported_active_power_dmd,Phase 1 imported active power DMD,W,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power,measurement,diagnostic
+0x111A,phase_1_exported_active_power_dmd,Phase 1 exported active power DMD,W,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power,measurement,diagnostic
+0x111C,phase_2_imported_active_power_dmd,Phase 2 imported active power DMD,W,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power,measurement,diagnostic
+0x111E,phase_2_exported_active_power_dmd,Phase 2 exported active power DMD,W,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power,measurement,diagnostic
+0x1120,phase_3_imported_active_power_dmd,Phase 3 imported active power DMD,W,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power,measurement,diagnostic
+0x1122,phase_3_exported_active_power_dmd,Phase 3 exported active power DMD,W,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power,measurement,diagnostic
+0x1124,system_imported_active_power_dmd,System imported active power DMD,W,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power,measurement,diagnostic
+0x1126,system_exported_active_power_dmd,System exported active power DMD,W,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power,measurement,diagnostic
+0x1128,balance_of_system_active_power_dmd,Balance of system active power DMD,W,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power,measurement,diagnostic
+0x112A,phase_1_imported_apparent_power_dmd,Phase 1 imported apparent power DMD,VA,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,apparent_power,measurement,diagnostic
+0x112C,phase_1_exported_apparent_power_dmd,Phase 1 exported apparent power DMD,VA,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,apparent_power,measurement,diagnostic
+0x112E,phase_2_imported_apparent_power_dmd,Phase 2 imported apparent power DMD,VA,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1130,phase_2_exported_apparent_power_dmd,Phase 2 exported apparent power DMD,VA,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1132,phase_3_imported_apparent_power_dmd,Phase 3 imported apparent power DMD,VA,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1134,phase_3_exported_apparent_power_dmd,Phase 3 exported apparent power DMD,VA,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1136,system_imported_apparent_power_dmd,System imported apparent power DMD,VA,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1138,system_exported_apparent_power_dmd,System exported apparent power DMD,VA,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,apparent_power,measurement,diagnostic
+0x113A,balance_of_system_apparent_power_dmd,Balance of system apparent power DMD,VA,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,apparent_power,measurement,diagnostic
+0x113C,phase_1_imported_reactive_power_dmd,Phase 1 imported reactive power DMD,var,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,reactive_power,measurement,diagnostic
+0x113E,phase_1_exported_reactive_power_dmd,Phase 1 exported reactive power DMD,var,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1140,phase_2_imported_reactive_power_dmd,Phase 2 imported reactive power DMD,var,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1142,phase_2_exported_reactive_power_dmd,Phase 2 exported reactive power DMD,var,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1144,phase_3_imported_reactive_power_dmd,Phase 3 imported reactive power DMD,var,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1146,phase_3_exported_reactive_power_dmd,Phase 3 exported reactive power DMD,var,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1148,system_imported_reactive_power_dmd,System imported reactive power DMD,var,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,reactive_power,measurement,diagnostic
+0x114A,system_exported_reactive_power_dmd,System exported reactive power DMD,var,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,reactive_power,measurement,diagnostic
+0x114C,balance_of_system_reactive_power_dmd,Balance of system reactive power DMD,var,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,reactive_power,measurement,diagnostic
+0x114E,phase_1_inductive_power_factor_dmd,Phase 1 inductive power factor DMD,,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power_factor,measurement,diagnostic
+0x1150,phase_1_capacitive_power_factor_dmd,Phase 1 capacitive power factor DMD,,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power_factor,measurement,diagnostic
+0x1152,phase_2_inductive_power_factor_dmd,Phase 2 inductive power factor DMD,,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power_factor,measurement,diagnostic
+0x1154,phase_2_capacitive_power_factor_dmd,Phase 2 capacitive power factor DMD,,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power_factor,measurement,diagnostic
+0x1156,phase_3_inductive_power_factor_dmd,Phase 3 inductive power factor DMD,,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power_factor,measurement,diagnostic
+0x1158,phase_3_capacitive_power_factor_dmd,Phase 3 capacitive power factor DMD,,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power_factor,measurement,diagnostic
+0x115A,system_inductive_power_factor_dmd,System inductive power factor DMD,,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power_factor,measurement,diagnostic
+0x115C,system_capacitive_power_factor_dmd,System capacitive power factor DMD,,FLOAT32,,,RD,,Demand value; ENH versions only for most entries. Read disabled by default.,power_factor,measurement,diagnostic
+0x1200,phase_1_n_voltage_max,Phase 1-N voltage MAX,V,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,voltage,measurement,diagnostic
+0x1202,phase_2_n_voltage_max,Phase 2-N voltage MAX,V,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,voltage,measurement,diagnostic
+0x1204,phase_3_n_voltage_max,Phase 3-N voltage MAX,V,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,voltage,measurement,diagnostic
+0x1206,line_12_voltage_max,Line 12 voltage MAX,V,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,voltage,measurement,diagnostic
+0x1208,line_23_voltage_max,Line 23 voltage MAX,V,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,voltage,measurement,diagnostic
+0x120A,line_31_voltage_max,Line 31 voltage MAX,V,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,voltage,measurement,diagnostic
+0x120C,system_voltage_max,System voltage MAX,V,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,voltage,measurement,diagnostic
+0x120E,phase_1_current_max,Phase 1 current MAX,A,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,current,measurement,diagnostic
+0x1210,phase_2_current_max,Phase 2 current MAX,A,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,current,measurement,diagnostic
+0x1212,phase_3_current_max,Phase 3 current MAX,A,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,current,measurement,diagnostic
+0x1214,neutral_current_max,Neutral current MAX,A,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,current,measurement,diagnostic
+0x1216,system_current_max,System current MAX,A,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,current,measurement,diagnostic
+0x1218,phase_1_imported_active_power_max,Phase 1 imported active power MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x121A,phase_1_exported_active_power_max,Phase 1 exported active power MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x121C,phase_2_imported_active_power_max,Phase 2 imported active power MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x121E,phase_2_exported_active_power_max,Phase 2 exported active power MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x1220,phase_3_imported_active_power_max,Phase 3 imported active power MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x1222,phase_3_exported_active_power_max,Phase 3 exported active power MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x1224,system_imported_active_power_max,System imported active power MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x1226,system_exported_active_power_max,System exported active power MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x1228,phase_1_imported_apparent_power_max,Phase 1 imported apparent power MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x122A,phase_1_exported_apparent_power_max,Phase 1 exported apparent power MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x122C,phase_2_imported_apparent_power_max,Phase 2 imported apparent power MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x122E,phase_2_exported_apparent_power_max,Phase 2 exported apparent power MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1230,phase_3_imported_apparent_power_max,Phase 3 imported apparent power MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1232,phase_3_exported_apparent_power_max,Phase 3 exported apparent power MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1234,system_imported_apparent_power_max,System imported apparent power MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1236,system_exported_apparent_power_max,System exported apparent power MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1238,phase_1_imported_reactive_power_max,Phase 1 imported reactive power MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x123A,phase_1_exported_reactive_power_max,Phase 1 exported reactive power MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x123C,phase_2_imported_reactive_power_max,Phase 2 imported reactive power MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x123E,phase_2_exported_reactive_power_max,Phase 2 exported reactive power MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1240,phase_3_imported_reactive_power_max,Phase 3 imported reactive power MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1242,phase_3_exported_reactive_power_max,Phase 3 exported reactive power MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1244,system_imported_reactive_power_max,System imported reactive power MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1246,system_exported_reactive_power_max,System exported reactive power MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1248,phase_1_inductive_power_factor_max,Phase 1 inductive power factor MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power_factor,measurement,diagnostic
+0x124A,phase_1_capacitive_power_factor_max,Phase 1 capacitive power factor MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power_factor,measurement,diagnostic
+0x124C,phase_2_inductive_power_factor_max,Phase 2 inductive power factor MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power_factor,measurement,diagnostic
+0x124E,phase_2_capacitive_power_factor_max,Phase 2 capacitive power factor MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power_factor,measurement,diagnostic
+0x1250,phase_3_inductive_power_factor_max,Phase 3 inductive power factor MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power_factor,measurement,diagnostic
+0x1252,phase_3_capacitive_power_factor_max,Phase 3 capacitive power factor MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power_factor,measurement,diagnostic
+0x1254,system_inductive_power_factor_max,System inductive power factor MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power_factor,measurement,diagnostic
+0x1256,system_capacitive_power_factor_max,System capacitive power factor MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power_factor,measurement,diagnostic
+0x1258,phase_1_imported_tangent_phi_max,Phase 1 imported tangent Ø MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x125A,phase_1_exported_tangent_phi_max,Phase 1 exported tangent Ø MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x125C,phase_2_imported_tangent_phi_max,Phase 2 imported tangent Ø MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x125E,phase_2_exported_tangent_phi_max,Phase 2 exported tangent Ø MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1260,phase_3_imported_tangent_phi_max,Phase 3 imported tangent Ø MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1262,phase_3_exported_tangent_phi_max,Phase 3 exported tangent Ø MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1264,system_imported_tangent_phi_max,System imported tangent Ø MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1266,system_exported_tangent_phi_max,System exported tangent Ø MAX,,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1268,phase_1_n_voltage_thd_max,Phase 1-N voltage THD MAX,%,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x126A,phase_2_n_voltage_thd_max,Phase 2-N voltage THD MAX,%,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x126C,phase_3_n_voltage_thd_max,Phase 3-N voltage THD MAX,%,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x126E,line_12_voltage_thd_max,Line 12 voltage THD MAX,%,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1270,line_23_voltage_thd_max,Line 23 voltage THD MAX,%,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1272,line_31_voltage_thd_max,Line 31 voltage THD MAX,%,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1274,phase_1_current_thd_max,Phase 1 current THD MAX,%,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1276,phase_2_current_thd_max,Phase 2 current THD MAX,%,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1278,phase_3_current_thd_max,Phase 3 current THD MAX,%,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x127A,neutral_current_thd_max,Neutral current THD MAX,%,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x127C,phase_1_current_dmd_max,Phase 1 current DMD MAX,A,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,current,measurement,diagnostic
+0x127E,phase_2_current_dmd_max,Phase 2 current DMD MAX,A,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,current,measurement,diagnostic
+0x1280,phase_3_current_dmd_max,Phase 3 current DMD MAX,A,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,current,measurement,diagnostic
+0x1282,system_current_dmd_max,System current DMD MAX,A,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,current,measurement,diagnostic
+0x1284,phase_1_imported_active_power_dmd_max,Phase 1 imported active power DMD MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x1286,phase_1_exported_active_power_dmd_max,Phase 1 exported active power DMD MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x1288,phase_2_imported_active_power_dmd_max,Phase 2 imported active power DMD MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x128A,phase_2_exported_active_power_dmd_max,Phase 2 exported active power DMD MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x128C,phase_3_imported_active_power_dmd_max,Phase 3 imported active power DMD MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x128E,phase_3_exported_active_power_dmd_max,Phase 3 exported active power DMD MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x1290,system_imported_active_power_dmd_max,System imported active power DMD MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x1292,system_exported_active_power_dmd_max,System exported active power DMD MAX,W,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x1294,phase_1_imported_apparent_power_dmd_max,Phase 1 imported apparent power DMD MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1296,phase_1_exported_apparent_power_dmd_max,Phase 1 exported apparent power DMD MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x1298,phase_2_imported_apparent_power_dmd_max,Phase 2 imported apparent power DMD MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x129A,phase_2_exported_apparent_power_dmd_max,Phase 2 exported apparent power DMD MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x129C,phase_3_imported_apparent_power_dmd_max,Phase 3 imported apparent power DMD MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x129E,phase_3_exported_apparent_power_dmd_max,Phase 3 exported apparent power DMD MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x12A0,system_imported_apparent_power_dmd_max,System imported apparent power DMD MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x12A2,system_exported_apparent_power_dmd_max,System exported apparent power DMD MAX,VA,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x12A4,phase_1_imported_reactive_power_dmd_max,Phase 1 imported reactive power DMD MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x12A6,phase_1_exported_reactive_power_dmd_max,Phase 1 exported reactive power DMD MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x12A8,phase_2_imported_reactive_power_dmd_max,Phase 2 imported reactive power DMD MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x12AA,phase_2_exported_reactive_power_dmd_max,Phase 2 exported reactive power DMD MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x12AC,phase_3_imported_reactive_power_dmd_max,Phase 3 imported reactive power DMD MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x12AE,phase_3_exported_reactive_power_dmd_max,Phase 3 exported reactive power DMD MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x12B0,system_imported_reactive_power_dmd_max,System imported reactive power DMD MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x12B2,system_exported_reactive_power_dmd_max,System exported reactive power DMD MAX,var,FLOAT32,,,RD,,Maximum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x12B4,system_active_power_min,System active power MIN,W,FLOAT32,,,RD,,Minimum since the last reset; ENH versions only. Read disabled by default.,power,measurement,diagnostic
+0x12B6,system_apparent_power_min,System apparent power MIN,VA,FLOAT32,,,RD,,Minimum since the last reset; ENH versions only. Read disabled by default.,apparent_power,measurement,diagnostic
+0x12B8,system_reactive_power_min,System reactive power MIN,var,FLOAT32,,,RD,,Minimum since the last reset; ENH versions only. Read disabled by default.,reactive_power,measurement,diagnostic
+0x1400,phase_1_imported_active_energy,Phase 1 imported active energy,0.001kWh,FLOAT32,,,R,,,energy,total_increasing,
+0x1402,phase_1_exported_active_energy,Phase 1 exported active energy,0.001kWh,FLOAT32,,,R,,,energy,total_increasing,
+0x1404,phase_2_imported_active_energy,Phase 2 imported active energy,0.001kWh,FLOAT32,,,R,,,energy,total_increasing,
+0x1406,phase_2_exported_active_energy,Phase 2 exported active energy,0.001kWh,FLOAT32,,,R,,,energy,total_increasing,
+0x1408,phase_3_imported_active_energy,Phase 3 imported active energy,0.001kWh,FLOAT32,,,R,,,energy,total_increasing,
+0x140A,phase_3_exported_active_energy,Phase 3 exported active energy,0.001kWh,FLOAT32,,,R,,,energy,total_increasing,
+0x140C,system_imported_active_energy,System imported active energy,0.001kWh,FLOAT32,,,R,,,energy,total_increasing,
+0x140E,system_exported_active_energy,System exported active energy,0.001kWh,FLOAT32,,,R,,,energy,total_increasing,
+0x1410,balance_of_system_active_energy_imp_exp,Balance of system active energy (imp-exp),0.001kWh,FLOAT32,,,R,,Net counter (imported minus exported); can decrease.,energy,total,
+0x1412,phase_1_imported_capacitive_apparent_energy,Phase 1 imported capacitive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1414,phase_1_exported_capacitive_apparent_energy,Phase 1 exported capacitive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1416,phase_1_imported_inductive_apparent_energy,Phase 1 imported inductive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1418,phase_1_exported_inductive_apparent_energy,Phase 1 exported inductive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x141A,phase_1_imported_apparent_energy,Phase 1 imported apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x141C,phase_1_exported_apparent_energy,Phase 1 exported apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x141E,phase_2_imported_capacitive_apparent_energy,Phase 2 imported capacitive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1420,phase_2_exported_capacitive_apparent_energy,Phase 2 exported capacitive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1422,phase_2_imported_inductive_apparent_energy,Phase 2 imported inductive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1424,phase_2_exported_inductive_apparent_energy,Phase 2 exported inductive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1426,phase_2_imported_apparent_energy,Phase 2 imported apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1428,phase_2_exported_apparent_energy,Phase 2 exported apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x142A,phase_3_imported_capacitive_apparent_energy,Phase 3 imported capacitive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x142C,phase_3_exported_capacitive_apparent_energy,Phase 3 exported capacitive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x142E,phase_3_imported_inductive_apparent_energy,Phase 3 imported inductive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1430,phase_3_exported_inductive_apparent_energy,Phase 3 exported inductive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1432,phase_3_imported_apparent_energy,Phase 3 imported apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1434,phase_3_exported_apparent_energy,Phase 3 exported apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1436,system_imported_capacitive_apparent_energy,System imported capacitive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1438,system_exported_capacitive_apparent_energy,System exported capacitive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x143A,system_imported_inductive_apparent_energy,System imported inductive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x143C,system_exported_inductive_apparent_energy,System exported inductive apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x143E,system_imported_apparent_energy,System imported apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1440,system_exported_apparent_energy,System exported apparent energy,0.001kVAh,FLOAT32,,,R,,,,total_increasing,
+0x1442,balance_of_system_capacitive_apparent_en_imp_exp,Balance of system capacitive apparent en. (imp-exp),0.001kVAh,FLOAT32,,,R,,Net counter (imported minus exported); can decrease.,,total,
+0x1444,balance_of_system_inductive_apparent_en_imp_exp,Balance of system inductive apparent en. (imp-exp),0.001kVAh,FLOAT32,,,R,,Net counter (imported minus exported); can decrease.,,total,
+0x1446,balance_of_system_apparent_energy_bal_c_bal_l,Balance of system apparent energy (BAL-C + BAL-L),0.001kVAh,FLOAT32,,,R,,Net counter (imported minus exported); can decrease.,,total,
+0x1448,phase_1_imported_capacitive_reactive_energy,Phase 1 imported capacitive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x144A,phase_1_exported_capacitive_reactive_energy,Phase 1 exported capacitive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x144C,phase_1_imported_inductive_reactive_energy,Phase 1 imported inductive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x144E,phase_1_exported_inductive_reactive_energy,Phase 1 exported inductive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x1450,phase_2_imported_capacitive_reactive_energy,Phase 2 imported capacitive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x1452,phase_2_exported_capacitive_reactive_energy,Phase 2 exported capacitive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x1454,phase_2_imported_inductive_reactive_energy,Phase 2 imported inductive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x1456,phase_2_exported_inductive_reactive_energy,Phase 2 exported inductive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x1458,phase_3_imported_capacitive_reactive_energy,Phase 3 imported capacitive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x145A,phase_3_exported_capacitive_reactive_energy,Phase 3 exported capacitive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x145C,phase_3_imported_inductive_reactive_energy,Phase 3 imported inductive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x145E,phase_3_exported_inductive_reactive_energy,Phase 3 exported inductive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x1460,system_imported_capacitive_reactive_energy,System imported capacitive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x1462,system_exported_capacitive_reactive_energy,System exported capacitive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x1464,system_imported_inductive_reactive_energy,System imported inductive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x1466,system_exported_inductive_reactive_energy,System exported inductive reactive energy,0.001kvarh,FLOAT32,,,R,,,,total_increasing,
+0x1468,balance_of_system_capacitive_reactive_en_imp_exp,Balance of system capacitive reactive en. (imp-exp),0.001kvarh,FLOAT32,,,R,,Net counter (imported minus exported); can decrease.,,total,
+0x146A,balance_of_system_inductive_reactive_en_imp_exp,Balance of system inductive reactive en. (imp-exp),0.001kvarh,FLOAT32,,,R,,Net counter (imported minus exported); can decrease.,,total,
+0x146C,balance_of_system_reactive_energy_bal_c_bal_l,Balance of system reactive energy (BAL-C + BAL-L),0.001kvarh,FLOAT32,,,R,,Net counter (imported minus exported); can decrease.,,total,
+0x1500,phase_1_n_voltage_component_0_dc,Phase 1-N voltage component 0 (DC),%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1502,phase_1_n_voltage_component_1st,Phase 1-N voltage component 1st,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1504,phase_1_n_voltage_component_2nd,Phase 1-N voltage component 2nd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1506,phase_1_n_voltage_component_3rd,Phase 1-N voltage component 3rd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1508,phase_1_n_voltage_component_4th,Phase 1-N voltage component 4th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x150A,phase_1_n_voltage_component_5th,Phase 1-N voltage component 5th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x150C,phase_1_n_voltage_component_6th,Phase 1-N voltage component 6th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x150E,phase_1_n_voltage_component_7th,Phase 1-N voltage component 7th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1510,phase_1_n_voltage_component_8th,Phase 1-N voltage component 8th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1512,phase_1_n_voltage_component_9th,Phase 1-N voltage component 9th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1514,phase_1_n_voltage_component_10th,Phase 1-N voltage component 10th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1516,phase_1_n_voltage_component_11th,Phase 1-N voltage component 11th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1518,phase_1_n_voltage_component_12th,Phase 1-N voltage component 12th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x151A,phase_1_n_voltage_component_13th,Phase 1-N voltage component 13th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x151C,phase_1_n_voltage_component_14th,Phase 1-N voltage component 14th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x151E,phase_1_n_voltage_component_15th,Phase 1-N voltage component 15th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1520,phase_2_n_voltage_component_0_dc,Phase 2-N voltage component 0 (DC),%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1522,phase_2_n_voltage_component_1st,Phase 2-N voltage component 1st,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1524,phase_2_n_voltage_component_2nd,Phase 2-N voltage component 2nd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1526,phase_2_n_voltage_component_3rd,Phase 2-N voltage component 3rd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1528,phase_2_n_voltage_component_4th,Phase 2-N voltage component 4th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x152A,phase_2_n_voltage_component_5th,Phase 2-N voltage component 5th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x152C,phase_2_n_voltage_component_6th,Phase 2-N voltage component 6th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x152E,phase_2_n_voltage_component_7th,Phase 2-N voltage component 7th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1530,phase_2_n_voltage_component_8th,Phase 2-N voltage component 8th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1532,phase_2_n_voltage_component_9th,Phase 2-N voltage component 9th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1534,phase_2_n_voltage_component_10th,Phase 2-N voltage component 10th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1536,phase_2_n_voltage_component_11th,Phase 2-N voltage component 11th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1538,phase_2_n_voltage_component_12th,Phase 2-N voltage component 12th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x153A,phase_2_n_voltage_component_13th,Phase 2-N voltage component 13th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x153C,phase_2_n_voltage_component_14th,Phase 2-N voltage component 14th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x153E,phase_2_n_voltage_component_15th,Phase 2-N voltage component 15th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1540,phase_3_n_voltage_component_0_dc,Phase 3-N voltage component 0 (DC),%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1542,phase_3_n_voltage_component_1st,Phase 3-N voltage component 1st,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1544,phase_3_n_voltage_component_2nd,Phase 3-N voltage component 2nd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1546,phase_3_n_voltage_component_3rd,Phase 3-N voltage component 3rd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1548,phase_3_n_voltage_component_4th,Phase 3-N voltage component 4th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x154A,phase_3_n_voltage_component_5th,Phase 3-N voltage component 5th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x154C,phase_3_n_voltage_component_6th,Phase 3-N voltage component 6th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x154E,phase_3_n_voltage_component_7th,Phase 3-N voltage component 7th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1550,phase_3_n_voltage_component_8th,Phase 3-N voltage component 8th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1552,phase_3_n_voltage_component_9th,Phase 3-N voltage component 9th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1554,phase_3_n_voltage_component_10th,Phase 3-N voltage component 10th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1556,phase_3_n_voltage_component_11th,Phase 3-N voltage component 11th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1558,phase_3_n_voltage_component_12th,Phase 3-N voltage component 12th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x155A,phase_3_n_voltage_component_13th,Phase 3-N voltage component 13th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x155C,phase_3_n_voltage_component_14th,Phase 3-N voltage component 14th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x155E,phase_3_n_voltage_component_15th,Phase 3-N voltage component 15th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1560,line_12_voltage_component_0_dc,Line 12 voltage component 0 (DC),%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1562,line_12_voltage_component_1st,Line 12 voltage component 1st,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1564,line_12_voltage_component_2nd,Line 12 voltage component 2nd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1566,line_12_voltage_component_3rd,Line 12 voltage component 3rd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1568,line_12_voltage_component_4th,Line 12 voltage component 4th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x156A,line_12_voltage_component_5th,Line 12 voltage component 5th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x156C,line_12_voltage_component_6th,Line 12 voltage component 6th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x156E,line_12_voltage_component_7th,Line 12 voltage component 7th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1570,line_12_voltage_component_8th,Line 12 voltage component 8th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1572,line_12_voltage_component_9th,Line 12 voltage component 9th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1574,line_12_voltage_component_10th,Line 12 voltage component 10th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1576,line_12_voltage_component_11th,Line 12 voltage component 11th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1578,line_12_voltage_component_12th,Line 12 voltage component 12th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x157A,line_12_voltage_component_13th,Line 12 voltage component 13th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x157C,line_12_voltage_component_14th,Line 12 voltage component 14th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x157E,line_12_voltage_component_15th,Line 12 voltage component 15th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1580,line_23_voltage_component_0_dc,Line 23 voltage component 0 (DC),%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1582,line_23_voltage_component_1st,Line 23 voltage component 1st,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1584,line_23_voltage_component_2nd,Line 23 voltage component 2nd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1586,line_23_voltage_component_3rd,Line 23 voltage component 3rd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1588,line_23_voltage_component_4th,Line 23 voltage component 4th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x158A,line_23_voltage_component_5th,Line 23 voltage component 5th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x158C,line_23_voltage_component_6th,Line 23 voltage component 6th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x158E,line_23_voltage_component_7th,Line 23 voltage component 7th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1590,line_23_voltage_component_8th,Line 23 voltage component 8th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1592,line_23_voltage_component_9th,Line 23 voltage component 9th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1594,line_23_voltage_component_10th,Line 23 voltage component 10th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1596,line_23_voltage_component_11th,Line 23 voltage component 11th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1598,line_23_voltage_component_12th,Line 23 voltage component 12th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x159A,line_23_voltage_component_13th,Line 23 voltage component 13th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x159C,line_23_voltage_component_14th,Line 23 voltage component 14th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x159E,line_23_voltage_component_15th,Line 23 voltage component 15th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15A0,line_31_voltage_component_0_dc,Line 31 voltage component 0 (DC),%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15A2,line_31_voltage_component_1st,Line 31 voltage component 1st,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15A4,line_31_voltage_component_2nd,Line 31 voltage component 2nd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15A6,line_31_voltage_component_3rd,Line 31 voltage component 3rd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15A8,line_31_voltage_component_4th,Line 31 voltage component 4th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15AA,line_31_voltage_component_5th,Line 31 voltage component 5th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15AC,line_31_voltage_component_6th,Line 31 voltage component 6th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15AE,line_31_voltage_component_7th,Line 31 voltage component 7th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15B0,line_31_voltage_component_8th,Line 31 voltage component 8th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15B2,line_31_voltage_component_9th,Line 31 voltage component 9th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15B4,line_31_voltage_component_10th,Line 31 voltage component 10th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15B6,line_31_voltage_component_11th,Line 31 voltage component 11th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15B8,line_31_voltage_component_12th,Line 31 voltage component 12th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15BA,line_31_voltage_component_13th,Line 31 voltage component 13th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15BC,line_31_voltage_component_14th,Line 31 voltage component 14th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15BE,line_31_voltage_component_15th,Line 31 voltage component 15th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15C0,phase_1_current_component_0_dc,Phase 1 current component 0 (DC),%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15C2,phase_1_current_component_1st,Phase 1 current component 1st,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15C4,phase_1_current_component_2nd,Phase 1 current component 2nd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15C6,phase_1_current_component_3rd,Phase 1 current component 3rd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15C8,phase_1_current_component_4th,Phase 1 current component 4th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15CA,phase_1_current_component_5th,Phase 1 current component 5th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15CC,phase_1_current_component_6th,Phase 1 current component 6th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15CE,phase_1_current_component_7th,Phase 1 current component 7th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15D0,phase_1_current_component_8th,Phase 1 current component 8th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15D2,phase_1_current_component_9th,Phase 1 current component 9th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15D4,phase_1_current_component_10th,Phase 1 current component 10th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15D6,phase_1_current_component_11th,Phase 1 current component 11th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15D8,phase_1_current_component_12th,Phase 1 current component 12th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15DA,phase_1_current_component_13th,Phase 1 current component 13th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15DC,phase_1_current_component_14th,Phase 1 current component 14th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15DE,phase_1_current_component_15th,Phase 1 current component 15th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15E0,phase_2_current_component_0_dc,Phase 2 current component 0 (DC),%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15E2,phase_2_current_component_1st,Phase 2 current component 1st,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15E4,phase_2_current_component_2nd,Phase 2 current component 2nd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15E6,phase_2_current_component_3rd,Phase 2 current component 3rd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15E8,phase_2_current_component_4th,Phase 2 current component 4th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15EA,phase_2_current_component_5th,Phase 2 current component 5th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15EC,phase_2_current_component_6th,Phase 2 current component 6th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15EE,phase_2_current_component_7th,Phase 2 current component 7th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15F0,phase_2_current_component_8th,Phase 2 current component 8th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15F2,phase_2_current_component_9th,Phase 2 current component 9th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15F4,phase_2_current_component_10th,Phase 2 current component 10th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15F6,phase_2_current_component_11th,Phase 2 current component 11th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15F8,phase_2_current_component_12th,Phase 2 current component 12th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15FA,phase_2_current_component_13th,Phase 2 current component 13th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15FC,phase_2_current_component_14th,Phase 2 current component 14th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x15FE,phase_2_current_component_15th,Phase 2 current component 15th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1600,phase_3_current_component_0_dc,Phase 3 current component 0 (DC),%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1602,phase_3_current_component_1st,Phase 3 current component 1st,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1604,phase_3_current_component_2nd,Phase 3 current component 2nd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1606,phase_3_current_component_3rd,Phase 3 current component 3rd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1608,phase_3_current_component_4th,Phase 3 current component 4th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x160A,phase_3_current_component_5th,Phase 3 current component 5th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x160C,phase_3_current_component_6th,Phase 3 current component 6th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x160E,phase_3_current_component_7th,Phase 3 current component 7th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1610,phase_3_current_component_8th,Phase 3 current component 8th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1612,phase_3_current_component_9th,Phase 3 current component 9th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1614,phase_3_current_component_10th,Phase 3 current component 10th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1616,phase_3_current_component_11th,Phase 3 current component 11th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1618,phase_3_current_component_12th,Phase 3 current component 12th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x161A,phase_3_current_component_13th,Phase 3 current component 13th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x161C,phase_3_current_component_14th,Phase 3 current component 14th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x161E,phase_3_current_component_15th,Phase 3 current component 15th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1620,neutral_current_component_0_dc,Neutral current component 0 (DC),%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1622,neutral_current_component_1st,Neutral current component 1st,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1624,neutral_current_component_2_nd,Neutral current component 2 * nd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x1626,neutral_current_component_3_rd,Neutral current component 3 * rd,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x1628,neutral_current_component_4th,Neutral current component 4th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x162A,neutral_current_component_5th,Neutral current component 5th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x162C,neutral_current_component_6th,Neutral current component 6th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x162E,neutral_current_component_7th,Neutral current component 7th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x1630,neutral_current_component_8th,Neutral current component 8th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x1632,neutral_current_component_9th,Neutral current component 9th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x1634,neutral_current_component_10th,Neutral current component 10th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x1636,neutral_current_component_11th,Neutral current component 11th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x1638,neutral_current_component_12th,Neutral current component 12th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default.,,measurement,diagnostic
+0x163A,neutral_current_component_13th,Neutral current component 13th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x163C,neutral_current_component_14th,Neutral current component 14th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x163E,neutral_current_component_15th,Neutral current component 15th,%,FLOAT32,,,RD,,Harmonic component as a percentage of the fundamental; ENH versions only. Read disabled by default. The manual footnotes this order.,,measurement,diagnostic
+0x2000~0x2005,serial_number,Serial number,,ASCII,,startup,R,,"Instrument serial number, 6 registers.",,,diagnostic
+0x2006,firmware_release,Firmware release,0.01,UINT,,startup,R,,"Firmware release, scaled by 0.01.",,,diagnostic
+0x2008,hardware_version,Hardware version,0.01,UINT,,startup,R,,"Hardware version, scaled by 0.01.",,,diagnostic
+0x200A,model,Model,,UINT,,startup,R,,"Hardware model; names in model_codes in the protocol JSON. BASIC models lack the ENH-only demand, maximum, minimum and harmonic registers.",,,diagnostic
+0x200C,communication_port,Communication port,,UINT,,startup,R,,Installed communication port; names in communication_port_codes in the protocol JSON.,,,diagnostic
+0x2010,digital_outputs,Digital outputs,,UINT,,,RD,,Digital output status. The bit layout is not described in the sources. Read disabled so the error-flag poll does not span undocumented registers.,,,diagnostic
+0x2016,calibration_date,Calibration date,,UINT,,startup,R,,Factory calibration date as Unix time (seconds since 1970).,,,diagnostic
+0x201D,error_code,Error code,,16BIT_FLAGS,,,R,,Instrument error flags (low word of the error code at 0x201C); names in error_code_codes in the protocol JSON.,,,diagnostic
+0x2026,modbus_address,Modbus address,,UINT,1-247,startup,R,,"Modbus slave address, 1-247. Writable on the meter but read-only here; changing it drops the link.",,,diagnostic
+0x2028,baud_rate,Baud rate,,UINT,,startup,R,,Serial baud rate; names in baud_rate_codes in the protocol JSON. Read-only here; changing it drops the link.,,,diagnostic
+0x202A,modbus_mode,Modbus mode,,UINT,,startup,R,,Serial framing; names in modbus_mode_codes in the protocol JSON. MPG speaks RTU (8N1).,,,diagnostic
+0x202C,phase_1_ct_primary,Phase 1 CT primary / full scale,A,UINT,1-50000,startup,R,,"CT primary (1/5 A models) or current full scale (Rogowski models: 500, 4000 or 20000 A), 1-50000. Read-only here; changing it resets min/max, demand, energy counters and recordings.",,,diagnostic
+0x202E,phase_1_ct_secondary,Phase 1 CT secondary,,UINT,,startup,R,,CT secondary current; names in phase_1_ct_secondary_codes in the protocol JSON.,,,diagnostic
+0x2030,phase_2_ct_primary,Phase 2 CT primary / full scale,A,UINT,1-50000,startup,R,,"CT primary (1/5 A models) or current full scale (Rogowski models: 500, 4000 or 20000 A), 1-50000. Read-only here; changing it resets min/max, demand, energy counters and recordings.",,,diagnostic
+0x2032,phase_2_ct_secondary,Phase 2 CT secondary,,UINT,,startup,R,,CT secondary current; names in phase_2_ct_secondary_codes in the protocol JSON.,,,diagnostic
+0x2034,phase_3_ct_primary,Phase 3 CT primary / full scale,A,UINT,1-50000,startup,R,,"CT primary (1/5 A models) or current full scale (Rogowski models: 500, 4000 or 20000 A), 1-50000. Read-only here; changing it resets min/max, demand, energy counters and recordings.",,,diagnostic
+0x2036,phase_3_ct_secondary,Phase 3 CT secondary,,UINT,,startup,R,,CT secondary current; names in phase_3_ct_secondary_codes in the protocol JSON.,,,diagnostic
+0x2038,pt_primary,PT primary,V,UINT,1-999999,startup,R,,"PT primary voltage, 1-999999; 1 means direct insertion. PT settings apply to the 1/5 A CT and Rogowski versions only.",,,diagnostic
+0x203A,pt_secondary,PT secondary,V,UINT,80-150,startup,R,,"PT secondary voltage, 80-150.",,,diagnostic
+0x203C,wiring,Wiring,,UINT,,startup,R,,Wiring mode; names in wiring_codes in the protocol JSON.,,,diagnostic
+0x203E,dmd_calculation,DMD calculation,,UINT,,startup,R,,Demand calculation mode; names in dmd_calculation_codes in the protocol JSON.,,,diagnostic
+0x2040,dmd_integration_time,DMD integration time,min,UINT,5-60,startup,R,,"Demand integration period: 5, 10, 15, 30, 45 or 60 minutes.",,,diagnostic
+0x204A,clock,Clock,,UINT,,60x,R,,Instrument clock as Unix time (seconds since 1970). Read-only here; set the clock on the instrument.,,,diagnostic
