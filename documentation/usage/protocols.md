@@ -897,16 +897,30 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 
 | Protocol Name | Device | Transport |
 | --- | --- | --- |
+| `a_tronix` | A-Tronix Hybridpower AX2 Gen3 hybrid inverters (Solinteg / Wattsonic layout) | Modbus RTU |
+| `abb_b21` | ABB B21 / B23 / B24 energy meters | Modbus RTU |
+| `abb_fimer_react2_sunspec` | ABB / FIMER REACT2 SunSpec | Modbus TCP |
+| `abb_fimer_sunspec` | ABB / FIMER legacy SunSpec inverters | Modbus RTU |
+| `abb_fimer_trio_20_27` | ABB / FIMER TRIO-20.0 / 27.6 inverters | Modbus RTU |
+| `abb_fimer_trio_50_60` | ABB / FIMER TRIO-50.0 / 60.0 inverters | Modbus RTU |
+| `abb_fimer_trio_5_8_8_5` | ABB / FIMER TRIO-5.8 / 8.5 inverters | Modbus RTU |
+| `abb_fimer_trio_tm_50_60` | ABB / FIMER TRIO-TM-50.0 / 60.0 inverters | Modbus RTU |
+| `abb_fimer_vsn300_sunspec` | ABB / FIMER VSN300 / VSN700 SunSpec gateways | Modbus TCP |
 | `accuenergy_acuvim` | Accuenergy Acuvim II / IIR / IIE / IIW power meters | Modbus RTU |
 | `acrel_dtsd1352_c` | Acrel DTSD1352-C three-phase DIN-rail energy meter | Modbus RTU |
 | `afore_af_sl_hybrid` | AF-SL single-phase hybrid inverter (AF3.6K-SL) | Modbus RTU |
 | `afore_bnt_t4` | BNT string inverter (two-MPPT layout) | Modbus RTU |
+| `algodue_upm209` | Algodue UPM209 three-phase network analyzer (IEEE float registers) | Modbus RTU |
+| `ant_bms` | ANT BMS | Bluetooth LE |
 | `apsystems_ecu_sunspec` | APsystems ECU SunSpec gateway | Modbus TCP |
+| `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |
+| `daly_bms_x81` | Daly smart BMS, newer boards | Bluetooth LE |
 | `deye_sunsynk` | Deye / Sunsynk single-phase hybrid inverters, core monitoring subset | Modbus |
 | `deye_sunsynk_hybrid` | Deye / Sunsynk single-phase hybrid inverters (SG01/02/03/04/05LP1 and US split-phase SG01LP1-US), full map | Modbus |
 | `deye_sunsynk_3ph_lv` | Deye / Sunsynk three-phase low-voltage hybrid inverters (SG04LP3 / SG05LP3) | Modbus |
 | `deye_sunsynk_3ph_hv` | Deye / Sunsynk three-phase high-voltage hybrid inverters (SG01HP3 / SG02HP3) | Modbus |
 | `deye_sunsynk_micro_ess` | Deye hybrid microinverter / ESS units | Modbus |
+| `eastron_eastron_sdm120m` | Eastron SDM120M single-phase energy meter | Modbus RTU |
 | `eg4_18kpv` | EG4 18KPV inverter | Modbus TCP |
 | `eg4_3000ehv_v1` | EG4 3000EHV inverter | Modbus RTU |
 | `eg4_gridboss_re` | EG4 GridBOSS / related equipment | Modbus RTU |
@@ -916,17 +930,28 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `enphase_iq_gateway_sunspec` | Enphase IQ Gateway SunSpec | Modbus TCP |
 | `foxess_h1_lan` | FoxESS H1 LAN / KH / H3-style holding-register map | Modbus TCP |
 | `fronius_sunspec` | Fronius SunSpec inverters | Modbus TCP |
+| `goodwe_energy_storage` | GoodWe energy storage / hybrid inverters | Modbus RTU |
 | `growatt_2020_v1.24` | Growatt inverter protocol v1.24 | Modbus RTU |
 | `growatt_bms_canbus_v1.04` | Growatt BMS CAN bus v1.04 | CAN bus |
 | `growatt_bms_rs485_1xsxxp_ess_v2.01` | Growatt BMS RS-485 ESS v2.01 | Modbus RTU |
 | `growatt_v0.14` | Growatt SPF / off-grid inverter v0.14 | Modbus RTU |
 | `hdhk_16ch_ac_module` | HDHK 16-channel AC power monitor | Modbus RTU |
 | `huawei_sun2000` | Huawei SUN2000 inverters | Modbus TCP |
+| `jbd_bms` | JBD / Xiaoxiang / Overkill Solar smart BMS | JBD serial |
+| `jk_bms_4g_gps_serial` | JK (Jikong) JK-B / JK-BD / JK-PB BMS, 4G-GPS serial (UART protocol 000) | JK serial |
+| `jk_bms_ble` | JK (Jikong) BMS, JK-PB series and other firmware 11 or later | Bluetooth LE |
+| `jk_bms_modbus_rtu` | JK (Jikong) JK-PB / JK-B / JK-BD BMS, RS485 (UART protocol 001/013) | Modbus RTU |
 | `kostal_sunspec` | Kostal PLENTICORE / PIKO IQ SunSpec inverters | Modbus TCP |
+| `litime_bms` | LiTime, Redodo, ECO-WORTHY T-series and Starry Sea BMS | Bluetooth LE |
+| `lxp_12k_hybrid` | LuxPower LXP-LB 12K hybrid inverters | Modbus RTU |
 | `next_power_victor_nm_re` | Next Power Victor NM RE | Modbus RTU |
 | `pace_bms_v1.3` | PACE BMS RS-485 v1.3 | Modbus RTU |
+| `paceex_bms` | PACEEX smart BMS | Bluetooth LE |
 | `pylon_can` | Pylon / Pylontech low-voltage CAN bus | CAN bus |
+| `pylon_hv_can` | Pylon / Pylontech high-voltage CAN bus v1.17 (Force H / Dyness) | CAN bus |
 | `pylon_rs485_v3.3` | Pylon / Pylontech low-voltage RS-485 v3.3 | Pylon serial |
+| `renogy_bms` | Renogy Smart Lithium with a BT-1 / BT-2 module | Bluetooth LE |
+| `seplos_bms_v2` | Seplos V2 BMS | Bluetooth LE |
 | `sigenergy_hybrid` | Sigenergy SigenStor hybrid / EC individual device data | Modbus TCP |
 | `sigenergy_plant` | Sigenergy SigenStor plant-level data (unit 247) | Modbus TCP |
 | `sigineer_v0.11` | Sigineer solar inverter / charger v0.11 | Modbus RTU |
@@ -943,6 +968,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `solax_hybrid_g4` | SolaX X1/X3 Hybrid G4-style inverters | Modbus TCP |
 | `solark_hybrid` | Sol-Ark hybrid inverter | Modbus RTU |
 | `solark_v1.1` | Sol-Ark Modbus v1.1 | Modbus RTU |
+| `solinteg_integ_mht_25_50_k` | Solinteg INTEG MHT 25-50K inverters | Modbus RTU |
 | `solis_hybrid` | Solis / Ginlong hybrid inverters | Modbus TCP |
 | `solis_string` | Solis / Ginlong string inverters | Modbus TCP |
 | `srne_2021_v1.96` | SRNE energy-storage inverter v1.96 | Modbus RTU |

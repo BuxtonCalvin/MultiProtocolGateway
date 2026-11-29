@@ -12,7 +12,11 @@ Accuenergy,Acuvim II / IIR / IIE / IIW power meters,accuenergy_acuvim,ModBus,htt
 Acrel,DTSD1352-C three-phase DIN-rail energy meter,acrel_dtsd1352_c,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Acrel.md
 Afore,AF-SL single-phase hybrid inverter (AF3.6K-SL / AF5K-SL),afore_af_sl_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Afore.md
 Afore,BNT string inverter (two-MPPT layout),afore_bnt_t4,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Afore.md
+Algodue,UPM209 three-phase network analyzer,algodue_upm209,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Algodue.md
+ANT,ANT BMS (Bluetooth),ant_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 APsystems,ECU SunSpec gateway,apsystems_ecu_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/APsystems.md
+Daly,"Smart BMS, older boards (Bluetooth)",daly_bms_d2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
+Daly,"Smart BMS, newer boards (Bluetooth)",daly_bms_x81,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Deye / Sunsynk,"Single-phase hybrid inverter (SG01/02/03/04/05LP1, US split-phase SG01LP1-US), core monitoring map",deye_sunsynk,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md
 Deye / Sunsynk,"Single-phase hybrid inverter (SG01/02/03/04/05LP1, US split-phase SG01LP1-US), full map",deye_sunsynk_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md
 Deye / Sunsynk,Three-phase low-voltage hybrid inverter (SG04LP3 / SG05LP3),deye_sunsynk_3ph_lv,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md
@@ -38,14 +42,19 @@ Huawei,SUN2000 inverter,huawei_sun2000,ModBus,https://github.com/BuxtonCalvin/Mu
 JBD / Xiaoxiang / Overkill Solar,Smart BMS,jbd_bms,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/JBD.md
 JK (Jikong),"JK-PB / JK-B / JK-BD BMS (RS485 Modbus RTU, UART protocol 001/013)",jk_bms_modbus_rtu,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/JK.md
 JK (Jikong),"JK-B / JK-BD / JK-PB BMS (4G-GPS serial, UART protocol 000)",jk_bms_4g_gps_serial,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/JK.md
+JK (Jikong),JK-PB BMS and firmware 11 or later (Bluetooth),jk_bms_ble,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Kostal,PIKO IQ / PLENTICORE SunSpec inverter (Modbus TCP),kostal_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Kostal.md
+LiTime,LiTime / Redodo / ECO-WORTHY / Starry Sea BMS (Bluetooth),litime_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 LuxPower,12K hybrid inverter,lxp_12k_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/LuxPower.md
 Next Power,Victor NM RE,next_power_victor_nm_re,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Next_Power.md
 PACE,BMS RS-485 v1.3,pace_bms_v1.3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/PACE.md
+PACEEX,Smart BMS (Bluetooth),paceex_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 PowMr,Off-grid / hybrid inverter,powmr,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/PowMr.md
 Pylon / Pylontech,Low-voltage CAN bus v1.2 / v1.3,pylon_can,CanBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Pylon.md
 Pylon / Pylontech,Low-voltage RS-485 v3.3 (V2.8 compatible),pylon_rs485_v3.3,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Pylon.md
 Pylon / Pylontech,High-voltage CAN bus v1.17 (Force H / Dyness),pylon_hv_can,CanBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Pylon.md
+Renogy,Smart Lithium with BT-1 / BT-2 (Bluetooth),renogy_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
+Seplos,V2 BMS (Bluetooth),seplos_bms_v2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Sigenergy,Sigen Hybrid / SigenStor EC individual inverter,sigenergy_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigenergy.md
 Sigenergy,SigenStor plant-level data (unit 247),sigenergy_plant,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigenergy.md
 Sigineer,Solar inverter / charger v0.11,sigineer_v0.11,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigineer.md
