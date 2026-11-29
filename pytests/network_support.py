@@ -25,7 +25,7 @@ import socket
 import threading
 import time
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Protocol
 
 import pytest
 
@@ -36,8 +36,19 @@ HOST: str = "127.0.0.1"
 
 Responder = Callable[[bytes], bytes | None]
 
-ServerFactory = Callable[..., "FakeSerialServer"]
-''' what the serial_server fixture returns: call it with FakeSerialServer options '''
+
+
+class ServerFactory(Protocol):
+    """What the serial_server fixture returns: a factory for FakeSerialServer, with its options spelled out so a lambda responder infers its parameter."""
+
+    def __call__(
+        self,
+        responder: Responder | None = None,
+        slice_size: int = 0,
+        pushed: bytes = b"",
+        protocol: str = "tcp",
+        port: int = 0,
+    ) -> FakeSerialServer: ...
 
 
 class FakeSerialServer:
@@ -196,4 +207,4 @@ def make_transport(cls: type[Any], monkeypatch: pytest.MonkeyPatch, server: Fake
     return transport
 
 
-__all__: list[str] = ["HOST", "FakeSerialServer", "ServerFactory", "install_network_layer", "make_transport", "serial_network_module"]
+__all__: list[str] = ["HOST", "FakeSerialServer", "Responder", "ServerFactory", "install_network_layer", "make_transport", "serial_network_module"]

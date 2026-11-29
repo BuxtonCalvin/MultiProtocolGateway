@@ -20,11 +20,14 @@
 from __future__ import annotations
 
 import sys
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
+
+if TYPE_CHECKING:
+    from network_support import Responder, ServerFactory
 
 PROJECT_ROOT: Path = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
@@ -104,7 +107,7 @@ def approx(expected: float, rel: float | None = None, abs: float | None = None) 
 
 
 @pytest.fixture
-def serial_server() -> Iterator[Callable[..., Any]]:
+def serial_server() -> Iterator[ServerFactory]:
     """
     Factory for the fake serial servers of network_support (a real loopback TCP or UDP socket with a device behind
     it): serial_server(responder=..., slice_size=...) returns one, and every server made is closed at teardown.
@@ -113,8 +116,14 @@ def serial_server() -> Iterator[Callable[..., Any]]:
 
     made: list[FakeSerialServer] = []
 
-    def factory(**options: Any) -> FakeSerialServer:
-        server: FakeSerialServer = FakeSerialServer(**options)
+    def factory(
+        responder: Responder | None = None,
+        slice_size: int = 0,
+        pushed: bytes = b"",
+        protocol: str = "tcp",
+        port: int = 0,
+    ) -> FakeSerialServer:
+        server: FakeSerialServer = FakeSerialServer(responder, slice_size, pushed, protocol, port)
         made.append(server)
         return server
 

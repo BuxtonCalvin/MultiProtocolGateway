@@ -31,7 +31,7 @@ from typing import Any
 
 import pytest
 from conftest import approx
-from network_support import FakeSerialServer, ServerFactory, make_transport
+from network_support import FakeSerialServer, Responder, ServerFactory, make_transport
 
 from classes.transports.serial_bluetooth_pace import serial_bluetooth_pace
 from classes.transports.serial_network_pace import serial_network_pace
@@ -64,7 +64,8 @@ def make(monkeypatch: pytest.MonkeyPatch, server: FakeSerialServer, **values: An
     return make_transport(serial_network_pace, monkeypatch, server, protocol_version="paceex_bms", **values)
 
 
-def responder(frames: dict[int, bytes]) -> Any:
+def responder(frames: dict[int, bytes]) -> Responder:
+    """A pack that answers each request with the frame of the command it names."""
     return lambda request: frames.get((request[3] << 8) | request[4])
 
 

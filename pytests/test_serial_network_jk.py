@@ -35,7 +35,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from conftest import DummySettings
-from network_support import FakeSerialServer, ServerFactory, make_transport
+from network_support import FakeSerialServer, Responder, ServerFactory, make_transport
 from serial_support import install_serial_layer
 
 from classes.transports.serial_jk import serial_jk
@@ -100,8 +100,9 @@ def wired(monkeypatch: pytest.MonkeyPatch, **values: Any) -> Any:
     return transport
 
 
-def replying(frame: bytes | None, **options: Any) -> dict[str, Any]:
-    return {"responder": lambda request: frame if request == READ_ALL_REQUEST else None, **options}
+def replying(frame: bytes | None) -> Responder:
+    """A BMS that answers the read-all request with `frame`, and nothing else."""
+    return lambda request: frame if request == READ_ALL_REQUEST else None
 
 
 def finder(*chunks: bytes) -> list[bytes | None]:
@@ -268,7 +269,7 @@ def test_nothing_is_decoded_without_a_reply_or_a_protocol(monkeypatch: pytest.Mo
 
 @pytest.mark.parametrize("size", [0, 1, 20, 512])
 def test_a_full_poll_over_the_network_whatever_the_slice_size(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory, size: int) -> None:
-    server: FakeSerialServer = serial_server(**replying(jk_response(sample_items()), slice_size=size))
+    server: FakeSerialServer = serial_server(responder=replying(jk_response(sample_items())), slice_size=size)
     transport: Any = make(monkeypatch, server)
     try:
         assert transport.connect()
@@ -282,7 +283,7 @@ def test_a_full_poll_over_the_network_whatever_the_slice_size(monkeypatch: pytes
 
 def test_the_echoed_command_word_is_not_enforced(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     """The transport cannot tell from the document that every model echoes it, so it must not reject on it (as serial_jk)."""
-    server: FakeSerialServer = serial_server(**replying(jk_response(sample_items(), command=0x03)))
+    server: FakeSerialServer = serial_server(responder=replying(jk_response(sample_items(), command=0x03)))
     transport: Any = make(monkeypatch, server)
     try:
         assert transport.read_data()["state_of_charge"] == 85
@@ -291,7 +292,7 @@ def test_the_echoed_command_word_is_not_enforced(monkeypatch: pytest.MonkeyPatch
 
 
 def test_an_active_upload_the_bms_sends_before_the_reply_is_harmless(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    server: FakeSerialServer = serial_server(**replying(jk_response(sample_items()), pushed=jk_response(sample_items(current_raw=0x07D0), kind=2)))
+    server: FakeSerialServer = serial_server(responder=replying(jk_response(sample_items())), pushed=jk_response(sample_items(current_raw=0x07D0), kind=2))
     transport: Any = make(monkeypatch, server)
     try:
         assert transport.read_data()["state_of_charge"] == 85

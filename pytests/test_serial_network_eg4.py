@@ -31,7 +31,7 @@ from typing import Any
 
 import pytest
 from conftest import approx
-from network_support import FakeSerialServer, ServerFactory, make_transport
+from network_support import FakeSerialServer, Responder, ServerFactory, make_transport
 
 from classes.transports.serial_bluetooth_eg4 import serial_bluetooth_eg4
 from classes.transports.serial_network_eg4 import serial_network_eg4
@@ -58,8 +58,10 @@ def make(monkeypatch: pytest.MonkeyPatch, server: FakeSerialServer, **values: An
     return make_transport(serial_network_eg4, monkeypatch, server, **{"protocol_version": "eg4_ll_s", "address": "1", **values})
 
 
-def pack(**options: Any) -> dict[str, Any]:
-    return {"responder": lambda request: {0: STATUS, 105: info_frame()}.get(int.from_bytes(request[2:4], "big")), **options}
+def pack() -> Responder:
+    """A pack: the status window and the information window, each answered by the register it starts at."""
+    replies: dict[int, bytes] = {0: STATUS, 105: info_frame()}
+    return lambda request: replies.get(int.from_bytes(request[2:4], "big"))
 
 
 def read(transport: Any) -> dict[str, Any]:
@@ -109,7 +111,7 @@ def test_an_address_outside_the_modbus_range_is_refused(monkeypatch: pytest.Monk
 
 @pytest.mark.parametrize("size", [0, 1, 20, 512])
 def test_it_reads_a_pack_and_decodes_what_the_real_pack_reported(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory, size: int) -> None:
-    out: dict[str, Any] = read(make(monkeypatch, serial_server(**pack(slice_size=size))))
+    out: dict[str, Any] = read(make(monkeypatch, serial_server(responder=pack(), slice_size=size)))
 
     assert out["pack_voltage"] == approx(13.24)
     assert out["soc"] == 48
@@ -123,21 +125,21 @@ def test_it_reads_a_pack_and_decodes_what_the_real_pack_reported(monkeypatch: py
 def test_the_network_transport_publishes_exactly_what_the_bluetooth_one_does(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     from bluetooth_support import make_transport as make_bluetooth
 
-    out: dict[str, Any] = read(make(monkeypatch, serial_server(**pack())))
+    out: dict[str, Any] = read(make(monkeypatch, serial_server(responder=pack())))
     bluetooth: Any = make_bluetooth(serial_bluetooth_eg4, monkeypatch, None, protocol_version="eg4_ll_s", address="1")
     raw: dict[int, bytes] = {0: bytes(bluetooth.decode_frame(STATUS).payload), 105: bytes(bluetooth.decode_frame(info_frame()).payload)}
     assert out == bluetooth._process_raw(raw)
 
 
 def test_a_4_cell_pack_does_not_get_phantom_cells(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    out: dict[str, Any] = read(make(monkeypatch, serial_server(**pack())))
+    out: dict[str, Any] = read(make(monkeypatch, serial_server(responder=pack())))
     assert "cell_04_voltage" in out
     assert "cell_05_voltage" not in out
     assert "cell_16_voltage" not in out
 
 
 def test_the_model_and_serial_number_are_read_once_per_connection(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    server: FakeSerialServer = serial_server(**pack())
+    server: FakeSerialServer = serial_server(responder=pack())
     transport: Any = make(monkeypatch, server)
     try:
         transport.connect()
@@ -152,7 +154,7 @@ def test_the_model_and_serial_number_are_read_once_per_connection(monkeypatch: p
 
 
 def test_a_reconnect_reads_the_startup_rows_again(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    server: FakeSerialServer = serial_server(**pack())
+    server: FakeSerialServer = serial_server(responder=pack())
     transport: Any = make(monkeypatch, server)
     try:
         transport.connect()
