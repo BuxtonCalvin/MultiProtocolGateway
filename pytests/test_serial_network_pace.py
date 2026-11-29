@@ -194,7 +194,7 @@ def test_a_pack_with_fewer_cells_does_not_get_phantom_cells(monkeypatch: pytest.
 
 
 def test_a_reply_to_another_command_is_dropped(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    transport: Any = make(monkeypatch, serial_server(responder=lambda request: PACK, slice_size=20))
+    transport: Any = make(monkeypatch, serial_server(responder=lambda request: PACK, slice_size=20), timeout="0.3")
     try:
         transport.connect()
         assert transport._read_command(0x0A02) is None

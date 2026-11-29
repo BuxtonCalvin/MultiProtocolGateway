@@ -80,7 +80,8 @@ def free_port() -> int:
         return int(probe.getsockname()[1])
 
 
-def connected_client(server: FakeSerialServer, timeout: float = 0.3) -> serial_network_client:
+def connected_client(server: FakeSerialServer, timeout: float = 3.0) -> serial_network_client:
+    """A client on the server. The timeout is generous because a test that expects a frame must not lose to a slow thread; a test that expects silence asks for a short one."""
     client: serial_network_client = serial_network_client(HOST, server.port, server.protocol, line_finder)
     client.timeout = timeout
     client.connect_timeout = 1.0
@@ -106,7 +107,7 @@ def test_a_frame_split_across_segments_is_read_whole(serial_server: ServerFactor
 
 def test_a_partial_frame_times_out_and_is_kept_for_the_rest(serial_server: ServerFactory) -> None:
     server: FakeSerialServer = serial_server()
-    client: serial_network_client = connected_client(server)
+    client: serial_network_client = connected_client(server, timeout=0.3)
     try:
         server.send(b"half")
         assert client.read(reset_buffer=False) is None
@@ -139,7 +140,7 @@ def test_frames_can_be_asked_for_together(serial_server: ServerFactory) -> None:
 
 def test_a_listening_read_discards_what_arrived_before_it(serial_server: ServerFactory) -> None:
     server: FakeSerialServer = serial_server()
-    client: serial_network_client = connected_client(server)
+    client: serial_network_client = connected_client(server, timeout=0.3)
     try:
         server.send(b"stale\n")
         time.sleep(0.05)
@@ -172,7 +173,7 @@ def test_a_reply_that_arrives_before_read_is_not_discarded(serial_server: Server
 
 def test_a_write_discards_what_arrived_before_it(serial_server: ServerFactory) -> None:
     server: FakeSerialServer = serial_server()
-    client: serial_network_client = connected_client(server)
+    client: serial_network_client = connected_client(server, timeout=0.3)
     try:
         server.send(b"stale\n")
         time.sleep(0.05)
@@ -284,8 +285,7 @@ def test_connecting_twice_keeps_one_connection(serial_server: ServerFactory) -> 
     client: serial_network_client = connected_client(server)
     try:
         assert client.connect()
-        time.sleep(0.05)
-        assert server.connections == 1
+        assert server.settled_connections(1) == 1
     finally:
         client.close()
 
@@ -439,7 +439,7 @@ def test_a_connection_lost_mid_request_marks_the_transport_disconnected_and_is_r
 
 
 def test_an_unanswered_request_is_a_timeout_not_a_crash(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    transport: Any = jbd(monkeypatch, serial_server(responder=lambda request: None))
+    transport: Any = jbd(monkeypatch, serial_server(responder=lambda request: None), timeout="0.3")
     try:
         transport.connect()
         assert transport.read_data() == {}
@@ -468,7 +468,7 @@ def test_a_cleaned_up_transport_can_be_replaced_by_a_new_one(monkeypatch: pytest
     first.connect()
     first.cleanup()
 
-    second: Any = serial_network_jbd(DummySettings(host=HOST, port=str(server.port), protocol_version="jbd_bms", timeout="0.3"))  # type: ignore[arg-type]
+    second: Any = serial_network_jbd(DummySettings(host=HOST, port=str(server.port), protocol_version="jbd_bms", timeout="3"))  # type: ignore[arg-type]
     try:
         assert second.connect()
         assert second.read_data()["cell_count"] == 17
@@ -564,8 +564,7 @@ def test_the_serial_settings_of_a_wired_port_are_not_needed(monkeypatch: pytest.
 def test_a_transport_does_not_open_the_network_when_it_is_constructed(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     server: FakeSerialServer = serial_server()
     transport: Any = jbd(monkeypatch, server)
-    time.sleep(0.05)
-    assert server.connections == 0
+    assert server.settled_connections(0, settle=0.2) == 0
     assert not transport.connected
 
 
@@ -581,7 +580,7 @@ def test_two_sections_for_one_device_share_one_client(monkeypatch: pytest.Monkey
         assert first.connect()
         assert second.connect()
         assert second.client is first.client
-        assert server.connections == 1
+        assert server.settled_connections(1) == 1
     finally:
         first.cleanup()
         second.cleanup()

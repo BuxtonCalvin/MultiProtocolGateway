@@ -123,6 +123,19 @@ class FakeSerialServer:
             handler.join(2)
         self._listener.close()
 
+    def settled_connections(self, expected: int, timeout: float = 2.0, settle: float = 0.1) -> int:
+        """
+        The number of connections the server has accepted, once it has had time to notice them. A client's connect()
+        returns when the operating system completes the handshake, which is before this server's thread has accepted
+        the connection, so reading `connections` straight away can see too few. This waits until `expected` have been
+        accepted (or the timeout passes), then waits `settle` longer so that an unwanted extra one is counted too.
+        """
+        deadline: float = time.monotonic() + timeout
+        while self.connections < expected and time.monotonic() < deadline:
+            time.sleep(0.005)
+        time.sleep(settle)
+        return self.connections
+
     def __enter__(self) -> FakeSerialServer:
         return self
 
@@ -201,7 +214,10 @@ def make_transport(cls: type[Any], monkeypatch: pytest.MonkeyPatch, server: Fake
     from conftest import DummySettings
 
     install_network_layer(monkeypatch)
-    merged: dict[str, Any] = {"host": HOST, "port": str(server.port), "network_protocol": server.protocol, "timeout": "0.3", "connect_timeout": "1", **values}
+    # A short timeout keeps the tests that wait one out quick, but a device that delivers its reply in slices needs time to
+    # finish, and on a loaded runner the server's thread can start late; those tests get a timeout nothing should reach.
+    timeout: str = "3"
+    merged: dict[str, Any] = {"host": HOST, "port": str(server.port), "network_protocol": server.protocol, "timeout": timeout, "connect_timeout": "1", **values}
     transport: Any = cls(DummySettings(**merged))
     transport._log = MagicMock()
     return transport

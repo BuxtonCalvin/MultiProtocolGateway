@@ -91,8 +91,8 @@ def daly_server(serial_server: ServerFactory, table: dict[str, str], size: int =
     return serial_server(responder=known.get, slice_size=size)
 
 
-def daly(monkeypatch: pytest.MonkeyPatch, server: FakeSerialServer, variant: str) -> Any:
-    return make_transport(serial_network_daly, monkeypatch, server, protocol_version=variant)
+def daly(monkeypatch: pytest.MonkeyPatch, server: FakeSerialServer, variant: str, **values: Any) -> Any:
+    return make_transport(serial_network_daly, monkeypatch, server, protocol_version=variant, **values)
 
 
 def renogy(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory, size: int = 0) -> Any:
@@ -230,7 +230,7 @@ def test_daly_whatever_the_slice_size(monkeypatch: pytest.MonkeyPatch, serial_se
 
 def test_daly_d2_board_is_not_mistaken_for_x81(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     """A board of the other variant does not answer, and the transport says so instead of decoding garbage."""
-    transport: Any = daly(monkeypatch, daly_server(serial_server, DALY_D2), "daly_bms_x81")
+    transport: Any = daly(monkeypatch, daly_server(serial_server, DALY_D2), "daly_bms_x81", timeout="0.3")
     try:
         transport.connect()
         assert transport.read_data() == {}

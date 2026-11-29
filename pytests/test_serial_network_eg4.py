@@ -169,7 +169,7 @@ def test_a_reconnect_reads_the_startup_rows_again(monkeypatch: pytest.MonkeyPatc
 
 def test_a_reply_from_another_unit_is_ignored(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     other: bytes = with_crc(bytes([7]) + STATUS[1:-2])
-    transport: Any = make(monkeypatch, serial_server(responder=lambda request: other))
+    transport: Any = make(monkeypatch, serial_server(responder=lambda request: other), timeout="0.3")
     try:
         transport.connect()
         assert transport.read_data() == {}
