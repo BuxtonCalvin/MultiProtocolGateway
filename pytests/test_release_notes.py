@@ -114,7 +114,17 @@ _COMMIT_CASES: list[_CommitCase] = [
         ("FEAT: Shouting still counts", "", NOREPLY, ("🚀 Features", "minor", "Shouting still counts", None, False, ["BuxtonCalvin"])),
         ("wip tweak", "", NOREPLY, ("🔧 Other Changes", "minor", "wip tweak", None, False, ["BuxtonCalvin"])),
         ("Update: something happened", "", NOREPLY, ("🔧 Other Changes", "minor", "Update: something happened", None, False, ["BuxtonCalvin"])),  # an unknown keyword is not stripped
-        ("Fix thing (#12)", "", "alice@example.com", ("🔧 Other Changes", "minor", "Fix thing", 12, False, [])),
+        ("Fix thing (#12)", "", "alice@example.com", ("🐛 Bug Fixes", "minor", "thing", 12, False, [])),  # no colon: the first word is the keyword
+        ("feat bluetooth, wireless and ethernet support.", "", NOREPLY, ("🚀 Features", "minor", "bluetooth, wireless and ethernet support.", None, False, ["BuxtonCalvin"])),
+        ("feature: add bluetooth transports", "", NOREPLY, ("🚀 Features", "minor", "add bluetooth transports", None, False, ["BuxtonCalvin"])),  # alias of feat
+        ("Feature add a thing", "", NOREPLY, ("🚀 Features", "minor", "add a thing", None, False, ["BuxtonCalvin"])),
+        ("patch fix a typo", "", NOREPLY, ("🐛 Bug Fixes", "patch", "fix a typo", None, False, ["BuxtonCalvin"])),
+        ("docs update the guide", "", NOREPLY, ("📚 Documentation", "patch", "update the guide", None, False, ["BuxtonCalvin"])),
+        ("Add a feat for fix", "", NOREPLY, ("🔧 Other Changes", "minor", "Add a feat for fix", None, False, ["BuxtonCalvin"])),  # a keyword later in the text never counts
+        ("badge fix", "", NOREPLY, ("🔧 Other Changes", "minor", "badge fix", None, False, ["BuxtonCalvin"])),
+        ("breaking the build again", "", NOREPLY, ("🔧 Other Changes", "minor", "breaking the build again", None, False, ["BuxtonCalvin"])),  # breaking needs its colon
+        ("fix", "", NOREPLY, ("🔧 Other Changes", "minor", "fix", None, False, ["BuxtonCalvin"])),  # a keyword alone has no title
+        ("feat! Rename a setting", "", NOREPLY, ("🔧 Other Changes", "minor", "feat! Rename a setting", None, False, ["BuxtonCalvin"])),  # "!" still needs the colon form
 ]
 
 
@@ -428,6 +438,7 @@ def test_main_fails_clearly_for_a_bad_repository_name_or_checkout(tmp_path: Path
     ("title", "ok", "section", "bump"),
     [
         ("feat: Add Bluetooth functionality", True, "🚀 Features", "minor"),
+        ("feature: Add Bluetooth functionality", True, "🚀 Features", "minor"),
         ("feat(modbus): Add a register map", True, "🚀 Features", "minor"),
         ("fix: Reset failure tracking", True, "🐛 Bug Fixes", "minor"),
         ("patch: Fix a typo", True, "🐛 Bug Fixes", "patch"),

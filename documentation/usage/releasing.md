@@ -47,6 +47,11 @@ the **version bump**. The highest bump among all the commits wins.
 | no keyword | Other Changes | minor → `1.5.0` |
 
 * An optional scope is allowed: `feat(modbus): Add an Acme register map`.
+* **Only the first word is the keyword.** In a commit message the colon is optional: `feat Add Bluetooth` and
+  `Fix the reconnect message` are read like `feat: ...` and `fix: ...`, case does not matter, and `feature:` is accepted
+  for `feat:`. A keyword later in the text never counts (`Add a feat for fix` has no keyword). `breaking` always needs
+  its colon, and `!` always needs the colon form (`feat!: ...`). Pull request titles are still checked strictly: the
+  colon is required there.
 * Choose `fix:` for a bug fix that deserves a new minor version and `patch:` for one that does not (a typo in a log
   message, a small guard clause). The `1.4.x` releases are routine work and very minor fixes only.
 * A line starting `BREAKING CHANGE:` in a commit's body also makes that commit a major change.
@@ -260,7 +265,7 @@ the running app without a restart.
 | Version shows `0.0.0+g…` | No release tag is reachable. Run *Git: Fetch*; confirm `git tag` lists `v1.0.0` |
 | Version shows an unrelated number | Tags from the upstream fork source were fetched. Delete them (`git tag -d <tag>`) and fetch with `--no-tags` |
 | A commit is missing from the notes | It contains `[skip changelog]`, is a merge commit, or was made before the last release tag. Preview shows exactly what is counted |
-| A commit is under *Other Changes* | Its message has no keyword. Rewrite it next time; for the upcoming release use `bump` / `version` on the workflow if the proposed number is wrong |
+| A commit is under *Other Changes* | Its first word is not a keyword (`feat`, `fix`, `patch`, `chore`, ...; `badge fix` has none). Rewrite it with `tools/fix_commit_messages.py`, or next time; for the upcoming release use `bump` / `version` on the workflow if the proposed number is wrong |
 | The release proposes the wrong version | A commit asked for a bigger or smaller bump than you intended. Run `preview`, then use the `bump` or `version` input when publishing |
 | A contributor's change shows no PR number or author | It was merged with a merge commit or by rebasing instead of **Squash and merge**. The commit is still listed, under its own message |
 | The PR title check is red | The title does not start with a keyword. Edit the title (the check re-runs); the message in the run summary lists the keywords |
