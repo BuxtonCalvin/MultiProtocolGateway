@@ -911,6 +911,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `afore_af_sl_hybrid` | AF-SL single-phase hybrid inverter (AF3.6K-SL) | Modbus RTU |
 | `afore_bnt_t4` | BNT string inverter (two-MPPT layout) | Modbus RTU |
 | `algodue_upm209` | Algodue UPM209 three-phase network analyzer (IEEE float registers) | Modbus RTU |
+| `alphaess_smile_series` | AlphaESS SMILE household hybrid inverters and batteries | Modbus RTU / TCP |
 | `ant_bms` | ANT BMS | Bluetooth LE |
 | `apsystems_ecu_sunspec` | APsystems ECU SunSpec gateway | Modbus TCP |
 | `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |

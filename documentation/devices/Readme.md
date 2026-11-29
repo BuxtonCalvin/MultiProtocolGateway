@@ -29,6 +29,7 @@
 | [A-Tronix](A_Tronix.md) | Hybridpower AX2 Gen3, AX / AX Plus hybrids | RS485 / Modbus TCP | Modbus RTU / TCP | [A_Tronix.md](A_Tronix.md) |
 | [ABB / FIMER](ABB_Fimer.md) | TRIO, REACT2, VSN300 / VSN700, legacy PVI / UNO | RS485 / Ethernet | Modbus RTU / TCP (SunSpec) | [ABB_Fimer.md](ABB_Fimer.md) |
 | [Afore](Afore.md) | AF-SL single-phase hybrids, BNT string inverters (two-MPPT) | RS485 | Modbus RTU | [Afore.md](Afore.md) |
+| [AlphaESS](AlphaESS.md) | SMILE-G3, S5 / SMILE5, Hi, M5, T10 hybrids and batteries | RS485 / Modbus TCP | Modbus RTU / TCP | [AlphaESS.md](AlphaESS.md) |
 | [APsystems](APsystems.md) | ECU-R, ECU-C gateways | Ethernet / RS485 | SunSpec Modbus | [APsystems.md](APsystems.md) |
 | [EG4](EG4.md) | 6000XP, 12000XP, 18KPV, 3000EHV | RS485 RJ45 | Modbus RTU | [EG4.md](EG4.md) |
 | [Enphase](Enphase.md) | IQ7/IQ8 Microinverters, IQ Battery, IQ Gateway | Ethernet (LAN REST API) | HTTP JSON API | [Enphase.md](Enphase.md) |
@@ -169,6 +170,7 @@ This resolves the majority of "no response" issues and should always be the firs
 | A-Tronix | ✅ | ✅ (via bridge or inverter Ethernet) | ❌ | ❌ |
 | Afore | ✅ | ❌ (bridge needed) | ❌ | ❌ |
 | Algodue | ✅ | ✅ (Ethernet version, Modbus TCP) | ❌ | ❌ |
+| AlphaESS | ✅ | ✅ (enable Modbus TCP in the app) | ❌ | ❌ |
 | ABB B-series meter | ✅ | ❌ | ❌ | ❌ |
 | AOLithium | ✅ RS485 + CAN | ❌ | ❌ | ❌ |
 | Deye / Sunsynk | ✅ | ❌ (bridge needed) | ❌ | ❌ |

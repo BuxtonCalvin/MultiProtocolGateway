@@ -1,0 +1,119 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: AlphaESS Household Register parameter list (Modbus RTU), as transcribed in the ioBroker modbus-templates Alpha-ESS holding_register.txt and as implemented, then field-tested on a SMILE-G3-S5, in the mike1703/alpha-ess-modbus library; dispatch encoding from ramonvanraaij/ha-alphaess-modbus and the PowerSync AlphaESS wiki. The vendor document itself was not available, and where the sources disagree this map follows the field-tested library and says so in the note.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485 (9600 baud; slave address 85 / 0x55 by default) or Modbus TCP port 502; FC03 reads holding registers. Big-endian, high word first for 32-bit values, so no endian adjustment is needed. Sign conventions: grid power positive = import; battery power negative = charging; battery current positive = discharging.",,,,,,,,,,,,
+"# SCOPE: SMILE household inverters (G3, S5 / SMILE5, Hi, M5, T10, Storion). SMILE-B3 and B3-PLUS report some scale factors differently (grid voltage and inverter power) and are not covered. Everything is read-only: dispatch, time periods and limits are controlled by writing, which this map does not do.",,,,,,,,,,,,
+"# STATIC: serial numbers, software versions, battery capacity, type and module count, PV capacities and the grid meter CT settings are read once per connection (startup). Optional PV meter registers are read disabled (RD).",,,,,,,,,,,,
+0x0000,grid_meter_ct_enable,Grid Meter CT Enable,,USHORT,,startup,R,,Grid meter CT enable flag; the values are not described in the sources.,,,diagnostic
+0x0001,grid_meter_ct_rate,Grid Meter CT Rate,,USHORT,,startup,R,,Grid meter CT ratio.,,,diagnostic
+0x0010,grid_energy_feed_in,Grid Energy Feed-In,0.01kWh,UINT,,,R,,"Total energy fed into the grid (grid meter). 2 registers 0x0010-0x0011, high word first.",energy,total_increasing,
+0x0012,grid_energy_consumption,Grid Energy Consumption,0.01kWh,UINT,,,R,,"Total energy drawn from the grid (grid meter). 2 registers 0x0012-0x0013, high word first.",energy,total_increasing,
+0x0014,grid_voltage_a,Grid Voltage A,0.1V,USHORT,,,R,,"Grid voltage, phase A (grid meter).",voltage,measurement,
+0x0015,grid_voltage_b,Grid Voltage B,0.1V,USHORT,,,R,,"Grid voltage, phase B (grid meter).",voltage,measurement,
+0x0016,grid_voltage_c,Grid Voltage C,0.1V,USHORT,,,R,,"Grid voltage, phase C (grid meter).",voltage,measurement,
+0x0017,grid_current_a,Grid Current A,0.1A,SHORT,,,R,,"Grid current, phase A (grid meter); signed.",current,measurement,
+0x0018,grid_current_b,Grid Current B,0.1A,SHORT,,,R,,"Grid current, phase B (grid meter); signed.",current,measurement,
+0x0019,grid_current_c,Grid Current C,0.1A,SHORT,,,R,,"Grid current, phase C (grid meter); signed.",current,measurement,
+0x001A,grid_frequency,Grid Frequency,0.01Hz,USHORT,,,R,,Grid frequency (grid meter).,frequency,measurement,
+0x001B,grid_power_a,Grid Power A,W,INT,,,R,,"Grid active power, phase A (grid meter). Positive = import. 2 registers 0x001b-0x001c, high word first.",power,measurement,
+0x001D,grid_power_b,Grid Power B,W,INT,,,R,,"Grid active power, phase B (grid meter). Positive = import. 2 registers 0x001d-0x001e, high word first.",power,measurement,
+0x001F,grid_power_c,Grid Power C,W,INT,,,R,,"Grid active power, phase C (grid meter). Positive = import. 2 registers 0x001f-0x0020, high word first.",power,measurement,
+0x0021,grid_power,Grid Power,W,INT,,,R,,"Total grid active power (grid meter). Positive = import, negative = export. 2 registers 0x0021-0x0022, high word first.",power,measurement,
+0x0090,pv_meter_energy_feed_in,PV Meter Energy Feed-In,0.01kWh,UINT,,,RD,,"Total energy from the AC-coupled PV meter. 2 registers 0x0090-0x0091, high word first. Optional hardware; read disabled by default.",energy,total_increasing,diagnostic
+0x009B,pv_meter_power_a,PV Meter Power A,W,INT,,,RD,,"AC-coupled PV meter active power, phase A. 2 registers 0x009b-0x009c, high word first. Optional hardware; read disabled by default.",power,measurement,diagnostic
+0x009D,pv_meter_power_b,PV Meter Power B,W,INT,,,RD,,"AC-coupled PV meter active power, phase B. 2 registers 0x009d-0x009e, high word first. Optional hardware; read disabled by default.",power,measurement,diagnostic
+0x009F,pv_meter_power_c,PV Meter Power C,W,INT,,,RD,,"AC-coupled PV meter active power, phase C. 2 registers 0x009f-0x00a0, high word first. Optional hardware; read disabled by default.",power,measurement,diagnostic
+0x00A1,pv_meter_power,PV Meter Power,W,INT,,,RD,,"Total AC-coupled PV meter active power. 2 registers 0x00a1-0x00a2, high word first. Optional hardware; read disabled by default.",power,measurement,diagnostic
+0x0100,battery_voltage,Battery Voltage,0.1V,SHORT,,,R,,Battery voltage.,voltage,measurement,
+0x0101,battery_current,Battery Current,0.1A,SHORT,,,R,,Battery current. Positive = discharging.,current,measurement,
+0x0102,battery_soc,Battery SOC,0.1%,USHORT,0-100,,R,,Battery state of charge.,battery,measurement,
+0x0103,battery_status,Battery Status,,USHORT,,,R,,Battery status code; the values are not described in the sources.,,,diagnostic
+0x0104,battery_relay_status,Battery Relay Status,,USHORT,,,R,,Battery relay state; names in battery_relay_status_codes in the protocol JSON.,,,diagnostic
+0x0107,battery_cell_voltage_min,Battery Cell Voltage Min,0.001V,USHORT,,,R,,Lowest cell voltage.,voltage,measurement,diagnostic
+0x010A,battery_cell_voltage_max,Battery Cell Voltage Max,0.001V,USHORT,,,R,,Highest cell voltage.,voltage,measurement,diagnostic
+0x010D,battery_temperature_min,Battery Temperature Min,0.1°C,SHORT,,,R,,Lowest cell temperature.,temperature,measurement,
+0x0110,battery_temperature_max,Battery Temperature Max,0.1°C,SHORT,,,R,,Highest cell temperature.,temperature,measurement,
+0x0111,battery_max_charge_current,Battery Max Charge Current,0.1A,USHORT,,,R,,Maximum charge current the battery allows.,current,measurement,diagnostic
+0x0112,battery_max_discharge_current,Battery Max Discharge Current,0.1A,USHORT,,,R,,Maximum discharge current the battery allows.,current,measurement,diagnostic
+0x0115,bmu_software_version,BMU Software Version,,USHORT,,startup,R,,Battery management unit software version.,,,diagnostic
+0x0116,lmu_software_version,LMU Software Version,,USHORT,,startup,R,,Battery link module software version.,,,diagnostic
+0x0117,iso_software_version,ISO Software Version,,USHORT,,startup,R,,Isolation module software version.,,,diagnostic
+0x0118,battery_module_count,Battery Module Count,,USHORT,,startup,R,,Number of battery modules.,,,diagnostic
+0x0119,battery_capacity,Battery Capacity,0.1kWh,USHORT,,startup,R,,Installed battery capacity.,energy_storage,,diagnostic
+0x011A,battery_type,Battery Type,,USHORT,,startup,R,,Battery model; names in battery_type_codes in the protocol JSON. The list covers the models seen in the sources only.,,,diagnostic
+0x011B,battery_soh,Battery SOH,0.1%,USHORT,,,R,,Battery state of health.,,measurement,diagnostic
+0x011C,battery_warning,Battery Warning,,UINT,,,R,,"Battery warning bitmap. 2 registers 0x011c-0x011d, high word first. The bit meanings are not available in the sources.",,,diagnostic
+0x011E,battery_fault,Battery Fault,,UINT,,,R,,"Battery fault bitmap. 2 registers 0x011e-0x011f, high word first. The bit meanings are not available in the sources.",,,diagnostic
+0x0120,battery_energy_charge,Battery Energy Charge,0.1kWh,UINT,,,R,,"Total battery charge energy. 2 registers 0x0120-0x0121, high word first.",energy,total_increasing,
+0x0122,battery_energy_discharge,Battery Energy Discharge,0.1kWh,UINT,,,R,,"Total battery discharge energy. 2 registers 0x0122-0x0123, high word first.",energy,total_increasing,
+0x0124,battery_energy_charge_from_grid,Battery Energy Charge From Grid,0.1kWh,UINT,,,R,,"Total battery energy charged from the grid. 2 registers 0x0124-0x0125, high word first.",energy,total_increasing,
+0x0126,battery_power,Battery Power,W,SHORT,,,R,,"Battery power; signed. Negative = charging, positive = discharging.",power,measurement,
+0x0127,battery_remaining_time,Battery Remaining Time,min,USHORT,,,R,,Estimated remaining charge or discharge time.,duration,measurement,diagnostic
+0x0400,inverter_voltage_l1,Inverter Voltage L1,0.1V,USHORT,,,R,,"Inverter output voltage, phase L1.",voltage,measurement,
+0x0401,inverter_voltage_l2,Inverter Voltage L2,0.1V,USHORT,,,R,,"Inverter output voltage, phase L2.",voltage,measurement,
+0x0402,inverter_voltage_l3,Inverter Voltage L3,0.1V,USHORT,,,R,,"Inverter output voltage, phase L3.",voltage,measurement,
+0x0403,inverter_current_l1,Inverter Current L1,0.1A,SHORT,,,R,,"Inverter output current, phase L1; signed.",current,measurement,
+0x0404,inverter_current_l2,Inverter Current L2,0.1A,SHORT,,,R,,"Inverter output current, phase L2; signed.",current,measurement,
+0x0405,inverter_current_l3,Inverter Current L3,0.1A,SHORT,,,R,,"Inverter output current, phase L3; signed.",current,measurement,
+0x0406,inverter_power_l1,Inverter Power L1,W,INT,,,R,,"Inverter output power, phase L1. 2 registers 0x0406-0x0407, high word first.",power,measurement,
+0x040C,inverter_power,Inverter Power,W,INT,,,R,,"Total inverter output power. 2 registers 0x040c-0x040d, high word first.",power,measurement,
+0x040E,backup_voltage_l1,Backup Voltage L1,0.1V,USHORT,,,R,,"Backup output voltage, phase L1.",voltage,measurement,
+0x0411,backup_current_l1,Backup Current L1,0.1A,USHORT,,,R,,"Backup output current, phase L1.",current,measurement,
+0x0414,backup_power_l1,Backup Power L1,W,UINT,,,R,,"Backup output power, phase L1. 2 registers 0x0414-0x0415, high word first.",power,measurement,
+0x041A,backup_power,Backup Power,W,UINT,,,R,,"Total backup output power. 2 registers 0x041a-0x041b, high word first. The ioBroker list shows one register here; the field-tested Home Assistant library reads two.",power,measurement,
+0x041C,inverter_frequency,Inverter Frequency,0.01Hz,USHORT,,,R,,Inverter output frequency.,frequency,measurement,
+0x041D,pv1_voltage,PV1 Voltage,0.1V,USHORT,,,R,,PV string 1 voltage.,voltage,measurement,
+0x041E,pv1_current,PV1 Current,0.1A,USHORT,,,R,,PV string 1 current.,current,measurement,
+0x041F,pv1_power,PV1 Power,W,UINT,,,R,,"PV string 1 power. 2 registers 0x041f-0x0420, high word first.",power,measurement,
+0x0421,pv2_voltage,PV2 Voltage,0.1V,USHORT,,,R,,PV string 2 voltage.,voltage,measurement,
+0x0422,pv2_current,PV2 Current,0.1A,USHORT,,,R,,PV string 2 current.,current,measurement,
+0x0423,pv2_power,PV2 Power,W,UINT,,,R,,"PV string 2 power. 2 registers 0x0423-0x0424, high word first.",power,measurement,
+0x0427,pv3_power,PV3 Power,W,UINT,,,R,,"PV string 3 power. 2 registers 0x0427-0x0428, high word first. Present on models with three strings; seen in the ioBroker list only.",power,measurement,
+0x0435,inverter_temperature,Inverter Temperature,0.1°C,SHORT,,,R,,Inverter temperature.,temperature,measurement,
+0x043A,inverter_fault_1,Inverter Fault 1,,UINT,,,R,,"Inverter fault bitmap. 2 registers 0x043a-0x043b, high word first. The bit meanings are not available in the sources.",,,diagnostic
+0x043C,inverter_fault_2,Inverter Fault 2,,UINT,,,R,,"Inverter fault bitmap. 2 registers 0x043c-0x043d, high word first. The bit meanings are not available in the sources.",,,diagnostic
+0x043E,pv_energy_total,PV Energy Total,0.1kWh,UINT,,,R,,"Total PV energy. 2 registers 0x043e-0x043f, high word first.",energy,total_increasing,
+0x0440,inverter_work_mode,Inverter Work Mode,,USHORT,,,R,,Inverter work mode; names in inverter_work_mode_codes in the protocol JSON.,,,diagnostic
+0x044B,inverter_fault_extended_1,Inverter Fault Extended 1,,UINT,,,R,,"Extended inverter fault bitmap. 2 registers 0x044b-0x044c, high word first. The bit meanings are not available in the sources.",,,diagnostic
+0x044D,inverter_fault_extended_2,Inverter Fault Extended 2,,UINT,,,R,,"Extended inverter fault bitmap. 2 registers 0x044d-0x044e, high word first. The bit meanings are not available in the sources.",,,diagnostic
+0x0640~0x0644,inverter_master_software_version,Inverter Master Software Version,,ASCII,,startup,R,,"Inverter master firmware version, 5 registers.",,,diagnostic
+0x0645~0x0649,inverter_slave_software_version,Inverter Slave Software Version,,ASCII,,startup,R,,"Inverter slave firmware version, 5 registers.",,,diagnostic
+0x064A~0x0653,inverter_serial_number,Inverter Serial Number,,ASCII,,startup,R,,"Inverter serial number, 10 registers.",,,diagnostic
+0x0701,system_fault,System Fault,,UINT,,,R,,"System fault bitmap. 2 registers 0x0701-0x0702, high word first. The field-tested Home Assistant library reads it here; the ioBroker list places a system fault at 0x08D4 instead. The bit meanings are not available in the sources.",,,diagnostic
+0x0712,ups_reserve_soc,UPS Reserve SOC,0.1%,USHORT,4-100,,R,,"Backup (UPS) reserve state of charge, read at 0.1%. A mirror at 0x0850 is documented at 1% per bit in the ioBroker list but written at 0.1% by the Home Assistant library, so it is not mapped.",,measurement,diagnostic
+0x0740,system_time_year_month,System Time Year Month,,USHORT,,60x,R,,Packed year (high byte) and month (low byte). The year base is not stated in the sources; compare with the inverter clock.,,,diagnostic
+0x0741,system_time_day_hour,System Time Day Hour,,USHORT,,60x,R,,Packed day (high byte) and hour (low byte).,,,diagnostic
+0x0742,system_time_minute_second,System Time Minute Second,,USHORT,,60x,R,,Packed minute (high byte) and second (low byte).,,,diagnostic
+0x0743~0x074A,ems_serial_number,EMS Serial Number,,ASCII,,startup,R,,"EMS (system) serial number, 8 registers. Seen in the field-tested Home Assistant library only.",,,diagnostic
+0x074B,ems_version_high,EMS Version High,,USHORT,,startup,R,,"EMS software version, high part.",,,diagnostic
+0x074C,ems_version_mid,EMS Version Mid,,USHORT,,startup,R,,"EMS software version, middle part.",,,diagnostic
+0x074D,ems_version_low,EMS Version Low,,USHORT,,startup,R,,"EMS software version, low part.",,,diagnostic
+0x0800,max_feed_to_grid,Max Feed To Grid,%,USHORT,0-100,60x,R,,Grid feed-in limit as a percentage of the grid inverter capacity. Read-only here.,,,config
+0x0801,pv_capacity_storage,PV Capacity Storage,W,UINT,,startup,R,,"PV capacity connected to the storage inverter. 2 registers 0x0801-0x0802, high word first.",power,,config
+0x0803,pv_capacity_grid_inverter,PV Capacity Grid Inverter,W,UINT,,startup,R,,"PV capacity of the AC-coupled grid inverter. 2 registers 0x0803-0x0804, high word first.",power,,config
+0x0805,system_mode,System Mode,,USHORT,,60x,R,,System mode; the values are not described in the sources.,,,diagnostic
+0x084F,time_control_status,Time Control Status,,USHORT,,60x,R,,Charge and discharge time-period control status; the values are not described in the sources.,,,config
+0x0851,discharge_period_1_start_hour,Discharge Period 1 Start Hour,h,USHORT,,60x,R,,"Discharge period 1 start, hour.",,,config
+0x0852,discharge_period_1_stop_hour,Discharge Period 1 Stop Hour,h,USHORT,,60x,R,,"Discharge period 1 stop, hour.",,,config
+0x0853,discharge_period_2_start_hour,Discharge Period 2 Start Hour,h,USHORT,,60x,R,,"Discharge period 2 start, hour.",,,config
+0x0854,discharge_period_2_stop_hour,Discharge Period 2 Stop Hour,h,USHORT,,60x,R,,"Discharge period 2 stop, hour.",,,config
+0x0855,charge_cutoff_soc,Charge Cutoff SOC,%,USHORT,0-100,60x,R,,Upper battery charge limit. Read-only here.,,,config
+0x0856,charge_period_1_start_hour,Charge Period 1 Start Hour,h,USHORT,,60x,R,,"Charge period 1 start, hour.",,,config
+0x0857,charge_period_1_stop_hour,Charge Period 1 Stop Hour,h,USHORT,,60x,R,,"Charge period 1 stop, hour.",,,config
+0x0858,charge_period_2_start_hour,Charge Period 2 Start Hour,h,USHORT,,60x,R,,"Charge period 2 start, hour.",,,config
+0x0859,charge_period_2_stop_hour,Charge Period 2 Stop Hour,h,USHORT,,60x,R,,"Charge period 2 stop, hour.",,,config
+0x085A,discharge_period_1_start_minute,Discharge Period 1 Start Minute,min,USHORT,,60x,R,,"Discharge period 1 start, minute.",,,config
+0x085B,discharge_period_1_stop_minute,Discharge Period 1 Stop Minute,min,USHORT,,60x,R,,"Discharge period 1 stop, minute.",,,config
+0x085C,discharge_period_2_start_minute,Discharge Period 2 Start Minute,min,USHORT,,60x,R,,"Discharge period 2 start, minute.",,,config
+0x085D,discharge_period_2_stop_minute,Discharge Period 2 Stop Minute,min,USHORT,,60x,R,,"Discharge period 2 stop, minute.",,,config
+0x085E,charge_period_1_start_minute,Charge Period 1 Start Minute,min,USHORT,,60x,R,,"Charge period 1 start, minute.",,,config
+0x085F,charge_period_1_stop_minute,Charge Period 1 Stop Minute,min,USHORT,,60x,R,,"Charge period 1 stop, minute.",,,config
+0x0860,charge_period_2_start_minute,Charge Period 2 Start Minute,min,USHORT,,60x,R,,"Charge period 2 start, minute.",,,config
+0x0861,charge_period_2_stop_minute,Charge Period 2 Stop Minute,min,USHORT,,60x,R,,"Charge period 2 stop, minute.",,,config
+0x0880,dispatch_start,Dispatch Start,,USHORT,,,R,,Dispatch state; names in dispatch_start_codes in the protocol JSON. Read-only here: dispatch is controlled by writing this block.,,,diagnostic
+0x0881,dispatch_active_power,Dispatch Active Power,W,UINT,,,R,"{""Offset"": -32000}","Dispatch battery power. Stored with a 32000 offset (below = charge, above = discharge), so it is published as discharge-positive watts. 2 registers 0x0881-0x0882, high word first.",power,measurement,diagnostic
+0x0883,dispatch_reactive_power,Dispatch Reactive Power,var,UINT,,,RD,,"Dispatch reactive power; the encoding is not described in the sources. 2 registers 0x0883-0x0884, high word first. Read disabled by default.",,,diagnostic
+0x0885,dispatch_mode,Dispatch Mode,,USHORT,,,R,,Dispatch mode; names in dispatch_mode_codes in the protocol JSON.,,,diagnostic
+0x0886,dispatch_soc,Dispatch SOC,0.4%,USHORT,,,R,,Dispatch target state of charge at 0.4% per bit (used by mode 2). SMILE-B3 units have been measured at 0.392% per bit.,,measurement,diagnostic
+0x0887,dispatch_time,Dispatch Time,s,UINT,,,R,,"Dispatch duration in seconds; the inverter reverts to normal operation when it expires. 2 registers 0x0887-0x0888, high word first.",duration,,diagnostic
+0x08D0,pv_inverter_energy,PV Inverter Energy,0.1kWh,UINT,,,R,,"Total energy of the AC-coupled PV inverter. 2 registers 0x08d0-0x08d1, high word first. Seen in the ioBroker list only.",energy,total_increasing,
+0x08D2,system_pv_energy,System PV Energy,0.1kWh,UINT,,,R,,"System total PV energy. 2 registers 0x08d2-0x08d3, high word first. Seen in the ioBroker list only.",energy,total_increasing,

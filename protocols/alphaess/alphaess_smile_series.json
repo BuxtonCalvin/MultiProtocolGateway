@@ -1,9 +1,61 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "battery_relay_status_codes": {
+    "0": "Disconnected",
+    "1": "Discharge relay closed",
+    "2": "Charge relay closed",
+    "3": "Both relays closed"
+  },
+  "battery_type_codes": {
+    "2": "M4860",
+    "3": "M48100",
+    "13": "48112-P",
+    "16": "SMILE5-BAT",
+    "24": "M4856-P",
+    "27": "Smile-BAT-10.3P",
+    "30": "Smile-BAT-10.1P",
+    "33": "Smile-BAT-5.8P",
+    "34": "Smile-BAT5-JP",
+    "35": "Smile-BAT-13.7P"
+  },
+  "inverter_work_mode_codes": {
+    "0": "Wait",
+    "1": "Online",
+    "2": "UPS",
+    "3": "Bypass",
+    "4": "Fault",
+    "5": "DC",
+    "6": "Self test",
+    "7": "Check",
+    "8": "Update master",
+    "9": "Update slave",
+    "10": "Update ARM"
+  },
+  "dispatch_start_codes": {
+    "0": "Stop",
+    "1": "Start"
+  },
+  "dispatch_mode_codes": {
+    "1": "Battery only from PV",
+    "2": "SOC control",
+    "3": "Load following",
+    "4": "Maximize output",
+    "5": "Normal",
+    "6": "Optimize consumption",
+    "7": "Maximize consumption",
+    "8": "Eco",
+    "9": "FCAS",
+    "10": "PV power setting",
+    "19": "No battery charge",
+    "21": "OSW battery only from PV",
+    "22": "OSW SOC control",
+    "23": "OSW load following",
+    "25": "OSW no battery charge"
+  }
 }
