@@ -30,6 +30,7 @@
 | [ABB / FIMER](ABB_Fimer.md) | TRIO, REACT2, VSN300 / VSN700, legacy PVI / UNO | RS485 / Ethernet | Modbus RTU / TCP (SunSpec) | [ABB_Fimer.md](ABB_Fimer.md) |
 | [Afore](Afore.md) | AF-SL single-phase hybrids, BNT string inverters (two-MPPT) | RS485 | Modbus RTU | [Afore.md](Afore.md) |
 | [AlphaESS](AlphaESS.md) | SMILE-G3, S5 / SMILE5, Hi, M5, T10 hybrids and batteries | RS485 / Modbus TCP | Modbus RTU / TCP | [AlphaESS.md](AlphaESS.md) |
+| [Ampowr](Ampowr.md) | AmpiHome single-phase, three-phase, hybrid | RS485 / TCP | Modbus RTU (stub) | [Ampowr.md](Ampowr.md) |
 | [APsystems](APsystems.md) | ECU-R, ECU-C gateways | Ethernet / RS485 | SunSpec Modbus | [APsystems.md](APsystems.md) |
 | [EG4](EG4.md) | 6000XP, 12000XP, 18KPV, 3000EHV | RS485 RJ45 | Modbus RTU | [EG4.md](EG4.md) |
 | [Enphase](Enphase.md) | IQ7/IQ8 Microinverters, IQ Battery, IQ Gateway | Ethernet (LAN REST API) | HTTP JSON API | [Enphase.md](Enphase.md) |
