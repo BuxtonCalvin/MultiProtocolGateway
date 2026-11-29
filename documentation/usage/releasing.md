@@ -53,7 +53,7 @@ the **version bump**. The highest bump among all the commits wins.
   colon is required there.
 * Use `feat:` when MPG gains a capability (a new protocol map, transport or screen) and `fix:` when something that was
   broken or slow now works, **however large the fix**. `patch:` means the same as `fix:` and is kept for existing
-  commits; prefer `fix:`. `refactor:` is restructuring with no change in behaviour. A fix that changes how people
+  commits; prefer `fix:`. `refactor:` is restructuring with no change in behavior. A fix that changes how people
   configure or run MPG is not a plain fix: use `feat:` if it only adds options, or `feat!:` / `fix!:` if it removes or
   renames something.
 * A line starting `BREAKING CHANGE:` in a commit's body also makes that commit a major change.

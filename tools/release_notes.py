@@ -127,7 +127,7 @@ UNRECOGNIZED_RULE: TypeRule = TypeRule(SECTION_OTHER, "minor")
 
 # Other spellings of a keyword that are accepted as the same keyword (matched on the first word only).
 KEYWORD_ALIASES: dict[str, str] = {"feature": "feat"}
-# Keywords that are NOT recognised without a colon, because an ordinary sentence could start with them and a
+# Keywords that are NOT recognized without a colon, because an ordinary sentence could start with them and a
 # false match would force a major release ("breaking the build ..."). They must be written ``breaking: ...``.
 COLON_ONLY_KEYWORDS: frozenset[str] = frozenset({"breaking"})
 
