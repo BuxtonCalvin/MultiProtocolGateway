@@ -7,8 +7,7 @@ The title is not part of this description box; set it in the title field above.
 
   Keyword                                                       Section            Bump (from 1.4.2)
   feat:                                                         Features           minor  -> 1.5.0
-  fix:   perf:                                                  Bug Fixes          minor  -> 1.5.0
-  patch:  (a very minor bug fix)                                Bug Fixes          patch  -> 1.4.3
+  fix:   perf:   patch:  (a bug fix of any size)                Bug Fixes          patch  -> 1.4.3
   chore:  build:  ci:  test:  refactor:  style:                 Maintenance        patch  -> 1.4.3
   docs:                                                         Documentation      patch  -> 1.4.3
   feat!:  fix!:  chore!:  or  breaking:                         Breaking Changes   major  -> 2.0.0

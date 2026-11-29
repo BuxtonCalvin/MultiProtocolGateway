@@ -96,8 +96,8 @@ _CommitCase = tuple[str, str, str, tuple[str, str, str, int | None, bool, list[s
 _COMMIT_CASES: list[_CommitCase] = [
         ("feat: Add Bluetooth functionality", "", NOREPLY, ("🚀 Features", "minor", "Add Bluetooth functionality", None, False, ["BuxtonCalvin"])),
         ("feat(modbus): Add an Acme register map (#42)", "", "alice@example.com", ("🚀 Features", "minor", "Add an Acme register map", 42, False, [])),
-        ("fix: Reset failure tracking on reconnect", "", NOREPLY, ("🐛 Bug Fixes", "minor", "Reset failure tracking on reconnect", None, False, ["BuxtonCalvin"])),
-        ("perf: Faster scan", "", NOREPLY, ("🐛 Bug Fixes", "minor", "Faster scan", None, False, ["BuxtonCalvin"])),
+        ("fix: Reset failure tracking on reconnect", "", NOREPLY, ("🐛 Bug Fixes", "patch", "Reset failure tracking on reconnect", None, False, ["BuxtonCalvin"])),
+        ("perf: Faster scan", "", NOREPLY, ("🐛 Bug Fixes", "patch", "Faster scan", None, False, ["BuxtonCalvin"])),
         ("patch: Fix a typo in a log message", "", NOREPLY, ("🐛 Bug Fixes", "patch", "Fix a typo in a log message", None, False, ["BuxtonCalvin"])),
         ("chore(deps): bump requests from 2.31 to 2.32 (#51)", "", BOT, ("🧰 Maintenance", "patch", "bump requests from 2.31 to 2.32", 51, False, ["dependabot[bot]"])),
         ("chore(ci): bump actions/checkout from 6 to 7", "", BOT, ("🧰 Maintenance", "patch", "bump actions/checkout from 6 to 7", None, False, ["dependabot[bot]"])),
@@ -114,7 +114,7 @@ _COMMIT_CASES: list[_CommitCase] = [
         ("FEAT: Shouting still counts", "", NOREPLY, ("🚀 Features", "minor", "Shouting still counts", None, False, ["BuxtonCalvin"])),
         ("wip tweak", "", NOREPLY, ("🔧 Other Changes", "minor", "wip tweak", None, False, ["BuxtonCalvin"])),
         ("Update: something happened", "", NOREPLY, ("🔧 Other Changes", "minor", "Update: something happened", None, False, ["BuxtonCalvin"])),  # an unknown keyword is not stripped
-        ("Fix thing (#12)", "", "alice@example.com", ("🐛 Bug Fixes", "minor", "thing", 12, False, [])),  # no colon: the first word is the keyword
+        ("Fix thing (#12)", "", "alice@example.com", ("🐛 Bug Fixes", "patch", "thing", 12, False, [])),  # no colon: the first word is the keyword
         ("feat bluetooth, wireless and ethernet support.", "", NOREPLY, ("🚀 Features", "minor", "bluetooth, wireless and ethernet support.", None, False, ["BuxtonCalvin"])),
         ("feature: add bluetooth transports", "", NOREPLY, ("🚀 Features", "minor", "add bluetooth transports", None, False, ["BuxtonCalvin"])),  # alias of feat
         ("Feature add a thing", "", NOREPLY, ("🚀 Features", "minor", "add a thing", None, False, ["BuxtonCalvin"])),
@@ -202,7 +202,10 @@ def test_the_highest_bump_wins() -> None:
     assert rn.highest_bump([]) is None
     assert rn.highest_bump([change("chore: a"), change("patch: b")]) == "patch"
     assert rn.highest_bump([change("chore: a"), change("feat: b"), change("patch: c")]) == "minor"
-    assert rn.highest_bump([change("chore: a")] * 20 + [change("fix: b")]) == "minor"  # one fix among routine chores
+    assert rn.highest_bump([change("chore: a")] * 20 + [change("feat: b")]) == "minor"  # one feature among routine chores
+    assert rn.highest_bump([change("chore: a")] * 20 + [change("fix: b")]) == "patch"  # a fix, however large, is a patch
+    assert rn.highest_bump([change("fix: a"), change("perf: b"), change("fix: c")]) == "patch"
+    assert rn.highest_bump([change("fix: a"), change("badge fix tweak")]) == "minor"  # no keyword still asks for minor
     assert rn.highest_bump([change("feat: a"), change("feat!: b")]) == "major"
     assert rn.highest_bump([change("chore: a"), change("no keyword")]) == "minor"  # unrecognized is never under-bumped
 
@@ -440,7 +443,7 @@ def test_main_fails_clearly_for_a_bad_repository_name_or_checkout(tmp_path: Path
         ("feat: Add Bluetooth functionality", True, "🚀 Features", "minor"),
         ("feature: Add Bluetooth functionality", True, "🚀 Features", "minor"),
         ("feat(modbus): Add a register map", True, "🚀 Features", "minor"),
-        ("fix: Reset failure tracking", True, "🐛 Bug Fixes", "minor"),
+        ("fix: Reset failure tracking", True, "🐛 Bug Fixes", "patch"),
         ("patch: Fix a typo", True, "🐛 Bug Fixes", "patch"),
         ("chore(deps): bump the python-all group with 4 updates", True, "🧰 Maintenance", "patch"),
         ("docs: Update the guide", True, "📚 Documentation", "patch"),

@@ -31,13 +31,17 @@ Keyword                                Section             Bump (from 1.4.2)
 ====================================  ==================  ======================
 ``feat!:`` ``fix!:`` ``breaking:``     Breaking Changes    major  -> 2.0.0
 ``feat:``                              Features            minor  -> 1.5.0
-``fix:`` ``perf:``                     Bug Fixes           minor  -> 1.5.0
-``patch:`` (very minor bug fix)        Bug Fixes           patch  -> 1.4.3
+``fix:`` ``perf:`` ``patch:``          Bug Fixes           patch  -> 1.4.3
 ``chore:`` ``build:`` ``ci:``          Maintenance         patch  -> 1.4.3
 ``test:`` ``refactor:`` ``style:``     Maintenance         patch  -> 1.4.3
 ``docs:``                              Documentation       patch  -> 1.4.3
 anything else                          Other Changes       minor  -> 1.5.0
 ====================================  ==================  ======================
+
+The keyword is the FIRST word of the message only, and the colon is optional in a commit message:
+``feat Add Bluetooth`` and ``Fix the reconnect message`` are read like ``feat: ...`` / ``fix: ...``, and ``feature:``
+is accepted for ``feat:``. A keyword later in the text never counts, ``breaking`` always needs its colon (or
+``!``), and pull request titles are still checked strictly (the colon is required there).
 
 A ``BREAKING CHANGE:`` line in a commit's body also makes it a major change. Merge commits are ignored
 (the commits they bring in are counted instead), and so is any commit containing ``[skip changelog]``.
@@ -108,9 +112,9 @@ class TypeRule:
 TYPE_RULES: dict[str, TypeRule] = {
     "breaking": TypeRule(SECTION_BREAKING, "major"),
     "feat": TypeRule(SECTION_FEATURES, "minor"),
-    "fix": TypeRule(SECTION_FIXES, "minor"),
-    "perf": TypeRule(SECTION_FIXES, "minor"),
-    "patch": TypeRule(SECTION_FIXES, "patch"),
+    "fix": TypeRule(SECTION_FIXES, "patch"),
+    "perf": TypeRule(SECTION_FIXES, "patch"),
+    "patch": TypeRule(SECTION_FIXES, "patch"),  # the same as fix:, kept for existing commits
     "chore": TypeRule(SECTION_MAINTENANCE, "patch"),
     "build": TypeRule(SECTION_MAINTENANCE, "patch"),
     "ci": TypeRule(SECTION_MAINTENANCE, "patch"),
@@ -121,10 +125,15 @@ TYPE_RULES: dict[str, TypeRule] = {
 }
 UNRECOGNIZED_RULE: TypeRule = TypeRule(SECTION_OTHER, "minor")
 
+# Other spellings of a keyword that are accepted as the same keyword (matched on the first word only).
+KEYWORD_ALIASES: dict[str, str] = {"feature": "feat"}
+# Keywords that are NOT recognised without a colon, because an ordinary sentence could start with them and a
+# false match would force a major release ("breaking the build ..."). They must be written ``breaking: ...``.
+COLON_ONLY_KEYWORDS: frozenset[str] = frozenset({"breaking"})
+
 KEYWORD_HELP: str = """Start the title with a keyword and a colon:
   feat:                                     new feature                        -> minor bump
-  fix:  perf:                               bug fix, performance               -> minor bump
-  patch:                                    a very minor bug fix               -> patch bump
+  fix:  perf:  patch:                       bug fix (any size), performance    -> patch bump
   chore:  build:  ci:  test:  refactor:  style:   routine work                 -> patch bump
   docs:                                     documentation                      -> patch bump
   feat!:  fix!:  chore!:  breaking:         anything that breaks existing use  -> major bump
@@ -134,6 +143,8 @@ Add [skip changelog] to leave a change out of the release notes."""
 _HEADER_RE: re.Pattern[str] = re.compile(
     r"^(?P<type>[A-Za-z]+)(?:\((?P<scope>[^()\r\n]*)\))?(?P<bang>!)?:\s*(?P<title>\S.*)$"
 )
+# A keyword written without its colon: ``feat Add Bluetooth``. Only the FIRST word counts; no scope and no "!".
+_BARE_HEADER_RE: re.Pattern[str] = re.compile(r"^(?P<type>[A-Za-z]+)\s+(?P<title>\S.*)$")
 _PR_SUFFIX_RE: re.Pattern[str] = re.compile(r"\s*\(#(?P<number>\d+)\)\s*$")
 _SKIP_RE: re.Pattern[str] = re.compile(r"\[skip[ -]changelog\]", re.IGNORECASE)
 _AUTOSQUASH_RE: re.Pattern[str] = re.compile(r"^(?:fixup|squash)! ")
@@ -221,6 +232,17 @@ def author_url(login: str) -> str:
     return f"{GITHUB}/{login}"
 
 
+def resolve_keyword(word: str) -> str:
+    """
+    The canonical keyword for the first word of a message (``"Feature"`` -> ``"feat"``), or ``""`` when it is not one.
+
+    Matching ignores case and applies ``KEYWORD_ALIASES``; only the word itself is looked at, never the rest of the text.
+    """
+    lowered: str = word.lower()
+    canonical: str = KEYWORD_ALIASES.get(lowered, lowered)
+    return canonical if canonical in TYPE_RULES else ""
+
+
 def parse_commit(sha: str, subject: str, body: str, email: str) -> Change | None:
     """
     Classify one commit; None when it must not appear in the notes (merge, autosquash, or ``[skip changelog]``).
@@ -239,11 +261,20 @@ def parse_commit(sha: str, subject: str, body: str, email: str) -> Change | None
     bang: bool = False
     text: str = subject
     header: re.Match[str] | None = _HEADER_RE.match(subject)
-    if header is not None and header.group("type").lower() in TYPE_RULES:
-        keyword = header.group("type").lower()
-        scope = (header.group("scope") or "").strip()
-        bang = header.group("bang") is not None
-        text = header.group("title").strip()
+    if header is not None:
+        keyword = resolve_keyword(header.group("type"))
+        if keyword:
+            scope = (header.group("scope") or "").strip()
+            bang = header.group("bang") is not None
+            text = header.group("title").strip()
+    else:
+        # No colon: accept the first word as the keyword ("feat Add Bluetooth", "Fix the reconnect message").
+        bare: re.Match[str] | None = _BARE_HEADER_RE.match(subject)
+        if bare is not None:
+            bare_keyword: str = resolve_keyword(bare.group("type"))
+            if bare_keyword and bare_keyword not in COLON_ONLY_KEYWORDS:
+                keyword = bare_keyword
+                text = bare.group("title").strip()
 
     number: int | None = None
     suffix: re.Match[str] | None = _PR_SUFFIX_RE.search(text)
@@ -269,7 +300,7 @@ def check_title(title: str) -> TitleCheck:
     """Whether a pull request title starts with a known keyword, with a message that says what to fix."""
     stripped: str = title.strip()
     header: re.Match[str] | None = _HEADER_RE.match(stripped)
-    if header is None or header.group("type").lower() not in TYPE_RULES:
+    if header is None or not resolve_keyword(header.group("type")):
         shown: str = stripped or "(empty)"
         return TitleCheck(
             ok=False,
@@ -283,7 +314,7 @@ def check_title(title: str) -> TitleCheck:
             message = "Valid title. It will be left out of the release notes ([skip changelog]).",
             section = "",
             bump = "")
-    keyword: str = header.group("type").lower()
+    keyword: str = resolve_keyword(header.group("type"))
     rule: TypeRule = TYPE_RULES[keyword]
     if header.group("bang") is not None:
         rule = TYPE_RULES["breaking"]
