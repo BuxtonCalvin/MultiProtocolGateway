@@ -20,6 +20,7 @@
 from __future__ import annotations
 
 import sys
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any, cast
 
@@ -100,3 +101,25 @@ def dummy_settings() -> type[DummySettings]:
 def approx(expected: float, rel: float | None = None, abs: float | None = None) -> float:
     """Typed wrapper around pytest.approx for strict type checker."""
     return cast(float, pytest.approx(expected, rel=rel, abs=abs))  # pyright: ignore[reportUnknownMemberType]
+
+
+@pytest.fixture
+def serial_server() -> Iterator[Callable[..., Any]]:
+    """
+    Factory for the fake serial servers of network_support (a real loopback TCP or UDP socket with a device behind
+    it): serial_server(responder=..., slice_size=...) returns one, and every server made is closed at teardown.
+    """
+    from network_support import FakeSerialServer
+
+    made: list[FakeSerialServer] = []
+
+    def factory(**options: Any) -> FakeSerialServer:
+        server: FakeSerialServer = FakeSerialServer(**options)
+        made.append(server)
+        return server
+
+    try:
+        yield factory
+    finally:
+        for server in made:
+            server.close()

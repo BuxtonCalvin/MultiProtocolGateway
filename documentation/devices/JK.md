@@ -4,6 +4,7 @@
 > **Protocols:** two wired protocols, selected by the BMS UART setting: **`jk_bms_modbus_rtu`** (RS485 Modbus RTU) and **`jk_bms_4g_gps_serial`** (JK's 4G-GPS `4E 57` binary protocol)
 > **Interface:** UART1 / RS485 port on the BMS through a USB serial adapter
 > **Status:** both protocols available in MPG, read-only. **Bluetooth is not yet supported**
+> **Wi-Fi / Ethernet:** the `4E 57` protocol (`jk_bms_4g_gps_serial`) through a transparent serial server is read by `serial_network_jk`; see [Network.md](Network.md).
 
 ---
 
@@ -31,7 +32,7 @@ A JK BMS can be read three different ways, and each uses a **different protocol 
 | --- | --- | --- | --- |
 | RS485 Modbus RTU | **JK BMS RS485 Modbus V1.0** (UART protocol `001`, or `013` at 9600 baud) | `jk_bms_modbus_rtu` | `modbus_rtu` |
 | 4G-GPS binary serial | **4G-GPS Remote Module Common Protocol** (UART protocol `000`) | `jk_bms_4g_gps_serial` | `serial_jk` |
-| Bluetooth (BLE) | The phone-app link | *not supported yet* | - |
+| Bluetooth (BLE) | The phone-app link | supported via `serial_bluetooth_jk` | - |
 
 > **Upgrade note:** the 4G-GPS protocol was previously called `jk_bms_rs485`. That name suggested RS485 Modbus, which it is not, so it was renamed `jk_bms_4g_gps_serial` (files `jk_bms_4g_gps_serial.json` and `jk_bms_4g_gps_serial.registry_map.csv`). If you already use it, change `protocol_version` in your configuration.
 
@@ -44,7 +45,7 @@ A JK BMS can be read three different ways, and each uses a **different protocol 
 | `001` JK BMS RS485 Modbus V1.0 | `jk_bms_modbus_rtu` | `modbus_rtu` | 115200 |
 | `013` (9600) JK BMS RS485 Modbus V1.0 | `jk_bms_modbus_rtu` | `modbus_rtu` | **9600** (set `baudrate = 9600`) |
 | `000` 4G-GPS Remote Module Common Protocol V4.2 | `jk_bms_4g_gps_serial` | `serial_jk` | 115200 |
-| Bluetooth only | *none yet* | - | - |
+| Bluetooth only | `serial_bluetooth_jk` | - | - |
 
 **Recommendation:** use `jk_bms_modbus_rtu` whenever your BMS supports it (JK-PB and newer boards). It is a standard Modbus protocol, exposes far more data (per-cell balance-line resistance, balancing current and state, state of health, remaining and full capacity, runtime, five temperature sensors, 24 alarm bits and the protection settings) and can serve several packs on one bus. Use `jk_bms_4g_gps_serial` for older JK-B / JK-BD boards, or where the port cannot be set to Modbus.
 

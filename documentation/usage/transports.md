@@ -19,6 +19,7 @@ A **transport** is MPG's fundamental unit of configuration. Every device you rea
   - [Serial VE.Bus](#serial-vebus)
   - [Serial Frame](#serial-frame)
   - [Serial Bluetooth](#serial-bluetooth)
+  - [Serial Network](#serial-network)
   - [CAN Bus](#can-bus)
   - [Enphase REST](#enphase-rest)
 - [Bridge Transports](#bridge-transports)
@@ -163,6 +164,8 @@ transport_base
        └─ serial_frame_transport   SOI/EOI delimited frames, listen-only or command/response
             └─ serial_pylon        Pylon ASCII protocol, command/response
        └─ serial_vebus             Victron MK2 length-framed binary protocol, command/response (own wire layer, `serial_mk2_client`)
+       └─ serial_network           Wi-Fi / Ethernet serial servers: TCP or UDP client, frame reassembly, reconnection (own wire layer, `serial_network_client`)
+            └─ serial_network_modbus   Modbus RTU over a serial server (EG4, Daly, Renogy)
 ```
 
 A protocol subclasses the family that matches its framing, so adding one never touches `serial_base` or the other protocols. There are three cases.
@@ -475,6 +478,42 @@ read_interval = 15
 | `address` | `0` | EG4 only: the Modbus unit id (`1` to `247`; the battery answers on `1`). |
 
 A device that is out of range when the gateway starts does not stop it: it is looked for again on every cycle, and a link that drops is rebuilt on the next read. See [Bluetooth Batteries](../devices/Bluetooth.md) for each protocol, troubleshooting and the known limits.
+
+---
+
+### Serial Network
+
+Reads batteries (and other devices) whose serial port is on the Wi-Fi or Ethernet network, through a serial server: a module with a UART on one side and a TCP or UDP socket on the other. `serial_network` is the framing family for them, built on `serial_base` like the other serial transports; each manufacturer has a transport of its own on top of it, because each speaks its own protocol. It uses only Python's standard library. The serial server must be transparent (raw bytes in both directions) and must be the only client of its socket: most modules accept one TCP client at a time, so close any vendor tool first. A module set to convert to Modbus TCP is read by [Modbus TCP](#modbus-tcp) instead.
+
+| Transport | Batteries | `protocol_version` |
+| --- | --- | --- |
+| `serial_network_jbd` | JBD / Xiaoxiang / Overkill Solar and white-labels | `jbd_bms` |
+| `serial_network_eg4` | EG4 LL, LL-S, LifePower4 | `eg4_ll_s` |
+| `serial_network_pace` | PACEEX smart BMS | `paceex_bms` |
+| `serial_network_jk` | JK (Jikong) BMS, JK-PB series (UART protocol `000`) | `jk_bms_4g_gps_serial` |
+| `serial_network_daly` | Daly smart BMS | `daly_bms_d2` or `daly_bms_x81` |
+| `serial_network_renogy` | Renogy Smart Lithium | `renogy_bms` |
+| `serial_network_seplos` | Seplos V2 BMS | `seplos_bms_v2` |
+
+```ini
+[transport.jbd_battery]
+transport = serial_network_jbd
+protocol_version = jbd_bms
+host = 192.168.1.50
+port = 8899
+read_interval = 15
+```
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `host` | none (required) | IP address or hostname of the serial server. |
+| `port` | `8899` | TCP or UDP port of the serial server (the factory default of several common modules, not a standard). |
+| `network_protocol` | `tcp` | `tcp`, or `udp` for a module that exchanges datagrams. |
+| `timeout` | `5.0` | Seconds to wait for a response. |
+| `connect_timeout` | `10.0` | Seconds to allow for opening the connection. |
+| `address` | `0` | EG4: the Modbus unit id (`1` to `247`). JK: the terminal number. The other protocols have no address. |
+
+There is no `baudrate`: the serial settings belong to the module and must match the battery. A module that is off the network when the gateway starts does not stop it: it is tried again on every cycle, a connection the module closed while idle is reopened before the next request, and any other failure is recovered on the next cycle. See [Wi-Fi and Ethernet Batteries](../devices/Network.md) for module setup, each protocol, troubleshooting and the known limits.
 
 ---
 

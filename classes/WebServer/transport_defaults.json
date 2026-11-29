@@ -59,6 +59,15 @@
     "notify_uuid": "",
     "write_uuid": ""
   },
+  "_network_base": {
+    "$extends": "_serial_base",
+    "--baudrate": "",
+    "host": "",
+    "port": "8899",
+    "network_protocol": "tcp",
+    "timeout": "5.0",
+    "connect_timeout": "10.0"
+  },
   "_general": {
     "read_mode": "interleaved"
   },
@@ -405,6 +414,34 @@
   },
   "serial_bluetooth_seplos": {
     "$extends": "_bluetooth_base"
+  },
+  "serial_network": {
+    "$extends": "_network_base"
+  },
+  "serial_network_jbd": {
+    "$extends": "_network_base"
+  },
+  "serial_network_eg4": {
+    "$extends": "_network_base",
+    "address": "1"
+  },
+  "serial_network_pace": {
+    "$extends": "_network_base"
+  },
+  "serial_network_jk": {
+    "$extends": "_network_base"
+  },
+  "serial_network_modbus": {
+    "$extends": "_network_base"
+  },
+  "serial_network_daly": {
+    "$extends": "_network_base"
+  },
+  "serial_network_renogy": {
+    "$extends": "_network_base"
+  },
+  "serial_network_seplos": {
+    "$extends": "_network_base"
   },
   "enphase_rest": {
     "$extends": "_base",
