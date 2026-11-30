@@ -1439,6 +1439,62 @@
       "label_y_percent": 92.8
     }
   ],
+  "changelog": [
+    {
+      "id": "changelog-dot-version",
+      "x_percent": 13.2,
+      "y_percent": 12.5,
+      "label": "Currently Installed Version of the MPG app.",
+      "shape_type": "dot",
+      "label_x_percent": 55,
+      "label_y_percent": 8.7
+    },
+    {
+      "id": "changelog-dot-VersionMajor",
+      "x_percent": 13.256750690640544,
+      "y_percent": 20.923983342470354,
+      "label": "Major Version Level ID.",
+      "shape_type": "dot",
+      "label_x_percent": 40.68304558011647,
+      "label_y_percent": 17.9826555616469
+    },
+    {
+      "id": "changelog-dot-VersionMinor",
+      "x_percent": 13.322841850873468,
+      "y_percent": 26.525643068499658,
+      "label": "Minor Version Number",
+      "shape_type": "dot",
+      "label_x_percent": 40.1,
+      "label_y_percent": 23.7
+    },
+    {
+      "id": "changelog-dot-features",
+      "x_percent": 13.3,
+      "y_percent": 31.4,
+      "label": "Newly added MPG features",
+      "shape_type": "dot",
+      "label_x_percent": 58.35094958647947,
+      "label_y_percent": 32.768630575352425
+    },
+    {
+      "id": "changelog-dot-bugs",
+      "x_percent": 13,
+      "y_percent": 42.9,
+      "label": "Bug fixes added under the minor version.",
+      "shape_type": "dot",
+      "label_x_percent": 58.47551795665416,
+      "label_y_percent": 42.033941698646224
+    },
+    {
+      "id": "changelog-dot-chores",
+      "x_percent": 12.7,
+      "y_percent": 88.5,
+      "label": "Maintenance and chores for this minor release.",
+      "shape_type": "dot",
+      "label_x_percent": 57.8,
+      "label_y_percent": 86.8
+    }
+  ],
   "_aliases": {
     "adjust*": "adjustments_editor",
     "device__device_help": "device__device_help",
@@ -1479,6 +1535,7 @@
     "pages__transport-library": "transport_library",
     "pages__transport-settings": "transport_settings_trunc",
     "pages__view-log": "view_log",
-    "protocol-editor__*": "protocol_edit"
+    "protocol-editor__*": "protocol_edit",
+    "pages__changelog": "changelog"
   }
 }
