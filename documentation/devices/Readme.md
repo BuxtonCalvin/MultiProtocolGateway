@@ -67,6 +67,7 @@
 | [Accuenergy](Accuenergy.md) | Acuvim II, IIR, IIE, IIW power quality meters | RS485 terminal / AXM-WEB2 Ethernet | Modbus RTU | [Accuenergy.md](Accuenergy.md) |
 | [Acrel](Acrel.md) | DTSD1352-C three-phase DIN-rail energy meter | RS485 terminal | Modbus RTU | [Acrel.md](Acrel.md) |
 | [Algodue](Algodue.md) | UPM209 three-phase DIN-rail network analyzer | RS485 terminal | Modbus RTU | [Algodue.md](Algodue.md) |
+| [Anexo](Anexo.md) | EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus | RS485 | Modbus RTU | [Anexo.md](Anexo.md) |
 | [Eastron](Eastron.md) | SDM120M single-phase energy meter | RS485 terminal | Modbus RTU | [Eastron.md](Eastron.md) |
 
 ### Batteries

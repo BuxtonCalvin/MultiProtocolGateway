@@ -14,6 +14,7 @@ Afore,AF-SL single-phase hybrid inverter (AF3.6K-SL / AF5K-SL),afore_af_sl_hybri
 Afore,BNT string inverter (two-MPPT layout),afore_bnt_t4,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Afore.md
 Algodue,UPM209 three-phase network analyzer,algodue_upm209,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Algodue.md
 AlphaESS,SMILE household hybrid inverters and batteries,alphaess_smile_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/AlphaESS.md
+Anexo,EMH LZQJ-XC / DMTZ-XC meters with Interface Module XC Modbus,anexo_energy_meter,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Anexo.md
 ANT,ANT BMS (Bluetooth),ant_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 APsystems,ECU SunSpec gateway,apsystems_ecu_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/APsystems.md
 Daly,"Smart BMS, older boards (Bluetooth)",daly_bms_d2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
