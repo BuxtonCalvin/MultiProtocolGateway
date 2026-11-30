@@ -1,0 +1,94 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCE: 'The Communication Protocol Between 48V-15S/16S Lithium Battery Module and Inverter (RS485)', the Modbus RTU register table for 48V SLPO series BMS (cdn.shoplazza.com/7898dd8491fa3824b82287fdb28e453c.pdf). The document does not name Zetara; it is treated as the Zetara battery protocol at the maintainer's direction. Not tested against Zetara hardware.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, 9600 baud, 8 data bits, 1 stop bit, no parity. The BMS is the slave; the soft address is 170 (0xAA) when the dial code is empty, and the dial code selects 1-15. FC03 and FC04 both read these registers; this map uses holding registers (FC03). All values are 16-bit, big-endian.",,,,,,,,,,,,
+"# SCOPE: One BMS module per address: real-time data (registers 1-36), device information (5000-5019) and the 100-entry warning record (1000-1500). Registers 0 and 37-63 are reserved and 5020-5063 are reserved, so they are not mapped. Signs: the document gives current only as +/-xx.x A and does not say which direction is positive.",,,,,,,,,,,,
+"# STATIC: device ID, rated values, cell and module counts, function support, firmware versions and the build date are read once per connection (startup). The warning record fields are read disabled (RD) and are read by the startup routine only when enabled.",,,,,,,,,,,,
+"# NOTE: Only the 485 address (5012) is writable here. The clock (9000-9002) is writable on the device with FC10, but its fields are packed bytes that MPG cannot write one at a time, so they are listed read-only.",,,,,,,,,,,,
+1.b0-b1,restrictor_status,Restrictor Status,,2BIT,@restrictor_status_codes,,R,,"Register 1 B1B0. 0 = no warning, 3 = fault.",,,diagnostic
+1.b2-b3,short_circuit_protection,Short Circuit Protection,,2BIT,@warning_level_codes,,R,,"Register 1 B3B2. 0 = no warning, 1 = warning, 2 = fault.",,,diagnostic
+1.b4-b5,over_temperature_warning,Over Temperature Warning,,2BIT,@warning_level_codes,,R,,Register 1 B5B4. Highest warning level among the five temperature acquisition points.,,,diagnostic
+1.b6-b7,low_temperature_warning,Low Temperature Warning,,2BIT,@warning_level_codes,,R,,Register 1 B7B6. Highest warning level among the five temperature acquisition points.,,,diagnostic
+1.b8-b9,charge_over_current_warning,Charge Over Current Warning,,2BIT,@warning_level_codes,,R,,"Register 1 B9B8. 0 = no warning, 1 = warning, 2 = fault.",,,diagnostic
+1.b10-b11,discharge_over_current_warning,Discharge Over Current Warning,,2BIT,@warning_level_codes,,R,,"Register 1 B11B10. 0 = no warning, 1 = warning, 2 = fault.",,,diagnostic
+1.b12-b13,cell_over_voltage_warning,Cell Over Voltage Warning,,2BIT,@warning_level_codes,,R,,Register 1 B13B12. Highest warning level among all cell voltages.,,,diagnostic
+1.b14-b15,cell_under_voltage_warning,Cell Under Voltage Warning,,2BIT,@warning_level_codes,,R,,Register 1 B15B14. Highest warning level among all cell voltages.,,,diagnostic
+2.b0-b1,system_status,System Status,,2BIT,@system_status_codes,,R,,"Register 2 (running status) B1B0: 10 = discharge, 11 = charge, 01 = standby, 00 = unsure or invalid.",,,diagnostic
+2.b2,charge_switch_status,Charge Switch Status,,1BIT,@switch_status_codes,,R,,"Register 2 B2: 0 = open, 1 = closed.",,,diagnostic
+2.b3,discharge_switch_status,Discharge Switch Status,,1BIT,@switch_status_codes,,R,,"Register 2 B3: 0 = open, 1 = closed.",,,diagnostic
+3,voltage,Total Voltage,0.01V,SHORT,,,R,,"Total battery voltage; signed, +/-xx.xx V.",voltage,measurement,
+4,current,Current,0.1A,SHORT,,,R,,"Battery current; signed, +/-xx.x A. The document does not state which sign is charging.",current,measurement,
+5,state_of_charge,SOC,%,SHORT,0-100,,R,,"State of charge, xxx %.",battery,measurement,
+6,state_of_health,SOH,%,SHORT,0-100,,R,,"State of health, xxx %.",,measurement,
+7,cycle_count,Cycles,,SHORT,,,R,,"Charge cycle count, xxxx times.",,total_increasing,
+8,cell_count,Number of Batteries,,SHORT,,startup,R,,Number of valid cell voltages in registers 9-24; a fixed value (15 or 16 for this 48V series).,,,diagnostic
+9,cell_1_voltage,Cell 1 Voltage,0.001V,SHORT,,,R,,"Voltage of cells 1 to 16, x.xxx V; an unused or invalid cell position is reserved.",voltage,measurement,
+10,cell_2_voltage,Cell 2 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+11,cell_3_voltage,Cell 3 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+12,cell_4_voltage,Cell 4 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+13,cell_5_voltage,Cell 5 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+14,cell_6_voltage,Cell 6 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+15,cell_7_voltage,Cell 7 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+16,cell_8_voltage,Cell 8 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+17,cell_9_voltage,Cell 9 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+18,cell_10_voltage,Cell 10 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+19,cell_11_voltage,Cell 11 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+20,cell_12_voltage,Cell 12 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+21,cell_13_voltage,Cell 13 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+22,cell_14_voltage,Cell 14 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+23,cell_15_voltage,Cell 15 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+24,cell_16_voltage,Cell 16 Voltage,0.001V,SHORT,,,R,,,voltage,measurement,
+25,heatsink_temperature,Heatsink Temperature,0.1°C,SHORT,,,R,,"Heatsink temperature, +/-xx.x C.",temperature,measurement,
+26,temperature_1,Battery Temperature 1,0.1°C,SHORT,,,R,,"Battery temperature acquisition point 1, +/-xx.x C.",temperature,measurement,
+27,temperature_2,Battery Temperature 2,0.1°C,SHORT,,,R,,"Battery temperature acquisition point 2, +/-xx.x C.",temperature,measurement,
+28,temperature_3,Battery Temperature 3,0.1°C,SHORT,,,R,,"Battery temperature acquisition point 3, +/-xx.x C.",temperature,measurement,
+29,cell_1_8_over_voltage_status,Cells 1-8 Over Voltage Status,,USHORT,,,R,,"Every 2 bits give the over-voltage status of one cell, cell 1 first; 0 = normal. The document does not define the other values.",,,diagnostic
+30,cell_9_16_over_voltage_status,Cells 9-16 Over Voltage Status,,USHORT,,,R,,"Every 2 bits give the over-voltage status of one cell, cell 9 first; 0 = normal. The document does not define the other values.",,,diagnostic
+31,cell_1_8_under_voltage_status,Cells 1-8 Under Voltage Status,,USHORT,,,R,,"Every 2 bits give the under-voltage status of one cell, cell 1 first; 0 = normal. The document does not define the other values.",,,diagnostic
+32,cell_9_16_under_voltage_status,Cells 9-16 Under Voltage Status,,USHORT,,,R,,"Every 2 bits give the under-voltage status of one cell, cell 9 first; 0 = normal. The document does not define the other values.",,,diagnostic
+33.b0-b1,over_temperature_status_heatsink,Over Temperature Status Heatsink,,2BIT,@warning_level_codes,,R,,"Register 33 B1B0: over-temperature status of the heatsink acquisition point; 0 = normal, 1 = warning, 2 = fault.",,,diagnostic
+33.b2-b3,over_temperature_status_battery_1,Over Temperature Status Battery 1,,2BIT,@warning_level_codes,,R,,"Register 33 B3B2: over-temperature status of the battery 1 acquisition point; 0 = normal, 1 = warning, 2 = fault.",,,diagnostic
+33.b4-b5,over_temperature_status_battery_2,Over Temperature Status Battery 2,,2BIT,@warning_level_codes,,R,,"Register 33 B5B4: over-temperature status of the battery 2 acquisition point; 0 = normal, 1 = warning, 2 = fault.",,,diagnostic
+33.b6-b7,over_temperature_status_battery_3,Over Temperature Status Battery 3,,2BIT,@warning_level_codes,,R,,"Register 33 B7B6: over-temperature status of the battery 3 acquisition point; 0 = normal, 1 = warning, 2 = fault.",,,diagnostic
+33.b8-b9,over_temperature_status_battery_4,Over Temperature Status Battery 4,,2BIT,@warning_level_codes,,R,,"Register 33 B9B8: over-temperature status of the battery 4 acquisition point; 0 = normal, 1 = warning, 2 = fault.",,,diagnostic
+34.b0-b1,low_temperature_status_heatsink,Low Temperature Status Heatsink,,2BIT,@warning_level_codes,,R,,"Register 34 B1B0: low-temperature status of the heatsink acquisition point; 0 = normal, 1 = warning, 2 = fault.",,,diagnostic
+34.b2-b3,low_temperature_status_battery_1,Low Temperature Status Battery 1,,2BIT,@warning_level_codes,,R,,"Register 34 B3B2: low-temperature status of the battery 1 acquisition point; 0 = normal, 1 = warning, 2 = fault.",,,diagnostic
+34.b4-b5,low_temperature_status_battery_2,Low Temperature Status Battery 2,,2BIT,@warning_level_codes,,R,,"Register 34 B5B4: low-temperature status of the battery 2 acquisition point; 0 = normal, 1 = warning, 2 = fault.",,,diagnostic
+34.b6-b7,low_temperature_status_battery_3,Low Temperature Status Battery 3,,2BIT,@warning_level_codes,,R,,"Register 34 B7B6: low-temperature status of the battery 3 acquisition point; 0 = normal, 1 = warning, 2 = fault.",,,diagnostic
+34.b8-b9,low_temperature_status_battery_4,Low Temperature Status Battery 4,,2BIT,@warning_level_codes,,R,,"Register 34 B9B8: low-temperature status of the battery 4 acquisition point; 0 = normal, 1 = warning, 2 = fault.",,,diagnostic
+35,temperature_4,Battery Temperature 4,0.1°C,SHORT,,,R,,"Battery temperature acquisition point 4, +/-xx.x C.",temperature,measurement,
+36,vp_voltage,Vp Voltage,0.001V,USHORT,,,R,,"Documented only as 'Vp voltage', xx.xxx V; the document does not say what it measures.",voltage,measurement,diagnostic
+1000,warning_record_count,Number of Warning Records,,USHORT,,60x,R,,Number of stored warning records; at most 100.,,,diagnostic
+[warning_record_{i}_base+0].0,warning_record_{i}_year,Warning Record {i} Year,,BYTE,,startup,RD,"{""Context"": {""formula"": ""x+2000""}}","Record field read by the startup routine (record block 'warning_record', record {i}). Read Disabled by default: enable the fields you want in the protocol editor; a record is only requested when at least one of its fields is enabled. Year, 0-99, shown as 2000 plus the value.",,,diagnostic
+[warning_record_{i}_base+0].1,warning_record_{i}_month,Warning Record {i} Month,,BYTE,,startup,RD,,"Record field read by the startup routine (record block 'warning_record', record {i}). Read Disabled by default: enable the fields you want in the protocol editor; a record is only requested when at least one of its fields is enabled. Month, 1-12.",,,diagnostic
+[warning_record_{i}_base+1].0,warning_record_{i}_day,Warning Record {i} Day,,BYTE,,startup,RD,,"Record field read by the startup routine (record block 'warning_record', record {i}). Read Disabled by default: enable the fields you want in the protocol editor; a record is only requested when at least one of its fields is enabled. Day, 1-31.",,,diagnostic
+[warning_record_{i}_base+1].1,warning_record_{i}_hour,Warning Record {i} Hour,h,BYTE,,startup,RD,,"Record field read by the startup routine (record block 'warning_record', record {i}). Read Disabled by default: enable the fields you want in the protocol editor; a record is only requested when at least one of its fields is enabled. Hour, 0-23.",,,diagnostic
+[warning_record_{i}_base+2].0,warning_record_{i}_minute,Warning Record {i} Minute,min,BYTE,,startup,RD,,"Record field read by the startup routine (record block 'warning_record', record {i}). Read Disabled by default: enable the fields you want in the protocol editor; a record is only requested when at least one of its fields is enabled. Minute, 0-59.",,,diagnostic
+[warning_record_{i}_base+2].1,warning_record_{i}_second,Warning Record {i} Second,s,BYTE,,startup,RD,,"Record field read by the startup routine (record block 'warning_record', record {i}). Read Disabled by default: enable the fields you want in the protocol editor; a record is only requested when at least one of its fields is enabled. Second, 0-59.",,,diagnostic
+[warning_record_{i}_base+3],warning_record_{i}_type,Warning Record {i} Type,,USHORT,@warning_record_types,startup,RD,,"Record field read by the startup routine (record block 'warning_record', record {i}). Read Disabled by default: enable the fields you want in the protocol editor; a record is only requested when at least one of its fields is enabled. Warning type; names in warning_record_types in the protocol JSON (Appendix 3).",,,diagnostic
+[warning_record_{i}_base+4],warning_record_{i}_info,Warning Record {i} Additional Information,,USHORT,,startup,RD,,"Record field read by the startup routine (record block 'warning_record', record {i}). Read Disabled by default: enable the fields you want in the protocol editor; a record is only requested when at least one of its fields is enabled. Additional information; the document refers to Appendix 3 but does not define it.",,,diagnostic
+5000~5003,device_id,Device ID,,HEX,,startup,R,,"8-byte device ID, BCD encoded (every 4 bits is one digit), so the hexadecimal text reads as the digits. Read once per connection.",,,diagnostic
+5004,rated_voltage,Rated Voltage,0.01V,USHORT,,startup,R,,"Rated pack voltage, xx.xx V. Read once per connection.",voltage,,diagnostic
+5005,rated_current,Rated Current,0.1A,USHORT,,startup,R,,"Rated current, xx.x A. Read once per connection.",current,,diagnostic
+5006,rated_capacity,Rated Capacity,0.1Ah,USHORT,,startup,R,,"Rated capacity, xx.x Ah. Read once per connection.",,,diagnostic
+5007,function_support,Function Support,,16BIT_FLAGS,,startup,R,,"Supported functions; names in the protocol JSON (bit 8 Wi-Fi AP, bit 9 Wi-Fi STA, bit 10 Bluetooth LE). Read once per connection.",,,diagnostic
+5008,rated_cell_voltage,Rated Voltage of Single Battery,0.001V,USHORT,,startup,R,,"Rated voltage of one cell, xx.xxx V. Read once per connection.",voltage,,diagnostic
+5009,rated_cell_capacity,Rated Capacity of Single Battery,0.1Ah,USHORT,,startup,R,,"Rated capacity of one cell, xx.x Ah. Read once per connection.",,,diagnostic
+5010,cells_in_parallel,Number of Batteries in Parallel,,USHORT,,startup,R,,Cells in parallel. Read once per connection.,,,diagnostic
+5011,cells_in_series,Number of Batteries in Series,,USHORT,,startup,R,,Cells in series. Read once per connection.,,,diagnostic
+5012,rs485_address,485 Address,,USHORT,1-247,startup,RW,,"Modbus address the device answers to. Read once per connection. A change takes effect on the device, so reconnect with the new address.",,,config
+5013,master_version,Master Version Number,,USHORT,,startup,R,,Master firmware version. Read once per connection.,,,diagnostic
+5014,slave_version,Slave Version Number,,USHORT,,startup,R,,Slave firmware version. Read once per connection.,,,diagnostic
+5015,version_release_number,Version Release Number,,USHORT,,startup,R,,Firmware release number. Read once per connection.,,,diagnostic
+5016,inverter_protocol_version,Inverter Protocol Version,,USHORT,,startup,R,,Inverter protocol version. Read once per connection.,,,diagnostic
+5017.b8,build_year,Build Year,,8BIT,,startup,R,"{""Context"": {""formula"": ""x+2000""}}","Firmware build date, year (high byte of register 5017, 0-99, shown as 2000 plus the value). Read once per connection.",,,diagnostic
+5017.b0,build_month,Build Month,,8BIT,,startup,R,,"Firmware build date, month (low byte of register 5017, 1-12). Read once per connection.",,,diagnostic
+5018.b8,build_day,Build Day,,8BIT,,startup,R,,"Firmware build date, day (high byte of register 5018, 1-31). Read once per connection.",,,diagnostic
+5018.b0,build_hour,Build Hour,h,8BIT,,startup,R,,"Firmware build time, hour (low byte of register 5018, 0-23). Read once per connection.",,,diagnostic
+5019.b8,build_minute,Build Minute,min,8BIT,,startup,R,,"Firmware build time, minute (high byte of register 5019, 0-59). Read once per connection.",,,diagnostic
+5019.b0,build_second,Build Second,s,8BIT,,startup,R,,"Firmware build time, second (low byte of register 5019, 0-59). Read once per connection.",,,diagnostic
+9000.b8,clock_year,Time Year,,8BIT,,60x,R,"{""Context"": {""formula"": ""x+2000""}}","BMS clock, year (high byte of register 9000, 0-99, shown as 2000 plus the value). Listed as read-only because the clock is set as three whole words with FC10.",,,config
+9000.b0,clock_month,Time Month,,8BIT,,60x,R,,"BMS clock, month (low byte of register 9000, 1-12).",,,config
+9001.b8,clock_day,Time Day,,8BIT,,60x,R,,"BMS clock, day (high byte of register 9001, 1-31).",,,config
+9001.b0,clock_hour,Time Hour,h,8BIT,,60x,R,,"BMS clock, hour (low byte of register 9001, 0-23).",,,config
+9002.b8,clock_minute,Time Minute,min,8BIT,,60x,R,,"BMS clock, minute (high byte of register 9002, 0-59).",,,config
+9002.b0,clock_second,Time Second,s,8BIT,,60x,R,,"BMS clock, second (low byte of register 9002, 0-59).",,,config
