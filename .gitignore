@@ -57,4 +57,5 @@ node_modules
 package-lock.json
 classes/WebServer/changelog.json
 tools/fix_commit_messages.py
+pytests/test_fix_commit_messages.py
 
