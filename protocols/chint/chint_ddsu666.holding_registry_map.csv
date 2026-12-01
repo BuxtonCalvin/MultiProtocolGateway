@@ -1,0 +1,19 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Chint DDSU666 Single phase Smart Meter Operation Manual ZTY0.464.1224 (August 2020), Appendix A and Table 9, for the registers, types and units; the helixzz/ha-modbus-powermeter Home Assistant integration for the float word order, the use of the printed hex address on the wire, and the apparent power register.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485; FC03 reads, FC10 writes. Bus addresses 1-247 (1-99 from the meter's buttons); baud 1200-9600. Floats are IEEE 754 single precision, high word first, so no endian adjustment is needed. The printed hex address is the address on the wire (0x2000 is 8192). Power is in kW and kvar and energy in kWh, as printed.",,,,,,,,,,,,
+"# SCOPE: DDSU666 and DDSU666-CT with the manual's register table. The DDSU666-H variant used with some inverters has a different table (status at 0x07D1, active power at 0x2006) and is not covered. The protocol file sets batch_size 2 because the manual lists energy only at 0x4000 and 0x400A; every value is read as its own two-register request, like the working integration.",,,,,,,,,,,,
+"# STATIC: revision, protocol, address, meter type and baud rate change rarely and are read once per connection (startup). The programming password, energy clear and reserved registers are not mapped.",,,,,,,,,,,,
+0x0001,revision,REV.,,SHORT,,startup,R,,Meter version number (the manual lists the register as reserved but says the actual read is the version number).,,,diagnostic
+0x0005,protocol,ChangeProtocol,,SHORT,,startup,R,,Active protocol; names in protocol_codes in the protocol JSON. Read-only here: changing it to DL/T 645 takes the meter off Modbus.,,,diagnostic
+0x0006,modbus_address,Addr,,SHORT,1-99,startup,R,,"Modbus slave address, 1-99 on the meter's buttons. Read-only here; changing it drops the link.",,,diagnostic
+0x000B,meter_type,Meter type,,SHORT,,startup,R,,Meter type code; the values are not described in the manual.,,,diagnostic
+0x000C,baud_rate,BAud,,SHORT,,startup,R,,Serial baud rate; names in baud_rate_codes in the protocol JSON. Read-only here; changing it drops the link.,,,diagnostic
+0x2000,voltage,U,V,FLOAT32,,,R,,"Voltage. 2 registers, IEEE float32, high word first.",voltage,measurement,
+0x2002,current,I,A,FLOAT32,,,R,,"Current. 2 registers, IEEE float32, high word first.",current,measurement,
+0x2004,active_power,P,kW,FLOAT32,,,R,,"Active power in kW. Signed; the manual says to take the physical sign as the standard, so negative means exporting. 2 registers, IEEE float32, high word first.",power,measurement,
+0x2006,reactive_power,Q,kvar,FLOAT32,,,R,,"Reactive power in kvar. 2 registers, IEEE float32, high word first.",,measurement,
+0x2008,apparent_power,S,kVA,FLOAT32,,,RD,,"UNCONFIRMED: the manual lists this register as reserved, but the Home Assistant ddsu666 integration reads it as apparent power. Check against the display before enabling. 2 registers, IEEE float32, high word first. Read disabled by default.",,measurement,diagnostic
+0x200A,power_factor,PF,,FLOAT32,,,R,,"Power factor. 2 registers, IEEE float32, high word first.",power_factor,measurement,
+0x200E,frequency,Freq,Hz,FLOAT32,,,R,,"Frequency. 2 registers, IEEE float32, high word first.",frequency,measurement,
+0x4000,active_energy_import,Ep,kWh,FLOAT32,,,R,,"Forward (import) active energy. 2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x400A,active_energy_export,-Ep,kWh,FLOAT32,,,R,,"Reverse (export) active energy. 2 registers, IEEE float32, high word first.",energy,total_increasing,

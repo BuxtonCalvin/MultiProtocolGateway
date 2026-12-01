@@ -1,9 +1,19 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "byteorder": "big",
+  "batch_size": 2,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "protocol_codes": {
+    "1": "DL/T 645-2007",
+    "2": "Modbus-RTU"
+  },
+  "baud_rate_codes": {
+    "1": "2400",
+    "2": "4800",
+    "3": "9600"
+  }
 }

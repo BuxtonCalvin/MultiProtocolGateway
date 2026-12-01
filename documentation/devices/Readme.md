@@ -70,6 +70,9 @@
 | [Acrel](Acrel.md) | DTSD1352-C three-phase DIN-rail energy meter | RS485 terminal | Modbus RTU | [Acrel.md](Acrel.md) |
 | [Algodue](Algodue.md) | UPM209 three-phase DIN-rail network analyzer | RS485 terminal | Modbus RTU | [Algodue.md](Algodue.md) |
 | [Anexo](Anexo.md) | EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus | RS485 | Modbus RTU | [Anexo.md](Anexo.md) |
+| [BMR](BMR.md) | PLA33RX, PLA33RX E DL network analyzers | RS485 / Ethernet | Modbus RTU | [BMR.md](BMR.md) |
+| [Carlo Gavazzi](CarloGavazzi.md) | EM330 / EM340 / ET330 / ET340, EM24-DIN (maps); EM530 / EM540, EM111 / ET112, EM24 E1 (stubs) | RS485 / Ethernet | Modbus RTU | [CarloGavazzi.md](CarloGavazzi.md) |
+| [Chint](Chint.md) | DDSU666, DDSU666-CT single-phase meters | RS485 | Modbus RTU | [Chint.md](Chint.md) |
 | [Eastron](Eastron.md) | SDM120M single-phase energy meter | RS485 terminal | Modbus RTU | [Eastron.md](Eastron.md) |
 
 ### Batteries
@@ -85,6 +88,7 @@
 | [Pylon / Pylontech](Pylon.md) | Low-voltage (US2000 / US3000 / US5000) and high-voltage (Force H, Dyness) batteries | RS485 / CAN | Pylon serial / CAN | [Pylon.md](Pylon.md) |
 | [SOK / PACE BMS](SOK.md) | SOK 48V 100AH, Jakiper 48V 100AH | RS485A RJ45 | PACE BMS Modbus RTU | [SOK.md](SOK.md) |
 | [Voltronic](Voltronic.md) | Axpert, Infinisolar, VM II/III/IV compatible BMS | RS485 | Voltronic BMS Modbus RTU | [Voltronic.md](Voltronic.md) |
+| [Zetara](Zetara.md) | 48V (15S/16S) battery modules, Inspiration-T hybrid inverter | RS485 / Ethernet | Modbus RTU / TCP | [Zetara.md](Zetara.md) |
 
 ---
 

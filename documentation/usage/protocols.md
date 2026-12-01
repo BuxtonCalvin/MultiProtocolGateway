@@ -915,6 +915,10 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `anexo_energy_meter` | Anexo (EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus) | Modbus RTU |
 | `ant_bms` | ANT BMS | Bluetooth LE |
 | `apsystems_ecu_sunspec` | APsystems ECU SunSpec gateway | Modbus TCP |
+| `bmr_pla33` | BMR PLA33RX and PLA33RX E DL network analyzers | Modbus RTU |
+| `carlo_em24_din` | Carlo Gavazzi EM24-DIN PFA / PFB / X (RS-485) | Modbus RTU |
+| `carlo_em300_et300` | Carlo Gavazzi EM330, EM340, ET330, ET340 three-phase meters | Modbus RTU |
+| `chint_ddsu666` | Chint DDSU666 and DDSU666-CT single-phase meters | Modbus RTU |
 | `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |
 | `daly_bms_x81` | Daly smart BMS, newer boards | Bluetooth LE |
 | `deye_sunsynk` | Deye / Sunsynk single-phase hybrid inverters, core monitoring subset | Modbus |
@@ -993,6 +997,8 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `victron_venus_gx_system` | Victron Venus GX system | Modbus RTU |
 | `voltronic_bms_2020_03_25` | Voltronic BMS 2020-03-25 | Modbus RTU |
 | `voltronic_bms_v1.1` | Voltronic BMS v1.1 | Modbus RTU |
+| `zetara_bms_slpo` | Zetara 48V (15S/16S) battery modules (SLPO BMS) | Modbus RTU |
+| `zetara_inspiration` | Zetara Inspiration-T hybrid inverter (AlphaESS Smile layout) | Modbus RTU / TCP |
 
 For device-specific wiring and installation instructions, see [`documentation/devices/`](../devices/).
 
