@@ -1,0 +1,38 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: AISWEI 'MB001_ASW GEN-Modbus-en_V2.1.3', section 3.3 holding register table (derkorte/Solplanet-ASW-S-Series-Modbus-documentation). Same addressing as the input map: remove the 4x and subtract 1, so 40201 is register 200. Not tested against hardware.",,,,,,,,,,,,
+"# SCOPE: The remote power switch, the real-time clock, the function enable switches (44001-44027), the active power set point and the AFCI settings. The grid protection limits (45201-45255), the power control curves (45401-45619) and the grid code (45201) are NOT mapped: they define the inverter's certified grid behavior and a wrong write can violate the grid code and the installation approval. The storage control registers (41102-41156) are not mapped because this is not a storage inverter. Several 'holding register area ... only for output power control' registers are accepted only when the inverter's power control function is enabled.",,,,,,,,,,,,
+"# NOTE: Read every 60 polls. The clock registers are separate registers (year, month, day, hour, minute, seconds); the document does not say whether the year is a four-digit or a two-digit value.",,,,,,,,,,,,
+200,remote_switch,Remote switch command,,USHORT,@remote_switch_codes,60x,RW,,"0 powers the inverter off, 1 powers it on, 170 is the initialization state.",,,config
+1000,clock_year,RTC:Year,,USHORT,,60x,RW,,Real-time clock.,,,config
+1001,clock_month,RTC:Month,,USHORT,,60x,RW,,Real-time clock.,,,config
+1002,clock_day,RTC:Day,,USHORT,,60x,RW,,Real-time clock.,,,config
+1003,clock_hour,RTC:Hour,,USHORT,,60x,RW,,Real-time clock.,,,config
+1004,clock_minute,RTC:Minute,,USHORT,,60x,RW,,Real-time clock.,,,config
+1005,clock_second,RTC:Seconds,,USHORT,,60x,RW,,Real-time clock.,,,config
+4000,active_power_control,Active power control function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4001,eeg_control,EEG control function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4002,slope_load,Slope load function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4003,overvoltage_reduce_power,Overvoltage reduce power function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4004,overfrequency_reduce_power,Overfrequency reduce power function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4005,reactive_power_control,Reactive power control function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4006,lvrt,LVRT Function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4007,hvrt,HVRT Function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4008,average_overvoltage_protection,10 Minutes Average Overvoltage protect function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4009,islanding_protection,Islanding protect function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4011,pe_connection_check,PE connection check function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4013,afci,AFCI function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4014,string_current_monitoring,PV string current monitoring function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4016,overload,Overload function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4018,spd_detection,SPD detection function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4019,low_voltage_increase_power,Low voltage increase power function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4020,low_frequency_increase_power,Low frequency increase power function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4022,primary_low_frequency,Primary low frequency function(*),,USHORT,@disable_enable_codes,60x,RW,,Model dependent (*).,,,config
+4023,communication_loss_detection,Communication loss detection function(*),,USHORT,@disable_enable_codes,60x,RW,,Model dependent (*).,,,config
+4024,shadow_mppt,Shadow MPPT function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4025,external_input_signal,External input signal function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+4026,sunspec_write,Sunspec write function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
+5402,active_power_set,Active Power Set,0.01%,USHORT,0-10000,60x,RW,,Active power limit in % of the rated power Pn (gain 0.01).,,,config
+6519,afci_self_test,AFCI self-test status,,USHORT,@afci_self_test_codes,60x,R,,,,,diagnostic
+6520,afci_sensitivity,AFCI detection sensitivity settings,,USHORT,@afci_sensitivity_codes,60x,RW,,,,,config
+6521,afci_reset_method,AFCI fault reset method selection,,USHORT,@afci_reset_codes,60x,RW,,,,,config
+6522,afci_manual_reset,Reset faults manually,,USHORT,@afci_manual_clear_codes,60x,RW,,Write 1 to clear an arc fault; only active in arc fault and manual reset mode.,,,config
