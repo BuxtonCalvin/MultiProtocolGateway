@@ -1,9 +1,86 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 115200,
+  "batch_size": 40,
+  "address": 1,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "Venus C (generation 2 register layout, shared with the Venus E v1/v2). RS485 is 115200 baud, 8N1 in the field-tested setups; the stub's 9600 baud was changed to match. The default slave address is 1.",
+  "wifi_status_codes": {
+    "0": "Disconnected",
+    "1": "Connected"
+  },
+  "bluetooth_status_codes": {
+    "0": "Disconnected",
+    "1": "Connected after reboot",
+    "2": "Connected",
+    "3": "Active",
+    "4": "Locked"
+  },
+  "cloud_status_codes": {
+    "0": "Disconnected",
+    "1": "Connected"
+  },
+  "inverter_state_codes": {
+    "0": "Sleep",
+    "1": "Standby",
+    "2": "Charge",
+    "3": "Discharge",
+    "4": "Backup mode",
+    "5": "OTA upgrade",
+    "6": "Bypass"
+  },
+  "backup_function_codes": {
+    "0": "Enabled",
+    "1": "Disabled"
+  },
+  "rs485_control_mode_codes": {
+    "21930": "Enabled",
+    "21947": "Disabled"
+  },
+  "force_mode_codes": {
+    "0": "Stop",
+    "1": "Charge",
+    "2": "Discharge"
+  },
+  "user_work_mode_codes": {
+    "0": "Manual",
+    "1": "Self consumption",
+    "2": "AI optimization"
+  },
+  "grid_standard_codes": {
+    "0": "Auto",
+    "1": "EN 50549",
+    "2": "Netherlands",
+    "3": "Germany",
+    "4": "Austria",
+    "5": "United Kingdom",
+    "6": "Spain",
+    "7": "Poland",
+    "8": "Italy",
+    "9": "China"
+  },
+  "schedule_days": {
+    "b0": "Monday",
+    "b1": "Tuesday",
+    "b2": "Wednesday",
+    "b3": "Thursday",
+    "b4": "Friday",
+    "b5": "Saturday",
+    "b6": "Sunday"
+  },
+  "schedule_enabled": {
+    "0": "Disabled",
+    "1": "Enabled"
+  },
+  "unreadable_registers": {
+    "holding": [
+      "35003-35009",
+      "41002-41009",
+      "42001-42009",
+      "42012-42019"
+    ]
+  }
 }

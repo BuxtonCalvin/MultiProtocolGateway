@@ -2,6 +2,7 @@
   "transport": "modbus_rtu",
   "baud": "9600",
   "batch_size": "40",
+  "note": "Stub only: Mastervolt does not publish a Modbus register map for the SunMaster ES4.6. The Eniris documentation lists RS485 support, and third-party SunMaster to Modbus RTU converters (ADA-1040PC3, ADA-4040PC3) publish a map of the converter itself, not of the inverter.",
   "send_holding_register": "true",
   "send_input_register": "false",
   "send_coil_register": "false",

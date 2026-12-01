@@ -1,0 +1,73 @@
+{
+  "transport": "modbus_tcp",
+  "batch_size": 40,
+  "address": 255,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "AMTRON Charge Control, Professional, Twincharge and AMEDIO Professional (ECU-BRx and ECU-BBx controllers). Modbus TCP on port 502 (503 for the second charging point of a two-outlet station), unit identifier 255, holding registers only. The wallbox needs the Modbus TCP server enabled with the register address set Mennekes; the AMTRON Xtra and Premium use the mennekes_amtron_hcc3 protocol.",
+  "ocpp_charge_point_status_codes": {
+    "0": "Available",
+    "1": "Occupied",
+    "2": "Reserved",
+    "3": "Unavailable",
+    "4": "Faulted",
+    "5": "Preparing",
+    "6": "Charging",
+    "7": "Suspended EVSE",
+    "8": "Suspended EV",
+    "9": "Finishing"
+  },
+  "vehicle_cp_state_codes": {
+    "1": "A Not connected",
+    "2": "B Connected",
+    "3": "C Charging",
+    "4": "C Charging"
+  },
+  "relay_state_codes": {
+    "0": "Off",
+    "1": "Three phases active",
+    "5": "One phase active"
+  },
+  "smart_vehicle_detected_codes": {
+    "0": "No",
+    "1": "Yes"
+  },
+  "error_flags": {
+    "b0": "RCMB triggered",
+    "b1": "Vehicle state E",
+    "b2": "Mode 3 diode check",
+    "b3": "MCB Type 2 triggered",
+    "b4": "MCB Schuko triggered",
+    "b5": "RCD triggered",
+    "b6": "Contactor weld",
+    "b7": "Backend disconnected",
+    "b8": "Actuator locking failed",
+    "b9": "Actuator locking without plug failed",
+    "b10": "Actuator stuck",
+    "b11": "Actuator detection failed",
+    "b12": "Firmware update running",
+    "b13": "Tilt",
+    "b14": "Wrong CP PR wiring",
+    "b15": "Type 2 overload threshold 2",
+    "b16": "Actuator unlocked while charging",
+    "b17": "Tilt, prevent charging until reboot",
+    "b18": "PIC24",
+    "b19": "USB stick handling",
+    "b20": "Incorrect phase installation",
+    "b21": "No power"
+  },
+  "unreadable_registers": {
+    "holding": [
+      "102-103",
+      "105-110",
+      "113-119",
+      "123-139",
+      "141",
+      "202-205",
+      "707-719",
+      "731-739"
+    ]
+  }
+}

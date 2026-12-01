@@ -1,0 +1,70 @@
+{
+  "transport": "modbus_tcp",
+  "batch_size": 64,
+  "address": 255,
+  "send_holding_register": true,
+  "send_input_register": true,
+  "send_coil_register": true,
+  "send_discrete_register": true,
+  "note": "AMTRON Xtra and Premium (HCC3 controller, software 1.13 or newer). Modbus TCP on port 502 with unit identifier 255. The wallbox accepts one TCP connection at a time and closes it after 30 seconds, so MPG reconnects regularly; do not run another Modbus master at the same time. batch_size 64 aligns a window with 0x0300 so the 41 input registers (0x0300-0x0328) go out in one request. The Modbus server is off in the Energy Manager and SCU operation modes.",
+  "cp_state_codes": {
+    "0": "Illegal",
+    "1": "A1 Not connected",
+    "2": "A2 Not connected",
+    "3": "B1 Connected",
+    "4": "B2 Connected",
+    "5": "C1 Charging",
+    "6": "C2 Charging",
+    "7": "D1 Charging with ventilation",
+    "8": "D2 Charging with ventilation"
+  },
+  "pp_state_codes": {
+    "0": "Illegal",
+    "1": "Open",
+    "2": "13A",
+    "3": "20A",
+    "4": "32A"
+  },
+  "hcc3_error_code_codes": {
+    "0": "No error",
+    "10": "Installation fault",
+    "11": "Controller fault",
+    "12": "Misconfiguration",
+    "13": "Overtemperature",
+    "14": "Mirror contactor error",
+    "15": "Invalid device time",
+    "16": "Energy Manager connection error",
+    "30": "Device startup",
+    "31": "Internal test not passed",
+    "32": "HMI no connection",
+    "50": "Badly plugged cable",
+    "51": "Wrong cable",
+    "52": "Defective cable",
+    "100": "ACU communication error",
+    "101": "Not polled by ACU",
+    "102": "Maintenance",
+    "103": "Disabled",
+    "255": "Unknown error"
+  },
+  "amtron_state_codes": {
+    "0": "Idle",
+    "1": "Standby authorize",
+    "2": "Standby connect",
+    "3": "Charging",
+    "4": "Paused",
+    "5": "Terminated",
+    "6": "Error"
+  },
+  "operation_mode_codes": {
+    "1": "Remote",
+    "2": "Time-managed",
+    "3": "External switch"
+  },
+  "connector_type_codes": {
+    "0": "Unknown",
+    "1": "Cable type 1",
+    "2": "Cable type 2",
+    "3": "Socket with shutter",
+    "4": "Socket with flip-top"
+  }
+}

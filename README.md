@@ -325,6 +325,8 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **Kostal** | PLENTICORE / PIKO IQ SunSpec Inverters (`kostal_sunspec` via Modbus TCP) | **[`View Kostal`](documentation/devices/Kostal.md)** |
 | **LiTime** | LiTime / Redodo / ECO-WORTHY / Starry Sea BMS over Bluetooth Low Energy (`litime_bms` via LiTime Bluetooth) | **[`View Bluetooth batteries`](documentation/devices/Bluetooth.md)** |
 | **LuxPower** | 12K Hybrid Inverter (`lxp_12k_hybrid` via Modbus ) — same register map as EG4 | **[`View LuxPower`](documentation/devices/LuxPower.md)** |
+| **Marstek** | Venus C battery, generation 2 register layout shared with the Venus E v1/v2 (`marstek_venus_c` via Modbus RTU / TCP) | **[`View Marstek`](documentation/devices/Marstek.md)** |
+| **Mennekes** | AMTRON wallboxes: 4You 300, Compact 2.0s and Start 2.0s (`mennekes_amtron`, Modbus RTU), Xtra and Premium (`mennekes_amtron_hcc3`, Modbus TCP), Charge Control, Professional and AMEDIO (`mennekes_amtron_charge_control`, Modbus TCP) | **[`View Mennekes`](documentation/devices/Mennekes.md)** |
 | **Next Power** | Next Power Victor NM RE (`next_power_victor_nm_re` via Modbus ) | **[`View Next Power`](documentation/devices/Next_Power.md)** |
 | **PACE BMS** | PACE BMS RS-485 v1.3 (`pace_bms_v1.3` via Modbus ); PACEEX BMS via a Wi-Fi / Ethernet serial server (`paceex_bms` via `serial_network_pace`) | **[`View PACE BMS`](documentation/devices/PACE.md)**, **[`View Wi-Fi and Ethernet batteries`](documentation/devices/Network.md)** |
 | **PowMr** | Off-Grid / Hybrid Inverter (`powmr` via Modbus ) | **[`View PowMr`](documentation/devices/PowMr.md)** |
@@ -362,7 +364,7 @@ A few of these already have a wiring/protocol reference guide to jump-start the 
 
 ### Full list of stub-protocol manufacturers
 
-Ampowr, Angile, Autarco, Autel, BMR, Cadis, Carlo Gavazzi, Chint, Chisage, Danfoss, Delta, Diehl AKO, Dornscheidt, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, ESY, Fairland, Fortona, Gotion, Hager, Hypontech, Hyxipower, Inepro, Itho Daalderop, Janitza, Kehua, KSTAR, Legrand, LitiOT, Marstek, Mastervolt, Mennekes, Metcom, Midteq, Motoma, Nibe, Pilot, Power-Sonic, Raedian, Regitec, Remeha, Renon, Ritar, SAV, Schneider, Schüco, Siemens, Sinexcel, Socomec, Sofar, Solarmax, SolarWatt, Solplanet, Sunwaytech, Sunwoda, Teltonika, Vacon, Weidmüller, Zetara
+Ampowr, Angile, Autarco, Autel, BMR, Cadis, Carlo Gavazzi, Chint, Chisage, Danfoss, Delta, Diehl AKO, Dornscheidt, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, ESY, Fairland, Fortona, Gotion, Hager, Hypontech, Hyxipower, Inepro, Itho Daalderop, Janitza, Kehua, KSTAR, Legrand, LitiOT, Mastervolt, Metcom, Midteq, Motoma, Nibe, Pilot, Power-Sonic, Raedian, Regitec, Remeha, Renon, Ritar, SAV, Schneider, Schüco, Siemens, Sinexcel, Socomec, Sofar, Solarmax, SolarWatt, Solplanet, Sunwaytech, Sunwoda, Teltonika, Vacon, Weidmüller, Zetara
 
 If you'd rather contribute a hand-built map, protocol CSVs use a standardized column set (`register`, `variable_name`, `documented_name`, `unit`, `data_type`, `values`, `read_interval`, `writable`, `adjustments`, `note`) — see [Protocol Maps & Register Configuration](#protocol-maps--register-configuration) for the full reference. Pull requests adding a register map, wiring notes, or corrections for any of these are welcome.
 

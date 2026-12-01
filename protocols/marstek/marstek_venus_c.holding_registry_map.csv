@@ -1,0 +1,90 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Marstek Venus E v1/v2 and Venus C Modbus register layout (evcc lists the Venus C as generation 2, the same family as the Venus E v1/v2), as implemented in the ViperRNMC/marstek_venus_modbus Home Assistant integration (its e_v12 register set). The alarm, fault, limit and control addresses were cross-checked against the WargamingPlayer and du.nkel.dev Home Assistant Modbus packages, and the serial settings against the reschcloud and du.nkel.dev guides. The vendor document itself was not available, nothing has been run against a Venus C by the maintainer, and where a detail rests on a single source the note says so.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485 (115200 baud, 8N1 in the field-tested setups; slave address 1 by default) or Modbus TCP through an RS485 gateway; FC03 reads holding registers and FC06 writes one. Register numbers are decimal, as the community tables list them. Big-endian, high word first for 32-bit and 64-bit values, so no endian adjustment is needed. The 42000 block accepts writes only while RS485 control mode is on (write 21930 to register 42000; 21947 turns it off). The battery drops requests that follow each other too closely, so keep the transport batch_delay at its default.",,,,,,,,,,,,
+"# SCOPE: Venus C and the Venus E v1/v2 (generation 2 layout). The Venus E v3, Venus D and Venus A use a different layout (30000 and 34000 blocks, per-pack cell voltages, MPPT inputs) and are not covered. Settings and control rows are RW; MPG writes them only when write-back is enabled for the row in the web UI. The fault and alarm bit meanings are not published, so both are read as raw bitmaps.",,,,,,,,,,,,
+"# STATIC: device name, serial number, software, EMS and BMS versions, Bluetooth MAC address, communication module firmware and the Modbus address are read once per connection (startup). Battery total energy and the energy counters are read every 6th poll; settings, schedules and the backup and limit modes every 60th poll. Registers between the documented rows are undocumented, so they are declared unreadable in the protocol JSON to keep MPG from reading across them.",,,,,,,,,,,,
+30300,wifi_status,WiFi Status,,USHORT,,6x,R,,WiFi link state; names in wifi_status_codes in the protocol JSON.,,,diagnostic
+30301,bluetooth_status,Bluetooth Status,,USHORT,,6x,R,,Bluetooth state; names in bluetooth_status_codes in the protocol JSON.,,,diagnostic
+30302,cloud_status,Cloud Status,,USHORT,,6x,R,,Marstek cloud link state; names in cloud_status_codes in the protocol JSON.,,,diagnostic
+30303,wifi_signal_strength,WiFi Signal Strength,-1dBm,USHORT,,6x,R,,"WiFi signal strength. The register holds the magnitude, so the -1 multiplier publishes it as negative dBm.",signal_strength,measurement,diagnostic
+30402~30407,ble_mac_address,BLE MAC Address,,ASCII,,startup,R,,"Bluetooth MAC address as 12 ASCII hex digits, 6 registers.",,,diagnostic
+30800~30805,comm_module_firmware,Communication Module Firmware,,ASCII,,startup,R,,"Communication module firmware version, 6 registers.",,,diagnostic
+31000~31009,device_name,Device Name,,ASCII,,startup,R,,"Device name, 10 registers.",,,diagnostic
+31100,software_version,Software Version,0.01,USHORT,,startup,R,,Device software version at 0.01 per count.,,,diagnostic
+31101,ems_version,EMS Version,,USHORT,,startup,R,"{""High_Low"": ""x?(-1,999]->x x?(999,65535]->x/10""}","EMS firmware version. Values of 1000 and above carry one decimal (1476 is 147.6, as the vendor app shows it); smaller values are published as read.",,,diagnostic
+31102,bms_version,BMS Version,,USHORT,,startup,R,,BMS firmware version.,,,diagnostic
+31200~31209,serial_number,Serial Number,,ASCII,,startup,R,,"Device serial number, 10 registers.",,,diagnostic
+32100,battery_voltage,Battery Voltage,0.01V,USHORT,,,R,,Battery DC voltage.,voltage,measurement,
+32101,battery_current,Battery Current,0.01A,SHORT,,,R,,Battery DC current; signed. The sign convention is not confirmed in the sources; compare with battery power.,current,measurement,
+32102,battery_power,Battery Power,W,INT,,,R,,"Battery DC power; signed. The sign convention is not confirmed in the sources; compare with the app while charging. 2 registers 32102-32103, high word first.",power,measurement,
+32104,battery_soc,Battery SOC,%,USHORT,0-100,,R,,"Battery state of charge, in whole percent.",battery,measurement,
+32105,battery_total_energy,Battery Total Energy,0.001kWh,USHORT,,6x,R,,"Battery total energy. The community integration derives stored energy as the state of charge times this value, so it reads as the installed capacity.",energy_storage,,diagnostic
+32200,ac_voltage,AC Voltage,0.1V,USHORT,,,R,,AC voltage on the grid side.,voltage,measurement,
+32201,ac_current,AC Current,0.01A,SHORT,,,R,,AC current on the grid side; signed.,current,measurement,
+32202,ac_power,AC Power,W,INT,,,R,,"AC power on the grid side; signed. The sign convention is not confirmed in the sources; compare with the app. 2 registers 32202-32203, high word first.",power,measurement,
+32204,ac_frequency,AC Frequency,0.01Hz,SHORT,,,R,,AC frequency on the grid side.,frequency,measurement,
+32300,ac_offgrid_voltage,AC Offgrid Voltage,0.1V,USHORT,,,R,,Backup (off-grid) output voltage.,voltage,measurement,
+32301,ac_offgrid_current,AC Offgrid Current,0.01A,USHORT,,,R,,Backup (off-grid) output current. The Venus E v3 returns the voltage at this address; a generation 2 unit is expected to return the current.,current,measurement,
+32302,ac_offgrid_power,AC Offgrid Power,W,INT,,,R,,"Backup (off-grid) output power; signed. 2 registers 32302-32303, high word first.",power,measurement,
+33000,total_charging_energy,Total Charging Energy,0.01kWh,UINT,,6x,R,,"Total energy charged into the battery. 2 registers 33000-33001, high word first.",energy,total_increasing,
+33002,total_discharging_energy,Total Discharging Energy,0.01kWh,INT,,6x,R,,"Total energy discharged from the battery. The field-tested integration reads this counter as signed. 2 registers 33002-33003, high word first.",energy,total_increasing,
+33004,daily_charging_energy,Daily Charging Energy,0.01kWh,UINT,,6x,R,,"Energy charged into the battery today. 2 registers 33004-33005, high word first.",energy,total_increasing,
+33006,daily_discharging_energy,Daily Discharging Energy,0.01kWh,INT,,6x,R,,"Energy discharged from the battery today. The field-tested integration reads this counter as signed. 2 registers 33006-33007, high word first.",energy,total_increasing,
+33008,monthly_charging_energy,Monthly Charging Energy,0.01kWh,UINT,,6x,R,,"Energy charged into the battery this month. 2 registers 33008-33009, high word first.",energy,total_increasing,
+33010,monthly_discharging_energy,Monthly Discharging Energy,0.01kWh,INT,,6x,R,,"Energy discharged from the battery this month. The field-tested integration reads this counter as signed. 2 registers 33010-33011, high word first.",energy,total_increasing,
+35000,internal_temperature,Internal Temperature,0.1°C,SHORT,,,R,,Internal device temperature.,temperature,measurement,
+35001,internal_mos1_temperature,Internal MOS1 Temperature,0.1°C,SHORT,,,R,,Power stage MOSFET 1 temperature.,temperature,measurement,diagnostic
+35002,internal_mos2_temperature,Internal MOS2 Temperature,0.1°C,SHORT,,,R,,Power stage MOSFET 2 temperature.,temperature,measurement,diagnostic
+35010,max_cell_temperature,Max Cell Temperature,°C,SHORT,,,R,,"Highest cell temperature, in whole degrees on this layout.",temperature,measurement,
+35011,min_cell_temperature,Min Cell Temperature,°C,SHORT,,,R,,"Lowest cell temperature, in whole degrees on this layout.",temperature,measurement,
+35100,inverter_state,Inverter State,,USHORT,,,R,,Inverter state; names in inverter_state_codes in the protocol JSON.,,,
+36000,alarm_status,Alarm Status,,UINT,,,R,,"Alarm bitmap. 2 registers 36000-36001, high word first. The bit meanings are not available in the sources.",,,diagnostic
+36100,fault_status,Fault Status,,UINT64,,,R,,"Fault bitmap. 4 registers 36100-36103, high word first; the community table gives 8 bytes, but its integration reads only the first word. The bit meanings are not available in the sources.",,,diagnostic
+37007,max_cell_voltage,Max Cell Voltage,0.001V,USHORT,,,R,,Highest cell voltage.,voltage,measurement,diagnostic
+37008,min_cell_voltage,Min Cell Voltage,0.001V,USHORT,,,R,,Lowest cell voltage.,voltage,measurement,diagnostic
+41000,reset_device,Reset Device,,USHORT,21930,,WO,,Write 21930 to restart the device. Never polled.,,,config
+41001,factory_reset,Factory Reset,,USHORT,21930,,WO,,Write 21930 to restore factory settings. Destructive. Never polled.,,,config
+41010,discharge_limit_mode,Discharge Limit Mode,,USHORT,,60x,R,,Discharge limit state; the values are not described in the sources (a binary flag in the community integration).,,,diagnostic
+41100,modbus_address,Modbus Address,,USHORT,1-255,startup,R,,Modbus slave address. Read-only here: changing it would end the connection.,,,config
+41200,backup_function,Backup Function,,USHORT,,60x,RW,,Backup (off-grid) output; names in backup_function_codes in the protocol JSON. Note that 0 means enabled.,,,config
+42000,rs485_control_mode,RS485 Control Mode,,USHORT,,,RW,,"RS485 control mode; names in rs485_control_mode_codes in the protocol JSON. Write 21930 to enable and 21947 to disable. The 42000 block (force mode, setpoints) accepts writes only while this is enabled.",,,config
+42010,force_mode,Force Mode,,USHORT,,,RW,,"Force charge or discharge; names in force_mode_codes in the protocol JSON. Order: enable RS485 control mode, write the target SOC (42011) and the power (42020 or 42021), then write 1 or 2 here; write 0 to stop.",,,config
+42011,charge_to_soc,Charge To SOC,%,USHORT,12-100,,RW,,Target state of charge for a forced charge or discharge. The range follows the community integration's control.,battery,,config
+42020,set_charge_power,Set Charge Power,W,USHORT,0-2500,,RW,,Forced charge power. The range follows the community integration's control.,power,,config
+42021,set_discharge_power,Set Discharge Power,W,USHORT,0-2500,,RW,,Forced discharge power. The range follows the community integration's control.,power,,config
+43000,user_work_mode,User Work Mode,,USHORT,,,RW,,Work mode; names in user_work_mode_codes in the protocol JSON. Known quirk: after selecting trade mode (2) the register can keep reporting the previous mode while the vendor app shows the new one.,,,config
+43100,schedule_1_days,Schedule 1 Days,,16BIT_FLAGS,@schedule_days,60x,RW,,"Schedule 1 weekdays, one bit per day (b0 Monday to b6 Sunday); names in schedule_days in the protocol JSON.",,,config
+43101,schedule_1_start,Schedule 1 Start,,USHORT,0-2358,60x,RW,,Schedule 1 start time as a 24-hour HHMM integer (830 is 08:30). The range follows the community integration's control.,,,config
+43102,schedule_1_end,Schedule 1 End,,USHORT,1-2359,60x,RW,,Schedule 1 end time as a 24-hour HHMM integer; it must be later than the start. The range follows the community integration's control.,,,config
+43103,schedule_1_mode,Schedule 1 Mode,W,SHORT,-2500~2500,60x,RW,,"Schedule 1 power in watts: -1 is self consumption, negative charges and positive discharges. A Venus A is limited to 1500 W; the Venus C limit is not stated in the sources.",power,,config
+43104,schedule_1_enabled,Schedule 1 Enabled,,USHORT,@schedule_enabled,60x,RW,,Schedule 1 enable flag; names in schedule_enabled in the protocol JSON.,,,config
+43105,schedule_2_days,Schedule 2 Days,,16BIT_FLAGS,@schedule_days,60x,RW,,"Schedule 2 weekdays, one bit per day (b0 Monday to b6 Sunday); names in schedule_days in the protocol JSON.",,,config
+43106,schedule_2_start,Schedule 2 Start,,USHORT,0-2358,60x,RW,,Schedule 2 start time as a 24-hour HHMM integer (830 is 08:30). The range follows the community integration's control.,,,config
+43107,schedule_2_end,Schedule 2 End,,USHORT,1-2359,60x,RW,,Schedule 2 end time as a 24-hour HHMM integer; it must be later than the start. The range follows the community integration's control.,,,config
+43108,schedule_2_mode,Schedule 2 Mode,W,SHORT,-2500~2500,60x,RW,,"Schedule 2 power in watts: -1 is self consumption, negative charges and positive discharges. A Venus A is limited to 1500 W; the Venus C limit is not stated in the sources.",power,,config
+43109,schedule_2_enabled,Schedule 2 Enabled,,USHORT,@schedule_enabled,60x,RW,,Schedule 2 enable flag; names in schedule_enabled in the protocol JSON.,,,config
+43110,schedule_3_days,Schedule 3 Days,,16BIT_FLAGS,@schedule_days,60x,RW,,"Schedule 3 weekdays, one bit per day (b0 Monday to b6 Sunday); names in schedule_days in the protocol JSON.",,,config
+43111,schedule_3_start,Schedule 3 Start,,USHORT,0-2358,60x,RW,,Schedule 3 start time as a 24-hour HHMM integer (830 is 08:30). The range follows the community integration's control.,,,config
+43112,schedule_3_end,Schedule 3 End,,USHORT,1-2359,60x,RW,,Schedule 3 end time as a 24-hour HHMM integer; it must be later than the start. The range follows the community integration's control.,,,config
+43113,schedule_3_mode,Schedule 3 Mode,W,SHORT,-2500~2500,60x,RW,,"Schedule 3 power in watts: -1 is self consumption, negative charges and positive discharges. A Venus A is limited to 1500 W; the Venus C limit is not stated in the sources.",power,,config
+43114,schedule_3_enabled,Schedule 3 Enabled,,USHORT,@schedule_enabled,60x,RW,,Schedule 3 enable flag; names in schedule_enabled in the protocol JSON.,,,config
+43115,schedule_4_days,Schedule 4 Days,,16BIT_FLAGS,@schedule_days,60x,RW,,"Schedule 4 weekdays, one bit per day (b0 Monday to b6 Sunday); names in schedule_days in the protocol JSON.",,,config
+43116,schedule_4_start,Schedule 4 Start,,USHORT,0-2358,60x,RW,,Schedule 4 start time as a 24-hour HHMM integer (830 is 08:30). The range follows the community integration's control.,,,config
+43117,schedule_4_end,Schedule 4 End,,USHORT,1-2359,60x,RW,,Schedule 4 end time as a 24-hour HHMM integer; it must be later than the start. The range follows the community integration's control.,,,config
+43118,schedule_4_mode,Schedule 4 Mode,W,SHORT,-2500~2500,60x,RW,,"Schedule 4 power in watts: -1 is self consumption, negative charges and positive discharges. A Venus A is limited to 1500 W; the Venus C limit is not stated in the sources.",power,,config
+43119,schedule_4_enabled,Schedule 4 Enabled,,USHORT,@schedule_enabled,60x,RW,,Schedule 4 enable flag; names in schedule_enabled in the protocol JSON.,,,config
+43120,schedule_5_days,Schedule 5 Days,,16BIT_FLAGS,@schedule_days,60x,RW,,"Schedule 5 weekdays, one bit per day (b0 Monday to b6 Sunday); names in schedule_days in the protocol JSON.",,,config
+43121,schedule_5_start,Schedule 5 Start,,USHORT,0-2358,60x,RW,,Schedule 5 start time as a 24-hour HHMM integer (830 is 08:30). The range follows the community integration's control.,,,config
+43122,schedule_5_end,Schedule 5 End,,USHORT,1-2359,60x,RW,,Schedule 5 end time as a 24-hour HHMM integer; it must be later than the start. The range follows the community integration's control.,,,config
+43123,schedule_5_mode,Schedule 5 Mode,W,SHORT,-2500~2500,60x,RW,,"Schedule 5 power in watts: -1 is self consumption, negative charges and positive discharges. A Venus A is limited to 1500 W; the Venus C limit is not stated in the sources.",power,,config
+43124,schedule_5_enabled,Schedule 5 Enabled,,USHORT,@schedule_enabled,60x,RW,,Schedule 5 enable flag; names in schedule_enabled in the protocol JSON.,,,config
+43125,schedule_6_days,Schedule 6 Days,,16BIT_FLAGS,@schedule_days,60x,RW,,"Schedule 6 weekdays, one bit per day (b0 Monday to b6 Sunday); names in schedule_days in the protocol JSON.",,,config
+43126,schedule_6_start,Schedule 6 Start,,USHORT,0-2358,60x,RW,,Schedule 6 start time as a 24-hour HHMM integer (830 is 08:30). The range follows the community integration's control.,,,config
+43127,schedule_6_end,Schedule 6 End,,USHORT,1-2359,60x,RW,,Schedule 6 end time as a 24-hour HHMM integer; it must be later than the start. The range follows the community integration's control.,,,config
+43128,schedule_6_mode,Schedule 6 Mode,W,SHORT,-2500~2500,60x,RW,,"Schedule 6 power in watts: -1 is self consumption, negative charges and positive discharges. A Venus A is limited to 1500 W; the Venus C limit is not stated in the sources.",power,,config
+43129,schedule_6_enabled,Schedule 6 Enabled,,USHORT,@schedule_enabled,60x,RW,,Schedule 6 enable flag; names in schedule_enabled in the protocol JSON.,,,config
+44000,charging_cutoff_capacity,Charging Cutoff Capacity,0.1%,USHORT,800-1000,60x,RW,,Charging cutoff state of charge. The range (80% to 100%) follows the community integration's control.,battery,,config
+44001,discharging_cutoff_capacity,Discharging Cutoff Capacity,0.1%,USHORT,120-300,60x,RW,,Discharging cutoff state of charge. The range (12% to 30%) follows the community integration's control.,battery,,config
+44002,max_charge_power,Max Charge Power,W,USHORT,0-2500,60x,RW,,Maximum allowed charge power. The range follows the community integration's control.,power,,config
+44003,max_discharge_power,Max Discharge Power,W,USHORT,0-2500,60x,RW,,Maximum allowed discharge power. The range follows the community integration's control.,power,,config
+44100,grid_standard,Grid Standard,,USHORT,,60x,RW,,Grid standard (country profile); names in grid_standard_codes in the protocol JSON. Changing it alters the inverter's grid behavior.,,,config

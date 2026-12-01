@@ -1,0 +1,32 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: MENNEKES ""Description: access to AMTRON with HCC3 via MODBUS-TCP"", version v01 dated 2021-06-25 (the vendor document, tables 3 to 6), cross-checked against the evcc mennekes-hcc3 driver and template and the mfaust78/AmtronXtraModbus Home Assistant configuration. Nothing has been run against a wallbox by the maintainer.",,,,,,,,,,,,
+"# PROTOCOL: Modbus TCP, port 502, unit identifier 255 (0xFF). One TCP connection at a time, closed by the wallbox after 30 seconds, no keepalive, so MPG reconnects regularly. FC04 reads these input registers; FC03 reads the holding map, FC02 the discrete map and FC01 the coil map. 32-bit values are LOW WORD FIRST (Reg_Low at the lower address), set per row with little_endian-CDAB; the name string holds its first character in the low byte of each register, set with big_endian_byte_swap-BADC. Register numbers are hex, as the vendor lists them.",,,,,,,,,,,,
+"# SCOPE: AMTRON Xtra and Premium (HCC3 controller, software 1.13 or newer, Modbus TCP server enabled in the service interface). The server is not active in the Energy Manager and SCU operation modes. The RS485 family (4You 300, Compact 2.0s, Start 2.0s) is the separate mennekes_amtron protocol, and the ECU-based Charge Control, Professional and AMEDIO use another register set. Whole-block reads keep the load on the wallbox low; community reports describe its WiFi module becoming unstable under heavy polling.",,,,,,,,,,,,
+"# STATIC: serial number, connector type and number of phases (input), and the installed-hardware flags (discrete 0x0206 to 0x020A) are read once per connection (startup). Because the wallbox drops every connection after 30 seconds, MPG reads startup rows again after each reconnect. Name, rated and installation current and tariffs are read every 60th poll.",,,,,,,,,,,,
+0x0300,hmi_temperature_internal,HMI Temperature Internal,°C,SHORT,-55~125,,R,,Internal panel (HMI) temperature.,temperature,measurement,diagnostic
+0x0301,hmi_temperature_external,HMI Temperature External,°C,SHORT,-30~100,,R,,External temperature sensor; present when temperature_sensor_installed (discrete 0x0206) is 1.,temperature,measurement,diagnostic
+0x0302,cp_state,CP State,,USHORT,,,R,,Control pilot state; names in cp_state_codes in the protocol JSON.,,,
+0x0303,pp_state,PP State,,USHORT,,,R,,Proximity pilot state (cable coding); names in pp_state_codes in the protocol JSON.,,,diagnostic
+0x0304,hcc3_error_code,HCC3 Error Code,,USHORT,,,R,,Controller error; names in hcc3_error_code_codes in the protocol JSON.,,,diagnostic
+0x0305,amtron_state,AMTRON State,,USHORT,,,R,,Charging station state; names in amtron_state_codes in the protocol JSON.,,,
+0x0306,operation_mode,Operation Mode,,USHORT,,,R,,Operation mode; names in operation_mode_codes in the protocol JSON. The Modbus server is disabled in the Energy Manager and SCU modes.,,,diagnostic
+0x0307,connector_type,Connector Type,,USHORT,,startup,R,,Connector type; names in connector_type_codes in the protocol JSON.,,,diagnostic
+0x0308,number_of_phases,Number Of Phases,,USHORT,0-3,startup,R,,"Number of phases: 0 unknown, 1 for one phase, 3 for three phases.",,,diagnostic
+0x0309,rated_current,Rated Current,A,USHORT,0-32,60x,R,,Rated current; 0 or 6 to 32 A.,current,measurement,diagnostic
+0x030A,installation_current,Installation Current,A,USHORT,0-32,60x,R,,Installation current limit; 0 or 6 to 32 A.,current,measurement,diagnostic
+0x030B,serial_number,Serial Number,,UINT,,startup,R,"{""Register_Endian"": ""little_endian-CDAB""}","Serial number, 1 to 9 digits. 2 registers 0x030B-0x030C, low word first.",,,diagnostic
+0x030D,charging_session_energy,Charging Session Energy,Wh,UINT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}","Charging session meter count; the vendor notes the function depends on the AMTRON version. 2 registers 0x030D-0x030E, low word first.",energy,total_increasing,
+0x030F,actual_power,Actual Power,W,UINT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}","Average power derived from the delivered energy, for visualization only; it overshoots and is poorly damped. Present only when an energy meter is installed. 2 registers 0x030F-0x0310, low word first.",power,measurement,
+0x0311~0x031C,wallbox_name,Wallbox Name,,ASCII,,60x,R,"{""Register_Endian"": ""big_endian_byte_swap-BADC""}","Wallbox name, 12 registers, at most 22 characters ended by a null. The first character is in the low byte of each register.",,,diagnostic
+0x031D,max_current_t1,Max Current T1,A,USHORT,0-32,60x,R,,Maximum current of tariff 1; 0 or 6 to 32 A.,current,measurement,config
+0x031E,start_hour_t1,Start Hour T1,,USHORT,0-23,60x,R,,Start hour of tariff 1.,,,config
+0x031F,start_minute_t1,Start Minute T1,,USHORT,0-59,60x,R,,Start minute of tariff 1.,,,config
+0x0320,price_t1,Price T1,0.1ct/kWh,USHORT,0-9990,60x,R,,"Price per kWh of tariff 1, in tenths of a eurocent.",,,config
+0x0321,max_current_t2,Max Current T2,A,USHORT,0-32,60x,R,,Maximum current of tariff 2; 0 or 6 to 32 A.,current,measurement,config
+0x0322,start_hour_t2,Start Hour T2,,USHORT,0-23,60x,R,,Start hour of tariff 2.,,,config
+0x0323,start_minute_t2,Start Minute T2,,USHORT,0-59,60x,R,,Start minute of tariff 2.,,,config
+0x0324,price_t2,Price T2,0.1ct/kWh,USHORT,0-9990,60x,R,,"Price per kWh of tariff 2, in tenths of a eurocent.",,,config
+0x0325,planned_min_current,Planned Min Current,A,USHORT,0-32,6x,R,,Planned minimum current per phase; 0 or 6 to 32 A.,current,measurement,diagnostic
+0x0326,planned_max_current,Planned Max Current,A,USHORT,0-32,6x,R,,Planned maximum current per phase; 0 or 6 to 32 A.,current,measurement,diagnostic
+0x0327,planned_min_power,Planned Min Power,W,USHORT,0-8970,6x,R,,"Planned minimum power, computed from 230 V, the minimum current and the vehicle phases; 0 or 1380 to 8970 W.",power,measurement,diagnostic
+0x0328,planned_max_power,Planned Max Power,W,USHORT,0-22080,6x,R,,"Planned maximum power, computed from 230 V, the maximum current and the vehicle phases; 0 or 1380 to 22080 W.",power,measurement,diagnostic

@@ -48,6 +48,10 @@ JK (Jikong),JK-PB BMS and firmware 11 or later (Bluetooth),jk_bms_ble,Bluetooth,
 Kostal,PIKO IQ / PLENTICORE SunSpec inverter (Modbus TCP),kostal_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Kostal.md
 LiTime,LiTime / Redodo / ECO-WORTHY / Starry Sea BMS (Bluetooth),litime_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 LuxPower,12K hybrid inverter,lxp_12k_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/LuxPower.md
+Marstek,Venus C battery (generation 2 layout),marstek_venus_c,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Marstek.md
+Mennekes,AMTRON 4You 300 / Compact 2.0s / Start 2.0s,mennekes_amtron,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mennekes.md
+Mennekes,AMTRON Xtra / Premium (HCC3),mennekes_amtron_hcc3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mennekes.md
+Mennekes,AMTRON Charge Control / Professional / AMEDIO (ECU),mennekes_amtron_charge_control,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mennekes.md
 Next Power,Victor NM RE,next_power_victor_nm_re,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Next_Power.md
 PACE,BMS RS-485 v1.3,pace_bms_v1.3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/PACE.md
 PACEEX,Smart BMS (Bluetooth),paceex_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md

@@ -43,6 +43,8 @@
 | [HDHK](HDHK.md) | 16-channel AC current/frequency module | RS485 terminal | Modbus RTU | [HDHK.md](HDHK.md) |
 | [Huawei](Huawei.md) | SUN2000 residential/commercial inverters | Ethernet / RS485 | Modbus TCP / RTU | [Huawei.md](Huawei.md) |
 | [LuxPower](LuxPower.md) | LXP-LB 12K and related hybrids | RS485 RJ45 | Modbus RTU | [LuxPower.md](LuxPower.md) |
+| [Marstek](Marstek.md) | Venus C, Venus E v1/v2 (generation 2) batteries | RS485 / Modbus TCP gateway | Modbus RTU / TCP | [Marstek.md](Marstek.md) |
+| [Mennekes](Mennekes.md) | AMTRON 4You 300, Compact 2.0s, Start 2.0s, Xtra, Premium, Charge Control, Professional, AMEDIO wallboxes | RS485, Ethernet / WiFi | Modbus RTU / TCP | [Mennekes.md](Mennekes.md) |
 | [Next Power](Next_Power.md) | Victor NM-ECO-LV 3.6KW/6.2KW Plus | RS485 communication port | Modbus RTU | [Next_Power.md](Next_Power.md) |
 | [PowMr](PowMr.md) | POW-SunSmart and SRNE-platform hybrids | RS485 RJ45 | Modbus RTU | [PowMr.md](PowMr.md) |
 | [Sigenergy](Sigenergy.md) | SigenStor EC, Sigen Hybrid, Sigen PV Max | Ethernet / RS485 | Modbus TCP / RTU | [Sigenergy.md](Sigenergy.md) |
@@ -185,6 +187,8 @@ This resolves the majority of "no response" issues and should always be the firs
 | JBD BMS | ✅ UART / RS485 | ❌ | ❌ | ❌ |
 | Kostal | ❌ | ✅ (port 1502) | ❌ | ❌ |
 | LuxPower | ✅ | ❌ | ❌ | ❌ |
+| Marstek | ✅ | ✅ (via an RS485 to TCP gateway) | ❌ | ❌ |
+| Mennekes | ✅ | ✅ (Xtra, Premium, Charge Control, or an RS485 to TCP gateway) | ❌ | ❌ |
 | PowMr | ✅ | ❌ | ❌ | ❌ |
 | Sigineer | ✅ USB | ❌ | ❌ | ❌ |
 | SMA | ❌ (add-on only) | ✅ | ❌ | ❌ |

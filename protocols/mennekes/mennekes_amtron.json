@@ -1,9 +1,126 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 57600,
+  "batch_size": 40,
+  "address": 50,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "AMTRON 4You 300, Compact 2.0s and Start 2.0s (Modbus RTU). Serial is 57600 baud, 8 data bits, no parity and 2 stop bits (set stopbits = 2 on the transport); the stub's 9600 baud was changed to match. Default slave address is 50. The AMTRON Xtra and Premium (mennekes_amtron_hcc3) and the Charge Control, Professional and AMEDIO (mennekes_amtron_charge_control) use Modbus TCP and different register sets.",
+  "modbus_layout_version_codes": {
+    "256": "v01.00",
+    "257": "v01.01",
+    "258": "v01.02",
+    "259": "v01.03"
+  },
+  "evse_state_codes": {
+    "0": "Not initialized",
+    "1": "Idle",
+    "2": "Vehicle connected",
+    "3": "Preconditions valid",
+    "4": "Ready to charge",
+    "5": "Charging",
+    "6": "Error",
+    "7": "Service mode"
+  },
+  "authorization_status_codes": {
+    "0": "Not used",
+    "1": "Authorized",
+    "2": "Not authorized"
+  },
+  "downgrade_status_codes": {
+    "0": "Not relevant",
+    "1": "Not downgraded",
+    "2": "Downgraded"
+  },
+  "phase_rotation_codes": {
+    "0": "L1-L2-L3",
+    "1": "L2-L3-L1",
+    "2": "L3-L1-L2"
+  },
+  "cp_state_codes": {
+    "0": "Init",
+    "10": "A1 No vehicle",
+    "11": "B1 Vehicle connected",
+    "12": "C1 Ready to charge",
+    "13": "D1",
+    "14": "E Error",
+    "15": "F Error",
+    "26": "A2 Disconnected, current offered",
+    "27": "B2 Connected, current offered",
+    "28": "C2 Charging",
+    "29": "D2"
+  },
+  "phase_switching_mode_codes": {
+    "0": "Solar, one phase",
+    "1": "Solar, three phases",
+    "2": "Solar, dynamic"
+  },
+  "phase_options_hw_codes": {
+    "0": "One phase only",
+    "1": "Three phases only",
+    "2": "One or three phases"
+  },
+  "grid_phases_connected_codes": {
+    "0": "L1",
+    "2": "L1, L2 and L3"
+  },
+  "detected_ev_phases_codes": {
+    "0": "Not initialized",
+    "1": "One phase",
+    "2": "Two phases",
+    "3": "Three phases"
+  },
+  "cable_lock_status_codes": {
+    "0": "Undetermined",
+    "1": "Unlocked",
+    "2": "Locked",
+    "3": "Fixed cable"
+  },
+  "solar_charging_mode_codes": {
+    "0": "Not active",
+    "1": "Fast",
+    "2": "Sunshine",
+    "3": "Sunshine+"
+  },
+  "requested_phases_codes": {
+    "0": "All available",
+    "1": "Single phase"
+  },
+  "charging_release_codes": {
+    "0": "Not allowed",
+    "1": "Allowed"
+  },
+  "lock_evse_codes": {
+    "0": "Unlocked",
+    "1": "Locked"
+  },
+  "switched_phases_codes": {
+    "0": "All available",
+    "1": "Single phase"
+  },
+  "error_code_codes": {
+    "0": "No error",
+    "200": "Energy manager unavailable (no heartbeat)",
+    "2011": "Vehicle drew more current than signaled",
+    "2300": "Voltage out of range",
+    "2301": "Voltage out of range",
+    "2302": "Voltage out of range",
+    "2303": "Voltage out of range",
+    "2304": "Voltage out of range",
+    "2305": "Voltage out of range",
+    "2323": "Connected phases mismatch"
+  },
+  "unreadable_registers": {
+    "holding": [
+      "0x0009-0x0012",
+      "0x0104-0x0107",
+      "0x0109-0x0113",
+      "0x0308-0x0309",
+      "0x030B",
+      "0x0D01",
+      "0x0D07-0x0D18"
+    ]
+  }
 }

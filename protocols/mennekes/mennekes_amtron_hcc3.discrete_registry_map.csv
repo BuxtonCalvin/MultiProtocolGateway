@@ -1,0 +1,22 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SCOPE: Read-only discrete inputs (FC02) of the AMTRON Xtra and Premium (HCC3); sources and framing are described in the input map.,,,,,,,,,,,,
+0x0200,error_input,Digital Input Error Input,,USHORT,"{""0"": ""Inactive"", ""1"": ""Active""}",,R,,Error input. Discrete input (FC02).,,,diagnostic
+0x0201,mirror_contact_input,Digital Input Mirror Contact,,USHORT,"{""0"": ""Inactive"", ""1"": ""Active""}",,R,,Mirror contact input. Discrete input (FC02).,,,diagnostic
+0x0202,socket_locking_input,Digital Input Socket Locking,,USHORT,"{""0"": ""Inactive"", ""1"": ""Active""}",,R,,Socket locking input. Discrete input (FC02).,,,diagnostic
+0x0203,shunt_trip_output,Digital Output Shunt Trip,,USHORT,"{""0"": ""Inactive"", ""1"": ""Active""}",,R,,Shunt trip output. Discrete input (FC02).,,,diagnostic
+0x0204,contactor_output,Digital Output Contactor,,USHORT,"{""0"": ""Open"", ""1"": ""Closed""}",,R,,Contactor output: 1 means the contactor is closed. Discrete input (FC02).,,,
+0x0205,socket_locking_output,Digital Output Socket Locking,,USHORT,"{""0"": ""Inactive"", ""1"": ""Active""}",,R,,Socket locking output. Discrete input (FC02).,,,diagnostic
+0x0206,temperature_sensor_installed,Temperature Sensor Installed,,USHORT,"{""0"": ""Not installed"", ""1"": ""Installed""}",startup,R,,Whether the external temperature sensor is installed. Discrete input (FC02).,,,diagnostic
+0x0207,local_fuses_installed,Local Fuses Installed,,USHORT,"{""0"": ""Not installed"", ""1"": ""Installed""}",startup,R,,Whether local fuses are installed. Discrete input (FC02).,,,diagnostic
+0x0208,energy_manager_installed,Energy Manager Installed,,USHORT,"{""0"": ""Not installed"", ""1"": ""Installed""}",startup,R,,Whether an energy manager is installed. Discrete input (FC02).,,,diagnostic
+0x0209,external_tariff_switch_connected,External Tariff Switch Connected,,USHORT,"{""0"": ""Not connected"", ""1"": ""Connected""}",startup,R,,Whether an external tariff switch is connected. Discrete input (FC02).,,,diagnostic
+0x020A,monitoring_relay_wired_to_1_phase,Monitoring Relay Wired To 1 Phase Only,,USHORT,"{""0"": ""Factory settings"", ""1"": ""Wired to 1 phase""}",startup,R,,"Monitoring relay wiring: 0 is the factory setting, 1 means it is wired to one phase only. Discrete input (FC02).",,,diagnostic
+0x020B,rfid_authorization,RFID Authorization,,USHORT,"{""0"": ""Disabled"", ""1"": ""Enabled""}",60x,R,,RFID authorization; the vendor notes the function depends on the AMTRON version. Discrete input (FC02).,,,config
+0x020C,power_fail_continue,Power Fail Continue,,USHORT,"{""0"": ""Disabled"", ""1"": ""Enabled""}",60x,R,,Power fail continue. Discrete input (FC02).,,,config
+0x020D,autostart_charging,Autostart Charging,,USHORT,"{""0"": ""Disabled"", ""1"": ""Enabled""}",60x,R,,Autostart charging. Discrete input (FC02).,,,config
+0x020E,stop_button,Stop Button,,USHORT,"{""0"": ""Disabled"", ""1"": ""Enabled""}",60x,R,,Stop button. Discrete input (FC02).,,,config
+0x020F,color_schema,Color Schema,,USHORT,"{""0"": ""Idle blue, charge green"", ""1"": ""Idle green, charge blue""}",60x,R,,LED color schema; wait is white and error is red in both. Discrete input (FC02).,,,config
+0x0210,rfid_beep,RFID Beep,,USHORT,"{""0"": ""Disabled"", ""1"": ""Enabled""}",60x,R,,RFID beep; the vendor notes the function depends on the AMTRON version. Discrete input (FC02).,,,config
+0x0211,wlan_communication,WLAN Communication,,USHORT,"{""0"": ""Disabled"", ""1"": ""Enabled""}",60x,R,,WLAN communication. Discrete input (FC02).,,,config
+0x0212,currently_summer,Currently Summer,,USHORT,"{""0"": ""+0h"", ""1"": ""+1h""}",60x,R,,"Daylight saving time offset: 0 is +0 h, 1 is +1 h. Discrete input (FC02).",,,config
+0x0213,ev_wake_up,EV Wake Up,,USHORT,"{""0"": ""Disabled"", ""1"": ""Enabled""}",60x,R,,Vehicle wake-up. Discrete input (FC02).,,,config

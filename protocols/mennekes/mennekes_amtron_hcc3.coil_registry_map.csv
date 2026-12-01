@@ -1,0 +1,3 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SCOPE: Write-only reboot coil (FC05) of the AMTRON Xtra and Premium (HCC3); sources and framing are described in the input map.,,,,,,,,,,,,
+0x0108,reboot_amtron,Reboot AMTRON,,USHORT,1,,WO,,"Write 1 (FC05) to reboot the wallbox; 0 does nothing. The coil always reads 0, so it is never polled.",,,config

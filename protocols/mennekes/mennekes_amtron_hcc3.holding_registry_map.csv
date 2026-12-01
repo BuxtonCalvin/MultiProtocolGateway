@@ -1,0 +1,4 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SCOPE: Read/write holding registers of the AMTRON Xtra and Premium (HCC3); sources, framing and word order are described in the input map.",,,,,,,,,,,,
+0x0400,customer_current_limitation,Customer Current Limitation,A,USHORT,0-32,,RW,,"Charging current limit; 0 or 6 to 32 A, and the wallbox keeps it within the rated and installation currents. evcc writes 0 to stop charging. The Charge app can change the same value; the wallbox accepts the last write from either.",current,measurement,config
+0x0401,change_charge_state,Change Charge State,,USHORT,"{""1"": ""Pause"", ""2"": ""Continue"", ""3"": ""Terminate"", ""4"": ""Start""}",,WO,,"Charge command: 1 pause, 2 continue after a pause, 3 terminate, 4 start without a UID. The register always reads 0, so it is never polled.",,,config

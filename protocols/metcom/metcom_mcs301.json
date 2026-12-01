@@ -2,6 +2,7 @@
   "transport": "modbus_rtu",
   "baud": "9600",
   "batch_size": "40",
+  "note": "Stub only: Metcom does not publish a Modbus register map. The MCS301 meter speaks DLMS/COSEM natively; Modbus comes from the optional COM350 (Modbus TCP, register offset 0) and COM450 (Modbus RTU) communication modules, as listed in the Teleport and Eniris documentation.",
   "send_holding_register": "true",
   "send_input_register": "false",
   "send_coil_register": "false",

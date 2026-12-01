@@ -946,6 +946,10 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `kostal_sunspec` | Kostal PLENTICORE / PIKO IQ SunSpec inverters | Modbus TCP |
 | `litime_bms` | LiTime, Redodo, ECO-WORTHY T-series and Starry Sea BMS | Bluetooth LE |
 | `lxp_12k_hybrid` | LuxPower LXP-LB 12K hybrid inverters | Modbus RTU |
+| `marstek_venus_c` | Marstek Venus C battery (generation 2 layout, shared with the Venus E v1/v2) | Modbus RTU / TCP |
+| `mennekes_amtron` | Mennekes AMTRON 4You 300, Compact 2.0s and Start 2.0s wallboxes | Modbus RTU |
+| `mennekes_amtron_charge_control` | Mennekes AMTRON Charge Control, Professional and AMEDIO Professional wallboxes (ECU controller) | Modbus TCP |
+| `mennekes_amtron_hcc3` | Mennekes AMTRON Xtra and Premium wallboxes (HCC3 controller) | Modbus TCP |
 | `next_power_victor_nm_re` | Next Power Victor NM RE | Modbus RTU |
 | `pace_bms_v1.3` | PACE BMS RS-485 v1.3 | Modbus RTU |
 | `paceex_bms` | PACEEX smart BMS | Bluetooth LE |
