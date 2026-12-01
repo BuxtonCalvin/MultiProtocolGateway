@@ -1,9 +1,174 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "10004-10007",
+      "10009-10010",
+      "10013-10099",
+      "10103",
+      "10106-10111",
+      "10116-10119",
+      "10122-10993",
+      "11024-11027",
+      "11030-11031",
+      "11036-11037",
+      "11042-11061",
+      "11066-17999",
+      "18002-25099",
+      "25101-25102",
+      "25104-40199",
+      "40203",
+      "40206-40209",
+      "40213",
+      "40216-40219",
+      "40223",
+      "40226-40229",
+      "40232-40235",
+      "40238-40241",
+      "40244-40247",
+      "40250-40253",
+      "40257",
+      "40260-40999",
+      "41007",
+      "41009-41101",
+      "41116-41117",
+      "41120-41999",
+      "42007-42999",
+      "43004-43007",
+      "43020-49999",
+      "50002-50003",
+      "50008",
+      "50010-50199",
+      "50212-52499",
+      "52501",
+      "52506-53005",
+      "53009",
+      "53011",
+      "53016",
+      "53018",
+      "53023",
+      "53025",
+      "53030",
+      "53032",
+      "53037",
+      "53039",
+      "53044",
+      "53046"
+    ]
+  },
+  "equipment_type_codes": {
+    "30": "Three phase hybrid",
+    "31": "Single phase hybrid"
+  },
+  "inverter_status_codes": {
+    "0": "Wait for on-grid",
+    "1": "Self-check",
+    "2": "On-grid",
+    "3": "Fault",
+    "4": "Firmware update",
+    "5": "Off-grid"
+  },
+  "battery_mode_codes": {
+    "0": "Discharging",
+    "1": "Charging"
+  },
+  "battery_brand_codes": {
+    "2": "EMS",
+    "10": "Li-HV"
+  },
+  "off_on_codes": {
+    "0": "Off",
+    "1": "On"
+  },
+  "working_mode_codes": {
+    "257": "General",
+    "258": "Economic",
+    "259": "UPS",
+    "512": "Off-grid",
+    "769": "EMS AC control",
+    "770": "EMS general",
+    "771": "EMS battery control",
+    "772": "EMS off-grid"
+  },
+  "ac_power_setting_codes": {
+    "0": "Off",
+    "1": "Total power setting",
+    "2": "Power per phase setting"
+  },
+  "priority_codes": {
+    "0": "PV output priority",
+    "1": "Battery output priority"
+  },
+  "schedule_mode_codes": {
+    "0": "None",
+    "1": "Charge",
+    "2": "Discharge"
+  },
+  "charge_source_codes": {
+    "0": "PV",
+    "1": "PV + grid"
+  },
+  "schedule_enable_codes": {
+    "b0": "Period 1",
+    "b1": "Period 2",
+    "b2": "Period 3",
+    "b3": "Period 4",
+    "b4": "Period 5",
+    "b5": "Period 6"
+  },
+  "inverter_fault_1_codes": {
+    "b0": "Mains lost",
+    "b1": "Grid voltage fault",
+    "b2": "Grid frequency fault",
+    "b3": "DCI fault",
+    "b4": "ISO over limitation",
+    "b5": "GFCI fault",
+    "b6": "PV over voltage",
+    "b7": "Bus voltage fault",
+    "b8": "Inverter over temperature"
+  },
+  "inverter_fault_2_codes": {
+    "b1": "SPI fault",
+    "b2": "E2 fault",
+    "b3": "GFCI device fault",
+    "b4": "AC transducer fault",
+    "b5": "Relay check fail",
+    "b6": "Internal fan fault",
+    "b7": "External fan fault"
+  },
+  "arm_fault_1_codes": {
+    "b0": "SCI fault",
+    "b1": "Flash fault",
+    "b2": "Meter communication fault"
+  },
+  "bms_error_codes": {
+    "b0": "Internal communication fault",
+    "b1": "Voltage sensor fault",
+    "b2": "Temperature sensor fault",
+    "b3": "Relay fault",
+    "b4": "Cells damage fault"
+  },
+  "bms_warning_codes": {
+    "b0": "Cells low voltage warning",
+    "b1": "Cells high voltage warning",
+    "b2": "Battery module discharge low voltage warning",
+    "b3": "Battery module charge over voltage warning",
+    "b4": "Charge low temperature warning",
+    "b5": "Charge over temperature warning",
+    "b6": "Discharge low temperature warning",
+    "b7": "Discharge over temperature warning",
+    "b8": "Battery module charge over-current warning",
+    "b9": "Battery module discharge over-current warning",
+    "b10": "Battery module low voltage warning",
+    "b11": "Battery module over voltage warning",
+    "b12": "Power terminal over temperature warning",
+    "b13": "Ambient low temperature warning",
+    "b14": "Ambient over temperature warning"
+  }
 }

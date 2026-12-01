@@ -1,0 +1,166 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: 'Hybrid Inverter EMS Protocol' version 00.03.02 (2022), the Sunways hybrid inverter Modbus RTU register document (hybrid_inverter_modbus_rtu_protocol_en0332.pdf, mirrored in github.com/budisek/ESPHome-modbus-solar-inverter-Sunways with the STH 4~12KTL-HT user manual), Tables 3.1 to 3.9 and Annex 1. The community ESPHome configuration in the same repository agrees with the addresses and is used only as a cross-check. Not tested against hardware.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, 9600 baud, 8 data bits, no parity, 1 stop bit. The inverter is the slave (address 1-247; the ESPHome README reports 247 as the default), replies within 5 s, and a frame is at most 256 bytes (FC03 reads 1-125 registers). FC03, FC06 and FC16 only. Big-endian: 32-bit values (U32, I32) put the HIGH word in the first (lower) register. The document's accuracy column is a DIVISOR: a power listed as kW with accuracy 1000 is a register in W; energy kWh with accuracy 10 is 0.1 kWh.",,,,,,,,,,,,
+"# SCOPE: Sunways STH 4-12KTL-HT three-phase hybrid inverters (document models WTS-4 to 12KW-3P) and the single-phase WTS-3 to 8KW-1P. Telemetry, battery and BMS values and the documented settings. Registers the table marks 'Only for EMS' (53500-53522, the EMS supplies BMS data) and the meter data the EMS injects (25104-25109) are not mapped. The table is abbreviated ('......' and '...' between rows), so every undocumented gap is declared unreadable_registers in the JSON and a request never spans one. Meter power sign is not stated: the ESPHome configuration treats it as signed; compare with the display.",,,,,,,,,,,,
+"# STATIC: inverter serial number, equipment info, firmware version, grid regulation, battery type, strings, protocol, software and hardware version are read once per connection (startup). Settings are read every 60 polls. Control registers (working mode, schedule, EMS power settings) are exposed read/write with the config category; the EMS registers only act when 50000 selects the matching EMS mode (50202-50206 AC control, 50207-50211 battery control).",,,,,,,,,,,,
+10000~10003,inverter_serial_number,Inverter SN,,ASCII,,startup,R,,8 bytes read as a string.,,,diagnostic
+10008.b8,equipment_type,Equipment Info type,,8BIT,@equipment_type_codes,startup,R,,High byte of 10008.,,,diagnostic
+10008.b0,equipment_model,Equipment Info model,,8BIT,,startup,R,,"Low byte of 10008. Three-phase (type 30): 0 WTS-4KW-3P, 1 5KW, 2 6KW, 3 8KW, 4 10KW, 5 12KW. Single-phase (type 31): 2 WTS-4.2KW-1P, 3 4.6KW, 4 5KW, 5 6KW, 6 7KW, 7 8KW, 8 3KW, 9 3.6KW.",,,diagnostic
+10011_10012,firmware_version,Firmware Version,,UINT,,startup,R,,The document says 'read bytes'; published as the raw 32-bit value.,,,diagnostic
+10100.b8,clock_year,Date: Y/M year,,8BIT,,60x,R,"{""Context"": {""formula"": ""x+2000""}}","High byte of 10100; 19-99, shown as 2000 plus the value. Read-only here: the RTC is written at 20000-20002 as three whole words.",,,diagnostic
+10100.b0,clock_month,Date: Y/M month,,8BIT,,60x,R,,Low byte of 10100.,,,diagnostic
+10101.b8,clock_day,Time: D/H day,,8BIT,,60x,R,,High byte of 10101.,,,diagnostic
+10101.b0,clock_hour,Time: D/H hour,h,8BIT,,60x,R,,Low byte of 10101.,,,diagnostic
+10102.b8,clock_minute,Time: M/S minute,min,8BIT,,60x,R,,High byte of 10102.,,,diagnostic
+10102.b0,clock_second,Time: M/S second,s,8BIT,,60x,R,,Low byte of 10102.,,,diagnostic
+10104,grid_regulation,Grid Regulation,,USHORT,,startup,R,,Grid code selection; the document gives no value table.,,,diagnostic
+10105,inverter_status,Inverter Running Status,,USHORT,@inverter_status_codes,,R,,Running status.,,,
+10112_10113,inverter_fault_1,Fault FLAG1,,32BIT_FLAGS,@inverter_fault_1_codes,,R,,"Fault bits, Table 3.3.",,,diagnostic
+10114_10115,inverter_fault_2,Fault FLAG2,,32BIT_FLAGS,@inverter_fault_2_codes,,R,,"Fault bits, Table 3.3. The table prints this block under 10112; the register list gives FLAG2 at 10114.",,,diagnostic
+10120_10121,inverter_fault_3,Fault FLAG3,,UINT,,,R,,"Fault flags 3; the document refers to Table 3.3, which defines no bits for it, so the raw value is published.",,,diagnostic
+10994_10995,grid_power_a,Phase A Power on Meter,W,INT,,,R,,"Signed. The document lists kW with accuracy 1000, i.e. watts.",power,measurement,
+10996_10997,grid_power_b,Phase B Power on Meter,W,INT,,,R,,"Signed. The document lists kW with accuracy 1000, i.e. watts.",power,measurement,
+10998_10999,grid_power_c,Phase C Power on Meter,W,INT,,,R,,"Signed. The document lists kW with accuracy 1000, i.e. watts.",power,measurement,
+11000_11001,grid_power,Total Power on Meter,W,INT,,,R,,Signed.,power,measurement,
+11002_11003,grid_energy_feed_in,Total Grid-Injection Energy on Meter,0.01kWh,UINT,,,R,,Accuracy 100 per the document (the community ESPHome configuration publishes it unscaled).,energy,total_increasing,
+11004_11005,grid_energy_consumption,Total Purchasing Energy from Grid on Meter,0.01kWh,UINT,,,R,,Accuracy 100 per the document.,energy,total_increasing,
+11006,grid_line_voltage_ab,Grid Lines A/B Voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+11007,grid_line_voltage_bc,Grid Lines B/C Voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+11008,grid_line_voltage_ca,Grid Lines C/A Voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+11009,grid_voltage_a,Grid Phase A Voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+11010,grid_current_a,Grid Phase A Current,0.1A,USHORT,,,R,,,current,measurement,
+11011,grid_voltage_b,Grid Phase B Voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+11012,grid_current_b,Grid Phase B Current,0.1A,USHORT,,,R,,,current,measurement,
+11013,grid_voltage_c,Grid Phase C Voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+11014,grid_current_c,Grid Phase C Current,0.1A,USHORT,,,R,,,current,measurement,
+11015,grid_frequency,Grid Frequency,0.01Hz,USHORT,,,R,,,frequency,measurement,
+11016_11017,inverter_power,P_AC,W,INT,,,R,,Inverter AC active power; signed.,power,measurement,
+11018_11019,pv_energy_today,Total PV Generation on that day,0.1kWh,UINT,,,R,,,energy,total_increasing,
+11020_11021,pv_energy_total,Total PV Generation from Installation,0.1kWh,UINT,,,R,,,energy,total_increasing,
+11022_11023,pv_generation_time_total,Total PV Generation Time from Installation,h,UINT,,,R,,,duration,total_increasing,diagnostic
+11028_11029,pv_power,PV Input Total Power,W,UINT,,,R,,,power,measurement,
+11032,temperature_1,Temperature Sensor 1,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+11033,temperature_2,Temperature Sensor 2,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+11034,temperature_3,Temperature Sensor 3,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+11035,temperature_4,Temperature Sensor 4,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+11038,pv1_voltage,PV1 Voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+11039,pv1_current,PV1 Current,0.1A,USHORT,,,R,,,current,measurement,
+11040,pv2_voltage,PV2 Voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+11041,pv2_current,PV2 Current,0.1A,USHORT,,,R,,,current,measurement,
+11062_11063,pv1_power,PV1 Input Power,W,UINT,,,R,,,power,measurement,
+11064_11065,pv2_power,PV2 Input Power,W,UINT,,,R,,,power,measurement,
+18000_18001,arm_fault_1,ARM Fault FLAG1,,32BIT_FLAGS,@arm_fault_1_codes,,R,,"ARM fault bits, Table 3.3.",,,diagnostic
+25100,grid_injection_limit_switch,Grid Injection Power Limit Switch,,USHORT,@off_on_codes,60x,RW,,,,,config
+25103,grid_injection_limit,Grid Injection Power Limit Setting,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+40200,backup_voltage_a,Backup_A_V,0.1V,USHORT,,,R,,AC voltage.,voltage,measurement,
+40201,backup_current_a,Backup_A_I,0.1A,USHORT,,,R,,AC current.,current,measurement,
+40202,backup_frequency_a,Backup_A_F,0.01Hz,USHORT,,,R,,Frequency.,frequency,measurement,
+40204_40205,backup_power_a,Backup_A_P,W,INT,,,R,,AC active power; signed.,power,measurement,
+40210,backup_voltage_b,Backup_B_V,0.1V,USHORT,,,R,,AC voltage.,voltage,measurement,
+40211,backup_current_b,Backup_B_I,0.1A,USHORT,,,R,,AC current.,current,measurement,
+40212,backup_frequency_b,Backup_B_F,0.01Hz,USHORT,,,R,,Frequency.,frequency,measurement,
+40214_40215,backup_power_b,Backup_B_P,W,INT,,,R,,AC active power; signed.,power,measurement,
+40220,backup_voltage_c,Backup_C_V,0.1V,USHORT,,,R,,AC voltage.,voltage,measurement,
+40221,backup_current_c,Backup_C_I,0.1A,USHORT,,,R,,AC current.,current,measurement,
+40222,backup_frequency_c,Backup_C_F,0.01Hz,USHORT,,,R,,Frequency.,frequency,measurement,
+40224_40225,backup_power_c,Backup_C_P,W,INT,,,R,,AC active power; signed.,power,measurement,
+40230_40231,backup_power,Total_Backup_P,W,INT,,,R,,AC active power; signed.,power,measurement,
+40236_40237,inverter_power_a,Invt_A_P,W,INT,,,R,,Phase A active power; signed.,power,measurement,
+40242_40243,inverter_power_b,Invt_B_P,W,INT,,,R,,Phase B active power; signed.,power,measurement,
+40248_40249,inverter_power_c,Invt_C_P,W,INT,,,R,,Phase C active power; signed.,power,measurement,
+40254,battery_voltage,Battery_V,0.1V,USHORT,,,R,,DC voltage.,voltage,measurement,
+40255,battery_current,Battery_I,0.1A,SHORT,,,R,,DC current; signed.,current,measurement,
+40256,battery_mode,Battery_Mode,,USHORT,@battery_mode_codes,,R,,,,,
+40258_40259,battery_power,Battery_P,W,INT,,,R,,"Signed: negative is charging, positive is discharging (Annex 1).",power,measurement,
+41000,grid_energy_feed_in_today,Grid Injection Energy on that day[Meter],0.1kWh,USHORT,,,R,,,energy,total_increasing,
+41001,grid_energy_consumption_today,Grid Purchasing Energy on that day[Meter],0.1kWh,USHORT,,,R,,,energy,total_increasing,
+41002,backup_energy_today,Backup Output Energy on that day,0.1kWh,USHORT,,,R,,,energy,total_increasing,
+41003,battery_energy_charge_today,Battery Charge Energy on that day,0.1kWh,USHORT,,,R,,,energy,total_increasing,
+41004,battery_energy_discharge_today,Battery Discharge Energy on that day,0.1kWh,USHORT,,,R,,,energy,total_increasing,
+41005,pv_generation_energy_today,PV Generation Energy on that day,0.1kWh,USHORT,,,R,,,energy,total_increasing,
+41006,load_energy_today,Loading Energy on that day,0.1kWh,USHORT,,,R,,,energy,total_increasing,
+41008,grid_energy_purchased_today,Energy Purchased from Grid on that day,0.1kWh,USHORT,,,R,,,energy,total_increasing,
+41102_41103,grid_energy_injected_total,Total Energy injected to grid,0.1kWh,UINT,,,R,,,energy,total_increasing,
+41104_41105,grid_energy_purchased_meter_total,Total Energy Purchased from Grid from Meter,0.1kWh,UINT,,,R,,,energy,total_increasing,
+41106_41107,backup_energy_total,Total Output Energy on backup port,0.1kWh,UINT,,,R,,,energy,total_increasing,
+41108_41109,battery_energy_charge,Total Energy Charged to Battery,0.1kWh,UINT,,,R,,,energy,total_increasing,
+41110_41111,battery_energy_discharge,Total Energy Discharged from Battery,0.1kWh,UINT,,,R,,,energy,total_increasing,
+41112_41113,pv_generation_energy_total,Total PV Generation,0.1kWh,UINT,,,R,,,energy,total_increasing,
+41114_41115,load_energy_total,Total Loading Energy consumed at grid side,0.1kWh,UINT,,,R,,,energy,total_increasing,
+41118_41119,grid_energy_purchased_inverter_total,Total Energy Purchased from Grid at inverter side,0.1kWh,UINT,,,R,,,energy,total_increasing,
+42000,battery_type,Battery Types,,USHORT,@battery_brand_codes,startup,R,,,,,diagnostic
+42001,battery_strings,Battery strings,,USHORT,,startup,R,,,,,diagnostic
+42002,battery_protocol,Battery protocol,,USHORT,,startup,R,,,,,diagnostic
+42003,bms_software_version,Software Version,,USHORT,,startup,R,,,,,diagnostic
+42004,bms_hardware_version,Hardware Version,,USHORT,,startup,R,,,,,diagnostic
+42005,battery_max_charge_current,BMS Charge Imax,0.1A,USHORT,,,R,,,current,measurement,
+42006,battery_max_discharge_current,BMS Discharge Imax,0.1A,USHORT,,,R,,,current,measurement,
+43000,battery_soc,SOC,0.01%,USHORT,,,R,,,battery,measurement,
+43001,battery_soh,SOH,0.01%,USHORT,,,R,,,,measurement,diagnostic
+43002,bms_status,BMS Status,,USHORT,,,R,,The document gives no value table for this register.,,,diagnostic
+43003,battery_pack_temperature,BMS Pack Temperature,0.1°C,USHORT,,,R,,,temperature,measurement,
+43008,battery_temperature_max_id,Max Cell Temperature ID,,USHORT,,,R,,,,,diagnostic
+43009,battery_temperature_max,Max Cell Temperature,0.1°C,USHORT,,,R,,Unsigned in the document.,temperature,measurement,
+43010,battery_temperature_min_id,Min Cell Temperature ID,,USHORT,,,R,,,,,diagnostic
+43011,battery_temperature_min,Min Cell Temperature,0.1°C,USHORT,,,R,,Unsigned in the document.,temperature,measurement,
+43012,battery_cell_voltage_max_id,Max Cell Voltage ID,,USHORT,,,R,,,,,diagnostic
+43013,battery_cell_voltage_max,Max Cell Voltage,0.001V,USHORT,,,R,,,voltage,measurement,
+43014,battery_cell_voltage_min_id,Min Cell Voltage ID,,USHORT,,,R,,,,,diagnostic
+43015,battery_cell_voltage_min,Min Cell Voltage,0.001V,USHORT,,,R,,,voltage,measurement,
+43016_43017,bms_error_code,BMS ERROR CODE,,32BIT_FLAGS,@bms_error_codes,,R,,Table 3.9 BMS Error Code bits.,,,diagnostic
+43018_43019,bms_warning_code,BMS WARN CODE,,32BIT_FLAGS,@bms_warning_codes,,R,,Table 3.9 BMS Alarm Code bits.,,,diagnostic
+50000,working_mode,Hybrid Inverter Working Mode Setting,,USHORT,@working_mode_codes,60x,RW,,"High byte is the category and the low byte the mode (Table 3.6): 0x0101 general, 0x0102 economic, 0x0103 UPS, 0x0200 off-grid, 0x0301 to 0x0304 EMS modes. A community ESPHome configuration reads 260 as off-grid; the document gives 0x0200.",,,config
+50001,eps_ups_switch,EPS/UPS function Switch,,USHORT,@off_on_codes,60x,RW,,,,,config
+50004,off_grid_voltage,Off-grid Voltage Setting,0.1V,USHORT,,60x,RW,,,voltage,,config
+50005,off_grid_frequency,Off-grid Frequency Setting,0.01Hz,USHORT,4500-6500,60x,RW,,,frequency,,config
+50006,off_grid_asymmetric_output,Off-grid asymmetric output function switch,,USHORT,@off_on_codes,60x,RW,,,,,config
+50007,peak_load_shifting,Peak Load Shifting Switch,,USHORT,@off_on_codes,60x,RW,,,,,config
+50009,max_grid_power,Max. Grid Power Value Setting,0.1kVA,USHORT,,60x,RW,,,,,config
+50200,off_grid_function_switch,Off-grid function Switch,,USHORT,@off_on_codes,,WO,,,,,config
+50201,clear_off_grid_overload,Clear Off-grid Over-loading Protection Flag,,USHORT,1,,WO,,Write 1 to clear.,,,config
+50202,ac_power_setting,Inverter AC Power Setting,,USHORT,@ac_power_setting_codes,60x,RW,,Only acts in EMS AC control mode (0x0301).,,,config
+50203,ac_power_total_setting,Total AC Power Setting,0.01kW,SHORT,,60x,RW,,Used when 50202 is 1. Signed; the document lists kW with accuracy 100.,,,config
+50204,ac_power_a_setting,Phase A Power Setting,0.01kW,SHORT,,60x,RW,,Used when 50202 is 2. Signed; the document lists kW with accuracy 100.,,,config
+50205,ac_power_b_setting,Phase B Power Setting,0.01kW,SHORT,,60x,RW,,Used when 50202 is 2. Signed; the document lists kW with accuracy 100.,,,config
+50206,ac_power_c_setting,Phase C Power Setting,0.01kW,SHORT,,60x,RW,,Used when 50202 is 2. Signed; the document lists kW with accuracy 100.,,,config
+50207,battery_power_setting,Battery Power Setting,0.01kW,SHORT,,60x,RW,,"Negative charges, positive discharges (EMS battery control mode 0x0303). Signed; the document lists kW with accuracy 100.",,,config
+50208,ac_power_max_limit,Max. AC Power Limit Setting,0.01kW,SHORT,,60x,RW,,Top limit of the inverter AC power (EMS battery control mode). Signed; the document lists kW with accuracy 100.,,,config
+50209,ac_power_min_limit,Min. AC Power Limit Setting,0.01kW,SHORT,,60x,RW,,Bottom limit of the inverter AC power (EMS battery control mode); must not exceed the top limit. Signed; the document lists kW with accuracy 100.,,,config
+50210,priority_power_output,Priority Power Output Setting,,USHORT,@priority_codes,60x,RW,,,,,config
+50211,pv_power_setting,PV Power Setting,0.01kW,USHORT,,60x,RW,,Off-grid EMS mode PV power.,,,config
+52500,battery_configuration,Battery Configuration,,USHORT,@battery_brand_codes,60x,RW,,,,,config
+52502,on_grid_soc_protection,On-grid Battery SOC Protection Switch,,USHORT,@off_on_codes,60x,RW,,,,,config
+52503,on_grid_dod,On-grid Battery DOD,0.1%,USHORT,0-1000,60x,RW,,,,,config
+52504,off_grid_soc_protection,Off-grid Battery SOC Protection Switch,,USHORT,@off_on_codes,60x,RW,,,,,config
+52505,off_grid_dod,Off-grid Battery DOD,0.1%,USHORT,0-1000,60x,RW,,,,,config
+53006,schedule_enable,Scheduled Charge&Discharge,,16BIT_FLAGS,@schedule_enable_codes,60x,RW,,Bits 0 to 5 enable periods 1 to 6.,,,config
+53007,schedule_1_mode,Period 1 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
+53008,schedule_1_charge_source,Period 1 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
+53010,schedule_1_power_limit,Period 1 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53012,schedule_1_start_time,Period 1 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
+53013,schedule_1_stop_time,Period 1 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
+53014,schedule_2_mode,Period 2 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
+53015,schedule_2_charge_source,Period 2 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
+53017,schedule_2_power_limit,Period 2 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53019,schedule_2_start_time,Period 2 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
+53020,schedule_2_stop_time,Period 2 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
+53021,schedule_3_mode,Period 3 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
+53022,schedule_3_charge_source,Period 3 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
+53024,schedule_3_power_limit,Period 3 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53026,schedule_3_start_time,Period 3 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
+53027,schedule_3_stop_time,Period 3 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
+53028,schedule_4_mode,Period 4 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
+53029,schedule_4_charge_source,Period 4 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
+53031,schedule_4_power_limit,Period 4 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53033,schedule_4_start_time,Period 4 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
+53034,schedule_4_stop_time,Period 4 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
+53035,schedule_5_mode,Period 5 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
+53036,schedule_5_charge_source,Period 5 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
+53038,schedule_5_power_limit,Period 5 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53040,schedule_5_start_time,Period 5 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
+53041,schedule_5_stop_time,Period 5 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
+53042,schedule_6_mode,Period 6 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
+53043,schedule_6_charge_source,Period 6 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
+53045,schedule_6_power_limit,Period 6 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53047,schedule_6_start_time,Period 6 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
+53048,schedule_6_stop_time,Period 6 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
