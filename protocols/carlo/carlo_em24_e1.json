@@ -1,0 +1,10 @@
+{
+  "transport": "modbus_tcp",
+  "batch_size": "40",
+  "note": "Stub only: Carlo Gavazzi EM24 E1 (Ethernet, Modbus TCP, firmware 1.8.3 or newer). Its register map is not compatible with the RS-485 EM24-DIN (carlo_em24_din). No map has been built yet.",
+  "send_holding_register": "true",
+  "send_input_register": "false",
+  "send_coil_register": "false",
+  "send_discrete_register": "false",
+  "port": 502
+}

@@ -1,0 +1,10 @@
+{
+  "transport": "modbus_rtu",
+  "baud": "9600",
+  "batch_size": "40",
+  "note": "Stub only: Carlo Gavazzi single-phase EM111, EM112, ET111 and ET112 (EM/ET100 series). Victron treats them as one compatible family. No map has been built yet.",
+  "send_holding_register": "true",
+  "send_input_register": "false",
+  "send_coil_register": "false",
+  "send_discrete_register": "false"
+}

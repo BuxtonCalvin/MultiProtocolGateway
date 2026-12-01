@@ -1,0 +1,10 @@
+{
+  "transport": "modbus_rtu",
+  "baud": "9600",
+  "batch_size": "40",
+  "note": "Stub only: Carlo Gavazzi EM530 and EM540 (series 5) have their own register map. Teleport, Eniris and Victron support them over RS-485. No map has been built yet.",
+  "send_holding_register": "true",
+  "send_input_register": "false",
+  "send_coil_register": "false",
+  "send_discrete_register": "false"
+}
