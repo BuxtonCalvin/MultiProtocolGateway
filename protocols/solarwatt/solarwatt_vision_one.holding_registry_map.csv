@@ -1,0 +1,56 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: No Solarwatt document is public. The Inverter vision one (VSN ONE, IVO) is a rebadged FoxESS H1-G2 WL hybrid that uses the FoxESS H3-Smart register set; this is stated in the nathanmarlor/foxess_modbus pull request #979 (SOLARWATT Inverter vision one and three, still unmerged), and that project's merged H3-Smart definitions (entities/entity_descriptions.py and modbus_fault_sensor.py, H3_PRO_KH_133_FAULTS) supply the addresses, scales, signs and fault bits used here. The Eniris controller documentation lists the Vision One with Modbus TCP and RS485 (minimum firmware master 1.62, manager 1.34). Not tested against a Vision One.",,,,,,,,,,,,
+"# PROTOCOL: Modbus (TCP, or RS485 RTU on the AUX port; the stub's modbus_rtu is kept), holding registers (FC03) only. Sunspec mode must be off (the inverter's PROT-F, not PROT-S). 32-bit values use two registers with the HIGH word at the lower address (the foxess_modbus pairs are listed low word first), so they are mapped high word first. Values are signed unless the source marks them unsigned. FoxESS units answer on slave ID 247 in other integrations (the evcc template for the related A-Tronix AX uses 247); the default for this unit is not documented.",,,,,,,,,,,,
+"# SCOPE: Single-phase Vision One 1.0 (7-10.5 kW): two MPPT inputs, one battery and one BMS, one grid, EPS and load phase (R). The H3-Smart S and T phase registers, PV3-PV4 and the second battery are not mapped. All rows are read-only; the work mode, charge limits and remote control registers (46xxx, 49203, 41xxx) are not written by MPG. The foxess_modbus reviewer flagged scale doubts for the VSN ONE (the PR reuses H1 descriptions with H3-Smart registers), so confirm the scale of the inverter, EPS and grid CT currents and powers against the display.",,,,,,,,,,,,
+"# STATIC: master, slave and manager firmware versions are read once per connection (startup). BATTERY: the H3-Smart BMS registers 37609-37620 and 37632 are marked 'individual read' by foxess_modbus, i.e. the firmware rejects batched reads of them. MPG batches reads, so if the BMS rows do not appear, reduce batch_size to 1 in the protocol file.",,,,,,,,,,,,
+36001,master_version,Master version,,USHORT,,startup,R,,Firmware version as a number.,,,diagnostic
+36002,slave_version,Slave version,,USHORT,,startup,R,,Firmware version as a number.,,,diagnostic
+36003,manager_version,Manager version,,USHORT,,startup,R,,Firmware version as a number.,,,diagnostic
+37609,bms_voltage,BMS battery voltage,0.1V,USHORT,,,R,,Individual read on the H3-Smart set (see the header).,voltage,measurement,
+37610,bms_current,BMS battery current,0.1A,SHORT,,,R,,,current,measurement,
+37611,battery_temperature,BMS battery temperature,0.1°C,SHORT,,,R,,,temperature,measurement,
+37612,battery_soc,Battery SoC,%,USHORT,0-100,,R,,,battery,measurement,
+37617,battery_cell_temperature_max,BMS cell temperature high,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+37618,battery_cell_temperature_min,BMS cell temperature low,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+37619,battery_cell_voltage_max,BMS cell voltage high,0.001V,USHORT,,,R,,,voltage,measurement,diagnostic
+37620,battery_cell_voltage_min,BMS cell voltage low,0.001V,USHORT,,,R,,,voltage,measurement,diagnostic
+37624,battery_soh,Battery SoH,%,USHORT,0-100,,R,,,,measurement,diagnostic
+37632,battery_energy_remaining,BMS kWh remaining,0.01kWh,USHORT,,,R,,,,measurement,diagnostic
+38814_38815,grid_power,Grid CT power,0.1W,INT,,,R,,Grid meter total power; the register holds 0.1 W. Sign not stated in the source: compare with the display.,power,measurement,
+39063,inverter_status,Inverter state (status 1),,16BIT_FLAGS,@inverter_status_codes,,R,,"Bit 0 standby, bit 2 operation, bit 6 fault.",,,
+39066.b0,off_grid,"Inverter state (status 3, bit 0)",,1BIT,@grid_mode_codes,,R,,"0 on grid, 1 off grid. On the H3-Smart set this is the only on-grid/off-grid flag; register 39065 reads 0 either way.",,,
+39067,fault_1,Inverter fault code 1,,16BIT_FLAGS,@fault_1_codes,,R,,Fault bits from foxess_modbus H3_PRO_KH_133_FAULTS.,,,diagnostic
+39068,fault_2,Inverter fault code 2,,16BIT_FLAGS,@fault_2_codes,,R,,Fault bits from foxess_modbus H3_PRO_KH_133_FAULTS.,,,diagnostic
+39069,fault_3,Inverter fault code 3,,16BIT_FLAGS,@fault_3_codes,,R,,Fault bits from foxess_modbus H3_PRO_KH_133_FAULTS.,,,diagnostic
+39070,pv1_voltage,PV1 voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+39071,pv1_current,PV1 current,0.01A,SHORT,,,R,,,current,measurement,
+39072,pv2_voltage,PV2 voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+39073,pv2_current,PV2 current,0.01A,SHORT,,,R,,,current,measurement,
+39123,grid_voltage,Grid voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+39126_39127,inverter_current,Inverter current,0.001A,INT,,,R,,"Scale 0.001 on the H3-Smart set; the PR for the VSN ONE reused 0.1, which the reviewer flagged.",current,measurement,
+39134_39135,inverter_power,Inverter power,W,INT,,,R,,AC power at the inverter output; signed.,power,measurement,
+39136_39137,inverter_reactive_power,Inverter power (reactive),var,INT,,,R,,,reactive_power,measurement,
+39139,grid_frequency,Grid frequency,0.01Hz,USHORT,,,R,,,frequency,measurement,
+39141,inverter_temperature,Inverter temperature,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+39201,eps_voltage,EPS voltage R,0.1V,USHORT,,,R,,,voltage,measurement,
+39204_39205,eps_current,EPS current R,0.001A,INT,,,R,,,current,measurement,
+39210_39211,eps_power,EPS power R,W,INT,,,R,,,power,measurement,
+39218,eps_frequency,EPS frequency,0.01Hz,USHORT,,,R,,,frequency,measurement,
+39225_39226,load_power,Load power,W,INT,,,R,,,power,measurement,
+39227,battery_voltage,Inverter battery voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+39228_39229,battery_current,Inverter battery current,0.001A,INT,,,R,,Signed.,current,measurement,
+39230_39231,battery_1_power,Inverter battery 1 power,W,INT,,,R,,"Negative while charging, positive while discharging.",power,measurement,
+39237_39238,battery_power,Inverter battery power,W,INT,,,R,,"Negative while charging, positive while discharging.",power,measurement,
+39264_39265,inverter_apparent_power,Inverter power (apparent),VA,INT,,,R,,,apparent_power,measurement,
+39279_39280,pv1_power,PV1 power,W,INT,,,R,,,power,measurement,
+39281_39282,pv2_power,PV2 power,W,INT,,,R,,,power,measurement,
+39601_39602,solar_energy_total,Solar generation total,0.1kWh,UINT,,,R,,,energy,total_increasing,
+39603_39604,solar_energy_today,Solar generation today,0.1kWh,UINT,,,R,,,energy,total_increasing,
+39605_39606,battery_energy_charge_total,Battery charge total,0.1kWh,UINT,,,R,,,energy,total_increasing,
+39607_39608,battery_energy_charge_today,Battery charge today,0.1kWh,UINT,,,R,,,energy,total_increasing,
+39609_39610,battery_energy_discharge_total,Battery discharge total,0.1kWh,UINT,,,R,,,energy,total_increasing,
+39611_39612,battery_energy_discharge_today,Battery discharge today,0.1kWh,UINT,,,R,,,energy,total_increasing,
+39613_39614,grid_energy_feed_in_total,Feed-in energy total,0.1kWh,UINT,,,R,,,energy,total_increasing,
+39615_39616,grid_energy_feed_in_today,Feed-in energy today,0.1kWh,UINT,,,R,,,energy,total_increasing,
+39617_39618,grid_energy_consumption_total,Grid consumption energy total,0.1kWh,UINT,,,R,,,energy,total_increasing,
+39619_39620,grid_energy_consumption_today,Grid consumption energy today,0.1kWh,UINT,,,R,,,energy,total_increasing,

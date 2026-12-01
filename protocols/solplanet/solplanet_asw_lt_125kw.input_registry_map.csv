@@ -1,0 +1,87 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: AISWEI 'MB001_ASW GEN-Modbus-en_V2.1.3' (AISWEI Interface, based on Modbus standard protocol), section 3.3 input register table and sections 3.4 (warning and error codes) and 3.5 (grid codes), as mirrored at github.com/derkorte/Solplanet-ASW-S-Series-Modbus-documentation. Solplanet is the AISWEI brand. The same profile is exposed by the Ai-Logger (UM0058). Not tested against a Solplanet ASW 125K-LT.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, 1 start bit, 8 data bits, 1 stop bit, no parity; the baud rate is not stated in the document (9600 kept from the stub). Default Modbus address 3. Telemetry is in INPUT registers (FC04); settings are in holding registers (FC03/06/10, see the holding map). The document's ADR (DEC) column is 3x or 4x plus the 1-based address: remove the 3x or 4x and subtract 1, so 31001 is register 1000 (0x03E8). The Gain column multiplies the register value. 32-bit values (U32, S32) occupy two registers; the document does not state the word order, so high word first (the Modbus default) is assumed.",,,,,,,,,,,,
+"# SCOPE: String inverters of the AISWEI/Solplanet ASW family, here the ASW 110-125K-LT (three-phase, multiple MPPTs). Rows marked (*) in the document are model dependent; PV1-PV10 and strings 1-20 are mapped and unsupported entries are expected to read as the NaN value (0xFFFF for U16, 0x8000 for S16, 0xFFFFFFFF for U32). The storage inverter registers (31601-31681 and 41102-41156) are not mapped because this is not a storage inverter.",,,,,,,,,,,,
+"# STATIC: device type, Modbus address, serial number, machine type, grid code, rated power, software versions, safety version, manufacturer, brand, and grid rated voltage and frequency are read once per connection (startup). Undocumented gaps between mapped registers are declared unreadable_registers in the JSON so a request never spans one.",,,,,,,,,,,,
+1000,device_type,Device Type,,USHORT,@device_type_codes,startup,R,,Listed as type String in the document; the values 1 and 3 are read as a number.,,,diagnostic
+1001,modbus_address,Modbus address,,USHORT,,startup,R,,Default 3.,,,diagnostic
+1002~1017,serial_number,Serial Number,,ASCII,,startup,R,,,,,diagnostic
+1018~1025,machine_type,Machine type,,ASCII,,startup,R,,For example ASW3000.,,,diagnostic
+1026,grid_code,Current grid code,,USHORT,@grid_code_codes,startup,R,,,,,diagnostic
+1027_1028,rated_power,Rated Power,W,UINT,,startup,R,,,power,,diagnostic
+1029~1035,master_software_version,Master Software Version,,ASCII,,startup,R,,,,,diagnostic
+1036~1042,slave_software_version,Slave Software Version,,ASCII,,startup,R,,,,,diagnostic
+1043~1049,safety_version,Safety Version,,ASCII,,startup,R,,,,,diagnostic
+1056~1063,manufacturer,Manufacturer's name,,ASCII,,startup,R,,,,,diagnostic
+1064~1071,brand_name,Brand name,,ASCII,,startup,R,,,,,diagnostic
+1300,grid_rated_voltage,Grid rated voltage,0.1V,USHORT,,startup,R,,,voltage,,diagnostic
+1301,grid_rated_frequency,Grid rated frequency,0.01Hz,USHORT,,startup,R,,,frequency,,diagnostic
+1302_1303,energy_today,E-Today of inverter,0.1kWh,UINT,,,R,,,energy,total_increasing,
+1304_1305,energy_total,E-Total of inverter,0.1kWh,UINT,,,R,,,energy,total_increasing,
+1306_1307,run_time_total,H-Total,h,UINT,,,R,,,duration,total_increasing,diagnostic
+1308,device_state,Device State,,USHORT,@device_state_codes,,R,,,,,
+1309,connect_time,Connect time,s,USHORT,,,R,,,,measurement,diagnostic
+1310,air_temperature,Air temperature,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+1311,inverter_u_temperature,Inverter U phase temperature,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+1312,inverter_v_temperature,Inverter V phase temperature,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+1313,inverter_w_temperature,Inverter W phase temperature,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+1314,boost_temperature,Boost temperature,0.1°C,SHORT,,,R,,,temperature,measurement,diagnostic
+1315,dcdc_temperature,Bidirectional DC/DC Converter temperature,0.1°C,SHORT,,,R,,Model dependent (*).,temperature,measurement,diagnostic
+1316,bus_voltage,Bus voltage,0.1V,USHORT,,,R,,,voltage,measurement,diagnostic
+1318,pv1_voltage,PV1 voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+1319,pv1_current,PV1 current,0.01A,USHORT,,,R,,,current,measurement,
+1320,pv2_voltage,PV2 voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1321,pv2_current,PV2 current(*),0.01A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1322,pv3_voltage,PV3 voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1323,pv3_current,PV3 current(*),0.01A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1324,pv4_voltage,PV4 voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1325,pv4_current,PV4 current(*),0.01A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1326,pv5_voltage,PV5 voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1327,pv5_current,PV5 current(*),0.01A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1328,pv6_voltage,PV6 voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1329,pv6_current,PV6 current(*),0.01A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1330,pv7_voltage,PV7 voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1331,pv7_current,PV7 current(*),0.01A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1332,pv8_voltage,PV8 voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1333,pv8_current,PV8 current(*),0.01A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1334,pv9_voltage,PV9 voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1335,pv9_current,PV9 current(*),0.01A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1336,pv10_voltage,PV10 voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1337,pv10_current,PV10 current(*),0.01A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1338,string_1_current,String 1 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1339,string_2_current,String 2 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1340,string_3_current,String 3 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1341,string_4_current,String 4 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1342,string_5_current,String 5 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1343,string_6_current,String 6 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1344,string_7_current,String 7 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1345,string_8_current,String 8 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1346,string_9_current,String 9 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1347,string_10_current,String 10 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1348,string_11_current,String 11 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1349,string_12_current,String 12 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1350,string_13_current,String 13 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1351,string_14_current,String 14 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1352,string_15_current,String 15 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1353,string_16_current,String 16 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1354,string_17_current,String 17 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1355,string_18_current,String 18 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1356,string_19_current,String 19 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1357,string_20_current,String 20 current(*),0.1A,USHORT,,,R,,Model dependent (*).,current,measurement,
+1358,phase_1_voltage,L1 Phase voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+1359,phase_1_current,L1 Phase current,0.1A,USHORT,,,R,,,current,measurement,
+1360,phase_2_voltage,L2 Phase voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+1361,phase_2_current,L2 Phase current,0.1A,USHORT,,,R,,,current,measurement,
+1362,phase_3_voltage,L3 Phase voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+1363,phase_3_current,L3 Phase current,0.1A,USHORT,,,R,,,current,measurement,
+1364,line_rs_voltage,RS Line voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1365,line_rt_voltage,RT Line voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1366,line_st_voltage,ST Line voltage(*),0.1V,USHORT,,,R,,Model dependent (*).,voltage,measurement,
+1367,grid_frequency,Grid frequency,0.01Hz,USHORT,,,R,,,frequency,measurement,
+1368_1369,apparent_power,Apparent power,VA,UINT,,,R,,,apparent_power,measurement,
+1370_1371,active_power,Active power,W,INT,,,R,,,power,measurement,
+1372_1373,reactive_power,Reactive power,var,INT,,,R,,,reactive_power,measurement,
+1374,power_factor,Power factor,0.01,SHORT,,,R,,,power_factor,measurement,
+1376,internal_fault,Fault state of inverter itself,,USHORT,@internal_fault_codes,,R,,,,,diagnostic
+1377,error_code,Error message,,USHORT,@error_codes,,R,,Section 3.4; 0 is no error.,,,diagnostic
+1378,warning_code,Warning message,,USHORT,@warning_codes,,R,,Section 3.4; 0 is no warning.,,,diagnostic

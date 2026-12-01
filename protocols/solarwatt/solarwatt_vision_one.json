@@ -1,9 +1,43 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "inverter_status_codes": {
+    "b0": "Standby",
+    "b2": "Operation",
+    "b6": "Fault"
+  },
+  "grid_mode_codes": {
+    "0": "On grid",
+    "1": "Off grid"
+  },
+  "fault_1_codes": {
+    "b0": "PV over-voltage",
+    "b1": "DC arc fault",
+    "b2": "String reverse connection",
+    "b7": "Grid lost fault",
+    "b8": "Grid voltage fault",
+    "b11": "Grid frequency fault",
+    "b14": "Output over-current fault",
+    "b15": "Output DC over-current fault"
+  },
+  "fault_2_codes": {
+    "b0": "Residual current consistency fault",
+    "b1": "Ground connection fault",
+    "b2": "Low insulation resistance fault",
+    "b3": "Inverter over-temperature fault",
+    "b9": "Energy storage equipment abnormal fault",
+    "b10": "Isolated island fault",
+    "b14": "Off-grid output overload fault"
+  },
+  "fault_3_codes": {
+    "b3": "External fan fault",
+    "b4": "Energy storage reverse connection fault",
+    "b9": "Meter lost fault",
+    "b10": "BMS lost fault"
+  }
 }
