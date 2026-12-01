@@ -1,0 +1,111 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCE: Weidmüller 'Energy Meter 610/610-PB Manual' (2576780000/00/02-2018), Table 1 (parameter list) and Table 2 (Modbus address list, frequently used measured values), via solaris.co.th/wp-content/uploads/2022/06/2576780000_00_02-2018_MAN_EM_610_EN.pdf. The manual points to a separate 'Modbus Address List' on the product pages for the complete list; that document was not available, so only the registers printed in the manual are mapped. Not tested against hardware.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU slave over RS485, 8 data bits, 2 stop bits and no parity by default (register 3 selects 1 or 2 stop bits and parity), 115.2 kbps and address 1 by default (registers 0 and 1; 9.6 to 115.2 kbps selectable). The manual lists FC04, FC06, FC16 and FC23 and shows an FC03 read, so holding registers (FC03) are used here. Byte order is high before low (Motorola): 32-bit floats are IEEE 754 with the high word first, so no endian adjustment is needed. The meter does not support broadcast, and a message is at most 256 bytes.",,,,,,,,,,,,
+"# SCOPE: Energy Meter 610-24, 610-230, 610-PB-24 and 610-PB-230 (the PB variants add Profibus, which MPG does not use). Measured values are 32-bit floats at 19000-19120 and already include the current and voltage transformer ratios; the integer measured values are not mapped because they do not. Power sign: the manual gives no convention, only that a negative real power means an inverted CT or export; compare with the display.",,,,,,,,,,,,
+"# STATIC: the setup parameters (address, baud rate, transformer ratios, connection diagrams, averaging times), the software release, serial number and production number are read once per connection (startup) and are read-only here because a wrong write can break communication or the measurement. The clock is read every 60 cycles. Registers 506, 507 and 508 are write-only commands. The display, backlight, password, digital output and drag indicator parameters are not mapped.",,,,,,,,,,,,
+19000,phase_1_n_voltage,Voltage L1-N,V,FLOAT32,,,R,,,voltage,measurement,
+19002,phase_2_n_voltage,Voltage L2-N,V,FLOAT32,,,R,,,voltage,measurement,
+19004,phase_3_n_voltage,Voltage L3-N,V,FLOAT32,,,R,,,voltage,measurement,
+19006,line_12_voltage,Voltage L1-L2,V,FLOAT32,,,R,,,voltage,measurement,
+19008,line_23_voltage,Voltage L2-L3,V,FLOAT32,,,R,,,voltage,measurement,
+19010,line_31_voltage,Voltage L3-L1,V,FLOAT32,,,R,,,voltage,measurement,
+19012,phase_1_current,Current L1,A,FLOAT32,,,R,,,current,measurement,
+19014,phase_2_current,Current L2,A,FLOAT32,,,R,,,current,measurement,
+19016,phase_3_current,Current L3,A,FLOAT32,,,R,,,current,measurement,
+19018,neutral_current,Vector sum of currents IN,A,FLOAT32,,,R,,Vector sum IN = I1 + I2 + I3.,current,measurement,
+19020,phase_1_active_power,Real power L1,W,FLOAT32,,,R,,Signed; see the sign note in the header.,power,measurement,
+19022,phase_2_active_power,Real power L2,W,FLOAT32,,,R,,Signed; see the sign note in the header.,power,measurement,
+19024,phase_3_active_power,Real power L3,W,FLOAT32,,,R,,Signed; see the sign note in the header.,power,measurement,
+19026,system_active_power,Real power sum,W,FLOAT32,,,R,,Psum3 = P1 + P2 + P3. Signed.,power,measurement,
+19028,phase_1_apparent_power,Apparent power L1,VA,FLOAT32,,,R,,,apparent_power,measurement,
+19030,phase_2_apparent_power,Apparent power L2,VA,FLOAT32,,,R,,,apparent_power,measurement,
+19032,phase_3_apparent_power,Apparent power L3,VA,FLOAT32,,,R,,,apparent_power,measurement,
+19034,system_apparent_power,Apparent power sum,VA,FLOAT32,,,R,,Ssum3 = S1 + S2 + S3.,apparent_power,measurement,
+19036,phase_1_reactive_power,Fundamental reactive power Q L1,var,FLOAT32,,,R,,Reactive power of the mains-frequency fundamental. Signed.,reactive_power,measurement,
+19038,phase_2_reactive_power,Fundamental reactive power Q L2,var,FLOAT32,,,R,,Reactive power of the mains-frequency fundamental. Signed.,reactive_power,measurement,
+19040,phase_3_reactive_power,Fundamental reactive power Q L3,var,FLOAT32,,,R,,Reactive power of the mains-frequency fundamental. Signed.,reactive_power,measurement,
+19042,system_reactive_power,Fundamental reactive power Q sum,var,FLOAT32,,,R,,Qsum3 = Q1 + Q2 + Q3. Signed.,reactive_power,measurement,
+19044,phase_1_power_factor,Fundamental power factor CosPhi L1,,FLOAT32,,,R,,CosPhi between U L1-N and I L1.,power_factor,measurement,
+19046,phase_2_power_factor,Fundamental power factor CosPhi L2,,FLOAT32,,,R,,CosPhi between U L2-N and I L2.,power_factor,measurement,
+19048,phase_3_power_factor,Fundamental power factor CosPhi L3,,FLOAT32,,,R,,CosPhi between U L3-N and I L3.,power_factor,measurement,
+19050,frequency,Measured frequency,Hz,FLOAT32,,,R,,,frequency,measurement,
+19052,rotation_field,Rotation field,,FLOAT32,,,R,,"1 = right, 0 = none, -1 = left; published as the raw float.",,measurement,diagnostic
+19054,phase_1_active_energy,Real energy L1,0.001kWh,FLOAT32,,,R,,"Net real energy without a backstop (the manual lists it as the energy meter without a return stop), so it can fall. Wh in the register; published as kWh.",energy,total,
+19056,phase_2_active_energy,Real energy L2,0.001kWh,FLOAT32,,,R,,"Net real energy without a backstop (the manual lists it as the energy meter without a return stop), so it can fall. Wh in the register; published as kWh.",energy,total,
+19058,phase_3_active_energy,Real energy L3,0.001kWh,FLOAT32,,,R,,"Net real energy without a backstop (the manual lists it as the energy meter without a return stop), so it can fall. Wh in the register; published as kWh.",energy,total,
+19060,system_active_energy,Real energy L1..L3,0.001kWh,FLOAT32,,,R,,Net real energy without a backstop. Wh in the register; published as kWh.,energy,total,
+19062,phase_1_imported_active_energy,"Real energy L1, consumed",0.001kWh,FLOAT32,,,R,,Wh in the register; published as kWh.,energy,total_increasing,
+19064,phase_2_imported_active_energy,"Real energy L2, consumed",0.001kWh,FLOAT32,,,R,,Wh in the register; published as kWh.,energy,total_increasing,
+19066,phase_3_imported_active_energy,"Real energy L3, consumed",0.001kWh,FLOAT32,,,R,,Wh in the register; published as kWh.,energy,total_increasing,
+19068,system_imported_active_energy,"Real energy L1..L3, consumed, rate 1",0.001kWh,FLOAT32,,,R,,"Listed in the manual as 'consumed, rate 1' (tariff 1); the manual does not say whether other tariffs have separate registers. Wh in the register; published as kWh.",energy,total_increasing,
+19070,phase_1_exported_active_energy,"Real energy L1, delivered",0.001kWh,FLOAT32,,,R,,Wh in the register; published as kWh.,energy,total_increasing,
+19072,phase_2_exported_active_energy,"Real energy L2, delivered",0.001kWh,FLOAT32,,,R,,Wh in the register; published as kWh.,energy,total_increasing,
+19074,phase_3_exported_active_energy,"Real energy L3, delivered",0.001kWh,FLOAT32,,,R,,Wh in the register; published as kWh.,energy,total_increasing,
+19076,system_exported_active_energy,"Real energy L1..L3, delivered",0.001kWh,FLOAT32,,,R,,Wh in the register; published as kWh.,energy,total_increasing,
+19078,phase_1_apparent_energy,Apparent energy L1,0.001kVAh,FLOAT32,,,R,,VAh in the register; published as kVAh.,,total_increasing,
+19080,phase_2_apparent_energy,Apparent energy L2,0.001kVAh,FLOAT32,,,R,,VAh in the register; published as kVAh.,,total_increasing,
+19082,phase_3_apparent_energy,Apparent energy L3,0.001kVAh,FLOAT32,,,R,,VAh in the register; published as kVAh.,,total_increasing,
+19084,system_apparent_energy,Apparent energy L1..L3,0.001kVAh,FLOAT32,,,R,,VAh in the register; published as kVAh.,,total_increasing,
+19086,phase_1_reactive_energy,Reactive energy L1,0.001kvarh,FLOAT32,,,R,,Net reactive energy without a backstop. varh in the register; published as kvarh.,,total,
+19088,phase_2_reactive_energy,Reactive energy L2,0.001kvarh,FLOAT32,,,R,,Net reactive energy without a backstop. varh in the register; published as kvarh.,,total,
+19090,phase_3_reactive_energy,Reactive energy L3,0.001kvarh,FLOAT32,,,R,,Net reactive energy without a backstop. varh in the register; published as kvarh.,,total,
+19092,system_reactive_energy,Reactive energy L1..L3,0.001kvarh,FLOAT32,,,R,,Net reactive energy without a backstop. varh in the register; published as kvarh.,,total,
+19094,phase_1_inductive_reactive_energy,"Reactive energy, inductive, L1",0.001kvarh,FLOAT32,,,R,,varh in the register; published as kvarh.,,total_increasing,
+19096,phase_2_inductive_reactive_energy,"Reactive energy, inductive, L2",0.001kvarh,FLOAT32,,,R,,varh in the register; published as kvarh.,,total_increasing,
+19098,phase_3_inductive_reactive_energy,"Reactive energy, inductive, L3",0.001kvarh,FLOAT32,,,R,,varh in the register; published as kvarh.,,total_increasing,
+19100,system_inductive_reactive_energy,"Reactive energy, L1..L3, inductive",0.001kvarh,FLOAT32,,,R,,varh in the register; published as kvarh.,,total_increasing,
+19102,phase_1_capacitive_reactive_energy,"Reactive energy, capacitive, L1",0.001kvarh,FLOAT32,,,R,,varh in the register; published as kvarh.,,total_increasing,
+19104,phase_2_capacitive_reactive_energy,"Reactive energy, capacitive, L2",0.001kvarh,FLOAT32,,,R,,varh in the register; published as kvarh.,,total_increasing,
+19106,phase_3_capacitive_reactive_energy,"Reactive energy, capacitive, L3",0.001kvarh,FLOAT32,,,R,,varh in the register; published as kvarh.,,total_increasing,
+19108,system_capacitive_reactive_energy,"Reactive energy, L1..L3, capacitive",0.001kvarh,FLOAT32,,,R,,varh in the register; published as kvarh.,,total_increasing,
+19110,phase_1_n_voltage_thd,"Harmonic, THD, U L1-N",%,FLOAT32,,,R,,,,measurement,
+19112,phase_2_n_voltage_thd,"Harmonic, THD, U L2-N",%,FLOAT32,,,R,,,,measurement,
+19114,phase_3_n_voltage_thd,"Harmonic, THD, U L3-N",%,FLOAT32,,,R,,,,measurement,
+19116,phase_1_current_thd,"Harmonic, THD, I L1",%,FLOAT32,,,R,,,,measurement,
+19118,phase_2_current_thd,"Harmonic, THD, I L2",%,FLOAT32,,,R,,,,measurement,
+19120,phase_3_current_thd,"Harmonic, THD, I L3",%,FLOAT32,,,R,,,,measurement,
+20022,neutral_ct_primary,"Current transformer I4, primary",A,FLOAT32,0-1000000,startup,R,,I4 measures apparent current only. Default 5.,,,diagnostic
+20024,neutral_ct_secondary,"Current transformer I4, secondary",A,FLOAT32,1-5,startup,R,,Default 5.,,,diagnostic
+0,modbus_address,Device address (Modbus/Profibus),,SHORT,1-247,startup,R,,"Slave address; 1 to 247 are valid, 0 and 248 to 255 are reserved. Default 1. Read-only here.",,,diagnostic
+1,baud_rate,Baud rate for Modbus,,SHORT,@baud_rate_codes,startup,R,,Default 4 (115.2 kbps); 5 to 7 are for internal use. Read-only here.,,,diagnostic
+2,modbus_master,Modbus Master,,SHORT,0-1,startup,R,,0 = Slave (default); the manual does not define 1.,,,diagnostic
+3,stop_bits_parity,Stopbits,,SHORT,@stop_bit_codes,startup,R,,Default 0.,,,diagnostic
+10,phase_1_ct_primary,"Current transformer I1, primary",A,FLOAT32,0-1000000,startup,R,,Default 5. 0 gives no useful values. Read-only here: the float measured values already include the ratio.,,,diagnostic
+12,phase_1_ct_secondary,"Current transformer I1, secondary",A,FLOAT32,1-5,startup,R,,Default 5.,,,diagnostic
+14,phase_1_vt_primary,"Voltage transformer V1, primary",V,FLOAT32,0-1000000,startup,R,,Default 400. 0 gives no useful values.,,,diagnostic
+16,phase_1_vt_secondary,"Voltage transformer V1, secondary",V,FLOAT32,"100,400",startup,R,,Default 400.,,,diagnostic
+18,phase_2_ct_primary,"Current transformer I2, primary",A,FLOAT32,0-1000000,startup,R,,Default 5. 0 gives no useful values. Read-only here: the float measured values already include the ratio.,,,diagnostic
+20,phase_2_ct_secondary,"Current transformer I2, secondary",A,FLOAT32,1-5,startup,R,,Default 5.,,,diagnostic
+22,phase_2_vt_primary,"Voltage transformer V2, primary",V,FLOAT32,0-1000000,startup,R,,Default 400. 0 gives no useful values.,,,diagnostic
+24,phase_2_vt_secondary,"Voltage transformer V2, secondary",V,FLOAT32,"100,400",startup,R,,Default 400.,,,diagnostic
+26,phase_3_ct_primary,"Current transformer I3, primary",A,FLOAT32,0-1000000,startup,R,,Default 5. 0 gives no useful values. Read-only here: the float measured values already include the ratio.,,,diagnostic
+28,phase_3_ct_secondary,"Current transformer I3, secondary",A,FLOAT32,1-5,startup,R,,Default 5.,,,diagnostic
+30,phase_3_vt_primary,"Voltage transformer V3, primary",V,FLOAT32,0-1000000,startup,R,,Default 400. 0 gives no useful values.,,,diagnostic
+32,phase_3_vt_secondary,"Voltage transformer V3, secondary",V,FLOAT32,"100,400",startup,R,,Default 400.,,,diagnostic
+34,frequency_determination,Frequency determination,Hz,SHORT,"0,45-65",startup,R,,0 = automatic from the L1-N voltage (needs more than 10 V); 45 to 65 = fixed frequency in Hz. Default 0.,,,diagnostic
+40,current_averaging_time,"Averaging time, I",,SHORT,@averaging_time_codes,startup,R,,Default 6.,,,diagnostic
+41,power_averaging_time,"Averaging time, P",,SHORT,@averaging_time_codes,startup,R,,Default 6.,,,diagnostic
+42,voltage_averaging_time,"Averaging time, U",,SHORT,@averaging_time_codes,startup,R,,Default 6.,,,diagnostic
+45,current_response_threshold,Response threshold of current measuring I1 to I3,mA,USHORT,0-200,startup,R,,Default 5.,,,diagnostic
+500,phase_1_current_terminal,"Terminal assignment, I L1",,SHORT,-3-3,startup,R,,"Which current terminal measures L1; 0 = no current measurement, a negative value inverts the direction. Default +1.",,,diagnostic
+501,phase_2_current_terminal,"Terminal assignment, I L2",,SHORT,-3-3,startup,R,,"Which current terminal measures L2; 0 = no current measurement, a negative value inverts the direction. Default +2.",,,diagnostic
+502,phase_3_current_terminal,"Terminal assignment, I L3",,SHORT,-3-3,startup,R,,"Which current terminal measures L3; 0 = no current measurement, a negative value inverts the direction. Default +3.",,,diagnostic
+503,phase_1_voltage_terminal,"Terminal assignment, U L1",,SHORT,0-3,startup,R,,Which voltage terminal measures L1; 0 = no voltage measurement. Default 1.,,,diagnostic
+504,phase_2_voltage_terminal,"Terminal assignment, U L2",,SHORT,0-3,startup,R,,Which voltage terminal measures L2; 0 = no voltage measurement. Default 2.,,,diagnostic
+505,phase_3_voltage_terminal,"Terminal assignment, U L3",,SHORT,0-3,startup,R,,Which voltage terminal measures L3; 0 = no voltage measurement. Default 3.,,,diagnostic
+506,clear_min_max_values,Clear min. and max. values,,SHORT,0-1,,WO,,Write 1 to clear all minimum and maximum values.,,,config
+507,clear_energy_meters,Clear energy meter,,SHORT,0-1,,WO,,"Write 1 to clear the active, reactive and apparent energy meters together; the data is lost.",,,config
+508,force_write_eeprom,Force write EEPROM,,SHORT,0-1,,WO,,Write 1 to store the energy and min/max values now; the meter otherwise stores them every 5 minutes.,,,config
+509,voltage_connection_diagram,Voltage connection diagram,,SHORT,@voltage_connection_codes,startup,R,,Default 0; 8 is the same as 0.,,,diagnostic
+510,current_connection_diagram,Current connection diagram,,SHORT,@current_connection_codes,startup,R,,Default 0.,,,diagnostic
+511,thd_voltage_reference,Relative voltage for THD and FFT,,SHORT,@thd_reference_codes,startup,R,,Default 0.,,,diagnostic
+512,clock_year,Year,,SHORT,0-99,60x,R,,Device clock (two-digit year). Read-only here; set it on the display or with ecoExplorer go.,,,diagnostic
+513,clock_month,Month,,SHORT,0-12,60x,R,,Device clock. Read-only here; set it on the display or with ecoExplorer go.,,,diagnostic
+514,clock_day,Day,,SHORT,0-31,60x,R,,Device clock. Read-only here; set it on the display or with ecoExplorer go.,,,diagnostic
+515,clock_hour,Hour,,SHORT,0-24,60x,R,,Device clock. Read-only here; set it on the display or with ecoExplorer go.,,,diagnostic
+516,clock_minute,Minute,,SHORT,0-59,60x,R,,Device clock. Read-only here; set it on the display or with ecoExplorer go.,,,diagnostic
+517,clock_second,Second,,SHORT,0-59,60x,R,,Device clock. Read-only here; set it on the display or with ecoExplorer go.,,,diagnostic
+600,metering_range_exceedance,Metering range exceedance,,UINT,,60x,R,,"Bit field written as 0xFFFFFFFF when nothing is exceeded; the manual gives only two examples (0xF2FFFFFF: phase 2 current, 0xFFF4FFFF: phase 3 voltage L-N), so the raw value is published.",,,diagnostic
+750,software_release,Software release,,SHORT,,startup,R,,Three-digit software release.,,,diagnostic
+754,serial_number,Serial number,,UINT,,startup,R,,Format SERNR. The manual excerpt does not give its size; treated as a 32-bit unsigned value as on the equivalent Janitza UMG 604. The display shows six digits of the nameplate serial number.,,,diagnostic
+756,production_number,Production number,,UINT,,startup,R,,"Format SERNR; treated as a 32-bit unsigned value, as the serial number.",,,diagnostic
