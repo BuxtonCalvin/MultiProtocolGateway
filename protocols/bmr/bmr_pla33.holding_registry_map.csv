@@ -1,0 +1,361 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: BMR PLA33RX Modbus registers, FW 1.00.00 and newer, file version 1.4 (Czech edition from the manufacturer; the English 1.2 edition is on bmr-trading.com). Covers the PLA33RX and PLA33RX E DL (PLA33RXDL).",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU (RS485) or, on the E DL, Modbus TCP; FC03 reads holding registers. The document states big-endian data; the word order of 32- and 64-bit values is not stated, so high word first is assumed. Floats are IEEE 754; energies are signed 64-bit counters in units of 0.1 kWh / kvarh (value / 10). Addresses are used as printed.",,,,,,,,,,,,
+"# SCOPE: the live block is polled; maximum, minimum and average blocks, and the I/O registers are read disabled (RD). The 40-order voltage and current harmonic blocks (about 3,000 floats) and the flash-memory file interface are not mapped; use Analyze for them. Instrument settings are available from BMR on request and are not mapped.",,,,,,,,,,,,
+"# STATIC: the document lists no serial number, firmware or settings registers, so this map has no startup rows.",,,,,,,,,,,,
+30000,cosfi_l1,CosFi_L1,,FLOAT32,,,R,,,power_factor,measurement,
+30002,cosfi_l2,CosFi_L2,,FLOAT32,,,R,,,power_factor,measurement,
+30004,cosfi_l3,CosFi_L3,,FLOAT32,,,R,,,power_factor,measurement,
+30006,cosfi_total,CosFi_3F,,FLOAT32,,,R,,,power_factor,measurement,
+30008,power_factor_l1,Pf_L1,,FLOAT32,,,R,,,power_factor,measurement,
+30010,power_factor_l2,Pf_L2,,FLOAT32,,,R,,,power_factor,measurement,
+30012,power_factor_l3,Pf_L3,,FLOAT32,,,R,,,power_factor,measurement,
+30014,power_factor_total,Pf_3F,,FLOAT32,,,R,,,power_factor,measurement,
+30016,apparent_power_l1,S_L1,VA,FLOAT32,,,R,,,apparent_power,measurement,
+30018,apparent_power_l2,S_L2,VA,FLOAT32,,,R,,,apparent_power,measurement,
+30020,apparent_power_l3,S_L3,VA,FLOAT32,,,R,,,apparent_power,measurement,
+30022,apparent_power_total,S_3F,VA,FLOAT32,,,R,,,apparent_power,measurement,
+30024,active_power_l1,P_L1,W,FLOAT32,,,R,,,power,measurement,
+30026,active_power_l2,P_L2,W,FLOAT32,,,R,,,power,measurement,
+30028,active_power_l3,P_L3,W,FLOAT32,,,R,,,power,measurement,
+30030,active_power_total,P_3F,W,FLOAT32,,,R,,,power,measurement,
+30032,reactive_power_l1,Q_L1,var,FLOAT32,,,R,,,reactive_power,measurement,
+30034,reactive_power_l2,Q_L2,var,FLOAT32,,,R,,,reactive_power,measurement,
+30036,reactive_power_l3,Q_L3,var,FLOAT32,,,R,,,reactive_power,measurement,
+30038,reactive_power_total,Q_3F,var,FLOAT32,,,R,,,reactive_power,measurement,
+30040,voltage_ln_l1,U_LN_L1,V,FLOAT32,,,R,,,voltage,measurement,
+30042,voltage_ln_l2,U_LN_L2,V,FLOAT32,,,R,,,voltage,measurement,
+30044,voltage_ln_l3,U_LN_L3,V,FLOAT32,,,R,,,voltage,measurement,
+30046,voltage_ll_l12,U_LL_L12,V,FLOAT32,,,R,,,voltage,measurement,
+30048,voltage_ll_l23,U_LL_L23,V,FLOAT32,,,R,,,voltage,measurement,
+30050,voltage_ll_l31,U_LL_L31,V,FLOAT32,,,R,,,voltage,measurement,
+30052,thd_voltage_ln_l1,Thdu_LN_L1,%,FLOAT32,,,R,,,,measurement,
+30054,thd_voltage_ln_l2,Thdu_LN_L2,%,FLOAT32,,,R,,,,measurement,
+30056,thd_voltage_ln_l3,Thdu_LN_L3,%,FLOAT32,,,R,,,,measurement,
+30058,thd_voltage_ll_l12,Thdu_LL_L12,%,FLOAT32,,,R,,,,measurement,
+30060,thd_voltage_ll_l23,Thdu_LL_L23,%,FLOAT32,,,R,,,,measurement,
+30062,thd_voltage_ll_l31,Thdu_LL_L31,%,FLOAT32,,,R,,,,measurement,
+30064,current_l1,I_L1,A,FLOAT32,,,R,,,current,measurement,
+30066,current_l2,I_L2,A,FLOAT32,,,R,,,current,measurement,
+30068,current_l3,I_L3,A,FLOAT32,,,R,,,current,measurement,
+30070,current_zero,I_Zero,A,FLOAT32,,,R,,,current,measurement,
+30072,thd_current_l1,Thdi_L1,%,FLOAT32,,,R,,,,measurement,
+30074,thd_current_l2,Thdi_L2,%,FLOAT32,,,R,,,,measurement,
+30076,thd_current_l3,Thdi_L3,%,FLOAT32,,,R,,,,measurement,
+30078,frequency,Frequency,Hz,FLOAT32,,,R,,,frequency,measurement,
+30080,under_deviation_voltage_ln_l1,UnderDeviation_LN_L1,V,FLOAT32,,,R,,,voltage,measurement,
+30082,under_deviation_voltage_ln_l2,UnderDeviation_LN_L2,V,FLOAT32,,,R,,,voltage,measurement,
+30084,under_deviation_voltage_ln_l3,UnderDeviation_LN_L3,V,FLOAT32,,,R,,,voltage,measurement,
+30086,over_deviation_voltage_ln_l1,OverDeviation_LN_L1,V,FLOAT32,,,R,,,voltage,measurement,
+30088,over_deviation_voltage_ln_l2,OverDeviation_LN_L2,V,FLOAT32,,,R,,,voltage,measurement,
+30090,over_deviation_voltage_ln_l3,OverDeviation_LN_L3,V,FLOAT32,,,R,,,voltage,measurement,
+30092,under_deviation_voltage_ll_l12,UnderDeviation_LL_L12,V,FLOAT32,,,R,,,voltage,measurement,
+30094,under_deviation_voltage_ll_l23,UnderDeviation_LL_L23,V,FLOAT32,,,R,,,voltage,measurement,
+30096,under_deviation_voltage_ll_l31,UnderDeviation_LL_L31,V,FLOAT32,,,R,,,voltage,measurement,
+30098,over_deviation_voltage_ll_l12,OverDeviation_LL_L12,V,FLOAT32,,,R,,,voltage,measurement,
+30100,over_deviation_voltage_ll_l23,OverDeviation_LL_L23,V,FLOAT32,,,R,,,voltage,measurement,
+30102,over_deviation_voltage_ll_l31,OverDeviation_LL_L31,V,FLOAT32,,,R,,,voltage,measurement,
+30104,unbalance_ln_u2,Unbalance_LN_U2,%,FLOAT32,,,R,,,,measurement,
+30110,unbalance_i_i2,Unbalance_I_I2,%,FLOAT32,,,R,,,,measurement,
+30116,unbalance_ln_u0,Unbalance_LN_U0,%,FLOAT32,,,R,,,,measurement,
+30122,unbalance_i_i0,Unbalance_I_I0,%,FLOAT32,,,R,,,,measurement,
+30128,k_factor_l1,KFactor_L1,,FLOAT32,,,R,,,,measurement,
+30130,k_factor_l2,KFactor_L2,,FLOAT32,,,R,,,,measurement,
+30132,k_factor_l3,KFactor_L3,,FLOAT32,,,R,,,,measurement,
+30134,distortion_power_l1,DistortionPower_L1,VA,FLOAT32,,,R,,,apparent_power,measurement,
+30136,distortion_power_l2,DistortionPower_L2,VA,FLOAT32,,,R,,,apparent_power,measurement,
+30138,distortion_power_l3,DistortionPower_L3,VA,FLOAT32,,,R,,,apparent_power,measurement,
+30140,temperature,Temperature,°C,FLOAT32,,,R,,,temperature,measurement,
+30142,voltage_angle_l1,U_Angle_L1,V,FLOAT32,,,R,,,voltage,measurement,
+30144,voltage_angle_l2,U_Angle_L2,V,FLOAT32,,,R,,,voltage,measurement,
+30146,voltage_angle_l3,U_Angle_L3,V,FLOAT32,,,R,,,voltage,measurement,
+30148,current_angle_l1,I_Angle_L1,°,FLOAT32,,,R,,,,measurement,
+30150,current_angle_l2,I_Angle_L2,°,FLOAT32,,,R,,,,measurement,
+30152,current_angle_l3,I_Angle_L3,°,FLOAT32,,,R,,,,measurement,
+30154,frequency_200ms,Frekvence200ms,Hz,FLOAT32,,,R,,,frequency,measurement,
+30156,tdd_l1,Tdd_L1,%,FLOAT32,,,R,,,,measurement,
+30158,tdd_l2,Tdd_L2,%,FLOAT32,,,R,,,,measurement,
+30160,tdd_l3,Tdd_L3,%,FLOAT32,,,R,,,,measurement,
+30162,cosfi_mod_l1,CosFi_Mod_L1,,FLOAT32,,,R,,,power_factor,measurement,
+30164,cosfi_mod_l2,CosFi_Mod_L2,,FLOAT32,,,R,,,power_factor,measurement,
+30166,cosfi_mod_l3,CosFi_Mod_L3,,FLOAT32,,,R,,,power_factor,measurement,
+30168,cosfi_mod_total,CosFi_Mod_3F,,FLOAT32,,,R,,,power_factor,measurement,
+30170,power_factor_mod_l1,Pf_Mod_L1,,FLOAT32,,,R,,,power_factor,measurement,
+30172,power_factor_mod_l2,Pf_Mod_L2,,FLOAT32,,,R,,,power_factor,measurement,
+30174,power_factor_mod_l3,Pf_Mod_L3,,FLOAT32,,,R,,,power_factor,measurement,
+30176,power_factor_mod_total,Pf_Mod_3F,,FLOAT32,,,R,,,power_factor,measurement,
+30200,max_cosfi_l1,Max CosFi_L1,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30202,max_cosfi_l2,Max CosFi_L2,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30204,max_cosfi_l3,Max CosFi_L3,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30206,max_cosfi_total,Max CosFi_3F,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30208,max_power_factor_l1,Max Pf_L1,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30210,max_power_factor_l2,Max Pf_L2,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30212,max_power_factor_l3,Max Pf_L3,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30214,max_power_factor_total,Max Pf_3F,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30216,max_apparent_power_l1,Max S_L1,VA,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30218,max_apparent_power_l2,Max S_L2,VA,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30220,max_apparent_power_l3,Max S_L3,VA,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30222,max_apparent_power_total,Max S_3F,VA,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30224,max_active_power_l1,Max P_L1,W,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30226,max_active_power_l2,Max P_L2,W,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30228,max_active_power_l3,Max P_L3,W,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30230,max_active_power_total,Max P_3F,W,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30232,max_reactive_power_l1,Max Q_L1,var,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30234,max_reactive_power_l2,Max Q_L2,var,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30236,max_reactive_power_l3,Max Q_L3,var,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30238,max_reactive_power_total,Max Q_3F,var,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30240,max_voltage_ln_l1,Max U_LN_L1,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30242,max_voltage_ln_l2,Max U_LN_L2,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30244,max_voltage_ln_l3,Max U_LN_L3,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30246,max_voltage_ll_l12,Max U_LL_L12,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30248,max_voltage_ll_l23,Max U_LL_L23,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30250,max_voltage_ll_l31,Max U_LL_L31,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30252,max_thd_voltage_ln_l1,Max Thdu_LN_L1,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30254,max_thd_voltage_ln_l2,Max Thdu_LN_L2,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30256,max_thd_voltage_ln_l3,Max Thdu_LN_L3,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30258,max_thd_voltage_ll_l12,Max Thdu_LL_L12,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30260,max_thd_voltage_ll_l23,Max Thdu_LL_L23,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30262,max_thd_voltage_ll_l31,Max Thdu_LL_L31,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30264,max_current_l1,Max I_L1,A,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30266,max_current_l2,Max I_L2,A,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30268,max_current_l3,Max I_L3,A,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30270,max_current_zero,Max I_Zero,A,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30272,max_thd_current_l1,Max Thdi_L1,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30274,max_thd_current_l2,Max Thdi_L2,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30276,max_thd_current_l3,Max Thdi_L3,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30278,max_frequency,Max Frequency,Hz,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,frequency,measurement,diagnostic
+30280,max_over_deviation_voltage_ln_l1,Max OverDeviation_LN_L1,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30282,max_over_deviation_voltage_ln_l2,Max OverDeviation_LN_L2,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30284,max_over_deviation_voltage_ln_l3,Max OverDeviation_LN_L3,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30286,max_over_deviation_voltage_ll_l12,Max OverDeviation_LL_L12,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30288,max_over_deviation_voltage_ll_l23,Max OverDeviation_LL_L23,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30290,max_over_deviation_voltage_ll_l31,Max OverDeviation_LL_L31,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30292,max_unbalance_ln_u2,Max Unbalance_LN_U2,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30298,max_unbalance_i_i2,Max Unbalance_I_I2,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30304,max_unbalance_ln_u0,Max Unbalance_LN_U0,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30310,max_unbalance_i_i0,Max Unbalance_I_I0,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30316,max_k_factor_l1,Max KFactor_L1,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30318,max_k_factor_l2,Max KFactor_L2,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30320,max_k_factor_l3,Max KFactor_L3,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30322,max_distortion_power_l1,Max DistortionPower_L1,VA,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30324,max_distortion_power_l2,Max DistortionPower_L2,VA,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30326,max_distortion_power_l3,Max DistortionPower_L3,VA,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30328,max_temperature,Max Temperature,°C,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,temperature,measurement,diagnostic
+30330,max_voltage_angle_l1,Max U_Angle_L1,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30332,max_voltage_angle_l2,Max U_Angle_L2,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30334,max_voltage_angle_l3,Max U_Angle_L3,V,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30336,max_current_angle_l1,Max I_Angle_L1,°,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30338,max_current_angle_l2,Max I_Angle_L2,°,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30340,max_current_angle_l3,Max I_Angle_L3,°,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30342,max_frequency_200ms,Max Frekvence200ms,Hz,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,frequency,measurement,diagnostic
+30344,max_tdd_l1,Max Tdd_L1,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30346,max_tdd_l2,Max Tdd_L2,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30348,max_tdd_l3,Max Tdd_L3,%,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30350,max_cosfi_mod_l1,Max CosFi_Mod_L1,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30352,max_cosfi_mod_l2,Max CosFi_Mod_L2,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30354,max_cosfi_mod_l3,Max CosFi_Mod_L3,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30356,max_cosfi_mod_total,Max CosFi_Mod_3F,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30358,max_power_factor_mod_l1,Max Pf_Mod_L1,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30360,max_power_factor_mod_l2,Max Pf_Mod_L2,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30362,max_power_factor_mod_l3,Max Pf_Mod_L3,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30364,max_power_factor_mod_total,Max Pf_Mod_3F,,FLOAT32,,,RD,,Maximum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30400,min_cosfi_l1,Min CosFi_L1,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30402,min_cosfi_l2,Min CosFi_L2,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30404,min_cosfi_l3,Min CosFi_L3,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30406,min_cosfi_total,Min CosFi_3F,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30408,min_power_factor_l1,Min Pf_L1,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30410,min_power_factor_l2,Min Pf_L2,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30412,min_power_factor_l3,Min Pf_L3,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30414,min_power_factor_total,Min Pf_3F,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30416,min_apparent_power_l1,Min S_L1,VA,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30418,min_apparent_power_l2,Min S_L2,VA,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30420,min_apparent_power_l3,Min S_L3,VA,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30422,min_apparent_power_total,Min S_3F,VA,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30424,min_active_power_l1,Min P_L1,W,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30426,min_active_power_l2,Min P_L2,W,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30428,min_active_power_l3,Min P_L3,W,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30430,min_active_power_total,Min P_3F,W,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30432,min_reactive_power_l1,Min Q_L1,var,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30434,min_reactive_power_l2,Min Q_L2,var,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30436,min_reactive_power_l3,Min Q_L3,var,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30438,min_reactive_power_total,Min Q_3F,var,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30440,min_voltage_ln_l1,Min U_LN_L1,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30442,min_voltage_ln_l2,Min U_LN_L2,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30444,min_voltage_ln_l3,Min U_LN_L3,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30446,min_voltage_ll_l12,Min U_LL_L12,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30448,min_voltage_ll_l23,Min U_LL_L23,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30450,min_voltage_ll_l31,Min U_LL_L31,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30452,min_thd_voltage_ln_l1,Min Thdu_LN_L1,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30454,min_thd_voltage_ln_l2,Min Thdu_LN_L2,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30456,min_thd_voltage_ln_l3,Min Thdu_LN_L3,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30458,min_thd_voltage_ll_l12,Min Thdu_LL_L12,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30460,min_thd_voltage_ll_l23,Min Thdu_LL_L23,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30462,min_thd_voltage_ll_l31,Min Thdu_LL_L31,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30464,min_current_l1,Min I_L1,A,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30466,min_current_l2,Min I_L2,A,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30468,min_current_l3,Min I_L3,A,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30470,min_current_zero,Min I_Zero,A,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30472,min_thd_current_l1,Min Thdi_L1,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30474,min_thd_current_l2,Min Thdi_L2,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30476,min_thd_current_l3,Min Thdi_L3,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30478,min_frequency,Min Frequency,Hz,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,frequency,measurement,diagnostic
+30480,min_under_deviation_voltage_ln_l1,Min UnderDeviation_LN_L1,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30482,min_under_deviation_voltage_ln_l2,Min UnderDeviation_LN_L2,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30484,min_under_deviation_voltage_ln_l3,Min UnderDeviation_LN_L3,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30486,min_under_deviation_voltage_ll_l12,Min UnderDeviation_LL_L12,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30488,min_under_deviation_voltage_ll_l23,Min UnderDeviation_LL_L23,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30490,min_under_deviation_voltage_ll_l31,Min UnderDeviation_LL_L31,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30492,min_unbalance_ln_u2,Min Unbalance_LN_U2,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30498,min_unbalance_i_i2,Min Unbalance_I_I2,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30504,min_unbalance_ln_u0,Min Unbalance_LN_U0,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30510,min_unbalance_i_i0,Min Unbalance_I_I0,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30516,min_k_factor_l1,Min KFactor_L1,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30518,min_k_factor_l2,Min KFactor_L2,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30520,min_k_factor_l3,Min KFactor_L3,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30522,min_distortion_power_l1,Min DistortionPower_L1,VA,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30524,min_distortion_power_l2,Min DistortionPower_L2,VA,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30526,min_distortion_power_l3,Min DistortionPower_L3,VA,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30528,min_temperature,Min Temperature,°C,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,temperature,measurement,diagnostic
+30530,min_voltage_angle_l1,Min U_Angle_L1,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30532,min_voltage_angle_l2,Min U_Angle_L2,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30534,min_voltage_angle_l3,Min U_Angle_L3,V,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30536,min_current_angle_l1,Min I_Angle_L1,°,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30538,min_current_angle_l2,Min I_Angle_L2,°,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30540,min_current_angle_l3,Min I_Angle_L3,°,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30542,min_frequency_200ms,Min Frekvence200ms,Hz,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,frequency,measurement,diagnostic
+30544,min_tdd_l1,Min Tdd_L1,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30546,min_tdd_l2,Min Tdd_L2,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30548,min_tdd_l3,Min Tdd_L3,%,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,,measurement,diagnostic
+30550,min_cosfi_mod_l1,Min CosFi_Mod_L1,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30552,min_cosfi_mod_l2,Min CosFi_Mod_L2,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30554,min_cosfi_mod_l3,Min CosFi_Mod_L3,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30556,min_cosfi_mod_total,Min CosFi_Mod_3F,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30558,min_power_factor_mod_l1,Min Pf_Mod_L1,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30560,min_power_factor_mod_l2,Min Pf_Mod_L2,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30562,min_power_factor_mod_l3,Min Pf_Mod_L3,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30564,min_power_factor_mod_total,Min Pf_Mod_3F,,FLOAT32,,,RD,,Minimum value block; its reset behavior is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30600,avg_cosfi_l1,Avg CosFi_L1,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30602,avg_cosfi_l2,Avg CosFi_L2,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30604,avg_cosfi_l3,Avg CosFi_L3,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30606,avg_cosfi_total,Avg CosFi_3F,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30608,avg_power_factor_l1,Avg Pf_L1,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30610,avg_power_factor_l2,Avg Pf_L2,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30612,avg_power_factor_l3,Avg Pf_L3,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30614,avg_power_factor_total,Avg Pf_3F,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30616,avg_apparent_power_l1,Avg S_L1,VA,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30618,avg_apparent_power_l2,Avg S_L2,VA,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30620,avg_apparent_power_l3,Avg S_L3,VA,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30622,avg_apparent_power_total,Avg S_3F,VA,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30624,avg_active_power_l1,Avg P_L1,W,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30626,avg_active_power_l2,Avg P_L2,W,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30628,avg_active_power_l3,Avg P_L3,W,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30630,avg_active_power_total,Avg P_3F,W,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power,measurement,diagnostic
+30632,avg_reactive_power_l1,Avg Q_L1,var,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30634,avg_reactive_power_l2,Avg Q_L2,var,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30636,avg_reactive_power_l3,Avg Q_L3,var,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30638,avg_reactive_power_total,Avg Q_3F,var,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,reactive_power,measurement,diagnostic
+30640,avg_voltage_ln_l1,Avg U_LN_L1,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30642,avg_voltage_ln_l2,Avg U_LN_L2,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30644,avg_voltage_ln_l3,Avg U_LN_L3,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30646,avg_voltage_ll_l12,Avg U_LL_L12,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30648,avg_voltage_ll_l23,Avg U_LL_L23,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30650,avg_voltage_ll_l31,Avg U_LL_L31,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30652,avg_thd_voltage_ln_l1,Avg Thdu_LN_L1,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30654,avg_thd_voltage_ln_l2,Avg Thdu_LN_L2,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30656,avg_thd_voltage_ln_l3,Avg Thdu_LN_L3,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30658,avg_thd_voltage_ll_l12,Avg Thdu_LL_L12,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30660,avg_thd_voltage_ll_l23,Avg Thdu_LL_L23,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30662,avg_thd_voltage_ll_l31,Avg Thdu_LL_L31,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30664,avg_current_l1,Avg I_L1,A,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30666,avg_current_l2,Avg I_L2,A,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30668,avg_current_l3,Avg I_L3,A,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30670,avg_current_zero,Avg I_Zero,A,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,current,measurement,diagnostic
+30672,avg_thd_current_l1,Avg Thdi_L1,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30674,avg_thd_current_l2,Avg Thdi_L2,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30676,avg_thd_current_l3,Avg Thdi_L3,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30678,avg_frequency,Avg Frequency,Hz,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,frequency,measurement,diagnostic
+30680,avg_under_deviation_voltage_ln_l1,Avg UnderDeviation_LN_L1,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30682,avg_under_deviation_voltage_ln_l2,Avg UnderDeviation_LN_L2,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30684,avg_under_deviation_voltage_ln_l3,Avg UnderDeviation_LN_L3,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30686,avg_over_deviation_voltage_ln_l1,Avg OverDeviation_LN_L1,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30688,avg_over_deviation_voltage_ln_l2,Avg OverDeviation_LN_L2,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30690,avg_over_deviation_voltage_ln_l3,Avg OverDeviation_LN_L3,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30692,avg_under_deviation_voltage_ll_l12,Avg UnderDeviation_LL_L12,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30694,avg_under_deviation_voltage_ll_l23,Avg UnderDeviation_LL_L23,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30696,avg_under_deviation_voltage_ll_l31,Avg UnderDeviation_LL_L31,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30698,avg_over_deviation_voltage_ll_l12,Avg OverDeviation_LL_L12,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30700,avg_over_deviation_voltage_ll_l23,Avg OverDeviation_LL_L23,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30702,avg_over_deviation_voltage_ll_l31,Avg OverDeviation_LL_L31,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30704,avg_unbalance_ln_u2,Avg Unbalance_LN_U2,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30710,avg_unbalance_i_i2,Avg Unbalance_I_I2,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30716,avg_unbalance_ln_u0,Avg Unbalance_LN_U0,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30722,avg_unbalance_i_i0,Avg Unbalance_I_I0,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30728,avg_k_factor_l1,Avg KFactor_L1,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30730,avg_k_factor_l2,Avg KFactor_L2,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30732,avg_k_factor_l3,Avg KFactor_L3,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30734,avg_distortion_power_l1,Avg DistortionPower_L1,VA,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30736,avg_distortion_power_l2,Avg DistortionPower_L2,VA,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30738,avg_distortion_power_l3,Avg DistortionPower_L3,VA,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,apparent_power,measurement,diagnostic
+30740,avg_temperature,Avg Temperature,°C,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,temperature,measurement,diagnostic
+30742,avg_voltage_angle_l1,Avg U_Angle_L1,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30744,avg_voltage_angle_l2,Avg U_Angle_L2,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30746,avg_voltage_angle_l3,Avg U_Angle_L3,V,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,voltage,measurement,diagnostic
+30748,avg_current_angle_l1,Avg I_Angle_L1,°,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30750,avg_current_angle_l2,Avg I_Angle_L2,°,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30752,avg_current_angle_l3,Avg I_Angle_L3,°,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30754,avg_frequency_200ms,Avg Frekvence200ms,Hz,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,frequency,measurement,diagnostic
+30756,avg_tdd_l1,Avg Tdd_L1,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30758,avg_tdd_l2,Avg Tdd_L2,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30760,avg_tdd_l3,Avg Tdd_L3,%,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,,measurement,diagnostic
+30762,avg_cosfi_mod_l1,Avg CosFi_Mod_L1,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30764,avg_cosfi_mod_l2,Avg CosFi_Mod_L2,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30766,avg_cosfi_mod_l3,Avg CosFi_Mod_L3,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30768,avg_cosfi_mod_total,Avg CosFi_Mod_3F,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30770,avg_power_factor_mod_l1,Avg Pf_Mod_L1,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30772,avg_power_factor_mod_l2,Avg Pf_Mod_L2,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30774,avg_power_factor_mod_l3,Avg Pf_Mod_L3,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+30776,avg_power_factor_mod_total,Avg Pf_Mod_3F,,FLOAT32,,,RD,,Average value block; the averaging interval is not described in the document. Read disabled by default.,power_factor,measurement,diagnostic
+36000,input_1,Input_1,,USHORT,,,RD,,Digital input 1 state. Optional I/O hardware (variant dependent); read disabled by default.,,,diagnostic
+36001,input_2,Input_2,,USHORT,,,RD,,Digital input 2 state. Optional I/O hardware (variant dependent); read disabled by default.,,,diagnostic
+36002,input_3,Input_3,,USHORT,,,RD,,Digital input 3 state. Optional I/O hardware (variant dependent); read disabled by default.,,,diagnostic
+36003,input_4,Input_4,,USHORT,,,RD,,Digital input 4 state. Optional I/O hardware (variant dependent); read disabled by default.,,,diagnostic
+36004,pulse_count_input_1,Pulse Input_1,,UINT,,,RD,,Pulses counted on input 1. 2 registers. Optional I/O hardware (variant dependent); read disabled by default.,,total_increasing,diagnostic
+36006,pulse_count_input_2,Pulse Input_2,,UINT,,,RD,,Pulses counted on input 2. 2 registers. Optional I/O hardware (variant dependent); read disabled by default.,,total_increasing,diagnostic
+36008,pulse_count_input_3,Pulse Input_3,,UINT,,,RD,,Pulses counted on input 3. 2 registers. Optional I/O hardware (variant dependent); read disabled by default.,,total_increasing,diagnostic
+36010,pulse_count_input_4,Pulse Input_4,,UINT,,,RD,,Pulses counted on input 4. 2 registers. Optional I/O hardware (variant dependent); read disabled by default.,,total_increasing,diagnostic
+36012,pulse_weighted_input_1,Pulse Input_1 – weight,,UINT,,,RD,,Pulses on input 1 multiplied by the input weight. 2 registers. Optional I/O hardware (variant dependent); read disabled by default.,,total_increasing,diagnostic
+36014,pulse_weighted_input_2,Pulse Input_2 – weight,,UINT,,,RD,,Pulses on input 2 multiplied by the input weight. 2 registers. Optional I/O hardware (variant dependent); read disabled by default.,,total_increasing,diagnostic
+36016,pulse_weighted_input_3,Pulse Input_3 – weight,,UINT,,,RD,,Pulses on input 3 multiplied by the input weight. 2 registers. Optional I/O hardware (variant dependent); read disabled by default.,,total_increasing,diagnostic
+36018,pulse_weighted_input_4,Pulse Input_4 – weight,,UINT,,,RD,,Pulses on input 4 multiplied by the input weight. 2 registers. Optional I/O hardware (variant dependent); read disabled by default.,,total_increasing,diagnostic
+36020,output_r1,Output_1 (R1),,USHORT,,,RD,,"State of output R1: 1 closed, 0 open. Optional I/O hardware (variant dependent); read disabled by default.",,,diagnostic
+36021,output_r2,Output_2 (R2),,USHORT,,,RD,,"State of output R2: 1 closed, 0 open. Optional I/O hardware (variant dependent); read disabled by default.",,,diagnostic
+36022,output_r3,Output_3 (R3),,USHORT,,,RD,,"State of output R3: 1 closed, 0 open. Optional I/O hardware (variant dependent); read disabled by default.",,,diagnostic
+36023,output_k1,Output_4 (K1),,USHORT,,,RD,,"State of output K1: 1 closed, 0 open. Optional I/O hardware (variant dependent); read disabled by default.",,,diagnostic
+36024,output_k2,Output_5 (K2),,USHORT,,,RD,,"State of output K2: 1 closed, 0 open. Optional I/O hardware (variant dependent); read disabled by default.",,,diagnostic
+36025,output_k3,Output_6 (K3),,USHORT,,,RD,,"State of output K3: 1 closed, 0 open. Optional I/O hardware (variant dependent); read disabled by default.",,,diagnostic
+36026,output_k4,Output_7 (K4),,USHORT,,,RD,,"State of output K4: 1 closed, 0 open. Optional I/O hardware (variant dependent); read disabled by default.",,,diagnostic
+37000,tariff_1_consumed_active_energy,Tariff_1 – Consumed active energy,0.1kWh,INT64,,,R,,"Tariff 1 consumed active energy; signed 64-bit across 4 registers, value / 10.",energy,total_increasing,
+37004,tariff_1_consumed_inductive_reactive_energy,Tariff_1 – Consumed inductive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 1 consumed inductive reactive energy; signed 64-bit across 4 registers, value / 10.",,total_increasing,
+37008,tariff_1_consumed_capacitive_reactive_energy,Tariff_1 – Consumed capacitive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 1 consumed capacitive reactive energy; signed 64-bit across 4 registers, value / 10.",,total_increasing,
+37012,tariff_1_distributed_active_energy,Tariff_1 – Distributed active energy,0.1kWh,INT64,,,R,,"Tariff 1 distributed active energy; signed 64-bit across 4 registers, value / 10.",energy,total_increasing,
+37016,tariff_1_distributed_capacitive_reactive_energy,Tariff_1 – Distributed capacitive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 1 distributed capacitive reactive energy; signed 64-bit across 4 registers, value / 10. The PDF leaves this row's name out of the table; the order follows its footnote list (capacitive, then inductive) and should be confirmed.",,total_increasing,
+37020,tariff_1_distributed_inductive_reactive_energy,Tariff_1 – Distributed inductive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 1 distributed inductive reactive energy; signed 64-bit across 4 registers, value / 10. The PDF leaves this row's name out of the table; the order follows its footnote list (capacitive, then inductive) and should be confirmed.",,total_increasing,
+37024,tariff_2_consumed_active_energy,Tariff_2 – Consumed active energy,0.1kWh,INT64,,,R,,"Tariff 2 consumed active energy; signed 64-bit across 4 registers, value / 10.",energy,total_increasing,
+37028,tariff_2_consumed_inductive_reactive_energy,Tariff_2 – Consumed inductive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 2 consumed inductive reactive energy; signed 64-bit across 4 registers, value / 10.",,total_increasing,
+37032,tariff_2_consumed_capacitive_reactive_energy,Tariff_2 – Consumed capacitive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 2 consumed capacitive reactive energy; signed 64-bit across 4 registers, value / 10.",,total_increasing,
+37036,tariff_2_distributed_active_energy,Tariff_2 – Distributed active energy,0.1kWh,INT64,,,R,,"Tariff 2 distributed active energy; signed 64-bit across 4 registers, value / 10.",energy,total_increasing,
+37040,tariff_2_distributed_capacitive_reactive_energy,Tariff_2 – Distributed capacitive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 2 distributed capacitive reactive energy; signed 64-bit across 4 registers, value / 10. The PDF leaves this row's name out of the table; the order follows its footnote list (capacitive, then inductive) and should be confirmed.",,total_increasing,
+37044,tariff_2_distributed_inductive_reactive_energy,Tariff_2 – Distributed inductive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 2 distributed inductive reactive energy; signed 64-bit across 4 registers, value / 10. The PDF leaves this row's name out of the table; the order follows its footnote list (capacitive, then inductive) and should be confirmed.",,total_increasing,
+37048,tariff_3_consumed_active_energy,Tariff_3 – Consumed active energy,0.1kWh,INT64,,,R,,"Tariff 3 consumed active energy; signed 64-bit across 4 registers, value / 10.",energy,total_increasing,
+37052,tariff_3_consumed_inductive_reactive_energy,Tariff_3 – Consumed inductive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 3 consumed inductive reactive energy; signed 64-bit across 4 registers, value / 10.",,total_increasing,
+37056,tariff_3_consumed_capacitive_reactive_energy,Tariff_3 – Consumed capacitive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 3 consumed capacitive reactive energy; signed 64-bit across 4 registers, value / 10.",,total_increasing,
+37060,tariff_3_distributed_active_energy,Tariff_3 – Distributed active energy,0.1kWh,INT64,,,R,,"Tariff 3 distributed active energy; signed 64-bit across 4 registers, value / 10.",energy,total_increasing,
+37064,tariff_3_distributed_capacitive_reactive_energy,Tariff_3 – Distributed capacitive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 3 distributed capacitive reactive energy; signed 64-bit across 4 registers, value / 10. The PDF leaves this row's name out of the table; the order follows its footnote list (capacitive, then inductive) and should be confirmed.",,total_increasing,
+37068,tariff_3_distributed_inductive_reactive_energy,Tariff_3 – Distributed inductive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 3 distributed inductive reactive energy; signed 64-bit across 4 registers, value / 10. The PDF leaves this row's name out of the table; the order follows its footnote list (capacitive, then inductive) and should be confirmed.",,total_increasing,
+37072,tariff_4_consumed_active_energy,Tariff_4 – Consumed active energy,0.1kWh,INT64,,,R,,"Tariff 4 consumed active energy; signed 64-bit across 4 registers, value / 10.",energy,total_increasing,
+37076,tariff_4_consumed_inductive_reactive_energy,Tariff_4 – Consumed inductive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 4 consumed inductive reactive energy; signed 64-bit across 4 registers, value / 10.",,total_increasing,
+37080,tariff_4_consumed_capacitive_reactive_energy,Tariff_4 – Consumed capacitive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 4 consumed capacitive reactive energy; signed 64-bit across 4 registers, value / 10.",,total_increasing,
+37084,tariff_4_distributed_active_energy,Tariff_4 – Distributed active energy,0.1kWh,INT64,,,R,,"Tariff 4 distributed active energy; signed 64-bit across 4 registers, value / 10.",energy,total_increasing,
+37088,tariff_4_distributed_capacitive_reactive_energy,Tariff_4 – Distributed capacitive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 4 distributed capacitive reactive energy; signed 64-bit across 4 registers, value / 10. The PDF leaves this row's name out of the table; the order follows its footnote list (capacitive, then inductive) and should be confirmed.",,total_increasing,
+37092,tariff_4_distributed_inductive_reactive_energy,Tariff_4 – Distributed inductive reactive energy,0.1kvarh,INT64,,,R,,"Tariff 4 distributed inductive reactive energy; signed 64-bit across 4 registers, value / 10. The PDF leaves this row's name out of the table; the order follows its footnote list (capacitive, then inductive) and should be confirmed.",,total_increasing,
+37096,active_energy_tariff,Active energy tariff,,USHORT,,,R,,Tariff currently active; names in active_energy_tariff_codes in the protocol JSON.,,,diagnostic

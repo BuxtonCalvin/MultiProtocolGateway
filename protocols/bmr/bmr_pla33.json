@@ -1,9 +1,16 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "byteorder": "big",
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "active_energy_tariff_codes": {
+    "1": "Tariff 1",
+    "2": "Tariff 2",
+    "3": "Tariff 3",
+    "4": "Tariff 4"
+  }
 }
