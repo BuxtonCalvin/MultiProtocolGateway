@@ -56,4 +56,5 @@ protocols/migrate_code_maps.py
 node_modules
 package-lock.json
 classes/WebServer/changelog.json
+tools/fix_commit_messages.py
 
