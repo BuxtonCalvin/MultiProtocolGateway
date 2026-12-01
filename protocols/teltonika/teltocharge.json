@@ -1,9 +1,121 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "evse_status_codes": {
+    "0": "C: charging",
+    "1": "B1: EV connected, authorized, waiting for EV to start",
+    "2": "B2: EV connected, authorized, was charging, not enough power",
+    "3": "B3: EV connected, authorized, not charging, not enough power",
+    "4": "D1: EV connected, charging stopped by EV",
+    "5": "D2: EV connected, no authorization",
+    "6": "D3: EV connected, simplified CP or D state, charging not allowed",
+    "7": "A: EV not connected",
+    "8": "F: error state",
+    "9": "E: unknown state"
+  },
+  "charge_point_state_codes": {
+    "0": "No EV connected",
+    "1": "Vehicle connected, awaiting permission",
+    "2": "Charging authorized",
+    "3": "Charging in progress",
+    "4": "Charging paused",
+    "5": "Charge successful (EV connected)",
+    "6": "Charge stopped by the user",
+    "7": "Charging error",
+    "8": "Reserved, no EV connected",
+    "9": "Other"
+  },
+  "iec_state_codes": {
+    "0": "A: no vehicle connected",
+    "1": "B1: EV connected, pending authorization, no PWM",
+    "2": "B2: EV connected, ready, PWM active",
+    "3": "C1: ready to charge or stop requested, S2 closed, no PWM",
+    "4": "C2: charging",
+    "5": "D1: ready, ventilation required, no PWM",
+    "6": "D2: charging, ventilation required",
+    "7": "E: control pilot fault",
+    "8": "F: EVSE fault"
+  },
+  "phase_codes": {
+    "0": "L1",
+    "1": "L2",
+    "2": "L3",
+    "3": "L1/L2",
+    "4": "L1/L3",
+    "5": "L2/L3",
+    "6": "3 phases",
+    "7": "None"
+  },
+  "possible_codes": {
+    "0": "Not possible",
+    "1": "Possible"
+  },
+  "yes_no_codes": {
+    "0": "No",
+    "1": "Yes"
+  },
+  "on_off_codes": {
+    "0": "Off",
+    "1": "On"
+  },
+  "lock_status_codes": {
+    "0": "Unlocked",
+    "1": "Locked"
+  },
+  "session_request_codes": {
+    "0": "No intervention",
+    "1": "Stop session",
+    "2": "Start session"
+  },
+  "socket_lock_codes": {
+    "0": "Auto lock",
+    "1": "Always lock",
+    "2": "Force unlock"
+  },
+  "max_power_codes": {
+    "0": "7.4 kW (1 phase, 32 A)",
+    "1": "11 kW (3 phases, 16 A)",
+    "2": "22 kW (3 phases, 32 A)"
+  },
+  "current_limit_cause_codes": {
+    "0": "Hardware limits",
+    "1": "Max power from grid",
+    "2": "User setting (static load balance)",
+    "3": "Charging cable",
+    "4": "Simple CP sequence",
+    "5": "EVSE default settings",
+    "6": "Load balance",
+    "7": "Temperature"
+  },
+  "warning_code_codes": {
+    "b0": "Midplate open",
+    "b1": "Temperature warning",
+    "b2": "Current draw higher than allowed",
+    "b3": "Charging requires ventilation",
+    "b4": "Real time clock lost",
+    "b5": "Simplified CP sequence denied",
+    "b6": "Simplified CP sequence detected",
+    "b7": "Charging without ventilation denied",
+    "b8": "PEN CT clamp not calibrated",
+    "b9": "NFC module fault",
+    "b10": "PEN fault detected"
+  },
+  "error_code_codes": {
+    "b0": "Input voltage not in range",
+    "b1": "Output voltage not in range",
+    "b2": "Current leakage sensor test failed",
+    "b3": "EV diode failed or CP line fault",
+    "b4": "Overcurrent",
+    "b5": "Temperature error",
+    "b6": "PEN fault active",
+    "b7": "Proximity pilot error",
+    "b8": "Current leakage detected",
+    "b9": "Socket lock error",
+    "b10": "Internal error"
+  }
 }

@@ -1,0 +1,46 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Teltonika Energy Wiki, 'External control RS485' (wiki.teltonika-energy.com/view/External_control_RS485, TeltoCharge) and 'EMS configuration EVC2' (wiki.teltonika-energy.com/view/EMS_configuration_EVC2, revision 5989). Both pages give the same register table; the EVC2 page is newer and is followed where they differ: it adds register 45, lists phase connected as 0-7 and current limit cause as 0-7, and gives registers 28 and 29 in A. Not tested against hardware.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485 (terminals marked LM) or Modbus TCP, with the charger configured as a SECONDARY device in the TeltoCharge app (User menu > Installer menu > Load Management). The serial speed and the default slave address are not given on the wiki; the app shows the address. Register numbers are 0-based as printed. 32-bit and 64-bit values are split into 16-bit words with the FIRST word the LOWEST ('>> 16', '>> 32', '>> 48' in the wiki), so they are mapped low word first.",,,,,,,,,,,,
+"# SCOPE: TeltoCharge EVC2 EV chargers. Units as printed: currents and temperature are x10 (0.1 A, 0.1 C) and energy is x100 (0.01 kWh). Voltages and currents are input (supply) values. Writable registers are the secondary-device controls (amps, phase, session, authorization, socket lock, watchdog, failsafe, reboot, random delay). WATCHDOG: communication timeout (register 19) defaults to 30 s; if no valid communication arrives within it, charging stops and the charger falls back to the failsafe current (register 20). Poll faster than the timeout, or set it to 0 to disable it; the wiki does not say whether read requests count as communication.",,,,,,,,,,,,
+"# STATIC: EVSE ID, phase capability, amp limit, product code, serial number, firmware version and the maximum supported power are read once per connection (startup). The settings the mobile app can also change (authorization requirement, grid limit, user maximum current, watchdog values, random delay) are read every 60 polls.",,,,,,,,,,,,
+0,phase_1_voltage,Voltage L1,V,SHORT,,,R,,Input voltage on L1.,voltage,measurement,
+1,phase_2_voltage,Voltage L2,V,SHORT,,,R,,Input voltage on L2.,voltage,measurement,
+2,phase_3_voltage,Voltage L3,V,SHORT,,,R,,Input voltage on L3.,voltage,measurement,
+3,phase_1_current,Current L1,0.1A,SHORT,,,R,,Current on L1; the register holds amps x 10.,current,measurement,
+4,phase_2_current,Current L2,0.1A,SHORT,,,R,,Current on L2; the register holds amps x 10.,current,measurement,
+5,phase_3_current,Current L3,0.1A,SHORT,,,R,,Current on L3; the register holds amps x 10.,current,measurement,
+6,evse_status,EVSE status,,USHORT,@evse_status_codes,,R,,EVSE state as used in dynamic load management (the A to F letters are the IEC 61851 states).,,,
+7_8,evse_status_time,EVSE status time,s,UINT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",Time in the current EVSE status; first word (register 7) is the low word.,duration,measurement,diagnostic
+9,evse_id,EVSE ID,,USHORT,21571,startup,R,,"Always 21571, which is ASCII 'TC' (TeltoCharge).",,,diagnostic
+10,three_phase_config,EVSE 3ph config,,USHORT,@possible_codes,startup,R,,Whether the EVSE can charge on three phases.,,,diagnostic
+11,phase_change,Phase change,,USHORT,@possible_codes,startup,R,,Whether the EVSE can change the number of phases while installed.,,,diagnostic
+12,amp_limit,Amp limit,A,USHORT,"0,6-32",startup,R,,Maximum current the EVSE can supply.,current,,diagnostic
+13,phase_connected,Phase connected,,USHORT,@phase_codes,,R,,Phases the EV is drawing on.,,,diagnostic
+14,phase_to_use,Phase to use,,USHORT,@phase_codes,,RW,,Sets which phase the secondary charger uses.,,,config
+15,amps_to_use,Amps to use,A,USHORT,"0,6-32",,RW,,Maximum current the primary allows this charger now; 0 stops charging.,current,,config
+16,request_stop_charging,Start/Stop charging session,,USHORT,@session_request_codes,,RW,,"0 leaves the session alone, 1 stops it, 2 starts it if stopped. Called 'Request stop charging' on the EVC2 page.",,,config
+17,request_authorize,Request authorize,,USHORT,0-1,,RW,,Request authorization.,,,config
+18,socket_lock_mode,Lock/unlock socket,,USHORT,@socket_lock_codes,60x,RW,,Default 0 (auto lock). The force-unlock request resets when the EV is disconnected (state A).,,,config
+19,communication_timeout,Communication timeout,s,USHORT,0-600,60x,RW,,"Communication watchdog, default 30 s; 0 disables it. See the watchdog note in the header.",,,config
+20,failsafe_current,Failsafe current,A,USHORT,"0,6-32",60x,RW,,Maximum current allowed after a communication timeout; default 6 A.,current,,config
+21,request_reboot,Request reboot,,USHORT,0-1,60x,RW,,Write 1 to reboot the charger; default 0.,,,config
+22,require_authorization,Require authorization,,USHORT,@yes_no_codes,60x,R,,Whether authorization is required to charge.,,,diagnostic
+23,product_code,Product code,,USHORT,0-9999,startup,R,,Product code EVCxxxx (default 1234).,,,diagnostic
+24_25,serial_number,Serial number,,UINT,,startup,R,"{""Register_Endian"": ""little_endian-CDAB""}",First word (register 24) is the low word.,,,diagnostic
+26,firmware_version,FW version,,USHORT,11200-29999,startup,R,,Firmware version as a number.,,,diagnostic
+27,charge_point_state,Charge point state,,USHORT,@charge_point_state_codes,,R,,Charge point state.,,,
+28,max_power_from_grid,Max power from grid,A,USHORT,6-1000,60x,R,,Maximum from the grid (default 30). The unit is A on the EVC2 page and blank on the older page; the name says power.,,,diagnostic
+29,user_max_current,User settable max current,A,USHORT,6-32,60x,R,,Maximum current the user can set (default 10).,current,,diagnostic
+30,lock_status,Lock status,,USHORT,@lock_status_codes,,R,,Socket lock.,,,diagnostic
+31,internal_temperature,Internal temperature,0.1°C,SHORT,-400-1250,,R,,Device temperature; the register holds degrees x 10.,temperature,measurement,diagnostic
+32,ocpp_connected,OCPP connected,,USHORT,@on_off_codes,,R,,OCPP connection to the central system.,,,diagnostic
+33,iec_state,IEC state,,USHORT,@iec_state_codes,,R,,IEC 61851 state.,,,
+34,warning_code,Warning code,,16BIT_FLAGS,@warning_code_codes,,R,,Warning bits; names in the protocol JSON. Some bits depend on the hardware.,,,diagnostic
+35,error_code,Error code,,16BIT_FLAGS,@error_code_codes,,R,,Error bits; names in the protocol JSON. Bit 6 is UK hardware only.,,,diagnostic
+36,current_limit_cause,Current limit cause,,USHORT,@current_limit_cause_codes,,R,,Why the current is limited; the EVC2 page ends at 7.,,,diagnostic
+37,max_supported_power,Max supported power,,USHORT,@max_power_codes,startup,R,,Charger power class.,,,diagnostic
+38,active_power,Instant active power,W,USHORT,,,R,,Instant power.,power,measurement,
+39,session_energy,Energy delivered,0.01kWh,USHORT,,,R,,Energy supplied in the current session; the register holds kWh x 100.,energy,total_increasing,
+40,session_duration,Session duration,s,USHORT,,,R,,"Duration of the current session; 16-bit, so it wraps at 65535 s.",duration,measurement,diagnostic
+41_42_43_44,total_energy,Total kWh supplied,0.01kWh,UINT64,,,R,"{""Register_Endian"": ""little_endian-CDAB""}","Lifetime energy supplied; four words, the first (register 41) is the lowest; the register holds kWh x 100.",energy,total_increasing,
+45,random_delay_limit,Max. limit of random delay,s,USHORT,1-1800,60x,RW,,Upper limit of the randomized start delay; default 600. Present on the EVC2 page only.,,,config
