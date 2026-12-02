@@ -1,0 +1,28 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Community-derived; the official SolarMax 'Wechselrichter Modbus Datenpunktliste' (dated 2024-07-05, solarmax.com Downloads / General documents) could not be retrieved. The forum posts that reproduce it say its read registers are 4097-4123, 4125, 4129-4130 and 4151-4154. Register meanings and scales come from: the FHEM forum thread 'Solarmax Wechselrichter der SP Serie per Modbus auslesen' (5000SP), the Home Assistant community thread 'SolarMax Inverter Integration' (a working 13SMT configuration), and evcc discussion #11309 (a 10SMT). Not tested by the maintainer.",,,,,,,,,,,,
+"# PROTOCOL: Modbus TCP over the inverter's Wi-Fi/LAN interface, port 502, unit ID 1, holding registers (FC03). There is no Modbus RTU/RS485 on these models: the RS485 port speaks the proprietary MaxComm/MaxTalk protocol (port 12345 over TCP), which MPG does not implement, so the stub's modbus_rtu is changed to modbus_tcp. The inverter is reported to be touchy about more than one simultaneous connection. 32-bit values are two registers, HIGH word first (the FHEM thread unpacks them big-endian).",,,,,,,,,,,,
+"# SCOPE: SolarMax SMT (6-15SMT) and SP (5000SP) string inverters, and probably the TP series. The register layout is partly shifted between models (an SP owner reports some registers moved), so the rows below are the ones the SMT and SP reports agree on; compare each value with the display. Rows marked 'assumed scale' have no source for their resolution. The MAX.STORAGE / MAX.STORAGE Ultimate battery has its own Modbus TCP point list (input registers, low word first) that is not covered here. Everything is read-only; the official list is read-only too.",,,,,,,,,,,,
+"# STATIC: the software version (6672-6679, reported on the SP only) is read once per connection (startup). Everything else is polled. Because the official list names only 27 valid read registers, every undocumented gap between mapped registers is declared unreadable_registers in the JSON and a request never spans one.",,,,,,,,,,,,
+4097,grid_voltage,UL1,0.1V,USHORT,,,R,,"Grid voltage L1 (FHEM list, SP). Assumed scale 0.1 V, like the DC voltages.",voltage,measurement,
+4098,grid_current,IL1,0.1A,USHORT,,,R,,"Grid current L1 (FHEM list, SP). Assumed scale 0.1 A.",current,measurement,
+4101,grid_frequency,Frequency,0.01Hz,USHORT,,,R,,FHEM list: raw / 100.,frequency,measurement,
+4107,pv3_voltage,UDC string 3,0.1V,USHORT,,,R,,"Third input exists on the three-tracker SMT models (13SMT, 15SMT).",voltage,measurement,
+4108,pv3_current,IDC string 3,0.1A,USHORT,,,R,,,current,measurement,
+4109_4110,pv3_power,PDC string 3,0.1W,UINT,,,R,,"32-bit: high word first. The Home Assistant configuration reads only the low word (4110, 4115, 4119) with scale 0.0001 kW.",power,measurement,
+4112,pv1_voltage,UDC string 1,0.1V,USHORT,,,R,,,voltage,measurement,
+4113,pv1_current,IDC string 1,0.1A,USHORT,,,R,,,current,measurement,
+4114_4115,pv1_power,PDC string 1,0.1W,UINT,,,R,,"32-bit: high word first. The Home Assistant configuration reads only the low word (4110, 4115, 4119) with scale 0.0001 kW.",power,measurement,
+4116,pv2_voltage,UDC string 2,0.1V,USHORT,,,R,,,voltage,measurement,
+4117,pv2_current,IDC string 2,0.1A,USHORT,,,R,,,current,measurement,
+4118_4119,pv2_power,PDC string 2,0.1W,UINT,,,R,,"32-bit: high word first. The Home Assistant configuration reads only the low word (4110, 4115, 4119) with scale 0.0001 kW.",power,measurement,
+4124,inverter_temperature,Temperature,°C,SHORT,,,R,,"Internal converter temperature, whole degrees.",temperature,measurement,diagnostic
+4125,status,Status,,USHORT,,,R,,"Operating status code. The MaxComm SYS codes are 20002 radiation too low, 20003 start-up, 20004 and 20005 MPP operation, 20006 power limit, 20008 mains operation and 20115 no mains; the Modbus register is not confirmed to use them, so the raw value is published.",,,diagnostic
+4129_4130,energy_total,Total yield (KT0),kWh,UINT,,,R,,Lifetime energy in whole kWh (the Home Assistant configuration scales it to MWh with 0.001).,energy,total_increasing,
+4131_4132,run_time_total,Hours total,h,UINT,,,R,,Total operating hours.,duration,total_increasing,diagnostic
+4136,energy_today,Daily yield (KDY),Wh,USHORT,,,R,,"Energy today. The Home Assistant configuration scales it by 0.001 to kWh, so the register is in Wh; the MaxComm KDY value is in 0.1 kWh, so confirm against the display.",energy,total_increasing,
+4150,error_code,Error code,,USHORT,,,R,,Error code; 0 is no error. The code table is not published.,,,diagnostic
+4151_4152,active_power,Active power,0.1W,UINT,,,R,,"High word at 4151, so the value is 4151 x 65536 + 4152; all three sources use 0.1 W.",power,measurement,
+4153_4154,reactive_power,Reactive power,0.1var,INT,,,R,,Signed (FHEM list).,reactive_power,measurement,
+4155_4156,power_max_today,Maximum power today,0.1W,UINT,,,R,,FHEM list: raw / 10000 kW; the Home Assistant configuration: 0.0001 kW.,power,measurement,diagnostic
+4157,power_factor,Power factor,0.001,SHORT,,,R,,FHEM list: raw / 1000.,power_factor,measurement,
+6672~6679,software_version,SW version,,ASCII,,startup,R,,Reported on the SP series only (FHEM list).,,,diagnostic

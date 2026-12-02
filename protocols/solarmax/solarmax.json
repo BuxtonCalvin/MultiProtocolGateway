@@ -1,9 +1,21 @@
 {
-  "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "transport": "modbus_tcp",
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "4099-4100",
+      "4102-4106",
+      "4111",
+      "4120-4123",
+      "4126-4128",
+      "4133-4135",
+      "4137-4149",
+      "4158-6671"
+    ]
+  }
 }

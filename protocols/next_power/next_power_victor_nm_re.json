@@ -2,38 +2,34 @@
   "transport": "modbus_rtu",
   "baud": 2400,
   "batch_size": 32,
+  "address": 5,
+  "byteorder": "big_endian_byte_swap-BADC",
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "settings2_codes": {
-    "b0": "Settings",
-    "b1": "record fault code",
-    "b2": "equalization",
-    "b3": "unknown3",
-    "b4": "equalize impatiently",
-    "b5": "unknown5",
-    "b6": "unknown6",
-    "b7": "unknown7",
-    "b8": "restart on overload",
-    "b10": "restart on overheat",
-    "b11": "beep on primary power fail",
-    "b12": "return to default screen",
-    "b13": "overload bypass"},
-  "settings1_codes": {
-    "b0": "Reserve",
-    "b1": "unknown",
-    "b2": "overload?",
-    "b3": "Reserve"
+  "note": "Next Power Victor NM-ECO (PowMr WIFI-VM register family). Use the WiFi communication / RS-232 port, not the RS-485 battery port: 2400 baud, 8N1, slave address 5. Every read register is sent low byte first, handled by byteorder; writes are plain big-endian.",
+  "working_mode_codes": {
+    "3": "Off-Grid",
+    "4": "Bypass"
   },
-  "output_mode_codes": {
-    "0": "Single",
-    "1": "Parallel",
-    "2": "3 Phase-P1",
-    "3": "3 Phase-P2",
-    "4": "3 Phase-P3",
-    "5": "Split Phase-P1",
-    "6": "Split Phase-P2"
+  "settings2_codes": {
+    "b0": "Alarm",
+    "b2": "Backlight",
+    "b3": "Restart On Overload",
+    "b4": "Restart On Overheat",
+    "b5": "Beep On Primary Source Fail",
+    "b6": "Return To Default Screen",
+    "b7": "Overload Bypass",
+    "b8": "Record Fault Code",
+    "b9": "Battery Equalization",
+    "b10": "Equalization Activated Immediately"
+  },
+  "charger_source_priority_codes": {
+    "0": "Utility first",
+    "1": "Solar first",
+    "2": "Solar and Utility",
+    "3": "Only Solar"
   },
   "output_priority_codes": {
     "0": "Utility-PV-Battery",
@@ -44,11 +40,29 @@
     "0": "Wide range",
     "1": "Narrow range"
   },
+  "output_frequency_codes": {
+    "0": "50 Hz",
+    "1": "60 Hz"
+  },
   "operation_mode_codes": {
-    "1": "On Battery",
-    "2": "AC Active",
-    "10": "Inverter off",
-    "20": "AC Active",
-    "40": "Load enabled"
+    "b0": "On Battery",
+    "b1": "AC Active",
+    "b4": "Load Off",
+    "b5": "AC Active 2",
+    "b6": "Load Enabled"
+  },
+  "power_source_flags_codes": {
+    "b0": "AC Active",
+    "b7": "Grid Active",
+    "b8": "On Battery"
+  },
+  "charger_state_codes": {
+    "0": "Off",
+    "1": "Idle",
+    "2": "Charging"
+  },
+  "off_on_codes": {
+    "0": "Off",
+    "1": "On"
   }
 }

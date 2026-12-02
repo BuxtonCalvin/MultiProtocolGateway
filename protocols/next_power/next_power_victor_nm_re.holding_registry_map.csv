@@ -1,50 +1,69 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-4501,,Working Mode,,USHORT,,,R,,,,,
-4502,,Effective mains voltage,0.017V,USHORT,,,R,,,voltage,measurement,
-4503,,Mains Frequency,0.0008Hz,USHORT,,,R,,,frequency,measurement,
-4504,,PV voltage,0.002V,USHORT,,,R,,,voltage,measurement,
-4505,,Charging settings,,USHORT,,,R,,,,,
-4506,,Battery Voltage,0.012V,USHORT,,,R,,,voltage,measurement,
-4507,,Battery state,,USHORT,,,R,,,,,
-4508,,Battery charge current,0.01A,SHORT,,,R,,"Positive numbers indicate inverter output, negative numbers indicate inverter input",current,measurement,
-4509,,Battery discharge current,0.01A,USHORT,,,R,,,current,measurement,
-4510,,Output effective voltage,0.015V,USHORT,,,R,,,voltage,measurement,
-4511,,Output effective Current,0.00005A,USHORT,,,R,,,current,measurement,
-4512,,Load Power,0.015W,USHORT,,,R,,,power,measurement,
-4513,,Load VA,0.01VA,USHORT,,,R,,,apparent_power,measurement,
-4514,,Inverter load percentage,0.0001%,USHORT,,,R,,,,measurement,
-4515,,Second load percentage,0.0001%,USHORT,,,R,,,,measurement,
-4516,,Settings1,,USHORT,"{ ""b0"": ""Reserve"", ""b1"": ""ukn"", ""b2"": ""overload?"", ""b3"": ""Reserve"" }",,R,,,,,
-4517,,Battery average power,0.01W,USHORT,,,R,,,power,measurement,
-4519,,PV average voltage,0.01V,USHORT,,,R,,,voltage,measurement,
-4520,,PV average Current,0.001A,USHORT,,,R,,,current,measurement,
-4523,,PV average power,0.0001W,USHORT,,,R,,,power,measurement,
-4524,,PV charging average power,0.01W,USHORT,,,R,,,power,measurement,
-4525,,Main load percentage,0.0001%,USHORT,,,R,,,,measurement,
-4526,,DC to DC Temperature,0.01C,SHORT,,,R,,,temperature,measurement,
-4527,,Inverter Temperature,0.01C,SHORT,,,R,,,temperature,measurement,
-4529,,Battery percentage,0.01%,USHORT,,,R,,,,measurement,
-4530,,Error code,,USHORT,,,,,,,,
-4532,,Battery average current,0.001A,SHORT,,,R,,"Positive number means charging, negative number means discharging",current,measurement,
-4533,,Inverter charging average current,0.001A,USHORT,,,R,,,current,measurement,
-4534,,PV charging average current,0.001A,USHORT,,,R,,,current,measurement,
-4535,,Settings2,,USHORT,"{""b0"": ""Settings"", ""b1"": ""record fault code"", ""b2"": ""equalization"", ""b3"": ""unk3"", ""b4"": ""equalize impatiently"", ""b5"": ""unk5"", ""b6"": ""unk6"",""b7"": ""unk7"",""b8"": ""restart on overload"",""b10"": ""restart on overheat"",""b11"": ""beep on primary power fail"",""b12"": ""return to default screen"",""b13"": ""overload bypass""}",,R,,,,,
-4536,,Output Mode,,USHORT,"{""0"": ""Single"", ""1"": ""Parallel"", ""2"": ""3 Phase-P1"", ""3"": ""3 Phase-P2"", ""4"": ""3 Phase-P3"", ""5"": ""Split Phase-P1"", ""6"": ""Split Phase-P2""}",,R,,,,,
-4537,,Output priority,,USHORT,"{""0"": ""Utility-PV-Battery"", ""1"": ""PV-Utility-Battery"", ""2"": ""PV-Battery-Utility""}",,R,,,,,
-4538,,Input voltage range,,USHORT,"{""0"": ""Wide range"", ""1"": ""Narrow range""}",,R/W,,0: Wide range 1: Narrow range,,,
-4540,,Output frequency,0.005Hz,USHORT,,,R,,,frequency,measurement,
-4541,,Maximum combined charging current,0.004A,USHORT,,,R,,,current,measurement,
-4542,,Target voltage,0.004V,USHORT,,,R,,,voltage,measurement,
-4543,,Max utility charging current,0.005A,USHORT,,,R/W,,,current,measurement,
-4544,,Voltage to return to utility,0.001V,USHORT,,,R/W,,,voltage,measurement,
-4545,,Voltage to return to battery,0.00085V,USHORT,,,R/W,,,voltage,measurement,
-4546,,Bulk charge voltage,0.003V,USHORT,,,R/W,,,voltage,measurement,
-4547,,Float charge voltage,0.0075V,USHORT,,,R/W,,,voltage,measurement,
-4548,,Low voltage cut off,0.001V,USHORT,,,R/W,,,voltage,measurement,
-4549,,Battery EQ voltage,0.003V,USHORT,,,R/W,,,voltage,measurement,
-4550,,Battery EQ time,0.1S,USHORT,,,R/W,,,,,
-4551,,Battery EQ Timeout,0.1S,USHORT,,,R/W,,,,,
-4552,,Battery EQ Interval,0.004D,USHORT,,,R/W,,,,,
-4553,,Operation mode,,USHORT,"{""1"": ""On Battery"", ""2"": ""AC Active"", ""10"": ""Inverter off"", ""20"": ""AC Active"", ""40"": ""Load enabled""}",,R/W,,,,,
-4554,,Bin flags,,USHORT,"{""1"": ""On Battery"", ""20"": ""AC Active"", ""80"": "": ""Load enabled""}",,R/W,,,,,
-4555,,Charger state,,USHORT,,,R,,,,,
+"# SOURCES: The PowMr WIFI-VM dongle register family that the Next Power Victor NM-ECO shares (4501 and 5001 blocks): the odya/esphome-powmr-hybrid-inverter register map and ESPHome configuration (PowMr HVM2.4H and HVM3.6M), and the leodesigner/powmr_comm sniffed dongle traffic, whose captured 45-register and 16-register frames were decoded to check every scale and flag below. Cross-checked against the ISolar/EASUN SMG-RS232 protocol document for flag and enumeration names. The Next Power manual only names the ports; nothing has been run against a Next Power unit by the maintainer.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU on the inverter's WiFi communication / RS-232 port (the dongle port, not the RS-485 battery port), 2400 baud, 8 data bits, no parity, 1 stop bit, slave address 5. FC03 reads and FC06 writes. Register numbers are decimal. EVERY register is sent LOW BYTE FIRST, which the protocol JSON handles with byteorder big_endian_byte_swap-BADC; single-register writes are plain big-endian and need no adjustment. The dongle itself reads 4501 for 45 registers and 4546 for 16.",,,,,,,,,,,,
+"# SCOPE: Victor NM-ECO and NM-ECO-LV models that answer this family (verified on PowMr HVM units only). The 45xx rows are read-only state; the 50xx rows are the matching write registers, listed WO so they are never polled, and MPG reads a register once before writing it. Settings flags and status flags are named from captured values and the community configuration; bits without a name are not published. The error code has no published table.",,,,,,,,,,,,
+"# STATIC: this family has no serial number, firmware or model registers, so there are no startup rows. State is read every poll; the settings block (4535 to 4552) every 6th poll.",,,,,,,,,,,,
+4501,working_mode,Working Mode,,USHORT,,,R,,"Working mode; names in working_mode_codes in the protocol JSON. Only 3 and 4 were observed (3 with the grid absent, 4 with the grid present), and they are named from the ISolar SMG II table; other values publish the raw number.",,,
+4502,effective_mains_voltage,Effective mains voltage,0.1V,USHORT,,,R,,Grid voltage. Reads a few volts of noise while the grid is absent.,voltage,measurement,
+4503,mains_frequency,Mains Frequency,0.1Hz,USHORT,,,R,,Grid frequency; 0 while the grid is absent.,frequency,measurement,
+4504,pv_voltage,PV voltage,0.1V,USHORT,,,R,,PV input voltage; a couple of volts at night.,voltage,measurement,
+4505,pv_power,PV Power,W,USHORT,,,R,,PV input power. The register was labeled charging settings before; 0 at night and 1 W at dawn in the captured frames.,power,measurement,
+4506,battery_voltage,Battery Voltage,0.1V,USHORT,,,R,,Battery voltage.,voltage,measurement,
+4507,battery_soc,Battery SOC,%,USHORT,0-100,,R,,"Battery state of charge in whole percent. It fell from 27 to 12 as the voltage fell from 22.6 to 21.7 V in the captured frames, so it looks voltage-derived.",battery,measurement,
+4508,battery_charge_current,Battery charge current,A,USHORT,,,R,,Battery charge current in whole amps (60 A was captured while charging from the grid); 0 when not charging. Unsigned.,current,measurement,
+4509,battery_discharge_current,Battery discharge current,A,USHORT,,,R,,Battery discharge current in whole amps (23 A at about 564 VA and 22.6 V); 0 when not discharging. Unsigned.,current,measurement,
+4510,output_effective_voltage,Output effective voltage,0.1V,USHORT,,,R,,AC output (load) voltage; it follows the grid voltage in bypass.,voltage,measurement,
+4511,load_frequency,Load Frequency,0.1Hz,USHORT,,,R,,AC output frequency (500 is 50.0 Hz). The register was labeled output current before.,frequency,measurement,
+4512,load_power,Load Power,W,USHORT,,,R,,"Load in watts per the community configuration. In all 9 distinct captured frames this register was larger than 4513 (4513 was 69 to 89 percent of it), which is only possible if this one is the apparent power in VA; check it against a known resistive load.",power,measurement,
+4513,load_va,Load VA,VA,USHORT,,,R,,"Load in volt-amperes per the community configuration; see the note on 4512, this may be the active power in watts.",apparent_power,measurement,
+4514,inverter_load_percentage,Inverter load percentage,%,USHORT,0-100,,R,,Inverter load in percent.,,measurement,
+4515,second_load_percentage,Second load percentage,%,USHORT,0-100,,R,,Second load figure in percent; equal to 4514 in every captured frame.,,measurement,
+4516,settings1,Settings1,,USHORT,,,R,,"Unidentified flags. They read 0x6128 in every captured frame, including bit 0x100 that one source calls overload related, so it is not an overload indicator. Published raw.",,,diagnostic
+4530,error_code,Error code,,USHORT,,,R,,Active error number; 0 means no error. No table of error codes is published.,,,diagnostic
+4535,settings2,Settings2,,16BIT_FLAGS,,6x,R,,"Settings flags; names in settings2_codes in the protocol JSON, matching the 5002 to 5010 write registers (the write register is 5002 plus the bit position, except bit 1). Bits without a name are not published.",,,diagnostic
+4536,charger_source_priority,Charger Source Priority,,USHORT,,6x,R,,Charger source priority setting; names in charger_source_priority_codes in the protocol JSON. Written at 5017.,,,config
+4537,output_priority,Output priority,,USHORT,,6x,R,,Output source priority setting; names in output_priority_codes in the protocol JSON. Written at 5018.,,,config
+4538,input_voltage_range,Input voltage range,,USHORT,,6x,R,,AC input voltage range setting; names in input_voltage_range_codes in the protocol JSON (the display calls them Appliances and UPS). Written at 5019.,,,config
+4539,battery_type,Battery Type,,USHORT,0-2,6x,R,,Battery type setting (settings menu 5); the value names are not described in the sources (2 was captured). Written at 5020.,,,config
+4540,output_frequency,Output frequency,,USHORT,,6x,R,,Output frequency setting; names in output_frequency_codes in the protocol JSON. Written at 5021.,,,config
+4541,maximum_combined_charging_current,Maximum combined charging current,A,USHORT,10-80,6x,R,,Maximum total charging current setting in whole amps. Written at 5022.,current,measurement,config
+4542,target_voltage,Target voltage,V,USHORT,,6x,R,,"AC output voltage setting in whole volts (220, 230 or 240). Written at 5023.",voltage,measurement,config
+4543,max_utility_charging_current,Max utility charging current,A,USHORT,,6x,R,,"Maximum grid charging current setting in whole amps (2, 10, 20, 30, 40, 50 or 60). Written at 5024.",current,measurement,config
+4544,voltage_to_return_to_utility,Voltage to return to utility,0.1V,USHORT,,6x,R,,Battery voltage at which the inverter returns to the grid in SBU priority. Written at 5025.,voltage,measurement,config
+4545,voltage_to_return_to_battery,Voltage to return to battery,0.1V,USHORT,,6x,R,,Battery voltage at which the inverter returns to battery power in SBU priority. Written at 5026.,voltage,measurement,config
+4546,bulk_charge_voltage,Bulk charge voltage,0.1V,USHORT,,6x,R,,Bulk charging voltage setting. Written at 5027.,voltage,measurement,config
+4547,float_charge_voltage,Float charge voltage,0.1V,USHORT,,6x,R,,Float charging voltage setting. Written at 5028.,voltage,measurement,config
+4548,low_voltage_cut_off,Low voltage cut off,0.1V,USHORT,,6x,R,,Low DC cut-off voltage setting. Written at 5029.,voltage,measurement,config
+4549,battery_eq_voltage,Battery EQ voltage,0.1V,USHORT,,6x,R,,Battery equalization voltage setting. Written at 5030.,voltage,measurement,config
+4550,battery_eq_time,Battery EQ time,min,USHORT,,6x,R,,"Equalization time in minutes (60 was captured). The unit follows the SMG II table, whose default of 60 matches. Written at 5031.",,,config
+4551,battery_eq_timeout,Battery EQ Timeout,min,USHORT,,6x,R,,Equalization timeout in minutes (120 was captured). The unit follows the SMG II table. Written at 5032.,,,config
+4552,battery_eq_interval,Battery EQ Interval,d,USHORT,,6x,R,,Equalization interval in days (30 was captured). The unit follows the SMG II table. Written at 5033.,,,config
+4553,operation_mode,Operation mode,,16BIT_FLAGS,,,R,,"Status flags; names in operation_mode_codes in the protocol JSON. It read On Battery with the load enabled when the grid was absent, and AC Active with the load enabled when it was present. Bits without a name are not published.",,,
+4554,power_source_flags,Power Source Flags,,16BIT_FLAGS,,,R,,Power source flags; names in power_source_flags_codes in the protocol JSON. Grid Active was set with the grid present and On Battery without it. Bits without a name are not published.,,,
+4555,charger_state,Charger state,,USHORT,,,R,,Charger state; names in charger_state_codes in the protocol JSON (2 was captured while charging from the grid).,,,
+4557,temperature,Temperature,°C,USHORT,,6x,R,,Temperature in whole degrees (68 to 75 captured under load). The community map confirms it on the HVM3.6M only; which sensor it is has not been confirmed.,temperature,measurement,diagnostic
+5002,set_buzzer_alarm,Set Buzzer Alarm,,USHORT,@off_on_codes,,WO,,"Buzzer alarm (settings menu 18); tested on a PowMr HVM2.4H. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5004,set_backlight,Set Backlight,,USHORT,@off_on_codes,,WO,,"Backlight (settings menu 20); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5005,set_auto_restart_on_overload,Set Auto Restart On Overload,,USHORT,@off_on_codes,,WO,,"Automatic restart after an overload (settings menu 6); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5006,set_auto_restart_on_over_temperature,Set Auto Restart On Over Temperature,,USHORT,@off_on_codes,,WO,,"Automatic restart after an over-temperature fault (settings menu 7); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5007,set_beep_on_primary_source_fail,Set Beep On Primary Source Fail,,USHORT,@off_on_codes,,WO,,"Beep when the primary source is interrupted (settings menu 22); tested on a PowMr HVM2.4H. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5008,set_auto_return_to_default_screen,Set Auto Return To Default Screen,,USHORT,@off_on_codes,,WO,,"Return to the default display screen (settings menu 19); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5009,set_overload_bypass,Set Overload Bypass,,USHORT,@off_on_codes,,WO,,"Transfer to bypass on overload (settings menu 23); tested on a PowMr HVM2.4H. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5010,set_record_fault_code,Set Record Fault Code,,USHORT,@off_on_codes,,WO,,"Record fault codes (settings menu 25); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5017,set_charger_source_priority,Set Charger Source Priority,,USHORT,@charger_source_priority_codes,,WO,,"Charger source priority (settings menu 16); tested on a PowMr HVM2.4H. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5018,set_output_source_priority,Set Output Source Priority,,USHORT,@output_priority_codes,,WO,,"Output source priority (settings menu 1); tested on a PowMr HVM2.4H. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5019,set_input_voltage_range,Set Input Voltage Range,,USHORT,@input_voltage_range_codes,,WO,,"AC input voltage range (settings menu 3); 0 is 90 to 280 VAC and 1 is 170 to 280 VAC; untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5020,set_battery_type,Set Battery Type,,USHORT,0-2,,WO,,"Battery type (settings menu 5); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5021,set_output_frequency,Set Output Frequency,,USHORT,@output_frequency_codes,,WO,,"Output frequency (settings menu 9); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5022,set_max_total_charge_current,Set Max Total Charge Current,A,USHORT,10-80,,WO,,"Maximum total charging current (settings menu 2); tested on a PowMr HVM2.4H. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5023,set_output_voltage,Set Output Voltage,V,USHORT,"{""220"": ""220 V"", ""230"": ""230 V"", ""240"": ""240 V""}",,WO,,"AC output voltage (settings menu 10); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5024,set_utility_charge_current,Set Utility Charge Current,A,USHORT,"{""2"": ""2 A"", ""10"": ""10 A"", ""20"": ""20 A"", ""30"": ""30 A"", ""40"": ""40 A"", ""50"": ""50 A"", ""60"": ""60 A""}",,WO,,"Maximum grid charging current (settings menu 11); tested on a PowMr HVM2.4H. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5025,set_comeback_utility_mode_voltage,Set Comeback Utility Mode Voltage,0.1V,USHORT,,,WO,,"Voltage to return to the grid in SBU priority (settings menu 12), in 0.5 V steps. The 0.1 V unit is assumed from the 4544 read-back; untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5026,set_comeback_battery_mode_voltage,Set Comeback Battery Mode Voltage,0.1V,USHORT,,,WO,,"Voltage to return to battery power in SBU priority (settings menu 13), in 0.5 V steps. The 0.1 V unit is assumed from the 4545 read-back; untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5027,set_bulk_charge_voltage,Set Bulk Charge Voltage,0.1V,USHORT,,,WO,,"Bulk charging voltage (settings menu 26). The 0.1 V unit is assumed from the 4546 read-back; untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5028,set_float_charge_voltage,Set Float Charge Voltage,0.1V,USHORT,,,WO,,"Float charging voltage (settings menu 27). The 0.1 V unit is assumed from the 4547 read-back; untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5029,set_low_dc_cut_off_voltage,Set Low DC Cut Off Voltage,0.1V,USHORT,,,WO,,"Low DC cut-off voltage (settings menu 29). The 0.1 V unit is assumed from the 4548 read-back; untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5030,set_battery_eq_voltage,Set Battery EQ Voltage,0.1V,USHORT,,,WO,,"Battery equalization voltage (settings menu 31). The 0.1 V unit is assumed from the 4549 read-back; untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5031,set_battery_eq_time,Set Battery EQ Time,min,USHORT,,,WO,,"Battery equalization time (settings menu 33); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5032,set_battery_eq_timeout,Set Battery EQ Timeout,min,USHORT,,,WO,,"Battery equalization timeout (settings menu 34); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
+5033,set_battery_eq_interval,Set Battery EQ Interval,d,USHORT,,,WO,,"Equalization interval (settings menu 35); untested. Write-only here, never polled; the state is the matching 45xx row.",,,config
