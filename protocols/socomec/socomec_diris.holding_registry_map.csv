@@ -1,0 +1,47 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Socomec Modbus communication tables for the DIRIS A-10 and A-20 (socomec.fr and socomec.us 'MODBUS tables of Diris A-10 / A-20', the HTML tables could not be fetched directly and were read from search excerpts), the AutomationDirect DIRIS A manual (a worked read of 0xC550 for 30 registers on a DIRIS A20/A10), and the common Socomec product block as printed in the AGG Software register maps for the Countis E and DIRIS families (identity 50000-50066, power 50514-50566, energies 50770+). The same base addresses appear in the Countis and Atys tables. Not tested against hardware.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, FC03 (holding registers), big-endian: 32-bit values (U32/S32) use two registers with the HIGH word first (the AutomationDirect example reads them with no word swap). Socomec writes scales as 'unit / divisor': V / 100, A / 1000, W / 0.1 (the value is in tens of watts) and h / 100. Slave address, baud rate and parity are set on the device and must match the transport; the AutomationDirect example uses slave 1, 38.4 kbps, 8 data bits, odd parity, 1 stop bit.",,,,,,,,,,,,
+"# SCOPE: DIRIS A-10 and A-20 multifunction meters (the metering block starting at 0xC550 / 50512 that is affected by the current and voltage transformer ratios). The A-10 and A-20 also have a second block at 768 (0x0300) of values not affected by the ratios, and the larger DIRIS A-40/A-41, DIRIS B, Digiware and Countis families have different or larger tables; none are mapped. Rows marked 'assumed' have no source for their scale. The energy counters are read-disabled (RD): their addresses come from the common Countis block and are not confirmed for the A-10.",,,,,,,,,,,,
+"# STATIC: vendor, product name, extended name, product order ID, product ID and the product and software versions are read once per connection (startup); the network type setting is read at startup too. Undocumented gaps between mapped registers are declared unreadable_registers in the JSON so a request never spans one.",,,,,,,,,,,,
+36352,network_type,Network Type,,USHORT,@network_type_codes,startup,R,,Wiring configured on the meter (stored as an 8-bit value). The A-20 adds 6 = 2NBL.,,,diagnostic
+50004,product_order_id,Product order ID,,USHORT,,startup,R,,"Countis 100, protection 200, Atys 300, DIRIS 400.",,,diagnostic
+50005,product_id,Product ID,,USHORT,,startup,R,,,,,diagnostic
+50007,software_version,Product software version,,USHORT,,startup,R,,,,,diagnostic
+50018,version_major,Product version (Major),,USHORT,,startup,R,,,,,diagnostic
+50019,version_minor,Product version (Minor),,USHORT,,startup,R,,,,,diagnostic
+50020,version_revision,Product version (Revision),,USHORT,,startup,R,,,,,diagnostic
+50021,version_build,Product version (Build),,USHORT,,startup,R,,,,,diagnostic
+50042~50049,vendor_name,Vendor name,,ASCII,,startup,R,,,,,diagnostic
+50050~50057,product_name,Product name,,ASCII,,startup,R,,,,,diagnostic
+50058~50065,extended_name,Extended name,,ASCII,,startup,R,,,,,diagnostic
+50512_50513,hour_meter,Hour Meter,0.01h,UINT,,,R,,,duration,total_increasing,diagnostic
+50514_50515,line_12_voltage,Phase to Phase Voltage: U12,0.01V,UINT,,,R,,,voltage,measurement,
+50516_50517,line_23_voltage,Phase to Phase Voltage: U23,0.01V,UINT,,,R,,,voltage,measurement,
+50518_50519,line_31_voltage,Phase to Phase Voltage: U31,0.01V,UINT,,,R,,,voltage,measurement,
+50520_50521,phase_1_n_voltage,Simple voltage: V1,0.01V,UINT,,,R,,,voltage,measurement,
+50522_50523,phase_2_n_voltage,Simple voltage: V2,0.01V,UINT,,,R,,,voltage,measurement,
+50524_50525,phase_3_n_voltage,Simple voltage: V3,0.01V,UINT,,,R,,,voltage,measurement,
+50526_50527,frequency,Frequency: F,0.01Hz,UINT,,,R,,Assumed scale: the tables list the register in the A20 read example but the excerpts do not show its unit; Socomec legacy tables use Hz / 100.,frequency,measurement,
+50528_50529,phase_1_current,Current: I1,0.001A,UINT,,,R,,,current,measurement,
+50530_50531,phase_2_current,Current: I2,0.001A,UINT,,,R,,,current,measurement,
+50532_50533,phase_3_current,Current: I3,0.001A,UINT,,,R,,,current,measurement,
+50534_50535,neutral_current,Neutral current: In,0.001A,UINT,,,R,,,current,measurement,
+50536_50537,active_power,Active power +/-: P,10W,INT,,,R,,Signed. The table's 'W / 0.1' means the register holds tens of watts.,power,measurement,
+50538_50539,reactive_power,Reactive power +/-: Q,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50540_50541,apparent_power,Apparent power: S,10VA,UINT,,,R,,,apparent_power,measurement,
+50542_50543,power_factor,Power factor: PF,0.001,INT,,,R,,"Signed: negative is leading, positive is lagging.",power_factor,measurement,
+50544_50545,phase_1_active_power,Active power phase 1 +/-: P1,10W,INT,,,R,,Signed.,power,measurement,
+50546_50547,phase_2_active_power,Active power phase 2 +/-: P2,10W,INT,,,R,,Signed.,power,measurement,
+50548_50549,phase_3_active_power,Active power phase 3 +/-: P3,10W,INT,,,R,,Signed. Phase 1 to 3 beyond P1/P2 follow the same stride.,power,measurement,
+50550_50551,phase_1_reactive_power,Reactive power phase 1 +/-: Q1,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50552_50553,phase_2_reactive_power,Reactive power phase 2 +/-: Q2,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50554_50555,phase_3_reactive_power,Reactive power phase 3 +/-: Q3,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50556_50557,phase_1_apparent_power,Apparent power phase 1: S1,10VA,UINT,,,R,,,apparent_power,measurement,
+50558_50559,phase_2_apparent_power,Apparent power phase 2: S2,10VA,UINT,,,R,,,apparent_power,measurement,
+50560_50561,phase_3_apparent_power,Apparent power phase 3: S3,10VA,UINT,,,R,,,apparent_power,measurement,
+50562_50563,phase_1_power_factor,Power factor phase 1: PF1,0.001,INT,,,R,,"Signed: negative is leading, positive is lagging.",power_factor,measurement,
+50564_50565,phase_2_power_factor,Power factor phase 2: PF2,0.001,INT,,,R,,"Signed: negative is leading, positive is lagging.",power_factor,measurement,
+50566_50567,phase_3_power_factor,Power factor phase 3: PF3,0.001,INT,,,R,,"Signed: negative is leading, positive is lagging.",power_factor,measurement,
+50770_50771,energy_active_import,Total positive active energy (no resettable): ea+,kWh,UINT,,,RD,,Read disabled: the address and the 1 kWh resolution come from the common Countis block (the same quantity at 50946 is in tens of Wh) and are not confirmed for the DIRIS A-10.,energy,total_increasing,
+50772_50773,energy_reactive_import,Total positive reactive energy (no resettable): er+,kWh,UINT,,,RD,,Read disabled: the address and the 1 kWh resolution come from the common Countis block (the same quantity at 50946 is in tens of Wh) and are not confirmed for the DIRIS A-10.,energy,total_increasing,
+50776_50777,energy_active_export,Total negative active energy (no resettable): ea-,kWh,UINT,,,RD,,Read disabled: the address and the 1 kWh resolution come from the common Countis block (the same quantity at 50946 is in tens of Wh) and are not confirmed for the DIRIS A-10.,energy,total_increasing,
