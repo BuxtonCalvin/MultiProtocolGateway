@@ -154,6 +154,28 @@ def test_plain_ranges_split_around_unreadable_registers_and_batch_size(tmp_path:
     assert plain_ranges(protocol, Registry_Type.HOLDING, entries) == [(0x10, 2), (0x30, 1)]
 
 
+def test_a_concatenated_range_is_requested_at_exactly_its_own_length(tmp_path: Path) -> None:
+    rows: list[list[str]] = [["0x0040~0x0045", "serial", "Serial", "", "ASCII", "", "startup", "R", "", ""]]
+    protocol: protocol_settings = _protocol(tmp_path, rows, {"transport": "modbus_rtu", "batch_size": 40})
+    entries: list[registry_map_entry] = startup_entries(protocol, Registry_Type.HOLDING)
+    assert plain_ranges(protocol, Registry_Type.HOLDING, entries) == [(0x40, 6)], "a six-register string is six registers, not eleven"
+
+
+def test_a_concatenated_range_beside_an_unreadable_register_is_read_without_warnings(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
+    rows: list[list[str]] = [
+        ["0x0040~0x0045", "serial", "Serial", "", "ASCII", "", "startup", "R", "", ""],
+        ["0x0046", "after", "After", "", "USHORT", "", "startup", "R", "", ""],
+        ["0x004A~0x004F", "model", "Model", "", "ASCII", "", "startup", "R", "", ""],
+    ]
+    settings: dict[str, object] = {"transport": "modbus_rtu", "batch_size": 40, "unreadable_registers": {"holding": ["0x0047-0x0049", "0x0050"]}}
+    protocol: protocol_settings = _protocol(tmp_path, rows, settings)
+    entries: list[registry_map_entry] = startup_entries(protocol, Registry_Type.HOLDING)
+    with caplog.at_level(logging.WARNING, logger="classes.discovery.startup"):
+        ranges: list[tuple[int, int]] = plain_ranges(protocol, Registry_Type.HOLDING, entries)
+    assert ranges == [(0x40, 7), (0x4A, 6)]
+    assert not [record for record in caplog.records if "unreadable" in record.getMessage()], "the string's own registers are all readable"
+
+
 def test_polled_windows_split_around_unreadable_registers(tmp_path: Path) -> None:
     rows: list[list[str]] = [
         ["0x0020", "a", "A", "", "USHORT", "", "", "R", "", ""],

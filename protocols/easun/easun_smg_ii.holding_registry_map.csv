@@ -1,0 +1,70 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: The ISolar/EASUN ""Modbus_RTU RS232 communication protocol"" document (version 1.0, November 2021), the register table every row is taken from, plus the extra registers, enumerations and signs confirmed by the field-tested syssi/esphome-smg-ii ESPHome configuration (battery type 322, SOC points 341 to 343, output priority values 3 and 4, signed types, battery power sign). The scan results in that project were used to check the 3xx scales. Nothing has been run against an SMG II by the maintainer.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over the inverter's RS-232 RJ45 port (pin 1 inverter TX, pin 2 inverter RX, pin 4 12 V supply, pin 8 ground), 9600 baud, 8 data bits, no parity, 1 stop bit, slave address 1 (1 to 247). FC03 reads and FC16 writes; the document defines no other write function. Register numbers are decimal. Big-endian, high word first, so no endian adjustment is needed. The document requires a read to start and end on a complete data block, so the serial number is always read whole (186 to 197) and the reserved registers are never read across; the inverter answers 07 when a write is not allowed in the current working mode.",,,,,,,,,,,,
+"# SCOPE: ISolar and EASUN SMG II inverters, and the white-label units that report the same register set: the SMG III 6.2 kW 48 V (mostly), the PowMr POW-HVM5.5K-48V and the Anenji 3 kW and 6.2 kW (all listed by the ESPHome project; the Anenji 3 kW also reports output priority 4, SUF). NOT covered: the SMG II 6 kW firmware variant with a USB-A COM port, which answers a different register set (grid voltage at 80, battery voltage at 345) and needs a proprietary wake-up frame, and the PowMr WIFI-VM family (powmr_hvm), which is a different register set at 2400 baud. Settings are RW and read every 6th poll; the state rows are read every poll. The fault and warning registers are 32-bit flag words; bits that the document marks reserved are not published.",,,,,,,,,,,,
+"# STATIC: the serial number (186 to 197) and the rated power (643) are read once per connection (startup). Registers the document marks reserved or as internal commands are declared unreadable in the protocol JSON, so no request spans them. The community scan of a 2 kW unit shows no answer for the serial number block, so it may be missing on some units.",,,,,,,,,,,,
+100,fault_code,Fault code,,32BIT_FLAGS,,,R,,"Fault bitmap, names in fault_code_codes in the protocol JSON (fault code 1 is the lowest bit); several can be set. 2 registers 100-101, high word first.",,,diagnostic
+108,warning_code,Warning code,,32BIT_FLAGS,,,R,,"Warning bitmap, names in warning_code_codes in the protocol JSON; several can be set. The document lists it as read/write (a warning mask) but only reads are documented, so it is read-only here. 2 registers 108-109, high word first.",,,diagnostic
+186~197,serial_number,Series NO.,,ASCII,,startup,R,,"Serial number, 12 registers (24 characters), always read as one block. The community scan of a 2 kW unit got no answer here.",,,diagnostic
+201,working_mode,Working Mode,,USHORT,,,R,,Working mode; names in working_mode_codes in the protocol JSON.,,,
+202,effective_mains_voltage,Effective mains voltage,0.1V,SHORT,,,R,,Grid voltage.,voltage,measurement,
+203,mains_frequency,Mains Frequency,0.01Hz,SHORT,,,R,,Grid frequency.,frequency,measurement,
+204,average_mains_power,Average mains power,W,SHORT,,,R,,Average grid power.,power,measurement,
+205,effective_inverter_voltage,Effective inverter voltage,0.1V,SHORT,,,R,,Inverter voltage.,voltage,measurement,
+206,effective_inverter_current,Effective inverter current,0.1A,SHORT,,,R,,Inverter current.,current,measurement,
+207,inverter_frequency,Inverter frequency,0.01Hz,SHORT,,,R,,Inverter frequency.,frequency,measurement,
+208,average_inverter_power,Average inverter power,W,SHORT,,,R,,Average inverter power; positive means inverter output and negative means inverter input.,power,measurement,
+209,inverter_charging_power,Inverter charging power,W,SHORT,,,R,,Power the inverter puts into the battery from the grid.,power,measurement,
+210,output_effective_voltage,Output effective voltage,0.1V,SHORT,,,R,,AC output voltage.,voltage,measurement,
+211,output_effective_current,Output effective Current,0.1A,SHORT,,,R,,AC output current.,current,measurement,
+212,output_frequency,Output frequency,0.01Hz,SHORT,,,R,,AC output frequency.,frequency,measurement,
+213,output_active_power,Output active power,W,SHORT,,,R,,AC output active power.,power,measurement,
+214,output_apparent_power,Output apparent power,VA,SHORT,,,R,,AC output apparent power.,apparent_power,measurement,
+215,battery_average_voltage,Battery average voltage,0.1V,SHORT,,,R,,Battery voltage.,voltage,measurement,
+216,battery_average_current,Battery average Current,0.1A,SHORT,,,R,,"Battery current. The document gives no sign for this register; the ESPHome project treats the matching power at 217 as positive when charging, and 232 is documented positive when charging.",current,measurement,
+217,battery_average_power,Battery average power,W,SHORT,,,R,,"Battery power; positive means charging and negative means discharging, as the ESPHome project uses it.",power,measurement,
+219,pv_average_voltage,PV average voltage,0.1V,SHORT,,,R,,PV input voltage.,voltage,measurement,
+220,pv_average_current,PV average Current,0.1A,SHORT,,,R,,PV input current.,current,measurement,
+223,pv_average_power,PV average power,W,SHORT,,,R,,PV input power.,power,measurement,
+224,pv_charging_average_power,PV charging average power,W,SHORT,,,R,,PV power going into the battery.,power,measurement,
+225,load_percentage,load percentage,%,SHORT,,,R,,Load in percent of the rated output.,,measurement,
+226,dcdc_temperature,DCDC Temperature,°C,SHORT,,,R,,DC-DC module temperature.,temperature,measurement,diagnostic
+227,inverter_temperature,Inverter Temperature,°C,SHORT,,,R,,Inverter module temperature.,temperature,measurement,diagnostic
+229,battery_percentage,Battery percentage,%,USHORT,0-100,,R,,Battery state of charge.,battery,measurement,
+232,battery_average_current_2,Battery average current 2,0.1A,SHORT,,,R,,Battery current; positive means charging and negative means discharging. The document lists a second battery current here.,current,measurement,
+233,inverter_charging_average_current,Inverter charging average current,0.1A,SHORT,,,R,,Current the inverter puts into the battery from the grid.,current,measurement,
+234,pv_charging_average_current,PV charging average current,0.1A,SHORT,,,R,,PV current going into the battery.,current,measurement,
+300,output_mode,Output Mode,,USHORT,,6x,RW,,Output mode; names in output_mode_codes in the protocol JSON.,,,config
+301,output_priority,Output priority,,USHORT,,6x,RW,,"Output source priority; names in output_priority_codes in the protocol JSON. Values 3 and 4 are not in the document; the ESPHome project lists 3 (SUB) and 4 (SUF, only on some models such as the Anenji 3 kW).",,,config
+302,input_voltage_range,Input voltage range,,USHORT,,6x,RW,,AC input voltage range; names in input_voltage_range_codes in the protocol JSON.,,,config
+303,buzzer_mode,Buzzer mode,,USHORT,,6x,RW,,Buzzer mode; names in buzzer_mode_codes in the protocol JSON.,,,config
+305,lcd_backlight,LCD backlight,,USHORT,,6x,RW,,LCD backlight; names in lcd_backlight_codes in the protocol JSON.,,,config
+306,lcd_automatically_returns_to_the_homepage,LCD automatically returns to the homepage,,USHORT,@enabled_codes,6x,RW,,1 returns to the homepage automatically after 1 minute.,,,config
+307,energy_saving_mode,Energy-saving mode,,USHORT,@enabled_codes,6x,RW,,Energy-saving mode.,,,config
+308,overload_automatic_restart,Overload automatic restart,,USHORT,@enabled_codes,6x,RW,,1 restarts automatically after an overload fault.,,,config
+309,over_temperature_automatic_restart,Over temperature automatic restart,,USHORT,@enabled_codes,6x,RW,,1 restarts automatically after an over-temperature fault.,,,config
+310,overload_transfer_to_bypass_enabled,Overload transfer to bypass enabled,,USHORT,@enabled_codes,6x,RW,,1 transfers to bypass on overload.,,,config
+313,battery_eq_mode_is_enabled,Battery Eq mode is enabled,,USHORT,@enabled_codes,6x,RW,,Battery equalization mode.,,,config
+320,output_voltage,Output voltage,0.1V,USHORT,,6x,RW,,AC output voltage setting; the document's example writes 2200 for 220.0 V.,voltage,measurement,config
+321,output_frequency_setting,Output frequency setting,0.01Hz,USHORT,,6x,RW,,AC output frequency setting.,frequency,measurement,config
+322,battery_type,Battery type,,USHORT,,6x,RW,,Battery type; names in battery_type_codes in the protocol JSON. Not in the document; taken from the ESPHome project.,,,config
+323,battery_overvoltage_protection_point,Battery overvoltage protection point,0.1V,USHORT,,6x,RW,,Battery over-voltage protection point.,voltage,measurement,config
+324,max_charging_voltage,Max charging voltage,0.1V,USHORT,,6x,RW,,Maximum (bulk) charging voltage.,voltage,measurement,config
+325,floating_charging_voltage,Floating charging voltage,0.1V,USHORT,,6x,RW,,Floating charging voltage.,voltage,measurement,config
+326,battery_discharge_recovery_point_in_mains_mode,Battery discharge recovery point in mains mode,0.1V,USHORT,,6x,RW,,Battery voltage at which discharge resumes in mains mode.,voltage,measurement,config
+327,battery_low_voltage_protection_point_in_mains_mode,Battery low voltage protection point in mains mode,0.1V,USHORT,,6x,RW,,Battery low-voltage protection point in mains mode.,voltage,measurement,config
+329,battery_low_voltage_protection_point_in_off_grid_mode,Battery low voltage protection point in off-grid mode,0.1V,USHORT,,6x,RW,,Battery low-voltage protection point in off-grid mode.,voltage,measurement,config
+331,battery_charging_priority,Battery charging priority,,USHORT,,6x,RW,,Battery charging priority; names in battery_charging_priority_codes in the protocol JSON.,,,config
+332,maximum_charging_current,Maximum charging current,0.1A,USHORT,,6x,RW,,Maximum total charging current.,current,measurement,config
+333,maximum_mains_charging_current,Maximum mains charging current,0.1A,USHORT,,6x,RW,,Maximum charging current from the grid.,current,measurement,config
+334,eq_charging_voltage,Eq Charging voltage,0.1V,USHORT,,6x,RW,,Equalization charging voltage.,voltage,measurement,config
+335,bat_eq_time,bat_eq_time,min,USHORT,0-900,6x,RW,,Equalization time in minutes.,,,config
+336,eq_timeout_exit,Eq Timeout exit,min,USHORT,0-900,6x,RW,,Equalization timeout in minutes.,,,config
+337,two_eq_charging_intervals,Two Eq charging intervals,d,USHORT,1-90,6x,RW,,Days between two equalization charges.,,,config
+341,soc_point_back_to_utility,SOC point back to utility,%,USHORT,0-100,6x,RW,,State of charge at which the inverter returns to the grid (menu 43); it must be larger than the low DC cut-off SOC (menu 45). Not in the document; taken from the ESPHome project.,battery,,config
+342,soc_point_back_to_battery,SOC point back to battery,%,USHORT,0-100,6x,RW,,"State of charge at which the inverter returns to battery power (menu 44, 60% to 100%). Not in the document; taken from the ESPHome project.",battery,,config
+343,low_dc_cut_off_soc,Low DC cut-off SOC,%,USHORT,0-100,6x,RW,,Low DC cut-off state of charge (menu 45). Not in the document; taken from the ESPHome project.,battery,,config
+406,turn_on_mode,Turn on mode,,USHORT,,6x,RW,,Turn-on mode; names in turn_on_mode_codes in the protocol JSON.,,,config
+420,remote_switch,Remote switch,,USHORT,,6x,RW,,Remote switch; names in remote_switch_codes in the protocol JSON.,,,config
+426,exit_fault_mode,Exit the fault mode,,USHORT,1,,WO,,Write 1 to leave the fault state; it works only while the inverter is in fault mode. Never polled.,,,config
+643,rated_power,Rated Power,W,USHORT,,startup,R,,Rated power of the inverter.,power,,diagnostic

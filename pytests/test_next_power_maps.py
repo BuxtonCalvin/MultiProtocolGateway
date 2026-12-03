@@ -31,7 +31,7 @@ import json
 import logging
 from pathlib import Path
 
-from classes.discovery.startup import startup_entries
+from classes.discovery.startup import plain_ranges, startup_entries
 from classes.protocol_settings import (
     Registry_Type,
     protocol_settings,
@@ -112,6 +112,7 @@ def test_protocol_json_is_strictly_typed() -> None:
     assert data["send_input_register"] is False
     assert data["send_coil_register"] is False
     assert data["send_discrete_register"] is False
+    assert data["unreadable_registers"] == {"holding": ["5003", "5011-5016"]}
 
 
 def test_battery_frame_decodes_to_what_the_inverter_was_doing() -> None:
@@ -217,10 +218,24 @@ def test_units_are_plausible_for_a_24_volt_unit() -> None:
     assert {row["unit"] for row in _rows()} <= allowed
 
 
-def test_no_startup_rows_because_the_family_has_no_identity_registers() -> None:
+def test_write_registers_are_read_once_at_startup() -> None:
     settings: protocol_settings = _load()
-    assert not startup_entries(settings, Registry_Type.HOLDING)
-    assert not any(row["read_interval"] == "startup" for row in _rows())
+    entries = startup_entries(settings, Registry_Type.HOLDING)
+    names: set[str] = {entry.variable_name for entry in entries}
+    assert names == {
+        row["variable_name"] for row in _rows() if int(row["register"]) >= 5000
+    }
+    assert len(names) == 25
+    assert not any(
+        row["read_interval"] == "startup"
+        for row in _rows()
+        if int(row["register"]) < 5000
+    ), "this family has no identity registers, so the state rows are polled"
+    assert plain_ranges(settings, Registry_Type.HOLDING, entries) == [
+        (5002, 1),
+        (5004, 7),
+        (5017, 17),
+    ], "startup requests never span the undocumented registers 5003 and 5011-5016"
 
 
 def test_write_registers_mirror_the_state_registers() -> None:
@@ -265,15 +280,16 @@ def test_write_registers_mirror_the_state_registers() -> None:
 
 def test_writable_flags_and_polling() -> None:
     rows: list[dict[str, str]] = _rows()
-    assert {row["writable"] for row in rows} == {"R", "WO"}
+    assert {row["writable"] for row in rows} == {"R", "RW"}
     for row in rows:
         is_write_register: bool = int(row["register"]) >= 5000
-        assert (row["writable"] == "WO") == is_write_register, row["variable_name"]
+        assert (row["writable"] == "RW") == is_write_register, row["variable_name"]
+        assert (row["read_interval"] == "startup") == is_write_register, row[
+            "variable_name"
+        ]
     settings: protocol_settings = _load()
     ranges: list[tuple[int, int]] = settings.calculate_registry_ranges(
         settings.get_registry_map(Registry_Type.HOLDING), 50000, init=True
     )
     assert ranges == [(4501, 11), (4512, 32), (4544, 14)]
-    assert not any(start >= 5000 for start, _ in ranges), (
-        "write registers are never polled"
-    )
+    assert not any(start >= 5000 for start, _ in ranges), "startup rows are not polled"

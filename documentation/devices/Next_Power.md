@@ -41,7 +41,7 @@ The user manual identifies a WiFi communication / **RS-232** port and a battery 
 | PowMr POW-HVM2.4H, HVM3.6M and similar WIFI-VM units | `next_power_victor_nm_re` | 2400 | The map was checked against captures from these |
 | Related NM ECO / rebranded units | `next_power_victor_nm_re` | 2400 | Register compatibility likely but unconfirmed |
 
-Some other white-label inverters (the ISolar/EASUN SMG II and Anenji, for example) use a different register set at 9600 baud and are not covered by this protocol.
+The same rows are available for PowMr POW-HVM inverters as `powmr_hvm` (see [PowMr.md](PowMr.md)). Some other white-label inverters (the ISolar/EASUN SMG II and Anenji, for example) use a different register set at 9600 baud, covered by `easun_smg_ii` (see [Easun.md](Easun.md)).
 
 ---
 
@@ -86,9 +86,9 @@ Adapter GND  <-> Inverter GND  (pin 8)
 | Diagnostic | `4516`, `4530` | Unidentified flags and the error code (no table of codes is published) |
 | Settings | `4535`-`4552` | Settings flags, priorities, frequency, voltages and currents, equalization (read every 6th poll) |
 | Status | `4553`-`4555`, `4557` | Operation and power source flags, charger state, temperature |
-| Write registers | `5002`-`5033` | Write-only, never polled |
+| Write registers | `5002`-`5033` | Read once at startup (the current setting) and writable |
 
-There are no startup rows: this register family has no serial number, firmware or model registers.
+There are no identity registers in this family (no serial number, firmware or model), so the only startup rows are the write registers. The undocumented registers `5003` and `5011`-`5016` are declared unreadable, so the startup reads skip them.
 
 ---
 
@@ -107,9 +107,9 @@ Other points:
 
 ## 7. Changing Settings
 
-The `45xx` setting registers are read-only state. Writes go to the matching `50xx` register: `5017` to `5033` are the state register plus 481 (for example `5017` writes what `4536` shows), and `5002` to `5010` write the settings flags. The write rows are write-only so MPG never polls them, and MPG reads a register once before writing it.
+The `45xx` setting registers are read-only state. Writes go to the matching `50xx` register: `5017` to `5033` are the state register plus 481 (for example `5017` writes what `4536` shows), and `5002` to `5010` write the settings flags. The write rows are read once per connection, so they show the setting as it was at connect time (the `45xx` row is the live state), and MPG reads a register again before writing it. Only `5017` and `5024` are known to be readable on real hardware; if another one is not, its startup value is simply missing.
 
-Only some writes have been tested on real hardware (alarm, beep on primary source failure, overload bypass, charger source priority, output source priority, maximum charge current and utility charge current, all on a PowMr HVM2.4H). The voltage writes assume the same 0.1 V unit as their read-backs. To write a row, enable its **W** toggle in the scraper's protocol table and set `write_enabled = true` on the transport; see [Managing Write-Back](../usage/protocols.md#managing-write-back-via-the-web-ui).
+Only some writes have been tested on real hardware (alarm, beep on primary source failure, overload bypass, charger source priority, output source priority, maximum charge current and utility charge current, all on a PowMr HVM2.4H). The voltage writes assume the same 0.1 V unit as their read-backs. MPG writes with Modbus function 16 (write multiple registers, even when only one register changes), whereas the WiFi dongle and the ESPHome configurations write with function 6 (write single register). Many devices accept both, but some accept only one, so function 16 on this family is unconfirmed: if a write is refused, that is the first thing to suspect. To write a row, enable its **W** toggle in the scraper's protocol table and set `write_enabled = true` on the transport; see [Managing Write-Back](../usage/protocols.md#managing-write-back-via-the-web-ui).
 
 ---
 
@@ -165,7 +165,7 @@ New rows: `battery_type` (`4539`), `temperature` (`4557`) and the write register
 | Values look like 7680 or 64008 | Byte order not applied | The protocol sets `byteorder`; do not override it |
 | Only battery data appears | Connected to the RS-485 battery port | Use the RS-232 port |
 | Garbage values | Rebrand uses a different register map | Compare live registers against `next_power_victor_nm_re.holding_registry_map.csv` |
-| Writes do not take effect | Register untested on your firmware, or the register read-before-write fails | Check the log, and try the tested writes first |
+| Writes do not take effect | Function 16 not accepted, register untested on your firmware, or the read-before-write fails | Check the log, and try the tested writes first |
 
 ---
 

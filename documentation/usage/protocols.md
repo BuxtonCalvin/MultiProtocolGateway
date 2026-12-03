@@ -927,6 +927,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `deye_sunsynk_3ph_hv` | Deye / Sunsynk three-phase high-voltage hybrid inverters (SG01HP3 / SG02HP3) | Modbus |
 | `deye_sunsynk_micro_ess` | Deye hybrid microinverter / ESS units | Modbus |
 | `eastron_eastron_sdm120m` | Eastron SDM120M single-phase energy meter | Modbus RTU |
+| `easun_smg_ii` | EASUN / ISolar SMG II inverters and compatible white-label units (RS-232) | Modbus RTU |
 | `eg4_18kpv` | EG4 18KPV inverter | Modbus TCP |
 | `eg4_3000ehv_v1` | EG4 3000EHV inverter | Modbus RTU |
 | `eg4_gridboss_re` | EG4 GridBOSS / related equipment | Modbus RTU |
@@ -957,6 +958,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `next_power_victor_nm_re` | Next Power Victor NM RE | Modbus RTU |
 | `pace_bms_v1.3` | PACE BMS RS-485 v1.3 | Modbus RTU |
 | `paceex_bms` | PACEEX smart BMS | Bluetooth LE |
+| `powmr_hvm` | PowMr POW-HVM inverters with the WIFI-VM dongle (RS-232) | Modbus RTU |
 | `pylon_can` | Pylon / Pylontech low-voltage CAN bus | CAN bus |
 | `pylon_hv_can` | Pylon / Pylontech high-voltage CAN bus v1.17 (Force H / Dyness) | CAN bus |
 | `pylon_rs485_v3.3` | Pylon / Pylontech low-voltage RS-485 v3.3 | Pylon serial |

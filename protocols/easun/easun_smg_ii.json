@@ -1,0 +1,141 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 9600,
+  "batch_size": 40,
+  "address": 1,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "ISolar and EASUN SMG II inverters and compatible white-label units. Use the RS-232 RJ45 port: 9600 baud, 8N1, slave address 1. The 6 kW USB-A COM port variant uses a different register set and is not covered. Holding registers only, FC03 to read and FC16 to write. The PowMr WIFI-VM family (powmr_hvm) is a different register set at 2400 baud.",
+  "working_mode_codes": {
+    "0": "Power On",
+    "1": "Standby",
+    "2": "Mains",
+    "3": "Off-Grid",
+    "4": "Bypass",
+    "5": "Charging",
+    "6": "Fault"
+  },
+  "output_mode_codes": {
+    "0": "Single",
+    "1": "Parallel",
+    "2": "Phase P1",
+    "3": "Phase P2",
+    "4": "Phase P3"
+  },
+  "output_priority_codes": {
+    "0": "Utility-PV-Battery (UTI)",
+    "1": "PV-Utility-Battery (SOL)",
+    "2": "PV-Battery-Utility (SBU)",
+    "3": "PV-Utility-Battery (SUB)",
+    "4": "PV-Utility-Feed (SUF)"
+  },
+  "input_voltage_range_codes": {
+    "0": "Wide range",
+    "1": "Narrow range"
+  },
+  "buzzer_mode_codes": {
+    "0": "Silent",
+    "1": "Beep on input source changes, warnings and faults",
+    "2": "Beep on warnings and faults",
+    "3": "Beep on faults"
+  },
+  "lcd_backlight_codes": {
+    "0": "Timed off",
+    "1": "Always on"
+  },
+  "battery_type_codes": {
+    "0": "AGM",
+    "1": "FLD",
+    "2": "USER",
+    "3": "Li1",
+    "4": "Li2",
+    "5": "Li3",
+    "6": "Li4",
+    "8": "Lib"
+  },
+  "battery_charging_priority_codes": {
+    "0": "Utility priority",
+    "1": "PV priority",
+    "2": "PV is at the same level as the Utility",
+    "3": "Only PV charging is allowed"
+  },
+  "turn_on_mode_codes": {
+    "0": "Local and remote turn-on allowed",
+    "1": "Local turn-on only",
+    "2": "Remote turn-on only"
+  },
+  "remote_switch_codes": {
+    "0": "Remote shutdown",
+    "1": "Remote turn-on"
+  },
+  "enabled_codes": {
+    "0": "Disabled",
+    "1": "Enabled"
+  },
+  "fault_code_codes": {
+    "b0": "Over temperature of inverter module",
+    "b1": "Over temperature of DCDC module",
+    "b2": "Battery over voltage",
+    "b3": "Over temperature of PV module",
+    "b4": "Output short circuited",
+    "b5": "Over inverter voltage",
+    "b6": "Output over load",
+    "b7": "Bus over voltage",
+    "b8": "Bus soft start times out",
+    "b9": "PV over current",
+    "b10": "PV over voltage",
+    "b11": "Battery over current",
+    "b12": "Inverter over current",
+    "b13": "Bus low voltage",
+    "b15": "Inverter DC component is too high",
+    "b17": "The zero bias of output current is too large",
+    "b18": "The zero bias of inverter current is too large",
+    "b19": "The zero bias of battery current is too large",
+    "b20": "The zero bias of PV current is too large",
+    "b21": "Inverter low voltage",
+    "b22": "Inverter negative power protection",
+    "b23": "The host in the parallel system is lost",
+    "b24": "Synchronization signal abnormal in the parallel system",
+    "b25": "The battery type is incompatible",
+    "b26": "Parallel versions are incompatible"
+  },
+  "warning_code_codes": {
+    "b1": "Mains waveform abnormal",
+    "b3": "Mains low voltage",
+    "b4": "Mains over frequency",
+    "b5": "Mains low frequency",
+    "b6": "PV low voltage",
+    "b7": "Over temperature",
+    "b8": "Battery low voltage",
+    "b9": "Battery is not connected",
+    "b10": "Overload",
+    "b11": "Battery Eq charging",
+    "b12": "Battery is discharged at a low voltage and has not been charged back to the recovery point",
+    "b13": "Output power derating",
+    "b14": "Fan blocked",
+    "b15": "PV energy is too low to be used",
+    "b16": "Parallel communication interrupted",
+    "b17": "Output mode of Single and Parallel systems is inconsistent",
+    "b18": "Battery voltage difference of parallel system is too large"
+  },
+  "unreadable_registers": {
+    "holding": [
+      "102-107",
+      "198-200",
+      "218",
+      "221-222",
+      "228",
+      "230-231",
+      "304",
+      "311-312",
+      "314-319",
+      "328",
+      "330",
+      "338-340",
+      "407-419",
+      "421-425"
+    ]
+  }
+}

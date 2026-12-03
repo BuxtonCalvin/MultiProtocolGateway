@@ -1,0 +1,74 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 2400,
+  "batch_size": 32,
+  "address": 5,
+  "byteorder": "big_endian_byte_swap-BADC",
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "PowMr POW-HVM inverters on the WIFI-VM dongle protocol. Use the WiFi dongle (RS-232) port: 2400 baud, 8N1, slave address 5. Every read register is sent low byte first, handled by byteorder; writes are plain big-endian (MPG sends function 16, the dongle uses function 6). The SRNE-style PowMr units use the powmr protocol, and the POW-HVM5.5K-48V may need easun_smg_ii instead.",
+  "working_mode_codes": {
+    "3": "Off-Grid",
+    "4": "Bypass"
+  },
+  "settings2_codes": {
+    "b0": "Alarm",
+    "b2": "Backlight",
+    "b3": "Restart On Overload",
+    "b4": "Restart On Overheat",
+    "b5": "Beep On Primary Source Fail",
+    "b6": "Return To Default Screen",
+    "b7": "Overload Bypass",
+    "b8": "Record Fault Code",
+    "b9": "Battery Equalization",
+    "b10": "Equalization Activated Immediately"
+  },
+  "charger_source_priority_codes": {
+    "0": "Utility first",
+    "1": "Solar first",
+    "2": "Solar and Utility",
+    "3": "Only Solar"
+  },
+  "output_priority_codes": {
+    "0": "Utility-PV-Battery",
+    "1": "PV-Utility-Battery",
+    "2": "PV-Battery-Utility"
+  },
+  "input_voltage_range_codes": {
+    "0": "Wide range",
+    "1": "Narrow range"
+  },
+  "output_frequency_codes": {
+    "0": "50 Hz",
+    "1": "60 Hz"
+  },
+  "operation_mode_codes": {
+    "b0": "On Battery",
+    "b1": "AC Active",
+    "b4": "Load Off",
+    "b5": "AC Active 2",
+    "b6": "Load Enabled"
+  },
+  "power_source_flags_codes": {
+    "b0": "AC Active",
+    "b7": "Grid Active",
+    "b8": "On Battery"
+  },
+  "charger_state_codes": {
+    "0": "Off",
+    "1": "Idle",
+    "2": "Charging"
+  },
+  "off_on_codes": {
+    "0": "Off",
+    "1": "On"
+  },
+  "unreadable_registers": {
+    "holding": [
+      "5003",
+      "5011-5016"
+    ]
+  }
+}

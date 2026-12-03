@@ -1,9 +1,9 @@
 # PowMr Hybrid Inverter - MQTT Integration Guide
 
 > **Supported Models:** PowMr POW-SunSmart and related off-grid / hybrid inverters built on SRNE hardware (single-phase, and the three-phase 12KL3 variant for L2 / L3 values)
-> **Protocol:** Modbus RTU over RS485 (`powmr`)
-> **Interface:** RS485 (RJ45) port on the inverter
-> **Status:** Protocol available in MPG. Small curated map; several scalings are unverified
+> **Protocols:** `powmr` (SRNE-style, Modbus RTU over RS485) and `powmr_hvm` (POW-HVM units on the WIFI-VM dongle, Modbus RTU over RS-232, see [section 12](#12-powmr-pow-hvm-wifi-vm-inverters-powmr_hvm))
+> **Interface:** RS485 (RJ45) port on the inverter for `powmr`; the WiFi dongle (RS-232) port for `powmr_hvm`
+> **Status:** Protocols available in MPG. The `powmr` map is a small curated map with several unverified scalings; the `powmr_hvm` map was checked against captured inverter traffic but not run on hardware by the maintainer
 > PowMr inverters use the **SRNE register layout** (0x0100 battery SOC, 0xE204 output priority). For the full SRNE register set, see [SRNE.md](SRNE.md). Sunmart uses an identical map; see [Sunmart.md](Sunmart.md).
 
 ---
@@ -21,6 +21,7 @@
 9. [MPG Configuration](#9-mpg-configuration)
 10. [Troubleshooting](#10-troubleshooting)
 11. [Source Documents](#11-source-documents)
+12. [PowMr POW-HVM (WIFI-VM) Inverters (`powmr_hvm`)](#12-powmr-pow-hvm-wifi-vm-inverters-powmr_hvm)
 
 ---
 
@@ -38,7 +39,8 @@ The protocol JSON sets no `transport`, `baud` or `batch_size`, so set the transp
 | --- | --- | --- |
 | PowMr POW-SunSmart (single phase) | `powmr` | Rows for L1 and PV1 / PV2 |
 | PowMr POW-SunSmart 12KL3 (three phase) | `powmr` | L2 / L3 rows are included (the community integration this map derives from targets this model) |
-| PowMr POW-HPM / HVM families | `powmr` | Not confirmed; port type varies, see section 4 |
+| PowMr POW-HVM1.5H-12V, 2.0H-12V, 2.4H-24V, 3.2H-24V, 10.2M with the WIFI-VM dongle | `powmr_hvm` | Different register set at 2400 baud; see [section 12](#12-powmr-pow-hvm-wifi-vm-inverters-powmr_hvm) |
+| PowMr POW-HPM families | `powmr` | Not confirmed; port type varies, see section 4 |
 | Other SRNE-platform brands | `srne_v1.7`, `srne_2021_v1.96`, `srne_v3.9` | See [SRNE.md](SRNE.md) |
 
 ---
@@ -154,3 +156,62 @@ device_model = POW-SunSmart
 - SolarAssistant, [SRNE ABP RS485](https://solar-assistant.io/help/inverters/srne/ABP/rs485) (comparison pinout)
 - `protocols/powmr/powmr.json`
 - `protocols/powmr/powmr_holding_registry_map.csv`
+
+---
+
+## 12. PowMr POW-HVM (WIFI-VM) Inverters (`powmr_hvm`)
+
+Many PowMr POW-HVM inverters do not use the SRNE register layout at all. They talk to the **WIFI-VM monitoring dongle** over RS-232 as Modbus slave 5 at 2400 baud and publish their state in registers `4501` and up, with settings written through `5002` to `5033`. The `powmr_hvm` protocol covers that family. The Next Power Victor NM-ECO shares it; see [Next_Power.md](Next_Power.md), whose `next_power_victor_nm_re` protocol has identical rows.
+
+### Which protocol do I use?
+
+| If the inverter... | Use |
+| --- | --- |
+| Has a WIFI-VM dongle on a WiFi / RS-232 port and answers slave 5 at 2400 baud | `powmr_hvm` |
+| Answers SRNE registers such as `0x0100` on an RS485 port | `powmr` |
+| Is a POW-HVM5.5K-48V that does not answer the first two | `easun_smg_ii` (slave 1, 9600 baud), see [Easun.md](Easun.md); the POW-HVM5.5K-48V is reported on both families |
+
+### Connection
+
+| Setting | Value |
+| --- | --- |
+| Port | WiFi dongle port (RJ45, RS-232 levels). Remove the dongle first |
+| Baud, frame | 2400, 8 data bits, no parity, 1 stop bit |
+| Slave address | 5 |
+| Cable | On PowMr units pin 1 is inverter TX, pin 2 is inverter RX, pin 8 is ground and pin 4 supplies 12 V for the dongle. Confirm the pinout on your unit, and never connect the 12 V pin to the adapter |
+| Adapter | USB to RS-232, or a TTL adapter with a MAX3232 level shifter; an RS-485 adapter will not work |
+
+### What to know
+
+- **Byte order:** every register is sent low byte first. The protocol JSON sets `"byteorder": "big_endian_byte_swap-BADC"` once, so no row needs an adjustment, and single-register writes stay plain big-endian.
+- **State and settings:** `4501`-`4515` and `4530` hold the live state, `4535`-`4552` the current settings (read every 6th poll), `4553`-`4555` and `4557` the status flags, charger state and temperature. Voltages and frequencies are in 0.1 units; battery and charge currents are whole amps.
+- **Writes:** the `50xx` registers are read once at startup (the current setting) and writable. `5017` to `5033` are the matching `45xx` state register plus 481. Only seven writes have been tested on real hardware, all on an HVM2.4H, and `5017` and `5024` are the only ones known to read back.
+- **Function code:** MPG writes with Modbus function 16 (write multiple registers, even for a single register), while the dongle and the ESPHome configurations use function 6 (write single register). Many devices accept both, but function 16 is unconfirmed on this family.
+- **Load power and VA** (`4512`, `4513`) may be reversed: in every captured frame `4512` was the larger one. Check them against a known resistive load.
+- **Models:** captured traffic and tests come from the HVM1.5H-12V, 2.0H-12V, 2.4H-24V, 3.2H-24V and 10.2M. The temperature register is confirmed on the HVM3.6M only.
+- **No identity registers:** this family has no serial number, firmware or model registers.
+
+### MPG configuration
+
+``` ini
+[transport.powmr_hvm]
+transport = modbus_rtu
+port = /dev/ttyUSB0
+baudrate = 2400
+address = 5
+protocol_version = powmr_hvm
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = PowMr
+device_model = POW-HVM2.4H-24V
+```
+
+At 2400 baud a full read takes a few seconds, so keep `read_interval` at 10 or more.
+
+### Source documents (HVM)
+
+- `odya/esphome-powmr-hybrid-inverter` (register map and ESPHome configuration)
+- `leodesigner/powmr_comm` (sniffed WIFI-VM dongle traffic, including the captured frames used as test fixtures)
+- ISolar/EASUN SMG-RS232 Communication Protocol V1.0.1 (cross-reference for flag names)
+- `protocols/powmr/powmr_hvm.json`
+- `protocols/powmr/powmr_hvm.holding_registry_map.csv`

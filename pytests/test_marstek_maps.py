@@ -32,7 +32,7 @@ import json
 import logging
 from pathlib import Path
 
-from classes.discovery.startup import startup_entries
+from classes.discovery.startup import plain_ranges, startup_entries
 from classes.protocol_settings import (
     Registry_Type,
     protocol_settings,
@@ -245,6 +245,18 @@ def test_static_registers_are_startup_rows() -> None:
     startup_rows: set[str] = {
         row["variable_name"] for row in _rows() if row["read_interval"] == "startup"
     }
+    assert plain_ranges(
+        settings,
+        Registry_Type.HOLDING,
+        startup_entries(settings, Registry_Type.HOLDING),
+    ) == [
+        (30402, 6),
+        (30800, 6),
+        (31000, 10),
+        (31100, 3),
+        (31200, 10),
+        (41100, 1),
+    ], "each string is requested at exactly its own length"
     assert startup_rows == {
         "ble_mac_address",
         "comm_module_firmware",

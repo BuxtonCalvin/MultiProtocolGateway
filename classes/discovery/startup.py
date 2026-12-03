@@ -118,7 +118,15 @@ def plain_ranges(protocol: protocol_settings, registry_type: Registry_Type, entr
         if entry.register >= VIRTUAL_REGISTER_BASE:
             continue
         step: int = protocol.register_address_step
-        last: int = max(entry.register_list) if entry.register_list else entry.register + (protocol.entry_word_count(entry) - 1) * step
+        last: int
+        if entry.register_list:
+            last = max(entry.register_list)
+        elif entry.concatenate and entry.concatenate_registers:
+            # A `~` range is one row per register that all share the whole range, so the request ends at the range's
+            # last register, not `word count - 1` registers past each entry (which read beyond the documented end).
+            last = max(entry.concatenate_registers)
+        else:
+            last = entry.register + (protocol.entry_word_count(entry) - 1) * step
         if protocol.is_unreadable(registry_type, entry.register, last):
             _LOG.warning(f"[{protocol.protocol}] not reading '{entry.variable_name}' at {entry.register}: the manufacturer documents it as unreadable")
             continue

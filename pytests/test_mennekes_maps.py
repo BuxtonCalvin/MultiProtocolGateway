@@ -33,7 +33,7 @@ import logging
 import struct
 from pathlib import Path
 
-from classes.discovery.startup import startup_entries
+from classes.discovery.startup import plain_ranges, startup_entries
 from classes.protocol_settings import (
     Registry_Type,
     protocol_settings,
@@ -184,6 +184,11 @@ def test_static_registers_are_startup_rows() -> None:
     startup_rows: set[str] = {
         row["variable_name"] for row in _rows() if row["read_interval"] == "startup"
     }
+    assert plain_ranges(
+        settings,
+        Registry_Type.HOLDING,
+        startup_entries(settings, Registry_Type.HOLDING),
+    ) == [(0x0000, 9), (0x0013, 16)], "the strings are read at their own length"
     assert startup_rows == names
 
 
