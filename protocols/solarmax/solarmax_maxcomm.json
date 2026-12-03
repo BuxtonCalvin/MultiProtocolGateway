@@ -1,0 +1,44 @@
+{
+  "transport": "serial_maxcomm",
+  "register_key_type": "text",
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "inverter_type_codes": {
+    "20010": "SolarMax 2000S",
+    "20020": "SolarMax 3000S",
+    "20030": "SolarMax 4200S",
+    "20040": "SolarMax 6000S"
+  },
+  "status_codes": {
+    "20000": "No communication",
+    "20001": "In operation",
+    "20002": "Too little irradiation",
+    "20003": "Start-up",
+    "20004": "Operation on MPP",
+    "20005": "Fan running",
+    "20006": "Operation at maximum power",
+    "20007": "Temperature limiting",
+    "20008": "Mains operation"
+  },
+  "alarm_codes": {
+    "b0": "External fault 1",
+    "b1": "DC-side insulation fault",
+    "b2": "Earth leakage current too high",
+    "b3": "Midpoint earth fuse failure",
+    "b4": "External alarm 2",
+    "b5": "Long-term temperature limiting",
+    "b6": "AC feed-in fault",
+    "b7": "External alarm 4",
+    "b8": "Fan failure",
+    "b9": "Fuse failure",
+    "b10": "Temperature sensor failure",
+    "b11": "Alarm 12",
+    "b12": "Alarm 13",
+    "b13": "Alarm 14",
+    "b14": "Alarm 15",
+    "b15": "Alarm 16",
+    "b16": "Alarm 17"
+  }
+}

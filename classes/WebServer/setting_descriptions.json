@@ -73,6 +73,7 @@
   "interface": "Network or serial interface name to use for the transport connection.",
   "json": "Enable JSON-formatted MQTT payloads instead of raw scalar values.",
   "keyfile": "Path to TLS/SSL private key file for encrypted transport connections.",
+  "keys_per_query": "SolarMax MaxComm (serial_maxcomm and serial_network_maxcomm): how many values are asked for in one request. An inverter answers only so many in one frame, so the protocol's keys are sent in batches of this size. Lower it if an inverter stops answering or its replies are cut off; the maximum is 40.",
   "log_level": "Transport-level logging verbosity. Overrides the global log level for this transport.",
   "max_backlog_age": "Maximum age in seconds of backlog entries. Older entries are discarded.",
   "max_backlog_size": "Maximum number of entries to store in the backlog before oldest entries are dropped.",

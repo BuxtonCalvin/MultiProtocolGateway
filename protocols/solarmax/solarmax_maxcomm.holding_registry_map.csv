@@ -1,0 +1,36 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Community reverse engineering of the MaxComm / MaxTalk protocol; the manufacturer's interface description is licensed and not public, so none of it is used here. Frame, checksum and keys: the 'SolarMax MaxTalk protocol reverse engineered' write-up (2009), bwurst/python-solarmax (keys, scales, status and alarm codes, device types), aequitas/solarmax and thierolm/solarmax-metrics (PAC, UL1, UDC scales and a captured reply), ProfDrTwix/ha-solarmax-maxtalk, and the Home Assistant and openHAB community threads whose payloads the transport's tests reproduce. Not tested by the maintainer.",,,,,,,,,,,,
+"# TRANSPORT: serial_maxcomm over RS485, or serial_network_maxcomm over TCP (port 12345 of an inverter with a network card, or a serial server on the RS485 bus). register_key_type is text: the register column is the MaxComm key, and 'SYS,1' is the second comma separated value of SYS. Every value is a hexadecimal number on the wire; the unit column gives its scale (PAC and PIN are in half watts, so 0.5W).",,,,,,,,,,,,
+"# SCOPE: SolarMax S series (2000S to 6000S), P series and MT series single-input values. Keys a model does not have are left out of its replies and simply produce no value. Phase 2 and 3 of the MT series (UL2, UL3, IL2, IL3), the second and third DC inputs and the event counters (EC00 to EC08) are not mapped because no source documents their scales. The inverter address and baud rate are set on the inverter.",,,,,,,,,,,,
+"# STATIC: the address, type, software version, build number and installed power are read once per connection (startup). Everything else is polled. The Modbus TCP map for the newer SMT and SP inverters is the separate protocol solarmax.",,,,,,,,,,,,
+ADR,inverter_address,Inverter address,,USHORT,,startup,R,,"The address the inverter answers to, as a number (the transport sends it as two hexadecimal digits).",,,diagnostic
+TYP,inverter_type,Inverter type,,USHORT,@inverter_type_codes,startup,R,,"Device type code; only the codes in the table are known, any other is published as its number.",,,diagnostic
+SWV,software_version,Software version,,USHORT,,startup,R,,,,,diagnostic
+BDN,build_number,Build number,,USHORT,,startup,R,,,,,diagnostic
+PIN,installed_power,Installed power,0.5W,USHORT,,startup,R,,Half watts: the register holds twice the value in watts.,power,,diagnostic
+UL1,grid_voltage,AC voltage phase 1,0.1V,USHORT,,,R,,,voltage,measurement,
+IL1,grid_current,AC current phase 1,0.01A,USHORT,,,R,,,current,measurement,
+TNF,grid_frequency,Grid frequency,0.01Hz,USHORT,,,R,,,frequency,measurement,
+UDC,pv1_voltage,DC voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+IDC,pv1_current,DC current,0.01A,USHORT,,,R,,,current,measurement,
+PDC,pv1_power,DC power,0.5W,UINT,,,R,,Half watts.,power,measurement,
+PAC,active_power,AC power,0.5W,UINT,,,R,,Half watts: the register holds twice the value in watts.,power,measurement,
+PRL,relative_output,Relative output power,%,USHORT,0-100,,R,,Output as a percentage of the installed power.,,measurement,
+TKK,inverter_temperature,Inverter temperature,°C,SHORT,,,R,,,temperature,measurement,diagnostic
+KDY,energy_today,Energy today,0.1kWh,UINT,,,R,,,energy,total_increasing,
+KLD,energy_yesterday,Energy yesterday,0.1kWh,UINT,,,R,,Not confirmed on every model.,energy,total,
+KMT,energy_month,Energy this month,kWh,UINT,,,R,,,energy,total_increasing,
+KLM,energy_last_month,Energy last month,kWh,UINT,,,R,,Not confirmed on every model.,energy,total,
+KYR,energy_year,Energy this year,kWh,UINT,,,R,,,energy,total_increasing,
+KLY,energy_last_year,Energy last year,kWh,UINT,,,R,,Not confirmed on every model.,energy,total,
+KT0,energy_total,Total energy,kWh,UINT,,,R,,,energy,total_increasing,
+KHR,run_time_total,Operating hours,h,UINT,,,R,,,duration,total_increasing,diagnostic
+CAC,start_count,Start-ups,,UINT,,,R,,,,total_increasing,diagnostic
+SYS,status,Operating status,,USHORT,@status_codes,,R,,The first value of SYS (hexadecimal 4E28 is 20008).,,,
+"SYS,1",status_detail,"Operating status, second value",,USHORT,,,R,,The second value of SYS; its meaning is not documented.,,,diagnostic
+SAL,alarm,Alarm,,32BIT_FLAGS,@alarm_codes,,R,,Alarm bits; 0 is no alarm.,,,diagnostic
+DDY,clock_day,Inverter clock day,,USHORT,,,R,,Inverter clock; the year is not documented as two or four digits.,,,diagnostic
+DMT,clock_month,Inverter clock month,,USHORT,,,R,,Inverter clock; the year is not documented as two or four digits.,,,diagnostic
+DYR,clock_year,Inverter clock year,,USHORT,,,R,,Inverter clock; the year is not documented as two or four digits.,,,diagnostic
+THR,clock_hour,Inverter clock hour,,USHORT,,,R,,Inverter clock; the year is not documented as two or four digits.,,,diagnostic
+TMI,clock_minute,Inverter clock minute,,USHORT,,,R,,Inverter clock; the year is not documented as two or four digits.,,,diagnostic

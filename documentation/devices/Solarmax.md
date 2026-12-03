@@ -1,15 +1,16 @@
-# SolarMax SMT / SP Inverters - MQTT Integration Guide
+# SolarMax Inverters - MQTT Integration Guide
 
-> **Supported Models:** SolarMax SMT string inverters (6SMT to 15SMT) and SP series (5000SP); the TP series probably shares the layout (`solarmax`)
-> **Protocol:** Modbus TCP over the inverter's Wi-Fi or LAN interface (port 502)
-> **Status:** Protocol available in MPG. The map is built from community reports; the official point list could not be retrieved, and it has **not** been confirmed by the maintainer
+> **Supported Models:** SolarMax SMT string inverters (6SMT to 15SMT) and SP series (5000SP) over Modbus TCP (`solarmax`); the older S, P and MT series over the MaxComm protocol (`solarmax_maxcomm`)
+> **Protocol:** Modbus TCP over the inverter's Wi-Fi or LAN interface (port 502), or MaxComm over RS485 or TCP port 12345
+> **Status:** Both protocols are available in MPG. The maps are built from community reports; the official point list could not be retrieved for Modbus, and MaxComm is not publicly documented, so neither has been confirmed on hardware
 
 ---
 
 ## Table of Contents
 
 1. [Overview](#1-overview)
-2. [Connection Settings](#2-connection-settings)
+   - [MaxComm (S, P and MT series)](#maxcomm-s-p-and-mt-series)
+2. [Connection Settings (Modbus TCP)](#2-connection-settings-modbus-tcp)
 3. [What the Map Publishes](#3-what-the-map-publishes)
 4. [Scaling and Word Order](#4-scaling-and-word-order)
 5. [Startup (Static) Registers](#5-startup-static-registers)
@@ -23,11 +24,44 @@
 
 ## 1. Overview
 
-SolarMax string inverters have two interfaces. The RS485 port speaks the proprietary MaxComm (MaxTalk) protocol, and the Wi-Fi/LAN interface of the newer SMT and SP models also serves Modbus TCP. MPG reads the Modbus TCP interface, so the protocol file uses `modbus_tcp`, not the stub's `modbus_rtu`. SolarMax publishes a "Wechselrichter Modbus Datenpunktliste" (2024-07-05) on its downloads page; it lists 27 read registers (4097 to 4123, 4125, 4129 and 4130, 4151 to 4154), and owners report a few more that work.
+SolarMax string inverters have two interfaces. The RS485 port (and, with a network card, TCP port 12345) speaks the proprietary MaxComm (MaxTalk) protocol, and the Wi-Fi/LAN interface of the newer SMT and SP models also serves Modbus TCP. MPG reads both: the `solarmax` protocol uses `modbus_tcp` for the Modbus interface, and `solarmax_maxcomm` reads MaxComm with the `serial_maxcomm` (RS485) or `serial_network_maxcomm` (TCP) transport. Use the Modbus protocol if the inverter has the Wi-Fi/LAN Modbus interface and MaxComm for the older S, P and MT models, which have no Modbus. SolarMax publishes a "Wechselrichter Modbus Datenpunktliste" (2024-07-05) on its downloads page; it lists 27 read registers (4097 to 4123, 4125, 4129 and 4130, 4151 to 4154), and owners report a few more that work.
 
 ---
 
-## 2. Connection Settings
+### MaxComm (S, P and MT series)
+
+The older SolarMax inverters (S series 2000S to 6000S, P series, MT series 10MT to 15MT) have no Modbus. Their RS485 port, and the TCP port 12345 of an inverter with a network card, speak MaxComm: the gateway sends a list of three or four letter keys and the inverter answers each with a hexadecimal value.
+
+```ini
+[transport.solarmax_s6000]
+transport = serial_maxcomm
+protocol_version = solarmax_maxcomm
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 15
+bridge = transport.mqtt
+```
+
+For TCP use `transport = serial_network_maxcomm` with `host` and `port = 12345` (or the port of a serial server on the RS485 bus). The settings are described under [Serial MaxComm](../usage/transports.md#serial-maxcomm-solarmax).
+
+| Value | Keys | Notes |
+| --- | --- | --- |
+| Grid | `UL1`, `IL1`, `TNF` | Voltage (0.1 V), current (0.01 A) and frequency (0.01 Hz) |
+| DC input | `UDC`, `IDC`, `PDC` | Voltage (0.1 V), current (0.01 A) and power (half watts) |
+| Power | `PAC`, `PRL`, `PIN` | AC power (half watts), relative output (%) and installed power (half watts) |
+| Energy | `KDY`, `KLD`, `KMT`, `KLM`, `KYR`, `KLY`, `KT0` | Today and yesterday (0.1 kWh), month, last month, year, last year and total (kWh) |
+| Status | `SYS`, `SYS,1`, `SAL`, `TKK`, `KHR`, `CAC` | Operating status code and table, the second value of `SYS`, alarm bits, temperature, operating hours and start-ups |
+| Identity | `ADR`, `TYP`, `SWV`, `BDN` | Address, device type (2000S to 6000S), software version and build number, read once per connection |
+| Clock | `DDY`, `DMT`, `DYR`, `THR`, `TMI` | The inverter's clock |
+
+**How it works.** A request is `{FB;<address>;<length>|64:<key>;<key>|<checksum>}`; the address is two hexadecimal digits, the length counts the whole frame and the checksum is the sum of the ASCII codes between the braces. The gateway checks the length and the checksum of every reply, and `ignore_checksum_errors` relaxes both. The keys are sent in batches of `keys_per_query` (16 by default); a key the model does not have is simply missing from the reply.
+
+**Source and licensing.** The manufacturer's MaxComm interface description is licensed and may not be disclosed, so the protocol here comes only from community reverse engineering: the frame format and checksum are checked in the tests against frames published by the Home Assistant, openHAB and python-solarmax communities, and the scales and codes come from those projects. The MT series' second and third phases and DC inputs and the event counters are not mapped because no source documents their scales.
+
+---
+
+## 2. Connection Settings (Modbus TCP)
 
 | Setting | Value |
 | --- | --- |
@@ -105,7 +139,7 @@ The register meanings and scales come from the FHEM forum thread for the 5000SP,
 ## 9. Not Mapped
 
 - MAX.STORAGE and MAX.STORAGE Ultimate home batteries: they have their own Modbus TCP point list (input registers, low word first, firmware 3.4.4 or later), which is not covered here
-- The MaxComm / MaxTalk protocol on RS485 and port 12345
+- MaxComm phases L2 and L3 and the second and third DC inputs of the MT series, the event counters, and writing to the inverter over MaxComm (the transports only read)
 - AC phases L2 and L3 and any registers the official list names but the community reports do not
 
 ---
@@ -118,3 +152,6 @@ The register meanings and scales come from the FHEM forum thread for the 5000SP,
 - evcc discussion #11309 (SMT as a meter)
 - `protocols/solarmax/solarmax.json`
 - `protocols/solarmax/solarmax.holding_registry_map.csv`
+- `protocols/solarmax/solarmax_maxcomm.json`
+- `protocols/solarmax/solarmax_maxcomm.holding_registry_map.csv`
+- `classes/transports/serial_maxcomm.py`, `serial_network_maxcomm.py` and `serial_maxcomm_base.py`

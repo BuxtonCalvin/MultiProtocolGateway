@@ -163,9 +163,11 @@ transport_base
   └─ serial_base                   port, sharing, locking, scheduling, lifecycle (no framing)
        └─ serial_frame_transport   SOI/EOI delimited frames, listen-only or command/response
             └─ serial_pylon        Pylon ASCII protocol, command/response
+            └─ serial_maxcomm      SolarMax MaxComm text protocol over RS485, command/response (shares `serial_maxcomm_base`)
        └─ serial_vebus             Victron MK2 length-framed binary protocol, command/response (own wire layer, `serial_mk2_client`)
        └─ serial_network           Wi-Fi / Ethernet serial servers: TCP or UDP client, frame reassembly, reconnection (own wire layer, `serial_network_client`)
             └─ serial_network_modbus   Modbus RTU over a serial server (EG4, Daly, Renogy)
+            └─ serial_network_maxcomm  SolarMax MaxComm text protocol over TCP (shares `serial_maxcomm_base`)
 ```
 
 A protocol subclasses the family that matches its framing, so adding one never touches `serial_base` or the other protocols. There are three cases.
@@ -481,6 +483,46 @@ A device that is out of range when the gateway starts does not stop it: it is lo
 
 ---
 
+### Serial MaxComm (SolarMax)
+
+Reads SolarMax S, P and MT series inverters with the **MaxComm** text protocol, which the older SolarMax inverters speak on their RS485 port and, with a network card, on TCP port 12345. (The newer SMT and SP inverters also answer Modbus TCP: see [SolarMax](../devices/Solarmax.md) and the `solarmax` protocol.) The inverter has no registers: the gateway asks for a list of three or four letter keys (`PAC`, `UDC`, `KT0`) and the inverter returns each key's value in hexadecimal. A command/response protocol, so one master asks and the inverters answer; several inverters share a bus by their address.
+
+The two transports differ only in the wire. `serial_maxcomm` opens an RS485 port (it is built on `serial_frame_transport`, with `{` and `}` as the frame markers). `serial_network_maxcomm` opens a TCP connection to an inverter's network card, or to a Wi-Fi or Ethernet serial server on the RS485 bus (it is built on `serial_network`). Both read the `solarmax_maxcomm` protocol, whose `register` column holds the MaxComm keys (see [Text Keys](protocols.md#text-keys-labels-and-obis-codes)) and are read-only.
+
+```ini
+[transport.solarmax_s6000]
+transport = serial_maxcomm
+protocol_version = solarmax_maxcomm
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 15
+bridge = transport.mqtt
+
+[transport.solarmax_network]
+transport = serial_network_maxcomm
+protocol_version = solarmax_maxcomm
+host = 192.168.1.80
+port = 12345
+address = 1
+read_interval = 15
+bridge = transport.mqtt
+```
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `port` | `/dev/ttyUSB0` (RS485) or `12345` (network) | Serial port path, or the TCP port of the inverter's network card. Hardware-ID addressing works as described under [Modbus RTU](#modbus-rtu). |
+| `host` | none (required for the network transport) | IP address or hostname of the inverter or the serial server. |
+| `baudrate` | `9600` | RS485 only. Must match the inverter's setting. Also accepted as `baud`. |
+| `address` | `0` | The inverter's address, 0-255 (an inverter's default is usually 1). The gateway writes it as two hexadecimal digits. Also accepted as `unit_id`. |
+| `keys_per_query` | `16` | How many keys one request asks for, 1 to 40. An inverter answers only so many in one frame, so the keys are sent in batches. Lower it if replies are cut off. |
+| `ignore_checksum_errors` | `false` | Decode replies that fail the MaxComm checksum or length check instead of discarding them. Leave off unless a link is known to reformat frames. |
+| `timeout` | `5.0` | Seconds to wait for a reply. The RS485 client reads one byte at a time, so a reply of 150 characters takes about 1.5 s; do not set it lower than 3. |
+
+The keys that are read once per connection (address, type, software version, build number, installed power) are queried first and then served from memory on later cycles; the rest are queried every cycle in batches. A key a model does not have is simply missing from its reply and produces no value. MaxComm is not publicly documented, and the keys and scales come from community reverse engineering (see the header of `protocols/solarmax/solarmax_maxcomm.holding_registry_map.csv`).
+
+---
+
 ### Serial Network
 
 Reads batteries (and other devices) whose serial port is on the Wi-Fi or Ethernet network, through a serial server: a module with a UART on one side and a TCP or UDP socket on the other. `serial_network` is the framing family for them, built on `serial_base` like the other serial transports; each manufacturer has a transport of its own on top of it, because each speaks its own protocol. It uses only Python's standard library. The serial server must be transparent (raw bytes in both directions) and must be the only client of its socket: most modules accept one TCP client at a time, so close any vendor tool first. A module set to convert to Modbus TCP is read by [Modbus TCP](#modbus-tcp) instead.
@@ -494,6 +536,7 @@ Reads batteries (and other devices) whose serial port is on the Wi-Fi or Etherne
 | `serial_network_daly` | Daly smart BMS | `daly_bms_d2` or `daly_bms_x81` |
 | `serial_network_renogy` | Renogy Smart Lithium | `renogy_bms` |
 | `serial_network_seplos` | Seplos V2 BMS | `seplos_bms_v2` |
+| `serial_network_maxcomm` | SolarMax S / P / MT inverters (MaxComm, TCP port 12345) | `solarmax_maxcomm` |
 
 ```ini
 [transport.jbd_battery]

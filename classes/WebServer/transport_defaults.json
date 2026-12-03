@@ -185,6 +185,15 @@
     "$extends": "_serial_base",
     "timeout": "5.0"
   },
+  "serial_maxcomm": {
+    "$extends": "_serial_base",
+    "timeout": "5.0",
+    "keys_per_query": "16",
+    "ignore_checksum_errors": "False"
+  },
+  "serial_maxcomm_base": {
+    "$extends": "_serial_base"
+  },
   "serial_pylon": {
     "$extends": "_serial_base",
     "ignore_checksum_errors": "False",
@@ -430,6 +439,12 @@
   },
   "serial_network_jk": {
     "$extends": "_network_base"
+  },
+  "serial_network_maxcomm": {
+    "$extends": "_network_base",
+    "port": "12345",
+    "keys_per_query": "16",
+    "ignore_checksum_errors": "False"
   },
   "serial_network_modbus": {
     "$extends": "_network_base"
