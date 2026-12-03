@@ -50,6 +50,10 @@
 | [Sigenergy](Sigenergy.md) | SigenStor EC, Sigen Hybrid, Sigen PV Max | Ethernet / RS485 | Modbus TCP / RTU | [Sigenergy.md](Sigenergy.md) |
 | [Sigineer](Sigineer.md) | Sigineer inverter/charger series | USB | Modbus RTU | [Sigineer.md](Sigineer.md) |
 | [SMA](SMA.md) | Sunny Boy, Sunny Tripower, Sunny Island | Ethernet / RS485 (add-on) | Modbus TCP | [SMA.md](SMA.md) |
+| [Socomec](Socomec.md) | DIRIS A-10, A-20 multifunction meters | RS485 | Modbus RTU | [Socomec.md](Socomec.md) |
+| [SolarMax](Solarmax.md) | SMT 6-15, SP 5000SP string inverters | Wi-Fi / LAN | Modbus TCP | [Solarmax.md](Solarmax.md) |
+| [Solarwatt](Solarwatt.md) | Inverter vision one (VSN ONE) | RS485 / Ethernet | Modbus RTU / TCP | [Solarwatt.md](Solarwatt.md) |
+| [Solplanet](Solplanet.md) | ASW 110-125K-LT string inverters | RS485 | Modbus RTU | [Solplanet.md](Solplanet.md) |
 | [Sunmart](Sunmart.md) | VMII, MKSII, Max, MPS, PS, VII (SRNE platform) | RS485 RJ45 | Modbus RTU | [Sunmart.md](Sunmart.md) |
 | [Sol-Ark](SolArk.md) | 5K, 8K, 12K, 15K-2P | RS485 RJ45 / terminal block | Modbus RTU | [SolArk.md](SolArk.md) |
 | [SolarEdge](SolarEdge.md) | HD-Wave SE series, StorEdge, Home Hub | Ethernet / RS485 terminal block | Modbus TCP / RTU (SunSpec) | [SolarEdge.md](SolarEdge.md) |
@@ -59,6 +63,9 @@
 | [Solis / Ginlong](Solis.md) | String and hybrid inverters | Ethernet logger / RS485 | Modbus TCP / RTU | [Solis.md](Solis.md) |
 | [SRNE](SRNE.md) | ASF/ASP, HYP, HESP, HF/HFP | RS485 | Modbus RTU | [SRNE.md](SRNE.md) |
 | [Sungrow](Sungrow.md) | SG Series, SHxxRT, SG350HX | RS485 / Ethernet | Modbus RTU / TCP | [Sungrow.md](Sungrow.md) |
+| [Sunwaytech](Sunwaytech.md) | STH 4-12KTL-HT hybrid inverters | RS485 | Modbus RTU | [Sunwaytech.md](Sunwaytech.md) |
+| [Teltonika](Teltonika.md) | TeltoCharge EVC2 EV chargers | RS485 / Ethernet | Modbus RTU / TCP | [Teltonika.md](Teltonika.md) |
+| [Vacon](Vacon.md) | Vacon 8000 Solar NXV0010-NXV1200 | RS485 / Ethernet | Modbus RTU / TCP | [Vacon.md](Vacon.md) |
 | [Victron Energy](Victron.md) | MultiPlus, MultiPlus-II, Quattro, Cerbo GX | Ethernet / VE.Bus / VE.Direct | MQTT native (Venus OS); VE.Bus via MK3-USB serial (`serial_vebus`, read-only unless writes are enabled) | [Victron.md](Victron.md) |
 
 ### Power / Energy Meters
@@ -73,6 +80,7 @@
 | [BMR](BMR.md) | PLA33RX, PLA33RX E DL network analyzers | RS485 / Ethernet | Modbus RTU | [BMR.md](BMR.md) |
 | [Carlo Gavazzi](CarloGavazzi.md) | EM330 / EM340 / ET330 / ET340, EM24-DIN (maps); EM530 / EM540, EM111 / ET112, EM24 E1 (stubs) | RS485 / Ethernet | Modbus RTU | [CarloGavazzi.md](CarloGavazzi.md) |
 | [Chint](Chint.md) | DDSU666, DDSU666-CT single-phase meters | RS485 | Modbus RTU | [Chint.md](Chint.md) |
+| [Danfoss](Danfoss.md) | TripleLynx TLX, TLX Pro, TLX Pro+ | RS485 | ComLynx (serial_comlynx) | [Danfoss.md](Danfoss.md) |
 | [Eastron](Eastron.md) | SDM120M single-phase energy meter | RS485 terminal | Modbus RTU | [Eastron.md](Eastron.md) |
 | [EASUN / ISolar](Easun.md) | SMG II inverters and compatible white-label units | RS-232 RJ45 port | Modbus RTU | [Easun.md](Easun.md) |
 
@@ -83,6 +91,7 @@
 | [AOLithium](AOLithium.md) | AOLithium 48V rack batteries | RS485A RJ45 / CAN RJ45 | Voltronic RS485 / Victron CAN | [AOLithium.md](AOLithium.md) |
 | [JBD / Xiaoxiang / Overkill](JBD.md) | JBD smart BMS (UART / RS232 / RS485) | UART / RS485 | JBD serial protocol (read-only) | [JBD.md](JBD.md) |
 | [Bluetooth batteries](Bluetooth.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, LiTime, ANT (Bluetooth Low Energy) | Bluetooth | `serial_bluetooth_*` transports (read-only) | [Bluetooth.md](Bluetooth.md) |
+| [Weidmüller](Weidmueller.md) | Energy Meter 610 (-24, -230, -PB) | RS485 | Modbus RTU | [Weidmueller.md](Weidmueller.md) |
 | [Wi-Fi and Ethernet batteries](Network.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, Seplos (behind a Wi-Fi or Ethernet serial server) | TCP / UDP | `serial_network_*` transports (read-only) | [Network.md](Network.md) |
 | [JK (Jikong) BMS](JK.md) | JK-B / JK-BD / JK-PB | UART1 / RS485 | Modbus RTU / JK 4G-GPS serial | [JK.md](JK.md) |
 | [PACE BMS](PACE.md) | PACE RS485 v1.3 compatible batteries | RS485 | PACE BMS Modbus RTU | [PACE.md](PACE.md) |

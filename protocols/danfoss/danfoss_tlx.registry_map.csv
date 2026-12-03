@@ -1,0 +1,52 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Danfoss ComLynx and EtherLynx User Guide (L00410320-04_01, 2014), appendix C parameter list for TripleLynx / TLX, read with the serial_comlynx transport; the parameter set and scales were cross-checked against the volschin/Danfoss-TLX-2-HA integration, whose entries match the guide on index, sub-index and data type.",,,,,,,,,,,,
+"# PROTOCOL: Danfoss ComLynx over RS485, 19200 baud 8N1, NOT Modbus. The register column is 0xMMIISS.N: destination module MM (8 is the TLX communication board), parameter index II, sub-index SS, and N the byte offset in the 4 value bytes of the reply. Values arrive LSB first, so the protocol file sets byteorder little_endian_byte_swap-DCBA. 0x13 is the Get Node Information message (product number at offset 0, serial number at offset 12).",,,,,,,,,,,,
+"# SCOPE: TripleLynx and TLX / TLX Pro / TLX Pro+ inverters on module 8. Three-string models add PV input 3, and sensors add irradiance and temperatures; both are read disabled (RD). The inverter sleeps at night and does not answer, which is normal. Each parameter is its own request, so a cycle takes roughly two seconds.",,,,,,,,,,,,
+"# STATIC: product number, serial number, nominal power and the software package version are read once per connection (startup). The hardware type id and the event code table are not mapped: the guide says the hardware type is unsupported on TLX from software 2.10, and events differ per family.",,,,,,,,,,,,
+0x13.0,product_number,Product Number,,ASCII.11,,startup,R,,Product number from Get Node Information (11 characters).,,,diagnostic
+0x13.12,serial_number,Serial Number,,ASCII.11,,startup,R,,Serial number from Get Node Information (11 characters).,,,diagnostic
+0x084701.0,nominal_power,Nominal AC power,W,UINT,,startup,R,,Rated AC output power.,power,,diagnostic
+0x083228.0,software_version,Software package version,0.01,UINT,,startup,R,,"Software package version, scaled by 0.01.",,,diagnostic
+0x080A02.0,operation_mode,Operation Mode,,USHORT,,,R,,Inverter operation mode; names in operation_mode_codes in the protocol JSON. TripleLynx replies with 16 bits (UniLynx replies with 8).,,,diagnostic
+0x080A28.0,latest_event,Latest Event,,USHORT,,,R,,"Code of the most recent event; Danfoss publishes the event table per inverter family, so the code is published as received.",,,diagnostic
+0x080102.0,total_energy,Total Energy Production,0.001kWh,UINT,,,R,,"Lifetime energy produced, in Wh on the wire.",energy,total_increasing,
+0x080104.0,energy_today,Energy Production Today,0.001kWh,UINT,,,R,,"Energy produced today, in Wh on the wire.",energy,total_increasing,
+0x080228.0,pv1_voltage,"PV Voltage, input 1",0.1V,USHORT,,,R,,PV input 1 voltage.,voltage,measurement,
+0x08022D.0,pv1_current,"PV Current, input 1",0.001A,USHORT,,,R,,"PV input 1 current, in mA on the wire.",current,measurement,
+0x080232.0,pv1_power,"PV Power, input 1",W,USHORT,,,R,,PV input 1 power.,power,measurement,
+0x080237.0,pv1_energy,"PV Energy, input 1",0.001kWh,UINT,,,R,,"PV input 1 energy, in Wh on the wire.",energy,total_increasing,
+0x080229.0,pv2_voltage,"PV Voltage, input 2",0.1V,USHORT,,,R,,PV input 2 voltage.,voltage,measurement,
+0x08022E.0,pv2_current,"PV Current, input 2",0.001A,USHORT,,,R,,"PV input 2 current, in mA on the wire.",current,measurement,
+0x080233.0,pv2_power,"PV Power, input 2",W,USHORT,,,R,,PV input 2 power.,power,measurement,
+0x080238.0,pv2_energy,"PV Energy, input 2",0.001kWh,UINT,,,R,,"PV input 2 energy, in Wh on the wire.",energy,total_increasing,
+0x08022A.0,pv3_voltage,"PV Voltage, input 3",0.1V,USHORT,,,RD,,"PV input 3 voltage. Present only on three-string models (TLX 10k, 12.5k and 15k); read disabled by default.",voltage,measurement,
+0x08022F.0,pv3_current,"PV Current, input 3",0.001A,USHORT,,,RD,,"PV input 3 current, in mA on the wire. Present only on three-string models (TLX 10k, 12.5k and 15k); read disabled by default.",current,measurement,
+0x080234.0,pv3_power,"PV Power, input 3",W,USHORT,,,RD,,"PV input 3 power. Present only on three-string models (TLX 10k, 12.5k and 15k); read disabled by default.",power,measurement,
+0x080239.0,pv3_energy,"PV Energy, input 3",0.001kWh,UINT,,,RD,,"PV input 3 energy, in Wh on the wire. Present only on three-string models (TLX 10k, 12.5k and 15k); read disabled by default.",energy,total_increasing,
+0x08023C.0,grid_voltage_l1,"Grid voltage, phase L1",0.1V,USHORT,,,R,,"Grid voltage, phase L1.",voltage,measurement,
+0x08025B.0,grid_voltage_mean_l1,"Grid voltage, 10-min. mean, ph L1",0.1V,USHORT,,,R,,"Grid voltage, 10 minute mean, phase L1.",voltage,measurement,diagnostic
+0x08023F.0,grid_current_l1,"Grid current, phase L1",0.001A,UINT,,,R,,"Grid current, phase L1, in mA on the wire.",current,measurement,
+0x080242.0,grid_power_l1,"Grid power, phase L1",W,UINT,,,R,,"Grid power, phase L1.",power,measurement,
+0x080247.0,grid_energy_today_l1,"Grid Energy Today, phase L1",0.001kWh,UINT,,,R,,"Energy exported today, phase L1, in Wh on the wire.",energy,total_increasing,
+0x08024C.0,grid_dc_current_l1,"Grid current, DC content, phase L1",0.001A,INT,,,R,,"DC content of the grid current, phase L1; signed, in mA on the wire.",current,measurement,diagnostic
+0x080261.0,grid_frequency_l1,"Grid frequency, phase L1",0.001Hz,UINT,,,R,,"Grid frequency, phase L1, in mHz on the wire.",frequency,measurement,
+0x08023D.0,grid_voltage_l2,"Grid voltage, phase L2",0.1V,USHORT,,,R,,"Grid voltage, phase L2.",voltage,measurement,
+0x08025C.0,grid_voltage_mean_l2,"Grid voltage, 10-min. mean, ph L2",0.1V,USHORT,,,R,,"Grid voltage, 10 minute mean, phase L2.",voltage,measurement,diagnostic
+0x080240.0,grid_current_l2,"Grid current, phase L2",0.001A,UINT,,,R,,"Grid current, phase L2, in mA on the wire.",current,measurement,
+0x080243.0,grid_power_l2,"Grid power, phase L2",W,UINT,,,R,,"Grid power, phase L2.",power,measurement,
+0x080248.0,grid_energy_today_l2,"Grid Energy Today, phase L2",0.001kWh,UINT,,,R,,"Energy exported today, phase L2, in Wh on the wire.",energy,total_increasing,
+0x08024D.0,grid_dc_current_l2,"Grid current, DC content, phase L2",0.001A,INT,,,R,,"DC content of the grid current, phase L2; signed, in mA on the wire.",current,measurement,diagnostic
+0x080262.0,grid_frequency_l2,"Grid frequency, phase L2",0.001Hz,UINT,,,R,,"Grid frequency, phase L2, in mHz on the wire.",frequency,measurement,
+0x08023E.0,grid_voltage_l3,"Grid voltage, phase L3",0.1V,USHORT,,,R,,"Grid voltage, phase L3.",voltage,measurement,
+0x08025D.0,grid_voltage_mean_l3,"Grid voltage, 10-min. mean, ph L3",0.1V,USHORT,,,R,,"Grid voltage, 10 minute mean, phase L3.",voltage,measurement,diagnostic
+0x080241.0,grid_current_l3,"Grid current, phase L3",0.001A,UINT,,,R,,"Grid current, phase L3, in mA on the wire.",current,measurement,
+0x080244.0,grid_power_l3,"Grid power, phase L3",W,UINT,,,R,,"Grid power, phase L3.",power,measurement,
+0x080249.0,grid_energy_today_l3,"Grid Energy Today, phase L3",0.001kWh,UINT,,,R,,"Energy exported today, phase L3, in Wh on the wire.",energy,total_increasing,
+0x08024E.0,grid_dc_current_l3,"Grid current, DC content, phase L3",0.001A,INT,,,R,,"DC content of the grid current, phase L3; signed, in mA on the wire.",current,measurement,diagnostic
+0x080263.0,grid_frequency_l3,"Grid frequency, phase L3",0.001Hz,UINT,,,R,,"Grid frequency, phase L3, in mHz on the wire.",frequency,measurement,
+0x080246.0,grid_power,"Grid power, sum of L1, L2 and L3",W,UINT,,,R,,Total grid power; this is the inverter's instantaneous output power.,power,measurement,
+0x08024A.0,grid_energy_today,"Grid Energy Today, sum of L1, L2 and L3",0.001kWh,UINT,,,R,,"Total energy exported today, in Wh on the wire.",energy,total_increasing,
+0x080250.0,grid_frequency,"Grid frequency, mean",0.001Hz,UINT,,,R,,"Mean grid frequency, in mHz on the wire.",frequency,measurement,
+0x080202.0,irradiance,Global irradiance,W/m²,UINT,,,RD,,Global irradiance. Only reads a value when the optional sensor is connected; read disabled by default.,irradiance,measurement,diagnostic
+0x080203.0,ambient_temperature,Ambient temperature,°C,SHORT,,,RD,,Ambient temperature. Only reads a value when the optional sensor is connected; read disabled by default.,temperature,measurement,diagnostic
+0x080204.0,pv_array_temperature,PV array temperature,°C,SHORT,,,RD,,PV array temperature. Only reads a value when the optional sensor is connected; read disabled by default.,temperature,measurement,diagnostic
