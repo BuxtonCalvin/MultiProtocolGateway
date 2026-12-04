@@ -1,0 +1,173 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: Socomec 'MODBUS tables of DIRIS Digiware S-135 v1.4.0 (2022-05)' (the manufacturer's HTML communication table). The S-135 concentrates the measurements of up to three loads from the Digiware modules; the three loads are mapped.,,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485 (or Modbus TCP on the Ethernet models), FC03. Address, speed and parity are set on the meter. 32-bit values (U32, S32) use two registers; the tables do not state the word order, so the high word first is assumed, as in the A-10/A-20 table and the manufacturer's own examples. The register unit is written 'unit / divisor' or 'unit 10^n': V 10^-2 is hundredths of a volt, 'm A' milliamps, 'm Hz' millihertz, '- / 1000' thousandths, '% / 100' hundredths of a percent, and 'k Wh' and 'varh 10^3' are whole kWh and kvarh.",,,,,,,,,,,,
+"# SCOPE: DIRIS Digiware S-135 v1.4.0 (three loads). Real-time load values (voltages, currents, powers, power factors), the energy meters, the product identification, the loads configured, the operating hours counters and the network voltages where the meter has them. The min, max and average tables, harmonics, quality events, waveforms, trend and load curve logs, alarms, inputs and outputs, setup and command registers are not mapped. Energy residuals (the part below one kWh) are not mapped.",,,,,,,,,,,,
+"# STATIC: the product identification, the loads number and availability are read once per connection (startup); the operating hours counters, energies and measurements are polled. Undocumented gaps between mapped registers are declared unreadable_registers in the JSON so a request never spans one.",,,,,,,,,,,,
+512_513,operating_time_total,Total operating hours counter,s,UINT,,,R,,,duration,total_increasing,diagnostic
+514_515,operating_time_partial,Partial operating hours counter,s,UINT,,,R,,,duration,total_increasing,diagnostic
+13504,loads_number,Loads number,,USHORT,,startup,R,,,,,diagnostic
+13505,loads_available,Bit x : Load x Available (1)/Not available (0),,16BIT_FLAGS,@load_available_codes,startup,R,,,,,diagnostic
+18432,load_1_status,Load status 0 : Disabled 1 : Enabled,,USHORT,@load_status_codes,,R,,Whether the load is enabled in the meter's setup.,,,diagnostic
+18436_18437,load_1_system_phase_voltage,System Ph-N Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+18438_18439,load_1_system_line_voltage,System Ph-Ph Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+18440_18441,load_1_system_current,System Current,0.001A,UINT,,,R,,,current,measurement,
+18442_18443,load_1_frequency,Frequency,0.001Hz,UINT,,,R,,,frequency,measurement,
+18444_18445,load_1_phase_1_n_voltage,Ph-N Voltage : V1,0.01V,UINT,,,R,,,voltage,measurement,
+18446_18447,load_1_phase_2_n_voltage,Ph-N Voltage : V2,0.01V,UINT,,,R,,,voltage,measurement,
+18448_18449,load_1_phase_3_n_voltage,Ph-N Voltage : V3,0.01V,UINT,,,R,,,voltage,measurement,
+18450_18451,load_1_neutral_voltage,Ph-N Voltage : Vn,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+18452_18453,load_1_line_12_voltage,Ph-Ph Voltage : U12,0.01V,UINT,,,R,,,voltage,measurement,
+18454_18455,load_1_line_23_voltage,Ph-Ph Voltage : U23,0.01V,UINT,,,R,,,voltage,measurement,
+18456_18457,load_1_line_31_voltage,Ph-Ph Voltage : U31,0.01V,UINT,,,R,,,voltage,measurement,
+18458_18459,load_1_phase_1_current,Current : I1,0.001A,UINT,,,R,,,current,measurement,
+18460_18461,load_1_phase_2_current,Current : I2,0.001A,UINT,,,R,,,current,measurement,
+18462_18463,load_1_phase_3_current,Current : I3,0.001A,UINT,,,R,,,current,measurement,
+18464_18465,load_1_neutral_current,Current : In,0.001A,UINT,,,R,,,current,measurement,
+18476_18477,load_1_active_power,Total active power,W,INT,,,R,,Signed.,power,measurement,
+18478_18479,load_1_reactive_power,Total reactive power,var,INT,,,R,,Signed.,reactive_power,measurement,
+18480_18481,load_1_reactive_power_lagging,Total lagging reactive power,var,INT,,,R,,,reactive_power,measurement,
+18482_18483,load_1_reactive_power_leading,Total leading reactive power,var,INT,,,R,,,reactive_power,measurement,
+18484_18485,load_1_apparent_power,Total apparent power,VA,UINT,,,R,,,apparent_power,measurement,
+18486,load_1_power_factor,Total power factor,0.001,SHORT,,,R,,,power_factor,measurement,
+18487,load_1_power_factor_type,Total Power factor type : 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+18488_18489,load_1_phase_1_active_power,Active power : P1,W,INT,,,R,,Signed.,power,measurement,
+18490_18491,load_1_phase_2_active_power,Active power : P2,W,INT,,,R,,Signed.,power,measurement,
+18492_18493,load_1_phase_3_active_power,Active power : P3,W,INT,,,R,,Signed.,power,measurement,
+18494_18495,load_1_phase_1_reactive_power,Reactive power : Q1,var,INT,,,R,,Signed.,reactive_power,measurement,
+18496_18497,load_1_phase_2_reactive_power,Reactive power : Q2,var,INT,,,R,,Signed.,reactive_power,measurement,
+18498_18499,load_1_phase_3_reactive_power,Reactive power : Q3,var,INT,,,R,,Signed.,reactive_power,measurement,
+18512_18513,load_1_phase_1_apparent_power,Apparent power : S1,VA,UINT,,,R,,,apparent_power,measurement,
+18514_18515,load_1_phase_2_apparent_power,Apparent power : S2,VA,UINT,,,R,,,apparent_power,measurement,
+18516_18517,load_1_phase_3_apparent_power,Apparent power : S3,VA,UINT,,,R,,,apparent_power,measurement,
+18518,load_1_phase_1_power_factor,Power factor : PF1,0.001,SHORT,,,R,,,power_factor,measurement,
+18519,load_1_phase_2_power_factor,Power factor : PF2,0.001,SHORT,,,R,,,power_factor,measurement,
+18520,load_1_phase_3_power_factor,Power factor : PF3,0.001,SHORT,,,R,,,power_factor,measurement,
+18521,load_1_phase_1_power_factor_type,Power factor type : sPF1 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+18522,load_1_phase_2_power_factor_type,Power factor type : sPF2 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+18523,load_1_phase_3_power_factor_type,Power factor type : sPF3 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+19841_19842,load_1_hour_meter,Total Hour meter,s,UINT,,,R,,,duration,total_increasing,diagnostic
+19843_19844,load_1_energy_active_import,Total Positive active Energy : Ea+,kWh,UINT,,,R,,Whole kWh; the residual below the last kWh is at the next register and is not mapped.,energy,total_increasing,
+19846_19847,load_1_energy_active_export,Total Negative active Energy : Ea-,kWh,UINT,,,R,,,energy,total_increasing,
+19849_19850,load_1_energy_reactive_import,Total Positive reactive Energy : Er+,kvarh,UINT,,,R,,"Register unit is 10^3 varh, published as kvarh.",,total_increasing,
+19852_19853,load_1_energy_reactive_export,Total Negative reactive Energy : Er-,kvarh,UINT,,,R,,,,total_increasing,
+19855_19856,load_1_energy_apparent,Total Apparent Energy : Eap,kVAh,UINT,,,R,,,,total_increasing,
+19858_19859,load_1_energy_reactive_import_lagging,Total positive lagging reactive Energy : Er+ (lagging),kvarh,UINT,,,R,,,,total_increasing,
+19861_19862,load_1_energy_reactive_export_lagging,Total negative lagging reactive Energy : Er- (lagging),kvarh,UINT,,,R,,,,total_increasing,
+19864_19865,load_1_energy_reactive_import_leading,Total positive leading reactive Energy : Er+ (leading),kvarh,UINT,,,R,,,,total_increasing,
+19867_19868,load_1_energy_reactive_export_leading,Total negative leading reactive Energy : Er- (leading),kvarh,UINT,,,R,,,,total_increasing,
+20480,load_2_status,Load status 0 : Disabled 1 : Enabled,,USHORT,@load_status_codes,,R,,Whether the load is enabled in the meter's setup.,,,diagnostic
+20484_20485,load_2_system_phase_voltage,System Ph-N Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+20486_20487,load_2_system_line_voltage,System Ph-Ph Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+20488_20489,load_2_system_current,System Current,0.001A,UINT,,,R,,,current,measurement,
+20490_20491,load_2_frequency,Frequency,0.001Hz,UINT,,,R,,,frequency,measurement,
+20492_20493,load_2_phase_1_n_voltage,Ph-N Voltage : V1,0.01V,UINT,,,R,,,voltage,measurement,
+20494_20495,load_2_phase_2_n_voltage,Ph-N Voltage : V2,0.01V,UINT,,,R,,,voltage,measurement,
+20496_20497,load_2_phase_3_n_voltage,Ph-N Voltage : V3,0.01V,UINT,,,R,,,voltage,measurement,
+20498_20499,load_2_neutral_voltage,Ph-N Voltage : Vn,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+20500_20501,load_2_line_12_voltage,Ph-Ph Voltage : U12,0.01V,UINT,,,R,,,voltage,measurement,
+20502_20503,load_2_line_23_voltage,Ph-Ph Voltage : U23,0.01V,UINT,,,R,,,voltage,measurement,
+20504_20505,load_2_line_31_voltage,Ph-Ph Voltage : U31,0.01V,UINT,,,R,,,voltage,measurement,
+20506_20507,load_2_phase_1_current,Current : I1,0.001A,UINT,,,R,,,current,measurement,
+20508_20509,load_2_phase_2_current,Current : I2,0.001A,UINT,,,R,,,current,measurement,
+20510_20511,load_2_phase_3_current,Current : I3,0.001A,UINT,,,R,,,current,measurement,
+20512_20513,load_2_neutral_current,Current : In,0.001A,UINT,,,R,,,current,measurement,
+20524_20525,load_2_active_power,Total active power,W,INT,,,R,,Signed.,power,measurement,
+20526_20527,load_2_reactive_power,Total reactive power,var,INT,,,R,,Signed.,reactive_power,measurement,
+20528_20529,load_2_reactive_power_lagging,Total lagging reactive power,var,INT,,,R,,,reactive_power,measurement,
+20530_20531,load_2_reactive_power_leading,Total leading reactive power,var,INT,,,R,,,reactive_power,measurement,
+20532_20533,load_2_apparent_power,Total apparent power,VA,UINT,,,R,,,apparent_power,measurement,
+20534,load_2_power_factor,Total power factor,0.001,SHORT,,,R,,,power_factor,measurement,
+20535,load_2_power_factor_type,Total Power factor type : 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+20536_20537,load_2_phase_1_active_power,Active power : P1,W,INT,,,R,,Signed.,power,measurement,
+20538_20539,load_2_phase_2_active_power,Active power : P2,W,INT,,,R,,Signed.,power,measurement,
+20540_20541,load_2_phase_3_active_power,Active power : P3,W,INT,,,R,,Signed.,power,measurement,
+20542_20543,load_2_phase_1_reactive_power,Reactive power : Q1,var,INT,,,R,,Signed.,reactive_power,measurement,
+20544_20545,load_2_phase_2_reactive_power,Reactive power : Q2,var,INT,,,R,,Signed.,reactive_power,measurement,
+20546_20547,load_2_phase_3_reactive_power,Reactive power : Q3,var,INT,,,R,,Signed.,reactive_power,measurement,
+20560_20561,load_2_phase_1_apparent_power,Apparent power : S1,VA,UINT,,,R,,,apparent_power,measurement,
+20562_20563,load_2_phase_2_apparent_power,Apparent power : S2,VA,UINT,,,R,,,apparent_power,measurement,
+20564_20565,load_2_phase_3_apparent_power,Apparent power : S3,VA,UINT,,,R,,,apparent_power,measurement,
+20566,load_2_phase_1_power_factor,Power factor : PF1,0.001,SHORT,,,R,,,power_factor,measurement,
+20567,load_2_phase_2_power_factor,Power factor : PF2,0.001,SHORT,,,R,,,power_factor,measurement,
+20568,load_2_phase_3_power_factor,Power factor : PF3,0.001,SHORT,,,R,,,power_factor,measurement,
+20569,load_2_phase_1_power_factor_type,Power factor type : sPF1 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+20570,load_2_phase_2_power_factor_type,Power factor type : sPF2 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+20571,load_2_phase_3_power_factor_type,Power factor type : sPF3 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+21889_21890,load_2_hour_meter,Total Hour meter,s,UINT,,,R,,,duration,total_increasing,diagnostic
+21891_21892,load_2_energy_active_import,Total Positive active Energy : Ea+,kWh,UINT,,,R,,Whole kWh; the residual below the last kWh is at the next register and is not mapped.,energy,total_increasing,
+21894_21895,load_2_energy_active_export,Total Negative active Energy : Ea-,kWh,UINT,,,R,,,energy,total_increasing,
+21897_21898,load_2_energy_reactive_import,Total Positive reactive Energy : Er+,kvarh,UINT,,,R,,"Register unit is 10^3 varh, published as kvarh.",,total_increasing,
+21900_21901,load_2_energy_reactive_export,Total Negative reactive Energy : Er-,kvarh,UINT,,,R,,,,total_increasing,
+21903_21904,load_2_energy_apparent,Total Apparent Energy : Eap,kVAh,UINT,,,R,,,,total_increasing,
+21906_21907,load_2_energy_reactive_import_lagging,Total positive lagging reactive Energy : Er+ (lagging),kvarh,UINT,,,R,,,,total_increasing,
+21909_21910,load_2_energy_reactive_export_lagging,Total negative lagging reactive Energy : Er- (lagging),kvarh,UINT,,,R,,,,total_increasing,
+21912_21913,load_2_energy_reactive_import_leading,Total positive leading reactive Energy : Er+ (leading),kvarh,UINT,,,R,,,,total_increasing,
+21915_21916,load_2_energy_reactive_export_leading,Total negative leading reactive Energy : Er- (leading),kvarh,UINT,,,R,,,,total_increasing,
+22528,load_3_status,Load status 0 : Disabled 1 : Enabled,,USHORT,@load_status_codes,,R,,Whether the load is enabled in the meter's setup.,,,diagnostic
+22532_22533,load_3_system_phase_voltage,System Ph-N Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+22534_22535,load_3_system_line_voltage,System Ph-Ph Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+22536_22537,load_3_system_current,System Current,0.001A,UINT,,,R,,,current,measurement,
+22538_22539,load_3_frequency,Frequency,0.001Hz,UINT,,,R,,,frequency,measurement,
+22540_22541,load_3_phase_1_n_voltage,Ph-N Voltage : V1,0.01V,UINT,,,R,,,voltage,measurement,
+22542_22543,load_3_phase_2_n_voltage,Ph-N Voltage : V2,0.01V,UINT,,,R,,,voltage,measurement,
+22544_22545,load_3_phase_3_n_voltage,Ph-N Voltage : V3,0.01V,UINT,,,R,,,voltage,measurement,
+22546_22547,load_3_neutral_voltage,Ph-N Voltage : Vn,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+22548_22549,load_3_line_12_voltage,Ph-Ph Voltage : U12,0.01V,UINT,,,R,,,voltage,measurement,
+22550_22551,load_3_line_23_voltage,Ph-Ph Voltage : U23,0.01V,UINT,,,R,,,voltage,measurement,
+22552_22553,load_3_line_31_voltage,Ph-Ph Voltage : U31,0.01V,UINT,,,R,,,voltage,measurement,
+22554_22555,load_3_phase_1_current,Current : I1,0.001A,UINT,,,R,,,current,measurement,
+22556_22557,load_3_phase_2_current,Current : I2,0.001A,UINT,,,R,,,current,measurement,
+22558_22559,load_3_phase_3_current,Current : I3,0.001A,UINT,,,R,,,current,measurement,
+22560_22561,load_3_neutral_current,Current : In,0.001A,UINT,,,R,,,current,measurement,
+22572_22573,load_3_active_power,Total active power,W,INT,,,R,,Signed.,power,measurement,
+22574_22575,load_3_reactive_power,Total reactive power,var,INT,,,R,,Signed.,reactive_power,measurement,
+22576_22577,load_3_reactive_power_lagging,Total lagging reactive power,var,INT,,,R,,,reactive_power,measurement,
+22578_22579,load_3_reactive_power_leading,Total leading reactive power,var,INT,,,R,,,reactive_power,measurement,
+22580_22581,load_3_apparent_power,Total apparent power,VA,UINT,,,R,,,apparent_power,measurement,
+22582,load_3_power_factor,Total power factor,0.001,SHORT,,,R,,,power_factor,measurement,
+22583,load_3_power_factor_type,Total Power factor type : 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+22584_22585,load_3_phase_1_active_power,Active power : P1,W,INT,,,R,,Signed.,power,measurement,
+22586_22587,load_3_phase_2_active_power,Active power : P2,W,INT,,,R,,Signed.,power,measurement,
+22588_22589,load_3_phase_3_active_power,Active power : P3,W,INT,,,R,,Signed.,power,measurement,
+22590_22591,load_3_phase_1_reactive_power,Reactive power : Q1,var,INT,,,R,,Signed.,reactive_power,measurement,
+22592_22593,load_3_phase_2_reactive_power,Reactive power : Q2,var,INT,,,R,,Signed.,reactive_power,measurement,
+22594_22595,load_3_phase_3_reactive_power,Reactive power : Q3,var,INT,,,R,,Signed.,reactive_power,measurement,
+22608_22609,load_3_phase_1_apparent_power,Apparent power : S1,VA,UINT,,,R,,,apparent_power,measurement,
+22610_22611,load_3_phase_2_apparent_power,Apparent power : S2,VA,UINT,,,R,,,apparent_power,measurement,
+22612_22613,load_3_phase_3_apparent_power,Apparent power : S3,VA,UINT,,,R,,,apparent_power,measurement,
+22614,load_3_phase_1_power_factor,Power factor : PF1,0.001,SHORT,,,R,,,power_factor,measurement,
+22615,load_3_phase_2_power_factor,Power factor : PF2,0.001,SHORT,,,R,,,power_factor,measurement,
+22616,load_3_phase_3_power_factor,Power factor : PF3,0.001,SHORT,,,R,,,power_factor,measurement,
+22617,load_3_phase_1_power_factor_type,Power factor type : sPF1 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+22618,load_3_phase_2_power_factor_type,Power factor type : sPF2 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+22619,load_3_phase_3_power_factor_type,Power factor type : sPF3 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+23937_23938,load_3_hour_meter,Total Hour meter,s,UINT,,,R,,,duration,total_increasing,diagnostic
+23939_23940,load_3_energy_active_import,Total Positive active Energy : Ea+,kWh,UINT,,,R,,Whole kWh; the residual below the last kWh is at the next register and is not mapped.,energy,total_increasing,
+23942_23943,load_3_energy_active_export,Total Negative active Energy : Ea-,kWh,UINT,,,R,,,energy,total_increasing,
+23945_23946,load_3_energy_reactive_import,Total Positive reactive Energy : Er+,kvarh,UINT,,,R,,"Register unit is 10^3 varh, published as kvarh.",,total_increasing,
+23948_23949,load_3_energy_reactive_export,Total Negative reactive Energy : Er-,kvarh,UINT,,,R,,,,total_increasing,
+23951_23952,load_3_energy_apparent,Total Apparent Energy : Eap,kVAh,UINT,,,R,,,,total_increasing,
+23954_23955,load_3_energy_reactive_import_lagging,Total positive lagging reactive Energy : Er+ (lagging),kvarh,UINT,,,R,,,,total_increasing,
+23957_23958,load_3_energy_reactive_export_lagging,Total negative lagging reactive Energy : Er- (lagging),kvarh,UINT,,,R,,,,total_increasing,
+23960_23961,load_3_energy_reactive_import_leading,Total positive leading reactive Energy : Er+ (leading),kvarh,UINT,,,R,,,,total_increasing,
+23963_23964,load_3_energy_reactive_export_leading,Total negative leading reactive Energy : Er- (leading),kvarh,UINT,,,R,,,,total_increasing,
+50004,product_order_id,"Product order ID (Countis:100, Protection:200, Atys:300, Diris:400)",,USHORT,,startup,R,,"Countis 100, protection 200, Atys 300, DIRIS 400.",,,diagnostic
+50005,product_id,Product ID (EX: 1000 ATS3),,USHORT,,startup,R,,,,,diagnostic
+50006,modbus_table_version,MODBUS Table Version,,USHORT,,startup,R,,,,,diagnostic
+50007,software_version,Product software version (EX: 100 Version 1.00),,USHORT,,startup,R,,For example 100 is version 1.00.,,,diagnostic
+50008,serial_aa_ss,Serial_AA_SS,,HEX,,startup,R,,Part 1 of the serial number (hexadecimal).,,,diagnostic
+50009,serial_sst_l,Serial_SST_L,,HEX,,startup,R,,Part 2 of the serial number (hexadecimal).,,,diagnostic
+50010,serial_order,Serial_order,,USHORT,,startup,R,,Part 3 of the serial number.,,,diagnostic
+50018,version_major,Product version (Major),,USHORT,,startup,R,,,,,diagnostic
+50019,version_minor,Product version (Minor),,USHORT,,startup,R,,,,,diagnostic
+50020,version_revision,Product version (Revision),,USHORT,,startup,R,,,,,diagnostic
+50021,version_build,Product version (Build),,USHORT,,startup,R,,,,,diagnostic
+50042~50049,vendor_name,"Vendor name (EX : ""SOCOMEC"")",,ASCII,,startup,R,,,,,diagnostic
+50050~50057,product_name,"Product name (EX : ""PMD EE"")",,ASCII,,startup,R,,,,,diagnostic
+50058~50065,extended_name,Extended name,,ASCII,,startup,R,,,,,diagnostic
+57600,clock_day,Day,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic
+57601,clock_month,Month,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic
+57602,clock_year,Year,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic
+57603,clock_hour,Hour,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic
+57604,clock_minute,Minute,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic
+57605,clock_second,Second,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic

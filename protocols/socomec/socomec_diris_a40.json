@@ -1,0 +1,69 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "516-13503",
+      "13506-18431",
+      "18433-18435",
+      "18466-18475",
+      "18500-18511",
+      "18524-19840",
+      "19845",
+      "19848",
+      "19851",
+      "19854",
+      "19857",
+      "19860",
+      "19863",
+      "19866",
+      "19869-35213",
+      "35215-36866",
+      "36887-50003",
+      "50011-50017",
+      "50022-50041"
+    ]
+  },
+  "load_status_codes": {
+    "0": "Disabled",
+    "1": "Enabled"
+  },
+  "power_factor_type_codes": {
+    "0": "Undefined",
+    "1": "Leading",
+    "2": "Lagging"
+  },
+  "load_available_codes": {
+    "b0": "Load 1",
+    "b1": "Load 2",
+    "b2": "Load 3",
+    "b3": "Load 4",
+    "b4": "Load 5",
+    "b5": "Load 6",
+    "b6": "Load 7",
+    "b7": "Load 8",
+    "b8": "Load 9",
+    "b9": "Load 10",
+    "b10": "Load 11",
+    "b11": "Load 12",
+    "b12": "Load 13",
+    "b13": "Load 14",
+    "b14": "Load 15",
+    "b15": "Load 16"
+  },
+  "tariff_codes": {
+    "0": "Tariff 1",
+    "1": "Tariff 2",
+    "2": "Tariff 3",
+    "3": "Tariff 4",
+    "4": "Tariff 5",
+    "5": "Tariff 6",
+    "6": "Tariff 7",
+    "7": "Tariff 8"
+  }
+}

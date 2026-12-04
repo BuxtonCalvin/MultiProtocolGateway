@@ -1,14 +1,15 @@
-# Socomec DIRIS A-10 / A-20 Multifunction Meters - MQTT Integration Guide
+# Socomec DIRIS Multifunction Meters - MQTT Integration Guide
 
-> **Supported Models:** Socomec DIRIS A-10 and DIRIS A-20 multifunction power meters (`socomec_diris`)
-> **Protocol:** Modbus RTU over RS485
-> **Status:** Protocol available in MPG. The map follows Socomec's communication tables as far as they could be read, and has **not** been confirmed on hardware. The larger DIRIS A-40/A-41, DIRIS B, Digiware and Countis families are not covered
+> **Supported Models:** DIRIS A-10 and A-20 (`socomec_diris`); DIRIS A-40 and A-41, firmware 1.7 and later (`socomec_diris_a40`); DIRIS B-10 (`socomec_diris_b10`); DIRIS Digiware S-135 (`socomec_diris_digiware_s135`)
+> **Protocol:** Modbus RTU over RS485 (and Modbus TCP on the Ethernet models)
+> **Status:** All four protocols are available in MPG. The A-40, B-10 and S-135 maps are built from Socomec's own communication tables; the A-10/A-20 map from excerpts of theirs. None has been confirmed on hardware. The Countis families are not covered yet
 
 ---
 
 ## Table of Contents
 
 1. [Overview](#1-overview)
+   - [DIRIS A-40, B-10 and Digiware S-135](#diris-a-40-b-10-and-digiware-s-135)
 2. [Connection Settings](#2-connection-settings)
 3. [What the Map Publishes](#3-what-the-map-publishes)
 4. [Scaling and Word Order](#4-scaling-and-word-order)
@@ -24,6 +25,33 @@
 ## 1. Overview
 
 The DIRIS A-10 (DIN rail) and A-20 are three-phase multifunction meters with an RS485 Modbus RTU port. Socomec publishes a Modbus table for each model. The measured values are in a block starting at register 50512 (0xC550) that is affected by the current and voltage transformer ratios, so the values are already in primary units. The same base addresses (identity at 50000 and powers at 50512 and above) appear in the Countis and Atys tables.
+
+### DIRIS A-40, B-10 and Digiware S-135
+
+Socomec's newer meters share one layout, unlike the older A-10 and A-20 block above. The product identification is at 50000, each **load** (a measured circuit) has 52 instantaneous registers starting at 18432 and its energy meters from 19840, and the network voltages are at 36864. A load's blocks repeat every 2048 registers: load 2 starts at 20480, load 3 at 22528 and load 4 at 24576. Which protocol to use depends on the meter and its firmware:
+
+| Protocol | Meters | Loads | Notes |
+| --- | --- | --- | --- |
+| `socomec_diris_a40` | DIRIS A-40 and A-41, firmware 1.7 and later | 1 | Also the tariff in progress. Variable names have no load prefix. Earlier A-40 firmware uses the older block, so use `socomec_diris` there |
+| `socomec_diris_b10` | DIRIS B-10 | 4 | `load_1_` to `load_4_` prefixes, the network voltages and four temperature probe inputs |
+| `socomec_diris_digiware_s135` | DIRIS Digiware S-135 | 3 | `load_1_` to `load_3_` prefixes and the meter clock |
+
+For each load the maps publish the system and phase voltages, the line voltages, the currents and neutral current, the frequency, the total and per-phase active, reactive and apparent power and power factor (with the leading or lagging type), and the total and partial-free energy meters: active import and export, reactive import and export, apparent, and the lagging and leading reactive energies. Registers are scaled from the table's unit column: V 10^-2 is hundredths of a volt, "m A" milliamps, "m Hz" millihertz, "- / 1000" thousandths, and "k Wh" and "varh 10^3" are whole kWh and kvarh. The energy residuals (below one kWh), the min, max and average tables, harmonics, quality events, waveforms, logs, alarms, inputs and outputs, setup and command registers are not mapped.
+
+``` ini
+[transport.socomec_diris_b10]
+transport = modbus_rtu
+protocol_version = socomec_diris_b10
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = Socomec
+device_model = DIRIS B-10
+```
+
+The tables do not state the word order of 32-bit values or the serial settings. The maps assume the high word first (as the older Socomec tables and their examples use) and the protocol files keep 9600 baud; set the transport to match the meter, and check one voltage and one energy against the display. The gaps between documented registers are declared `unreadable_registers`, so a request never spans one.
 
 ---
 
@@ -120,7 +148,7 @@ Nothing has been run against a DIRIS meter from this repository.
 ## 9. Not Mapped
 
 - The second measurement block at 768 (0x0300), which holds values that are not affected by the transformer ratios
-- Other DIRIS families: A-40/A-41 (tables from 5467 upward), B, Digiware, I31, U and D series, and the Countis E and P meters
+- Other DIRIS families (A-30, I31, U and D series, Digiware M and D modules read directly), earlier A-40 firmware (use `socomec_diris`) and the Countis E and P meters, whose maps differ per series
 - Alarms, logical inputs and outputs, and the meter's setup parameters other than the network type
 - Writing the meter's settings
 
@@ -133,3 +161,8 @@ Nothing has been run against a DIRIS meter from this repository.
 - AGG Software register maps for Socomec Countis E and DIRIS meters (the common product block)
 - `protocols/socomec/socomec_diris.json`
 - `protocols/socomec/socomec_diris.holding_registry_map.csv`
+- Socomec "MODBUS tables of DIRIS A-40" (v1.7.4, 2022-01), "DIRIS B-10" (v1.5.0, 2022-05) and "DIRIS Digiware S-135" (v1.4.0, 2022-05)
+- Quantum Bit Solutions, DIRIS A40/A41 RS485 device map (cross-check of the older A-40 block)
+- `protocols/socomec/socomec_diris_a40.json` and `.holding_registry_map.csv`
+- `protocols/socomec/socomec_diris_b10.json` and `.holding_registry_map.csv`
+- `protocols/socomec/socomec_diris_digiware_s135.json` and `.holding_registry_map.csv`
