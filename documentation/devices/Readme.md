@@ -64,6 +64,7 @@
 | [SRNE](SRNE.md) | ASF/ASP, HYP, HESP, HF/HFP | RS485 | Modbus RTU | [SRNE.md](SRNE.md) |
 | [Sungrow](Sungrow.md) | SG Series, SHxxRT, SG350HX | RS485 / Ethernet | Modbus RTU / TCP | [Sungrow.md](Sungrow.md) |
 | [Sunwaytech](Sunwaytech.md) | STH 4-12KTL-HT hybrid inverters | RS485 | Modbus RTU | [Sunwaytech.md](Sunwaytech.md) |
+| [Sunwoda](Sunwoda.md) | SunESS-5H, 10H, 15H, 20H hybrid energy storage | RS485 | Modbus RTU (stub) | [Sunwoda.md](Sunwoda.md) |
 | [Teltonika](Teltonika.md) | TeltoCharge EVC2 EV chargers | RS485 / Ethernet | Modbus RTU / TCP | [Teltonika.md](Teltonika.md) |
 | [Vacon](Vacon.md) | Vacon 8000 Solar NXV0010-NXV1200 | RS485 / Ethernet | Modbus RTU / TCP | [Vacon.md](Vacon.md) |
 | [Victron Energy](Victron.md) | MultiPlus, MultiPlus-II, Quattro, Cerbo GX | Ethernet / VE.Bus / VE.Direct | MQTT native (Venus OS); VE.Bus via MK3-USB serial (`serial_vebus`, read-only unless writes are enabled) | [Victron.md](Victron.md) |

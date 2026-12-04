@@ -980,6 +980,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sok_sk48v100_pace_bms` | SOK SK48V100 / PACE BMS | Modbus RTU |
 | `solaredge_sunspec` | SolarEdge SunSpec inverters | Modbus TCP |
 | `solarmax` | SolarMax SMT string inverters and SP series | Modbus TCP |
+| `solarmax_maxcomm` | SolarMax S, P and MT series inverters (MaxComm text protocol) | MaxComm serial / TCP |
 | `solarwatt_vision_one` | Solarwatt Inverter vision one (FoxESS H3-Smart registers) | Modbus RTU / TCP |
 | `solax_hybrid_g4` | SolaX X1/X3 Hybrid G4-style inverters | Modbus TCP |
 | `solark_hybrid` | Sol-Ark hybrid inverter | Modbus RTU |

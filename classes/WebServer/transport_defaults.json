@@ -212,6 +212,18 @@
     "timeout": "1.0",
     "write_min_interval": "30"
   },
+  "serial_hdlc_transport": {
+    "$extends": "_serial_base",
+    "timeout": "5.0"
+  },
+  "serial_comlynx": {
+    "$extends": "_serial_base",
+    "baudrate": "19200",
+    "master_address": "2",
+    "network": "1",
+    "subnet": "0",
+    "timeout": "1.0"
+  },
   "modbus_pace": {
     "$extends": "_modbus_base",
     "baudrate": "9600",
@@ -365,7 +377,8 @@
     "pool_recycle": "3600",
     "pool_size": "5",
     "auto_update_extensions": "True",
-    "stuck_refresh_cancel_after": "3600"
+    "stuck_refresh_cancel_after": "3600",
+    "full_refresh_on_startup": "False"
   },
   "prometheus_out": {
     "stale_check_interval": "5.0",

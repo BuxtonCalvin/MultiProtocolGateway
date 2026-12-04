@@ -35,7 +35,7 @@ flowchart TD
     subgraph Scrapers["Scraper Transports (Input)"]
         MB["modbus_rtu / tcp / tls / udp"]
         CAN["canbus"]
-        SER["serial_pylon / serial_vebus / serial_frame"]
+        SER["serial_pylon / serial_vebus / serial_frame / serial_comlynx"]
         PACE["modbus_pace / EG4 variants"]
     end
 
@@ -297,6 +297,29 @@ classDiagram
     class modbus_udp
     class modbus_pace
     class canbus
+    class serial_hdlc_transport {
+        +MAX_FRAME: int
+        +DEFAULT_TIMEOUT: float
+        -_read_command()
+        +build_frame()
+        +decode_frame()
+    }
+
+    class serial_hdlc_client {
+        +timeout: float
+        +fcs_errors: int
+        +read()
+        +write()
+        +close()
+    }
+
+    class serial_comlynx {
+        +network: int
+        +subnet: int
+        +build_frame()
+        +decode_frame()
+        -_handshake()
+    }
     class serial_pylon
     class serial_vebus {
         +MAX_CONSECUTIVE_FAILURES: int
@@ -369,11 +392,15 @@ classDiagram
     serial_base <|-- serial_frame_transport
     serial_frame_transport <|-- serial_pylon
     serial_base <|-- serial_vebus
+    serial_base <|-- serial_hdlc_transport
+    serial_hdlc_transport <|-- serial_comlynx
     SerialClient <|.. serial_mk2_client
     serial_vebus --> serial_mk2_client : creates
     serial_base --> SerialClient : shares one per port
     SerialClient <|.. serial_frame_client
     serial_frame_transport --> serial_frame_client : creates
+    SerialClient <|.. serial_hdlc_client
+    serial_hdlc_transport --> serial_hdlc_client : creates
     transport_base <|-- mqtt
     transport_base <|-- timescaledb
     transport_base <|-- influxdb_out
