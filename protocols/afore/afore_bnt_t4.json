@@ -2,6 +2,7 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "batch_size": 40,
+  "write_function": 6,
   "send_holding_register": true,
   "send_input_register": true,
   "send_coil_register": false,
