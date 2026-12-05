@@ -1,0 +1,67 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: Socomec 'MODBUS tables of Countis ECi2' (the manufacturer's HTML communication table). The ECi2 counts pulses from other meters; it does not measure the network itself.,,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485 (or Modbus TCP on the Ethernet models), FC03. Address, speed and parity are set on the meter. 32-bit values (U32, S32) use two registers; the tables do not state the word order, so the high word first is assumed, as in the A-10/A-20 table and the manufacturer's own examples. The register unit is written 'unit / divisor' or 'unit 10^n': V 10^-2 is hundredths of a volt, 'm A' milliamps, 'm Hz' millihertz, '- / 1000' thousandths, '% / 100' hundredths of a percent, and 'k Wh' and 'varh 10^3' are whole kWh and kvarh.",,,,,,,,,,,,
+"# SCOPE: Countis ECi2 pulse counter (seven inputs). The product identification, the seven pulse or logical inputs (mode, unit, weight, total and partial count), the input and output state, the meter clock and the RS485 settings. The energy and tariff tables, the custom unit and weekly and monthly pulse tables, the load curves, events, alarms and every setup and command register are not mapped.",,,,,,,,,,,,
+"# STATIC: the product identification, the input configuration and the RS485 settings are read once per connection (startup). Undocumented gaps between mapped registers are declared unreadable_registers in the JSON so a request never spans one.",,,,,,,,,,,,
+36866,input_1_mode,Input 1 Mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+36867,input_1_unit,Input 1 Unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+36868_36869,input_1_weight,Input 1 Weight,0.1,UINT,,startup,R,,The weight of one pulse as the table gives it ('- / 10'); the unit is in the unit register.,,,diagnostic
+36870,input_1_total,Input 1 Pulse meter total,,INT64,,,R,,"Pulse meter total, 64 bits. The table does not say whether it is already multiplied by the weight, so the raw count is published.",,total_increasing,
+36874,input_1_partial,Input 1 Pulse meter partial,,INT64,,,R,,"Partial (resettable) pulse meter, 64 bits.",,total_increasing,diagnostic
+36880,input_2_mode,Input 2 Mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+36881,input_2_unit,Input 2 Unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+36882_36883,input_2_weight,Input 2 Weight,0.1,UINT,,startup,R,,The weight of one pulse as the table gives it ('- / 10'); the unit is in the unit register.,,,diagnostic
+36884,input_2_total,Input 2 Pulse meter total,,INT64,,,R,,"Pulse meter total, 64 bits. The table does not say whether it is already multiplied by the weight, so the raw count is published.",,total_increasing,
+36888,input_2_partial,Input 2 Pulse meter partial,,INT64,,,R,,"Partial (resettable) pulse meter, 64 bits.",,total_increasing,diagnostic
+36894,input_3_mode,Input 3 Mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+36895,input_3_unit,Input 3 Unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+36896_36897,input_3_weight,Input 3 Weight,0.1,UINT,,startup,R,,The weight of one pulse as the table gives it ('- / 10'); the unit is in the unit register.,,,diagnostic
+36898,input_3_total,Input 3 Pulse meter total,,INT64,,,R,,"Pulse meter total, 64 bits. The table does not say whether it is already multiplied by the weight, so the raw count is published.",,total_increasing,
+36902,input_3_partial,Input 3 Pulse meter partial,,INT64,,,R,,"Partial (resettable) pulse meter, 64 bits.",,total_increasing,diagnostic
+36908,input_4_mode,Input 4 Mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+36909,input_4_unit,Input 4 Unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+36910_36911,input_4_weight,Input 4 Weight,0.1,UINT,,startup,R,,The weight of one pulse as the table gives it ('- / 10'); the unit is in the unit register.,,,diagnostic
+36912,input_4_total,Input 4 Pulse meter total,,INT64,,,R,,"Pulse meter total, 64 bits. The table does not say whether it is already multiplied by the weight, so the raw count is published.",,total_increasing,
+36916,input_4_partial,Input 4 Pulse meter partial,,INT64,,,R,,"Partial (resettable) pulse meter, 64 bits.",,total_increasing,diagnostic
+36922,input_5_mode,Input 5 Mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+36923,input_5_unit,Input 5 Unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+36924_36925,input_5_weight,Input 5 Weight,0.1,UINT,,startup,R,,The weight of one pulse as the table gives it ('- / 10'); the unit is in the unit register.,,,diagnostic
+36926,input_5_total,Input 5 Pulse meter total,,INT64,,,R,,"Pulse meter total, 64 bits. The table does not say whether it is already multiplied by the weight, so the raw count is published.",,total_increasing,
+36930,input_5_partial,Input 5 Pulse meter partial,,INT64,,,R,,"Partial (resettable) pulse meter, 64 bits.",,total_increasing,diagnostic
+36936,input_6_mode,Input 6 Mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+36937,input_6_unit,Input 6 Unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+36938_36939,input_6_weight,Input 6 Weight,0.1,UINT,,startup,R,,The weight of one pulse as the table gives it ('- / 10'); the unit is in the unit register.,,,diagnostic
+36940,input_6_total,Input 6 Pulse meter total,,INT64,,,R,,"Pulse meter total, 64 bits. The table does not say whether it is already multiplied by the weight, so the raw count is published.",,total_increasing,
+36944,input_6_partial,Input 6 Pulse meter partial,,INT64,,,R,,"Partial (resettable) pulse meter, 64 bits.",,total_increasing,diagnostic
+36950,input_7_mode,Input 7 Mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+36951,input_7_unit,Input 7 Unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+36952_36953,input_7_weight,Input 7 Weight,0.1,UINT,,startup,R,,The weight of one pulse as the table gives it ('- / 10'); the unit is in the unit register.,,,diagnostic
+36954,input_7_total,Input 7 Pulse meter total,,INT64,,,R,,"Pulse meter total, 64 bits. The table does not say whether it is already multiplied by the weight, so the raw count is published.",,total_increasing,
+36958,input_7_partial,Input 7 Pulse meter partial,,INT64,,,R,,"Partial (resettable) pulse meter, 64 bits.",,total_increasing,diagnostic
+40448,rs485_address,Address,,USHORT,,startup,R,,Read-only here.,,,diagnostic
+40450,rs485_baud_rate,Baud Rate : 3 : 9600 bps 4 : 19200 bps 5 : 38400 bps,,USHORT,@baud_rate_codes,startup,R,,,,,diagnostic
+40451,rs485_parity,Parity : 0 : none 1 : even 2 : odd,,USHORT,@parity_codes,startup,R,,,,,diagnostic
+40452,rs485_stop_bits,Stop bit number : 0 : 1 stop bit 1 : 2 stop bits,,USHORT,@stop_bit_codes,startup,R,,,,,diagnostic
+50004,product_order_id,"Product order ID (Countis:100, Protection:200, Atys:300, Diris:400)",,USHORT,,startup,R,,"Countis 100, protection 200, Atys 300, DIRIS 400.",,,diagnostic
+50005,product_id,Product ID (EX: 1000 ATS3),,USHORT,,startup,R,,,,,diagnostic
+50006,modbus_table_version,JBUS Table Version (EX: 101 Version 1.01),,USHORT,,startup,R,,,,,diagnostic
+50007,software_version,Product software version (EX: 100 Version 1.00),,USHORT,,startup,R,,For example 100 is version 1.00.,,,diagnostic
+50008,serial_aa_ss,Serial_AA_SS,,HEX,,startup,R,,Part 1 of the serial number (hexadecimal).,,,diagnostic
+50009,serial_sst_l,Serial_SST_L,,HEX,,startup,R,,Part 2 of the serial number (hexadecimal).,,,diagnostic
+50010,serial_order,Serial_order,,USHORT,,startup,R,,Part 3 of the serial number.,,,diagnostic
+50018,version_major,Product version (Major),,USHORT,,startup,R,,,,,diagnostic
+50019,version_minor,Product version (Minor),,USHORT,,startup,R,,,,,diagnostic
+50042~50049,vendor_name,"Vendor name (EX : ""SOCOMEC"")",,ASCII,,startup,R,,,,,diagnostic
+50050~50057,product_name,"Product name (EX : ""DIRIS A40R"")",,ASCII,,startup,R,,,,,diagnostic
+50058~50065,extended_name,Extended name,,ASCII,,startup,R,,,,,diagnostic
+50790_50791,pulse_meter_count,Number of pulse meter ( 10 Maxi ),,UINT,,startup,R,,,,,diagnostic
+51968,input_count,Input count,,USHORT,,startup,R,,,,,diagnostic
+51969,input_state,Bit 0 : Input 1 Open or ClosedBit x : Input x Open or Closed,,16BIT_FLAGS,@input_state_codes,,R,,Bit x is 1 when input x is closed (the table says open or closed without giving the polarity).,,,diagnostic
+51970,output_count,Output count,,USHORT,,startup,R,,,,,diagnostic
+51971,output_state,Bit 0 : Output 1 Open or ClosedBit x : Output x Open or Closed,,16BIT_FLAGS,@output_state_codes,,R,,,,,diagnostic
+57600,clock_day,Day,,USHORT,,,R,,Meter clock; read-only here (it is written as six words with function 16).,,,diagnostic
+57601,clock_month,Month,,USHORT,,,R,,Meter clock; read-only here (it is written as six words with function 16).,,,diagnostic
+57602,clock_year,Year,,USHORT,,,R,,Meter clock; read-only here (it is written as six words with function 16).,,,diagnostic
+57603,clock_hour,Hour,,USHORT,,,R,,Meter clock; read-only here (it is written as six words with function 16).,,,diagnostic
+57604,clock_minute,Minute,,USHORT,,,R,,Meter clock; read-only here (it is written as six words with function 16).,,,diagnostic
+57605,clock_second,Second,,USHORT,,,R,,Meter clock; read-only here (it is written as six words with function 16).,,,diagnostic

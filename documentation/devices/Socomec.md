@@ -1,8 +1,8 @@
-# Socomec DIRIS Multifunction Meters - MQTT Integration Guide
+# Socomec DIRIS and Countis Meters - MQTT Integration Guide
 
-> **Supported Models:** DIRIS A-10 and A-20 (`socomec_diris`); DIRIS A-40 and A-41, firmware 1.7 and later (`socomec_diris_a40`); DIRIS B-10 (`socomec_diris_b10`); DIRIS Digiware S-135 (`socomec_diris_digiware_s135`)
+> **Supported Models:** DIRIS A-10 and A-20 (`socomec_diris`); DIRIS A-40 and A-41, firmware 1.7 and later (`socomec_diris_a40`); DIRIS B-10 (`socomec_diris_b10`); DIRIS Digiware S-135 (`socomec_diris_digiware_s135`); Countis E03 (`socomec_countis_e03`), E04 (`socomec_countis_e04`), E13 and E14 (`socomec_countis_e13`), E24 (`socomec_countis_e24`) and ECi2 (`socomec_countis_eci2`)
 > **Protocol:** Modbus RTU over RS485 (and Modbus TCP on the Ethernet models)
-> **Status:** All four protocols are available in MPG. The A-40, B-10 and S-135 maps are built from Socomec's own communication tables; the A-10/A-20 map from excerpts of theirs. None has been confirmed on hardware. The Countis families are not covered yet
+> **Status:** All protocols are available in MPG. All except the A-10/A-20 are built from Socomec's own communication tables; the A-10/A-20 map from excerpts of theirs. None has been confirmed on hardware. The Countis E23, E43, E44, E50 and E53 are not covered yet
 
 ---
 
@@ -10,7 +10,8 @@
 
 1. [Overview](#1-overview)
    - [DIRIS A-40, B-10 and Digiware S-135](#diris-a-40-b-10-and-digiware-s-135)
-2. [Connection Settings](#2-connection-settings)
+   - [Countis E-series and ECi2](#countis-e-series-and-eci2)
+2. [Connection Settings (Modbus TCP)](#2-connection-settings-modbus-tcp)
 3. [What the Map Publishes](#3-what-the-map-publishes)
 4. [Scaling and Word Order](#4-scaling-and-word-order)
 5. [Startup (Static) Registers](#5-startup-static-registers)
@@ -55,7 +56,38 @@ The tables do not state the word order of 32-bit values or the serial settings. 
 
 ---
 
-## 2. Connection Settings
+### Countis E-series and ECi2
+
+The Countis energy meters keep the common block of Socomec's older tables, the same one the DIRIS A-10 and A-20 use (product identification at 50000, measurements at 50512, total energies at 50946), but their tables differ from model to model, so each has its own protocol:
+
+| Protocol | Meter | Measures | Notes |
+| --- | --- | --- | --- |
+| `socomec_countis_e03` | Countis E03 | Phase 1 | Frequency in Hz / 1000; serial settings at 36865 |
+| `socomec_countis_e04` | Countis E04 | Phase 1 | Frequency in **Hz / 100**; serial settings at 36865 |
+| `socomec_countis_e13` | Countis E13 and E14 | Phase 1 | The two tables are identical; serial settings at 57344 |
+| `socomec_countis_e24` | Countis E24 | Three phases | Line and phase voltages, three currents, per-phase power, and the system values; serial settings at 57344 |
+| `socomec_countis_eci2` | Countis ECi2 | Seven pulse or logical inputs | Counts pulses from other meters; it does not measure the network |
+
+The E-series maps publish the voltages, currents, frequency, total and per-phase active, reactive and apparent power and power factor, and the total energy counters (active import and export, reactive import and export, and on the E24 apparent), plus the product identification and the meter's RS485 address, speed, stop bits and parity, read once at startup. The scales follow the tables: `V / 100` is hundredths of a volt, `A / 1000` milliamps, `W / 0.1` tens of watts, and the energy counters are in hundredths of a kWh (the table's `Wh / 0.1`). The partial energies, the energies per tariff and per line, the energy balance and the setup and command registers are not mapped.
+
+The ECi2 publishes, for each of its seven inputs, the mode (pulse meter, logical state, or synchro input on input 7), the unit, the weight and the total and partial 64-bit counts, plus the input and output state, the meter clock and the product identification. The table does not say whether a count is already multiplied by the weight, so the raw count is published together with its weight and unit.
+
+``` ini
+[transport.socomec_countis]
+transport = modbus_rtu
+protocol_version = socomec_countis_e24
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = Socomec
+device_model = Countis E24
+```
+
+---
+
+## 2. Connection Settings (Modbus TCP)
 
 | Setting | Value |
 | --- | --- |
@@ -148,7 +180,7 @@ Nothing has been run against a DIRIS meter from this repository.
 ## 9. Not Mapped
 
 - The second measurement block at 768 (0x0300), which holds values that are not affected by the transformer ratios
-- Other DIRIS families (A-30, I31, U and D series, Digiware M and D modules read directly), earlier A-40 firmware (use `socomec_diris`) and the Countis E and P meters, whose maps differ per series
+- Other DIRIS families (A-30, I31, U and D series, Digiware M and D modules read directly), earlier A-40 firmware (use `socomec_diris`) and the Countis models whose tables were not available: E23 (probably the E24 map), E43, E44, E50, E53 and the P series
 - Alarms, logical inputs and outputs, and the meter's setup parameters other than the network type
 - Writing the meter's settings
 
@@ -166,3 +198,5 @@ Nothing has been run against a DIRIS meter from this repository.
 - `protocols/socomec/socomec_diris_a40.json` and `.holding_registry_map.csv`
 - `protocols/socomec/socomec_diris_b10.json` and `.holding_registry_map.csv`
 - `protocols/socomec/socomec_diris_digiware_s135.json` and `.holding_registry_map.csv`
+- Socomec "MODBUS tables of Countis E03, E04, E13, E14, E24 and ECi2"
+- `protocols/socomec/socomec_countis_e03.json`, `_e04`, `_e13`, `_e24` and `_eci2`, each with a `.holding_registry_map.csv`

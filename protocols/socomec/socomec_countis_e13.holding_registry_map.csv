@@ -1,0 +1,36 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: Socomec 'MODBUS tables of Countis E13' (the manufacturer's HTML communication table). E13 and E14 have identical tables.,,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485 (or Modbus TCP on the Ethernet models), FC03. Address, speed and parity are set on the meter. 32-bit values (U32, S32) use two registers; the tables do not state the word order, so the high word first is assumed, as in the A-10/A-20 table and the manufacturer's own examples. The register unit is written 'unit / divisor' or 'unit 10^n': V 10^-2 is hundredths of a volt, 'm A' milliamps, 'm Hz' millihertz, '- / 1000' thousandths, '% / 100' hundredths of a percent, and 'k Wh' and 'varh 10^3' are whole kWh and kvarh.",,,,,,,,,,,,
+"# SCOPE: Countis E13 and E14 (phase 1 measurement). The product identification, the network measurements (voltages, currents, frequency, powers and power factors), the total energy counters and the meter's RS485 settings. The partial energies, the energies per tariff and per line, the residuals, the energy balance and the setup and command registers are not mapped.",,,,,,,,,,,,
+# STATIC: the product identification and the RS485 settings are read once per connection (startup). Undocumented gaps between mapped registers are declared unreadable_registers in the JSON so a request never spans one.,,,,,,,,,,,,
+50004,product_order_id,"Product order ID (Countis:100, Protection:200, Atys:300, Diris:400)",,USHORT,,startup,R,,"Countis 100, protection 200, Atys 300, DIRIS 400.",,,diagnostic
+50005,product_id,Product ID (EX: 1000 ATS3),,USHORT,,startup,R,,,,,diagnostic
+50006,modbus_table_version,JBUS Table Version (EX: 101 Version 1.01),,USHORT,,startup,R,,,,,diagnostic
+50007,software_version,Product software version (EX: 100 Version 1.00),,USHORT,,startup,R,,For example 100 is version 1.00.,,,diagnostic
+50008,serial_aa_ss,Serial_AA_SS,,HEX,,startup,R,,Part 1 of the serial number (hexadecimal).,,,diagnostic
+50009,serial_sst_l,Serial_SST_L,,HEX,,startup,R,,Part 2 of the serial number (hexadecimal).,,,diagnostic
+50010,serial_order,Serial_order,,USHORT,,startup,R,,Part 3 of the serial number.,,,diagnostic
+50018,version_major,Product version (Major),,USHORT,,startup,R,,,,,diagnostic
+50019,version_minor,Product version (Minor),,USHORT,,startup,R,,,,,diagnostic
+50042~50049,vendor_name,"Vendor name (EX : ""SOCOMEC"")",,ASCII,,startup,R,,,,,diagnostic
+50050~50057,product_name,"Product name (EX : ""DIRIS A40R"")",,ASCII,,startup,R,,,,,diagnostic
+50058~50065,extended_name,Extended name,,ASCII,,startup,R,,,,,diagnostic
+50520_50521,phase_1_n_voltage,Simple voltage : V1,0.01V,UINT,,,R,,,voltage,measurement,
+50526_50527,frequency,Frequency : F,0.001Hz,UINT,,,R,,,frequency,measurement,
+50528_50529,phase_1_current,Current : I1,0.001A,UINT,,,R,,,current,measurement,
+50536_50537,active_power,Sum Active Power +/- : P,10W,INT,,,R,,Signed. The table's 'W / 0.1' means the register holds tens of watts.,power,measurement,
+50538_50539,reactive_power,Sum Reactive Power +/- : Q,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50540_50541,apparent_power,Sum Apparent Power : S,10VA,UINT,,,R,,,apparent_power,measurement,
+50542_50543,power_factor,Sum Power Factor : -: leading et + : lagging : PF,0.001,INT,,,R,,"Negative is leading, positive is lagging.",power_factor,measurement,
+50544_50545,phase_1_active_power,Active Power phase 1 +/- : P1,10W,INT,,,R,,Signed.,power,measurement,
+50550_50551,phase_1_reactive_power,Reactive Power phase 1 +/- : Q1,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50556_50557,phase_1_apparent_power,Apparent Power phase 1 : S1,10VA,UINT,,,R,,,apparent_power,measurement,
+50562_50563,phase_1_power_factor,Power Factor phase 1 -: leading and + : lagging : PF1,0.001,INT,,,R,,"Negative is leading, positive is lagging.",power_factor,measurement,
+50946_50947,energy_active_import,Total Positive Active Energy (no resettable) : Ea+,0.01kWh,UINT,,,R,,Not resettable. Hundredths of a kWh (the table's 'Wh / 0.1' is tens of Wh); the whole-kWh copy of the same counters is at 50770.,energy,total_increasing,
+50948_50949,energy_reactive_import,Total Positive Reactive Energy (no resettable) : Er +,0.01kvarh,UINT,,,R,,,,total_increasing,
+50952_50953,energy_active_export,Total Negative Active Energy (no resettable) : Ea-,0.01kWh,UINT,,,R,,,energy,total_increasing,
+50954_50955,energy_reactive_export,Total Negative Reactive Energy (no resettable) : Er -,0.01kvarh,UINT,,,R,,,,total_increasing,
+57344,rs485_address,Slave Address,,USHORT,,startup,R,,Read-only here.,,,diagnostic
+57345,rs485_baud_rate,Baudrate : 0 : 1200 1 : 2400 2 : 4800 3 : 9600 4 : 19200 5 : 38400 6 : 57600 7 : 115200,,USHORT,@baud_rate_codes,startup,R,,,,,diagnostic
+57346,rs485_stop_bits,Stop bit : 0 : 1 1 : 2,,USHORT,@stop_bit_codes,startup,R,,,,,diagnostic
+57347,rs485_parity,Parity : 0 : None 1 : Odd 2 : Even,,USHORT,@parity_codes,startup,R,,,,,diagnostic
