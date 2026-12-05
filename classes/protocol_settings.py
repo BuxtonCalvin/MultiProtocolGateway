@@ -348,6 +348,12 @@ RECORD_BLOCK_SPAN: int = 0x10000
 RECORD_WORD_SPAN: int = 0x100
 """ Virtual addresses reserved per record. """
 
+WRITE_FUNCTION_SINGLE: int = 6
+""" Modbus function code 6, Write Single Register: one 16-bit register per request. """
+
+WRITE_FUNCTION_MULTIPLE: int = 16
+""" Modbus function code 16 (0x10), Write Multiple Registers: the default, and the only function that writes values spanning several registers. """
+
 
 @dataclass(frozen=True)
 class RecordBlock:
@@ -1609,6 +1615,8 @@ class protocol_settings:
     used to decode and scale all register values for the protocol.
     """
 
+    _write_function_warned: ClassVar[set[str]] = set()     # invalid write_function values already reported, so each is logged once per process
+
     @classmethod
     def get_transport_type(cls, protocol_version: str, settings_dir: str = "protocols") -> str:
         """Return the transport class name for ``protocol_version`` by reading its JSON file.
@@ -2684,6 +2692,32 @@ class protocol_settings:
             existing_names.add(desc_name)
 
         registry_map.extend(additions)
+
+    @property
+    def write_function(self) -> int:
+        """Modbus function code MPG uses to write holding registers: ``16`` (default) or ``6``.
+
+        MPG normally writes with function 16 (Write Multiple Registers), even when only one register
+        changes.  A few devices accept only function 6 (Write Single Register), which is also what their
+        own dongles and apps send.  Setting ``write_function`` to ``6`` in the protocol JSON makes MPG
+        use function 6 whenever a write is exactly one register; a value that spans several registers
+        (a 32-bit or 64-bit number, a string) can only be written with function 16 and still uses it.
+        Any other value is reported once and ignored, leaving the default.
+        """
+        raw: object = self.settings.get("write_function")
+        if raw is None or str(raw).strip() == "":
+            return WRITE_FUNCTION_MULTIPLE
+        try:
+            code: int = int(str(raw).strip())
+        except ValueError:
+            code = 0
+        if code in (WRITE_FUNCTION_SINGLE, WRITE_FUNCTION_MULTIPLE):
+            return code
+        key: str = f"{self.protocol}:{raw}"
+        if key not in self._write_function_warned:
+            self._write_function_warned.add(key)
+            self._log.warning(f"[{self.protocol}] ignoring write_function '{raw}': use 6 (write single register) or 16 (write multiple registers); using {WRITE_FUNCTION_MULTIPLE}")
+        return WRITE_FUNCTION_MULTIPLE
 
     @property
     def register_address_step(self) -> int:

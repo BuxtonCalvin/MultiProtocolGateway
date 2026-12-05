@@ -131,7 +131,7 @@ The web UI is available at **`http://localhost:1717`** as soon as the gateway st
 | **Input transports** (scrapers) | Modbus RTU, Modbus TCP, Modbus TLS, Modbus UDP, CAN bus, PACE BMS serial, Pylon serial, EG4 LL-S RS-485, Enphase REST (local HTTPS API) |
 | **Output transports** (bridges) | MQTT, Timescale DB (PostgreSQL hypertable), InfluxDB, InfluxDB3, Prometheus, JSON file |
 | **Web UI** | Full browser-based configuration and live management on port **1717** |
-| **Protocol library** | 47 manufacturers with register maps; 63 more with device metadata stubbed in |
+| **Protocol library** | 63 manufacturers with register maps; 48 more with device metadata stubbed in |
 | **Config management** | SQLite staging database; changes are previewed and committed — no raw file editing required. |
 | **Python versions** | 3.11 – 3.15 |
 | **Deployment** | Script, systemd service, Docker container, Home Assistant add-on |
@@ -214,7 +214,7 @@ Protocols whose register layout depends on the attached equipment (SunSpec) can 
 
 ### Live Device Analysis
 
-The **Analyze** page is the tool for working with new or undocumented hardware — including any of the 79 [stub protocols](#community-help-wanted-stub-protocols) that don't have a register map yet. For a plain-language, no-prior-experience walkthrough of this whole workflow, see [**Analyze.md**](documentation/usage/Analyze.md).
+The **Analyze** page is the tool for working with new or undocumented hardware — including any of the 67 [stub protocols](#community-help-wanted-stub-protocols) that don't have a register map yet. For a plain-language, no-prior-experience walkthrough of this whole workflow, see [**Analyze.md**](documentation/usage/Analyze.md).
 
 Select a physical device from the scraper page. Then in the analysis page, select one or more reference protocol maps, then click **Run Analysis**. MPG then:
 
@@ -309,9 +309,14 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **Anexo** | EMH LZQJ-XC / DMTZ-XC meters with the Interface Module XC Modbus (`anexo_energy_meter` via Modbus RTU) | **[`View Anexo`](documentation/devices/Anexo.md)** |
 | **ANT** | ANT BMS over Bluetooth Low Energy (`ant_bms` via ANT Bluetooth) | **[`View Bluetooth batteries`](documentation/devices/Bluetooth.md)** |
 | **APsystems** | APsystems ECU SunSpec gateway (`apsystems_ecu_sunspec` via Modbus ) | **[`View APsystems`](documentation/devices/APsystems.md)** |
+| **BMR** | PLA33RX and PLA33RX E DL network analyzers (`bmr_pla33` via Modbus RTU) | **[`View BMR`](documentation/devices/BMR.md)** |
+| **Carlo Gavazzi** | EM330 / EM340 / ET330 / ET340 (`carlo_em300_et300`) and EM24-DIN (`carlo_em24_din`) via Modbus RTU; EM530/EM540, EM111/ET112 and EM24 E1 as stubs | **[`View Carlo Gavazzi`](documentation/devices/CarloGavazzi.md)** |
+| **Chint** | DDSU666 and DDSU666-CT single-phase meters (`chint_ddsu666` via Modbus RTU) | **[`View Chint`](documentation/devices/Chint.md)** |
 | **Daly** | Daly smart BMS over Bluetooth Low Energy (`daly_bms_d2`, `daly_bms_x81` via Daly Bluetooth), or via a Wi-Fi / Ethernet serial server with `serial_network_daly` | **[`View Bluetooth batteries`](documentation/devices/Bluetooth.md)**, **[`View Wi-Fi and Ethernet batteries`](documentation/devices/Network.md)** |
+| **Danfoss** | TripleLynx TLX, TLX Pro and TLX Pro+ solar inverters (`danfoss_tlx` via the `serial_comlynx` transport; ComLynx, not Modbus) | **[`View Danfoss`](documentation/devices/Danfoss.md)** |
 | **Deye Sunsynk** | Single-Phase Hybrid Core Map (`deye_sunsynk` via Modbus), Single-Phase Hybrid Full Map (`deye_sunsynk_hybrid` via Modbus), Three-Phase LV Hybrid (`deye_sunsynk_3ph_lv` via Modbus), Three-Phase HV Hybrid (`deye_sunsynk_3ph_hv` via Modbus), Hybrid Microinverter / ESS (`deye_sunsynk_micro_ess` via Modbus) | **[`View Deye Sunsynk`](documentation/devices/Deye_Sunsynk.md)** |
 | **Eastron** | SDM120M Energy Meter (`eastron_eastron_sdm120m` via Modbus ) | **[`View Eastron`](documentation/devices/Eastron.md)** |
+| **EASUN / ISolar** | ISolar SMG II and EASUN SMG II inverters and compatible white-label units (`easun_smg_ii` via Modbus RTU over RS-232) | **[`View EASUN / ISolar`](documentation/devices/Easun.md)** |
 | **EG4** | 18KPV Inverter (`eg4_18kpv` via Modbus), 3000EHV Inverter (`eg4_3000ehv_v1` via Modbus ), GridBOSS / Related Equipment (`eg4_gridboss_re` via Modbus ), LL-S Battery (`eg4_ll_s` via Modbus, or via a Wi-Fi / Ethernet serial server with `serial_network_eg4`), 6000XP / 12000XP / 18KPV Family (`eg4_v58` via Modbus) | **[`View EG4`](documentation/devices/EG4.md)** **[`View Wi-Fi and Ethernet batteries`](documentation/devices/Network.md)** |
 | **Enphase** | Enphase IQ Gateway SunSpec (`enphase_iq_gateway_sunspec` via Modbus), IQ Gateway local REST API (`enphase_iq_gateway_rest` via Enphase REST) | **[`View Enphase`](documentation/devices/Enphase.md)** |
 | **FoxESS** | H1 LAN / KH / H3-style holding-register map (`foxess_h1_lan` via Modbus ) | **[`View FoxESS`](documentation/devices/FoxESS.md)** |
@@ -336,17 +341,26 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **Sigenergy** | SigenStor Plant Data (`sigenergy_plant` via Modbus ), Sigen Hybrid / SigenStor EC Device Data (`sigenergy_hybrid` via Modbus ) | **[`View Sigenergy`](documentation/devices/Sigenergy.md)** |
 | **Sigineer** | Solar Inverter / Charger v0.11 (`sigineer_v0.11` via Modbus ) | **[`View Sigineer`](documentation/devices/Sigineer.md)** |
 | **SMA** | Energy Meter Speedwire (`sma_energy_meter_speedwire` via Modbus ), Modbus RTU Map (`sma_modbus_rtu` via Modbus ), Sunny Home Manager (`sma_sunny_home_manager` via Modbus ), Sunny Island (`sma_sunny_island` via Modbus ), Sunny Island external-BMS CAN (`sma_sunny_island_canbus` via CAN bus), Sunny Boy / Tripower (`sma_sunnyboy_tripower` via Modbus ), Tripower Storage Hybrid (`sma_tripower_storage_hybrid` via Modbus ), SunSpec Inverters (`sma_sunspec` via Modbus TCP) | **[`View SMA`](documentation/devices/SMA.md)** |
+| **Socomec** | DIRIS A-10 and A-20 multifunction meters (`socomec_diris` via Modbus RTU) | **[`View Socomec`](documentation/devices/Socomec.md)** |
 | **SOK** | SOK SK48V100 / PACE BMS (`sok_sk48v100_pace_bms` via Modbus ) | **[`View SOK`](documentation/devices/SOK.md)** |
 | **Solar Edge** | SolarEdge SunSpec Inverters (`solaredge_sunspec` via Modbus) | **[`View Solar Edge`](documentation/devices/SolarEdge.md)** |
+| **SolarMax** | SMT and SP inverters over Modbus TCP (`solarmax`), and the older S, P and MT series over MaxComm (`solarmax_maxcomm` via `serial_maxcomm` or `serial_network_maxcomm`) | **[`View SolarMax`](documentation/devices/Solarmax.md)** |
+| **Solarwatt** | Inverter vision one, using the FoxESS H3-Smart holding registers (`solarwatt_vision_one` via Modbus RTU / TCP) | **[`View Solarwatt`](documentation/devices/Solarwatt.md)** |
 | **SolaX** | X1/X3 Hybrid G4-style Inverters (`solax_hybrid_g4` via Modbus ) | **[`View SolaX`](documentation/devices/SolaX.md)** |
 | **SolArk** | Hybrid Inverter (`solark_hybrid` via Modbus ), Modbus v1.1 (`solark_v1.1` via Modbus ) | **[`View SolArk`](documentation/devices/SolArk.md)** |
 | **Solinteg** | INTEG MHT 25–50K Hybrid (`solinteg_integ_mht_25_50_k` via Modbus ) — *partial map from public Modbus PDF* | **[`View Solinteg`](documentation/devices/Solinteg.md)** |
 | **Solis** | Hybrid Inverters (`solis_hybrid` via Modbus ), String Inverters (`solis_string` via Modbus ) | **[`View Solis`](documentation/devices/Solis.md)** |
+| **Solplanet** | ASW 110-125K-LT string inverters, AISWEI profile (`solplanet_asw_lt_125kw` via Modbus RTU) | **[`View Solplanet`](documentation/devices/Solplanet.md)** |
 | **SRNE** | Energy-Storage Inverter v1.96 (`srne_2021_v1.96` via Modbus ), Energy-Storage Inverter v1.7 (`srne_v1.7` via Modbus ), Controller / Inverter v3.9 (`srne_v3.9` via Modbus ) | **[`View SRNE`](documentation/devices/SRNE.md)** |
 | **Sungrow** | SH / RS / RT Hybrid Inverters (`sungrow_hybrid` via Modbus ), SG-series String Inverters (`sungrow_sg` via Modbus ) | **[`View Sungrow`](documentation/devices/Sungrow.md)** |
 | **Sunmart** | Off-Grid Inverter (`sunmart` via Modbus ) — same register map as PowMr | **[`View Sunmart`](documentation/devices/Sunmart.md)** |
+| **Sunwaytech** | Sunways STH hybrid inverters (`sunwaytech_inverters` via Modbus RTU) | **[`View Sunwaytech`](documentation/devices/Sunwaytech.md)** |
+| **Teltonika** | TeltoCharge EVC2 EV chargers (`teltocharge` via Modbus RTU / TCP) | **[`View Teltonika`](documentation/devices/Teltonika.md)** |
+| **Vacon** | Vacon 8000 Solar inverters (`vacon_solar_8000_solar_inverter` via Modbus RTU / TCP) | **[`View Vacon`](documentation/devices/Vacon.md)** |
 | **Victron** | BMV Battery Monitor (`victron_bmv_battery_monitor` via Modbus ), GX Generic CAN Bus (`victron_gx_generic_canbus` via CAN bus), GX v3.3 (`victron_gx_v3.3` via Modbus ), MK3-USB VE.Bus (`victron_mk3usb_vebus` via VE.Bus serial), MultiPlus / Quattro (`victron_multiplus_quattro` via Modbus ), Phoenix Inverter (`victron_phoenix_inverter` via Modbus ), SmartSolar MPPT (`victron_smartsolar_mppt` via Modbus ), VE.Direct Serial Devices (`victron_vedirect_serial` via VE.Direct serial), Venus GX System (`victron_venus_gx_system` via Modbus ) | **[`View Victron`](documentation/devices/Victron.md)** |
 | **Voltronic** | BMS 2020-03-25 (`voltronic_bms_2020_03_25` via Modbus ), BMS v1.1 (`voltronic_bms_v1.1` via Modbus ) | **[`View Voltronic`](documentation/devices/Voltronic.md)** |
+| **Weidmüller** | Energy Meter 610 (`weidmueller_energy_meter_610` via Modbus RTU) | **[`View Weidmüller`](documentation/devices/Weidmueller.md)** |
+| **Zetara** | Zetara 48V (15S/16S) battery modules (`zetara_bms_slpo`) and the Inspiration-T hybrid inverter (`zetara_inspiration`), via Modbus RTU / TCP | **[`View Zetara`](documentation/devices/Zetara.md)** |
 
 Battery packs that speak an existing protocol are also covered even without their own folder — e.g. **AOLithium** 48V server-rack batteries work over the Voltronic RS485, Victron GX CAN, or SMA Sunny Island CAN maps depending on DIP-switch mode; see **[`View AOLithium`](documentation/devices/AOLithium.md)**.
 
@@ -358,13 +372,13 @@ MPG also supports any generic Modbus RTU or TCP device when given a register map
 
 ## Community Help Wanted: Stub Protocols
 
-Beyond the 47 manufacturers above, MPG has device metadata already stubbed in for **63 more manufacturers** — a JSON descriptor with the transport type and default settings, but no register map yet. These exist because someone requested or started the device but a full map hasn't been built. If you own one of these and can run the [Live Analysis tool](#live-device-analysis) against it, you can generate and commit a working register map directly from the web UI — no CSV editing required, and no need to already know the register layout. New to MPG? [**Analyze.md**](documentation/usage/Analyze.md) walks through this exact scenario (Create Protocol → Create Scraper → Analyze) start to finish for readers with no prior experience.
+Beyond the 63 manufacturers above, MPG has device metadata already stubbed in for **48 more manufacturers** — a JSON descriptor with the transport type and default settings, but no register map yet. These exist because someone requested or started the device but a full map hasn't been built. If you own one of these and can run the [Live Analysis tool](#live-device-analysis) against it, you can generate and commit a working register map directly from the web UI — no CSV editing required, and no need to already know the register layout. New to MPG? [**Analyze.md**](documentation/usage/Analyze.md) walks through this exact scenario (Create Protocol → Create Scraper → Analyze) start to finish for readers with no prior experience.
 
 A few of these already have a wiring/protocol reference guide to jump-start the work, even though the register map itself is still pending: **[KSTAR](documentation/devices/KSTAR.md)** and **[Sofar](documentation/devices/Sofar.md)**.
 
 ### Full list of stub-protocol manufacturers
 
-Ampowr, Angile, Autarco, Autel, BMR, Cadis, Carlo Gavazzi, Chint, Chisage, Danfoss, Delta, Diehl AKO, Dornscheidt, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, ESY, Fairland, Fortona, Gotion, Hager, Hypontech, Hyxipower, Inepro, Itho Daalderop, Janitza, Kehua, KSTAR, Legrand, LitiOT, Mastervolt, Metcom, Midteq, Motoma, Nibe, Pilot, Power-Sonic, Raedian, Regitec, Remeha, Renon, Ritar, SAV, Schneider, Schüco, Siemens, Sinexcel, Socomec, Sofar, Solarmax, SolarWatt, Solplanet, Sunwaytech, Sunwoda, Teltonika, Vacon, Weidmüller, Zetara
+Ampowr, Angile, Autarco, Autel, Cadis, Chisage, Delta, Diehl AKO, Dornscheidt, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, ESY, Fairland, Fortona, Gotion, Hager, Hypontech, Hyxipower, Inepro, Itho Daalderop, Janitza, Kehua, KSTAR, Legrand, LitiOT, Mastervolt, Metcom, Midteq, Motoma, Nibe, Pilot, Power-Sonic, Raedian, Regitec, Remeha, Renon, Ritar, SAV, Schneider, Schüco, Siemens, Sinexcel, Sofar, Sunwoda
 
 If you'd rather contribute a hand-built map, protocol CSVs use a standardized column set (`register`, `variable_name`, `documented_name`, `unit`, `data_type`, `values`, `read_interval`, `writable`, `adjustments`, `note`) — see [Protocol Maps & Register Configuration](#protocol-maps--register-configuration) for the full reference. Pull requests adding a register map, wiring notes, or corrections for any of these are welcome.
 

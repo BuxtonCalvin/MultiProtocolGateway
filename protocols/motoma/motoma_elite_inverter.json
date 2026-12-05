@@ -2,6 +2,7 @@
   "transport": "modbus_rtu",
   "baud": "9600",
   "batch_size": "40",
+  "note": "Stub only: Motoma does not publish a Modbus register map. Motoma is a battery maker whose listed inverters are rebranded Voltronic Axpert units (its SKUs include MOTOMA Axpert VM and an Axpert Max II 8 kW). Those inverters speak Voltronic's ASCII protocol on USB/RS232, and Modbus RTU only through Voltronic's optional Modbus Card, whose register map is not public.",
   "send_holding_register": "true",
   "send_input_register": "false",
   "send_coil_register": "false",

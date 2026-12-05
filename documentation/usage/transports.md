@@ -19,6 +19,9 @@ A **transport** is MPG's fundamental unit of configuration. Every device you rea
   - [Serial VE.Bus](#serial-vebus)
   - [Serial Frame](#serial-frame)
   - [Serial Bluetooth](#serial-bluetooth)
+  - [Serial MaxComm (SolarMax)](#serial-maxcomm-solarmax)
+  - [Serial HDLC](#serial-hdlc)
+  - [Serial ComLynx](#serial-comlynx)
   - [Serial Network](#serial-network)
   - [CAN Bus](#can-bus)
   - [Enphase REST](#enphase-rest)
@@ -165,6 +168,8 @@ transport_base
             └─ serial_pylon        Pylon ASCII protocol, command/response
             └─ serial_maxcomm      SolarMax MaxComm text protocol over RS485, command/response (shares `serial_maxcomm_base`)
        └─ serial_vebus             Victron MK2 length-framed binary protocol, command/response (own wire layer, `serial_mk2_client`)
+       └─ serial_hdlc_transport    HDLC framing: 0x7E flags, 0x7D byte stuffing, PPP FCS-16, command/response (own wire layer, `serial_hdlc_client`)
+            └─ serial_comlynx      Danfoss ComLynx solar inverters, one parameter per request
        └─ serial_network           Wi-Fi / Ethernet serial servers: TCP or UDP client, frame reassembly, reconnection (own wire layer, `serial_network_client`)
             └─ serial_network_modbus   Modbus RTU over a serial server (EG4, Daly, Renogy)
             └─ serial_network_maxcomm  SolarMax MaxComm text protocol over TCP (shares `serial_maxcomm_base`)
@@ -520,6 +525,57 @@ bridge = transport.mqtt
 | `timeout` | `5.0` | Seconds to wait for a reply. The RS485 client reads one byte at a time, so a reply of 150 characters takes about 1.5 s; do not set it lower than 3. |
 
 The keys that are read once per connection (address, type, software version, build number, installed power) are queried first and then served from memory on later cycles; the rest are queried every cycle in batches. A key a model does not have is simply missing from its reply and produces no value. MaxComm is not publicly documented, and the keys and scales come from community reverse engineering (see the header of `protocols/solarmax/solarmax_maxcomm.holding_registry_map.csv`).
+
+---
+
+### Serial HDLC
+
+The framing family for protocols that wrap each message in `0x7E` flags with `0x7D` byte stuffing and a 16-bit PPP frame check sequence, as [Serial ComLynx](#serial-comlynx) does. It is not meant to be configured directly: a protocol subclasses it and supplies `build_frame()` and `decode_frame()`. It is built on `serial_base`, with its own wire layer, `serial_hdlc_client`.
+
+The client adds the flags, the byte stuffing and the FCS when it writes, and removes them when it reads, so a protocol only ever sees the message content. It discards a frame whose checksum is wrong, accepts a flag shared between two frames or doubled, and drops an incoming frame identical to the last message it wrote, which is the echo that many half-duplex RS485 adapters produce. This family exists because `serial_frame_transport` cannot frame messages whose start and end markers are the same byte.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `port` | `/dev/ttyUSB0` | Serial port path. Hardware-ID addressing works as described under [Modbus RTU](#modbus-rtu). |
+| `baudrate` | `9600` | Baud rate. Also accepted as `baud`. A protocol sets its own default. |
+| `timeout` | `5.0` | Seconds to wait for a valid frame. A protocol sets its own default. |
+
+The port is opened when the transport first connects, so a device that is not there yet is retried every cycle.
+
+---
+
+### Serial ComLynx
+
+Reads a Danfoss solar inverter (TripleLynx TLX, TLX Pro and TLX Pro+) over its RS485 ComLynx port. The transport works with any ComLynx node; only the TLX registry map is provided. **ComLynx is not Modbus**: the gateway asks the inverter for one parameter at a time and the inverter answers with that parameter, so each registry row is one request. Built on [Serial HDLC](#serial-hdlc). Read-only. See [Danfoss TLX Inverters](../devices/Danfoss.md).
+
+```ini
+[transport.danfoss_tlx]
+transport = serial_comlynx
+protocol_version = danfoss_tlx
+port = /dev/ttyUSB0
+baudrate = 19200
+network = 1
+subnet = 0
+address = 3
+read_interval = 10
+bridge = transport.mqtt
+```
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `port` | `/dev/ttyUSB0` | Serial port path. Hardware-ID addressing works as described under [Modbus RTU](#modbus-rtu). |
+| `baudrate` | `19200` | Baud rate. ComLynx runs at 19200 baud, 8N1. Also accepted as `baud`. |
+| `address` | `0` | Node address of the inverter, 0-254. Also accepted as `unit_id`. |
+| `network` | `1` | Network number of the inverter, 1-14. Decimal. |
+| `subnet` | `0` | Subnet number of the inverter, 0-14. Decimal. |
+| `master_address` | `2` | Node address MPG uses for itself, 0-254. The master is always network 0, subnet 0. |
+| `timeout` | `1.0` | Seconds to wait for each reply. Inverters answer within 60 ms. |
+
+A ComLynx node is addressed by its network, subnet and node address. Tools such as evcc print it in hex (`c-6-b1`); in MPG each part is decimal (`network = 12`, `subnet = 6`, `address = 177`). Several inverters on one RS485 bus share a `port` and `baudrate`; add one section per inverter.
+
+The registry map's `register` column is `0xMMIISS.N`: the destination module `MM` (8 is the TLX communication board), the parameter index `II`, the sub-index `SS`, and `N` the byte offset within the four value bytes of the reply. The value bytes arrive least significant byte first, so the protocol file sets `byteorder` to `little_endian_byte_swap-DCBA`. The register `0x13` is the Get Node Information message, whose reply holds the product number (offset 0) and the serial number (offset 12).
+
+On connect MPG pings the inverter and logs its product and serial number. **Inverters sleep at night and do not answer**; that is not an error, and MPG stays disconnected without warnings and tries again every cycle. A parameter the inverter does not support is skipped quietly.
 
 ---
 

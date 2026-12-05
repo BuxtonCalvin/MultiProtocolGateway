@@ -82,6 +82,7 @@ Socomec,DIRIS A-10 / A-20 multifunction meters,socomec_diris,ModBus,https://gith
 SOK,SK48V100 / PACE BMS,sok_sk48v100_pace_bms,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SOK.md
 SolarEdge,SunSpec inverter,solaredge_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SolarEdge.md
 SolarMax,SMT string inverters and SP series,solarmax,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Solarmax.md
+SolarMax,"S, P and MT series inverters (MaxComm)",solarmax_maxcomm,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Solarmax.md
 Solarwatt,Inverter vision one 1.0,solarwatt_vision_one,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Solarwatt.md
 SolaX,X1/X3 Hybrid G4-style inverter,solax_hybrid_g4,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SolaX.md
 Sol-Ark,Hybrid inverter,solark_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SolArk.md

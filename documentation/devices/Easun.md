@@ -106,7 +106,7 @@ Registers that the manufacturer marks reserved or as internal commands are liste
 
 ## 8. Changing Settings
 
-Every settings row is read/write and MPG writes with function 16. Some of them have a documented range (equalization time `0`-`900` min, timeout `0`-`900` min, interval `1`-`90` days, SOC points `0`-`100`); the voltage and current rows are not range-limited, so enter values within what your battery allows. The manufacturer's example sets the output voltage by writing `2200` to register `320` for 220.0 V. To write a row, enable its **W** toggle in the scraper's protocol table and set `write_enabled = true` on the transport; see [Managing Write-Back](../usage/protocols.md#managing-write-back-via-the-web-ui).
+Every settings row is read/write and MPG writes with its default function 16 (write multiple registers), the only write function the manufacturer documents. Some of them have a documented range (equalization time `0`-`900` min, timeout `0`-`900` min, interval `1`-`90` days, SOC points `0`-`100`); the voltage and current rows are not range-limited, so enter values within what your battery allows. The manufacturer's example sets the output voltage by writing `2200` to register `320` for 220.0 V. To write a row, enable its **W** toggle in the scraper's protocol table and set `write_enabled = true` on the transport; see [Managing Write-Back](../usage/protocols.md#managing-write-back-via-the-web-ui).
 
 Settings that change the hardware's behavior (output mode, output frequency and voltage, battery type, charging priority) can be refused or can stop the output, so change them with the load disconnected.
 

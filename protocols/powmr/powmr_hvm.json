@@ -4,11 +4,12 @@
   "batch_size": 32,
   "address": 5,
   "byteorder": "big_endian_byte_swap-BADC",
+  "write_function": 6,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "PowMr POW-HVM inverters on the WIFI-VM dongle protocol. Use the WiFi dongle (RS-232) port: 2400 baud, 8N1, slave address 5. Every read register is sent low byte first, handled by byteorder; writes are plain big-endian (MPG sends function 16, the dongle uses function 6). The SRNE-style PowMr units use the powmr protocol, and the POW-HVM5.5K-48V may need easun_smg_ii instead.",
+  "note": "PowMr POW-HVM inverters on the WIFI-VM dongle protocol. Use the WiFi dongle (RS-232) port: 2400 baud, 8N1, slave address 5. Every read register is sent low byte first, handled by byteorder; writes are plain big-endian and use function 6 (write_function), as the dongle does. The SRNE-style PowMr units use the powmr protocol, and the POW-HVM5.5K-48V may need easun_smg_ii instead.",
   "working_mode_codes": {
     "3": "Off-Grid",
     "4": "Bypass"

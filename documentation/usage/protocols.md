@@ -115,10 +115,11 @@ The `.json` file sets protocol-wide defaults that apply to all registers in the 
 | `poll_frames` | CAN bus only. Request frames the CAN transport sends so a device answers, as `ID:HEXDATA` separated by semicolons (for example `0x4200:0000000000000000`). Off unless set; a transport section can replace it, or turn it off with `none`. |
 | `poll_interval` | CAN bus only. Seconds between `poll_frames` transmissions (default 5). |
 | `can_id_address_max` | CAN bus only. Set by a protocol whose devices are numbered by adding an address to every CAN ID (for example `15`). The transport's `address` setting is then added to each row's register, and refused if above this value. Without this key a non-zero `address` is ignored with a warning. |
-| `byteorder` | Default byte order for all registers: `big` (most common) or `little`. Individual registers override this via the `adjustments` column. |
+| `byteorder` | Default byte order for all registers: `big` (most common) or `little`, or any name from the [Byte and Word Order](#byte-and-word-order) table, for example `big_endian_byte_swap-BADC` for a device that sends every register low byte first. Individual registers override this via the `adjustments` column. |
 | `read_interval` | Default polling interval in seconds. Overridden by the transport's `read_interval` setting. |
 | `batch_size` | Size, in register addresses, of the windows MPG splits the address space into. Each window with due registers becomes one read from its first to its last register. Default 40. |
 | `register_address_step` | Distance between consecutive 16-bit words of a read. Default `1`. Set `2` for the rare device whose registers are numbered by byte offset (JK BMS Modbus); see [Byte-Addressed Devices](#byte-addressed-devices-register_address_step). |
+| `write_function` | Modbus function code MPG uses to write holding registers: `16` (Write Multiple Registers, the default) or `6` (Write Single Register). See [Write Function Code](#write-function-code-write_function). |
 | `register_key_type` | How the `register` column is read: `numeric` (default) for register numbers, or `text` when the protocol is addressed by labels or codes instead of numbers (VE.Direct `SOC`, OBIS `0:1.8.0`). See [Text Keys](#text-keys-labels-and-obis-codes). |
 | `discovery` | Name of a discovery provider to run on every connect (currently `sunspec`) for protocols whose register layout depends on the attached equipment. Omit it for ordinary static protocols. See [Template Rows](#template-rows-dynamic-register-maps). |
 | `discovery_defaults` | Object of anchor name to value used to resolve [template rows](#template-rows-dynamic-register-maps) before (or without) a device. |
@@ -295,6 +296,17 @@ Set `"register_address_step": 2` in the protocol JSON for such a device. Keep th
 - finds the words of 32-bit and text values `step` addresses apart.
 
 `batch_size` stays in address units, so with a step of 2 a `batch_size` of 128 reads up to 64 words per request. Every address must differ from the others in its block by a multiple of the step (for JK all addresses are even). Protocols that do not set the option are unaffected.
+
+#### Write Function Code (`write_function`)
+
+MPG writes holding registers with Modbus function 16 (**Write Multiple Registers**), even when a command changes only one register. Most devices accept that, and a few require it. Some devices accept only function 6 (**Write Single Register**), which is also what their own dongle or app sends. For those, set `"write_function": 6` in the protocol JSON:
+
+- A write of exactly one register is sent with function 6.
+- A value that spans several registers (a 32-bit or 64-bit number, or a string) cannot be written with function 6, so it is still sent with function 16. A device that supports only function 6 therefore cannot take such a write.
+- Any other value (not `6` or `16`) is reported once in the log and ignored, leaving function 16.
+- Coils are unaffected, and reads are unaffected.
+
+The log line that confirms a write names the function: `write_register to register <n> ... confirmed by device` for function 6 and `write_registers to register <n> ...` for function 16. If a device refuses writes, an `ILLEGAL FUNCTION` exception on that line is the sign that it does not accept the function in use, so try the other one.
 
 ### Byte and Word Order
 
@@ -883,7 +895,7 @@ Gateway on_message callback
     ▼
 Modbus Scraper
     │  write_enabled == True ✓
-    │  Calls write_register(register=0x24, value=544)  ← FC06 Modbus write
+    │  Calls write_registers(0x24, [544])  ← FC16 by default; FC06 when the protocol sets write_function 6
     ▼
 Physical Device
     Register 0x24 is now set to 54.4V
@@ -912,16 +924,10 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `afore_bnt_t4` | BNT string inverter (two-MPPT layout) | Modbus RTU |
 | `algodue_upm209` | Algodue UPM209 three-phase network analyzer (IEEE float registers) | Modbus RTU |
 | `alphaess_smile_series` | AlphaESS SMILE household hybrid inverters and batteries | Modbus RTU / TCP |
-| `anexo_energy_meter` | Anexo (EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus) | Modbus RTU |
 | `ant_bms` | ANT BMS | Bluetooth LE |
 | `apsystems_ecu_sunspec` | APsystems ECU SunSpec gateway | Modbus TCP |
-| `bmr_pla33` | BMR PLA33RX and PLA33RX E DL network analyzers | Modbus RTU |
-| `carlo_em24_din` | Carlo Gavazzi EM24-DIN PFA / PFB / X (RS-485) | Modbus RTU |
-| `carlo_em300_et300` | Carlo Gavazzi EM330, EM340, ET330, ET340 three-phase meters | Modbus RTU |
-| `chint_ddsu666` | Chint DDSU666 and DDSU666-CT single-phase meters | Modbus RTU |
 | `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |
 | `daly_bms_x81` | Daly smart BMS, newer boards | Bluetooth LE |
-| `danfoss_tlx` | Danfoss TripleLynx TLX, TLX Pro and TLX Pro+ inverters | ComLynx serial |
 | `deye_sunsynk` | Deye / Sunsynk single-phase hybrid inverters, core monitoring subset | Modbus |
 | `deye_sunsynk_hybrid` | Deye / Sunsynk single-phase hybrid inverters (SG01/02/03/04/05LP1 and US split-phase SG01LP1-US), full map | Modbus |
 | `deye_sunsynk_3ph_lv` | Deye / Sunsynk three-phase low-voltage hybrid inverters (SG04LP3 / SG05LP3) | Modbus |
@@ -976,26 +982,19 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sma_sunnyboy_tripower` | SMA Sunny Boy / Tripower | Modbus RTU |
 | `sma_sunspec` | SMA Sunny Boy / Tripower / Highpower SunSpec inverters | Modbus TCP |
 | `sma_tripower_storage_hybrid` | SMA Tripower Storage Hybrid | Modbus RTU |
-| `socomec_diris` | Socomec DIRIS A-10 and A-20 multifunction meters | Modbus RTU |
 | `sok_sk48v100_pace_bms` | SOK SK48V100 / PACE BMS | Modbus RTU |
 | `solaredge_sunspec` | SolarEdge SunSpec inverters | Modbus TCP |
-| `solarmax` | SolarMax SMT string inverters and SP series | Modbus TCP |
-| `solarwatt_vision_one` | Solarwatt Inverter vision one (FoxESS H3-Smart registers) | Modbus RTU / TCP |
 | `solax_hybrid_g4` | SolaX X1/X3 Hybrid G4-style inverters | Modbus TCP |
 | `solark_hybrid` | Sol-Ark hybrid inverter | Modbus RTU |
 | `solark_v1.1` | Sol-Ark Modbus v1.1 | Modbus RTU |
 | `solinteg_integ_mht_25_50_k` | Solinteg INTEG MHT 25-50K inverters | Modbus RTU |
 | `solis_hybrid` | Solis / Ginlong hybrid inverters | Modbus TCP |
 | `solis_string` | Solis / Ginlong string inverters | Modbus TCP |
-| `solplanet_asw_lt_125kw` | Solplanet (AISWEI) ASW 110-125K-LT string inverters | Modbus RTU |
 | `srne_2021_v1.96` | SRNE energy-storage inverter v1.96 | Modbus RTU |
 | `srne_v1.7` | SRNE energy-storage inverter v1.7 | Modbus RTU |
 | `srne_v3.9` | SRNE controller / inverter v3.9 | Modbus RTU |
 | `sungrow_hybrid` | Sungrow SH / RS / RT hybrid inverters | Modbus TCP |
 | `sungrow_sg` | Sungrow SG-series string inverters | Modbus TCP |
-| `sunwaytech_inverters` | Sunways STH 4-12KTL-HT three-phase and WTS single-phase hybrid inverters | Modbus RTU |
-| `teltocharge` | Teltonika TeltoCharge EVC2 EV chargers | Modbus RTU / TCP |
-| `vacon_solar_8000_solar_inverter` | Vacon 8000 Solar NXV0010 to NXV1200 solar inverters | Modbus RTU / TCP |
 | `victron_bmv_battery_monitor` | Victron BMV battery monitor | Modbus RTU |
 | `victron_gx_generic_canbus` | CAN-bus BMS batteries (Victron GX, SMA, Pylontech V1.3 frame set) | CAN bus |
 | `victron_gx_v3.3` | Victron GX v3.3 | Modbus RTU |
@@ -1007,9 +1006,6 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `victron_venus_gx_system` | Victron Venus GX system | Modbus RTU |
 | `voltronic_bms_2020_03_25` | Voltronic BMS 2020-03-25 | Modbus RTU |
 | `voltronic_bms_v1.1` | Voltronic BMS v1.1 | Modbus RTU |
-| `weidmueller_energy_meter_610` | Weidmüller Energy Meter 610 | Modbus RTU |
-| `zetara_bms_slpo` | Zetara 48V (15S/16S) battery modules (SLPO BMS) | Modbus RTU |
-| `zetara_inspiration` | Zetara Inspiration-T hybrid inverter (AlphaESS Smile layout) | Modbus RTU / TCP |
 
 For device-specific wiring and installation instructions, see [`documentation/devices/`](../devices/).
 
