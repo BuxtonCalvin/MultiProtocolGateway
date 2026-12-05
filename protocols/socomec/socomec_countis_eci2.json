@@ -1,0 +1,92 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "36878-36879",
+      "36892-36893",
+      "36906-36907",
+      "36920-36921",
+      "36934-36935",
+      "36948-36949",
+      "36962-40447",
+      "40449",
+      "40453-50003",
+      "50011-50017",
+      "50020-50041",
+      "50066-50789",
+      "50792-51967",
+      "51972-57599"
+    ]
+  },
+  "input_mode_codes": {
+    "0": "Disabled",
+    "1": "Pulse meter",
+    "2": "Logical state",
+    "3": "Synchro input (input 7 only)"
+  },
+  "input_unit_codes": {
+    "0": "Wh",
+    "1": "varh",
+    "2": "VAh",
+    "3": "m3",
+    "4": "Nm3",
+    "5": "J",
+    "6": "Imp",
+    "7": "L",
+    "8": "Custom unit",
+    "10": "kWh",
+    "11": "kvarh",
+    "12": "kVAh",
+    "13": "km3",
+    "14": "kNm3",
+    "15": "kJ",
+    "16": "kImp",
+    "17": "kL",
+    "20": "MWh",
+    "21": "Mvarh",
+    "22": "MVAh",
+    "23": "Mm3",
+    "24": "MNm3",
+    "25": "MJ"
+  },
+  "input_state_codes": {
+    "b0": "Input 1",
+    "b1": "Input 2",
+    "b2": "Input 3",
+    "b3": "Input 4",
+    "b4": "Input 5",
+    "b5": "Input 6",
+    "b6": "Input 7",
+    "b7": "Input 8"
+  },
+  "output_state_codes": {
+    "b0": "Output 1",
+    "b1": "Output 2",
+    "b2": "Output 3",
+    "b3": "Output 4",
+    "b4": "Output 5",
+    "b5": "Output 6",
+    "b6": "Output 7",
+    "b7": "Output 8"
+  },
+  "baud_rate_codes": {
+    "3": "9600",
+    "4": "19200",
+    "5": "38400"
+  },
+  "parity_codes": {
+    "0": "None",
+    "1": "Even",
+    "2": "Odd"
+  },
+  "stop_bit_codes": {
+    "0": "1 stop bit",
+    "1": "2 stop bits"
+  }
+}
