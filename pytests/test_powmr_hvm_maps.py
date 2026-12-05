@@ -151,6 +151,9 @@ def test_bypass_frame_decodes_with_grid_and_charging() -> None:
     assert info["pv_power"] == 1
     assert info["load_power"] == 452
     assert info["load_va"] == 314
+    assert float(info["load_power"]) > float(info["load_va"]), (
+        "see the note on 4512 and 4513"
+    )
 
 
 def test_settings_block_scales_and_names() -> None:
