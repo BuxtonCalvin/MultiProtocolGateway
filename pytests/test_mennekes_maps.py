@@ -208,7 +208,7 @@ def test_writable_flags_match_the_register_roles() -> None:
         assert writable[name] == "RW", name
     read_only: set[str] = {
         name
-        for name, mode in writable.items() # type: ignore
+        for name in writable
         if name
         not in {
             "heartbeat",
