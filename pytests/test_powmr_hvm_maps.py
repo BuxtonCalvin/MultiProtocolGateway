@@ -109,6 +109,7 @@ def test_protocol_json_is_strictly_typed() -> None:
     assert data["batch_size"] == 32
     assert data["address"] == 5
     assert data["byteorder"] == "big_endian_byte_swap-BADC"
+    assert data["write_function"] == 6, "the dongle writes with function 6"
     assert data["send_holding_register"] is True
     assert data["send_input_register"] is False
     assert data["send_coil_register"] is False

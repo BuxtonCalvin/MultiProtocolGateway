@@ -38,6 +38,8 @@ from defs.common import TransportSettings, strtobool
 from .. import eg4_metadata
 from ..discovery import DiscoveryResult, StartupCache, run_discovery
 from ..protocol_settings import (
+    WRITE_FUNCTION_MULTIPLE,
+    WRITE_FUNCTION_SINGLE,
     Data_Type,
     Registry_Type,
     WordOrder,
@@ -305,6 +307,15 @@ def _address_step(protocol: object) -> int:
     except (ValueError, TypeError):
         return 1
     return step if step >= 1 else 1
+
+
+def _write_function(protocol: object) -> int:
+    """Function code for holding-register writes (``write_function``): 6 or 16, default 16.
+
+    Reads the setting from the protocol object defensively so partial or mock protocol objects
+    simply mean the normal Write Multiple Registers.
+    """
+    return WRITE_FUNCTION_SINGLE if getattr(protocol, "write_function", None) == WRITE_FUNCTION_SINGLE else WRITE_FUNCTION_MULTIPLE
 
 
 class modbus_base(transport_base):
@@ -831,13 +842,22 @@ class modbus_base(transport_base):
         client: ModbusBaseSyncClient = self.client
         resolved_device_id: int = self._get_device_id(device_id)
         port_lock: RLock = self._get_port_lock()
+        # `write_function` 6 in the protocol JSON asks for Write Single Register, which can carry exactly one register.
+        wants_single: bool = _write_function(self.protocolSettings) == WRITE_FUNCTION_SINGLE
+        use_single: bool = wants_single and len(values) == 1
+        if wants_single and not use_single:
+            self._log.debug(f"write_function 6 writes one register, so the {len(values)} registers at {start_register} are written with function 16")
+        op_name: str = "write_register" if use_single else "write_registers"
         with port_lock:
             try:
-                response: ModbusPDU = client.write_registers(start_register, values, device_id=resolved_device_id)
+                if use_single:
+                    response: ModbusPDU = client.write_register(start_register, values[0], device_id=resolved_device_id)
+                else:
+                    response = client.write_registers(start_register, values, device_id=resolved_device_id)
             except Exception as exc:
-                self._log.error(f"write_registers to register {start_register} raised an exception: {exc}")
+                self._log.error(f"{op_name} to register {start_register} raised an exception: {exc}")
                 return False
-        return self._check_write_response(response, start_register, "write_registers", variable_name)
+        return self._check_write_response(response, start_register, op_name, variable_name)
 
     def write_coil(
         self,

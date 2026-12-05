@@ -109,7 +109,7 @@ Other points:
 
 The `45xx` setting registers are read-only state. Writes go to the matching `50xx` register: `5017` to `5033` are the state register plus 481 (for example `5017` writes what `4536` shows), and `5002` to `5010` write the settings flags. The write rows are read once per connection, so they show the setting as it was at connect time (the `45xx` row is the live state), and MPG reads a register again before writing it. Only `5017` and `5024` are known to be readable on real hardware; if another one is not, its startup value is simply missing.
 
-Only some writes have been tested on real hardware (alarm, beep on primary source failure, overload bypass, charger source priority, output source priority, maximum charge current and utility charge current, all on a PowMr HVM2.4H). The voltage writes assume the same 0.1 V unit as their read-backs. MPG writes with Modbus function 16 (write multiple registers, even when only one register changes), whereas the WiFi dongle and the ESPHome configurations write with function 6 (write single register). Many devices accept both, but some accept only one, so function 16 on this family is unconfirmed: if a write is refused, that is the first thing to suspect. To write a row, enable its **W** toggle in the scraper's protocol table and set `write_enabled = true` on the transport; see [Managing Write-Back](../usage/protocols.md#managing-write-back-via-the-web-ui).
+Only some writes have been tested on real hardware (alarm, beep on primary source failure, overload bypass, charger source priority, output source priority, maximum charge current and utility charge current, all on a PowMr HVM2.4H). The voltage writes assume the same 0.1 V unit as their read-backs. The protocol sets `"write_function": 6`, so MPG writes each setting with Modbus function 6 (write single register), as the WiFi dongle and the ESPHome configurations do, instead of its default function 16 (see [Write Function Code](../usage/protocols.md#write-function-code-write_function)). To write a row, enable its **W** toggle in the scraper's protocol table and set `write_enabled = true` on the transport; see [Managing Write-Back](../usage/protocols.md#managing-write-back-via-the-web-ui).
 
 ---
 
@@ -165,7 +165,7 @@ New rows: `battery_type` (`4539`), `temperature` (`4557`) and the write register
 | Values look like 7680 or 64008 | Byte order not applied | The protocol sets `byteorder`; do not override it |
 | Only battery data appears | Connected to the RS-485 battery port | Use the RS-232 port |
 | Garbage values | Rebrand uses a different register map | Compare live registers against `next_power_victor_nm_re.holding_registry_map.csv` |
-| Writes do not take effect | Function 16 not accepted, register untested on your firmware, or the read-before-write fails | Check the log, and try the tested writes first |
+| Writes do not take effect | Register untested on your firmware, or the read-before-write fails | Check the log, and try the tested writes first; the function code is already the one the dongle uses |
 
 ---
 
