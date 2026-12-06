@@ -226,7 +226,7 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 169,autotesttriptime__7_,AutoTestTripTime _7_,ms,,,,,R,,duration
 170,pload,Pload,W,,,,,R,Active power (in Watts) currently being utilized by the loads connected to the inverter,power,measurement
 171,eload_day,Eload_day,0.1kWh,,,,,R,represents the total energy in kilowatt-hours (kWh) consumed by the loads connected to the inverter for the current day.,energy,total_increasing
-172_173,eload_all,Eload_all,0.1kWh,UINT,,"{""Register_Endian"": ""little_endian-CDAB""}",,R,low bit  combine with high bit to get historical total,energy,total_increasing
+172_173,eload_all,Eload_all,0.1kWh,UINT,,"{""Register_Endian"": ""little_endian-CDAB""}",,R,low bit combine with high bit to get historical load total,energy,total_increasing
 174,switchstate_safetysw,SwitchState_SafetySw,,4bit,0-31,,,R,The status of the 5-digit safety DIP switch
 180,pinv_s,Pinv_S,W,,0-65535,,,R,On grid inverter power of three phase: S phase,power,measurement
 181,pinv_t,Pinv_T,W,,0-65535,,,R,On grid inverter power of three phase: T phase,power,measurement
