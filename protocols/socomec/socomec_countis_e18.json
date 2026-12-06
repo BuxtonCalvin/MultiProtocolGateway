@@ -1,0 +1,22 @@
+{
+  "transport": "modbus_tcp",
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "29441-50003",
+      "50011-50017",
+      "50020-50041",
+      "50066-50519",
+      "50522-50525",
+      "50530-50535",
+      "50546-50549",
+      "50552-50555",
+      "50558-50561",
+      "50564-50945"
+    ]
+  }
+}

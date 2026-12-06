@@ -1,0 +1,48 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "25989",
+      "25992",
+      "25995",
+      "25998",
+      "26001-26015",
+      "26018",
+      "26021",
+      "26024",
+      "26027",
+      "26030-50003",
+      "50011-50017",
+      "50022-50041",
+      "50066-50519",
+      "50522-50525",
+      "50530-50535",
+      "50546-50549",
+      "50552-50555",
+      "50558-50561",
+      "50564-57343"
+    ]
+  },
+  "baud_rate_codes": {
+    "1": "2400",
+    "2": "4800",
+    "3": "9600",
+    "4": "19200",
+    "5": "38400"
+  },
+  "stop_bit_codes": {
+    "0": "1",
+    "1": "2"
+  },
+  "parity_codes": {
+    "0": "None",
+    "1": "Odd",
+    "2": "Even"
+  }
+}

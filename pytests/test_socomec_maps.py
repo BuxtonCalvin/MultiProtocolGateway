@@ -16,9 +16,10 @@
 # limitations under the License.
 
 """
-The DIRIS A-10 and A-20 publish their transformer-affected metering block at 0xC550 (50512).  32-bit values put the high
-word at the lower register, voltages are V / 100, currents A / 1000, and powers are written 'W / 0.1', so the register
-holds tens of watts.
+The DIRIS A-10 publishes its measurements in the older 0xC550 (50512) block: 32-bit values are two registers with the high
+word first, voltages are 0.01 V, currents mA, powers tens of watts and the frequency hundredths of a hertz.  The table has no
+total energy counters (50770 to 50778 are reserved): only the partial counters at 50780 are readable.  The expected values
+below are those of Socomec's DIRIS A-10 communication table.
 """
 
 from __future__ import annotations
@@ -26,6 +27,7 @@ from __future__ import annotations
 import csv
 import json
 import logging
+import re
 import struct
 from pathlib import Path
 from typing import cast
@@ -100,6 +102,7 @@ def test_powers_are_tens_of_watts_and_signed() -> None:
     registers.update(_s32(50542, -950))
     registers.update(_s32(50544, -100))
     registers.update(_s32(50562, 980))
+    registers.update({50582: 2, 50583: 1})
     info: dict[str, int | float | str] = _decode(registers)
     assert info["active_power"] == -2300
     assert info["reactive_power"] == 450
@@ -107,28 +110,53 @@ def test_powers_are_tens_of_watts_and_signed() -> None:
     assert info["power_factor"] == approx(-0.95)
     assert info["phase_1_active_power"] == -1000
     assert info["phase_1_power_factor"] == approx(0.98)
+    assert info["power_factor_type_desc"] == "Lagging"
+    assert info["phase_1_power_factor_type_desc"] == "Leading"
 
 
-def test_identity_and_network_type() -> None:
+def test_only_the_partial_energy_counters_exist_on_the_a10() -> None:
+    registers: dict[int, int] = {}
+    registers.update(_u32(50780, 1234))
+    registers.update(_u32(50782, 56))
+    registers.update(_u32(50786, 78))
+    info: dict[str, int | float | str] = _decode(registers)
+    assert info["partial_energy_active_import"] == 1234
+    assert info["partial_energy_reactive_import"] == 56
+    assert info["partial_energy_active_export"] == 78
+    names: set[str] = {row["variable_name"] for row in _rows()}
+    assert "energy_active_import" not in names, (
+        "the total counters at 50770 are reserved"
+    )
+    first: list[int] = [int(re.split("[_~]", row["register"])[0]) for row in _rows()]
+    assert not any(address in range(50770, 50779) for address in first)
+
+
+def test_identity_network_setup_temperature_and_io() -> None:
     registers: dict[int, int] = {
         50004: 400,
         50005: 17,
         50007: 3,
-        50018: 1,
-        50019: 2,
-        36352: 3,
+        57344: 3,
+        57345: 5,
+        57346: 400,
+        51457: 41,
+        51969: 0b101,
+        51971: 0b10,
     }
     for index, (high, low) in enumerate(((0x5345, 0x5243), (0x4F4D, 0x4543))):
         registers[50050 + 2 * index] = high
         registers[50051 + 2 * index] = low
     info: dict[str, int | float | str] = _decode(registers)
     assert info["product_order_id"] == 400
-    assert info["version_major"] == 1
-    assert info["version_minor"] == 2
     assert info["network_type_desc"] == "3NBL"
+    assert info["ct_secondary"] == 5
+    assert info["ct_primary"] == 400
+    assert info["module_temperature"] == 41
+    assert info["input_state"] == "Input 1,Input 3"
+    assert info["output_state"] == "Output 2"
 
 
-def test_static_registers_are_startup_and_energies_are_read_disabled() -> None:
+def test_static_registers_are_startup_rows_and_everything_is_read_only() -> None:
     names: set[str] = {
         e.variable_name for e in startup_entries(_load(), Registry_Type.HOLDING)
     }
@@ -139,18 +167,11 @@ def test_static_registers_are_startup_and_energies_are_read_disabled() -> None:
         "product_order_id",
         "software_version",
         "network_type",
+        "ct_primary",
     } <= names
     assert {"active_power", "phase_1_n_voltage", "hour_meter"}.isdisjoint(names)
     rows: list[dict[str, str]] = _rows()
-    disabled: list[str] = [
-        row["variable_name"] for row in rows if row["writable"] == "RD"
-    ]
-    assert disabled == [
-        "energy_active_import",
-        "energy_reactive_import",
-        "energy_active_export",
-    ]
-    assert {row["writable"] for row in rows} == {"R", "RD"}
+    assert {row["writable"] for row in rows} == {"R"}
     names_list: list[str] = [row["variable_name"] for row in rows]
     assert len(names_list) == len(set(names_list))
 
@@ -164,7 +185,7 @@ def test_json_declares_gaps_and_the_stub_name_is_kept() -> None:
     unreadable: dict[str, list[str]] = cast(
         "dict[str, list[str]]", settings["unreadable_registers"]
     )
-    assert "50006" in unreadable["holding"]
+    assert "50066-50511" in unreadable["holding"]
 
 
 def test_requests_never_span_the_gaps() -> None:
