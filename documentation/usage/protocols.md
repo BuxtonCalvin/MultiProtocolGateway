@@ -924,10 +924,19 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `afore_bnt_t4` | BNT string inverter (two-MPPT layout) | Modbus RTU |
 | `algodue_upm209` | Algodue UPM209 three-phase network analyzer (IEEE float registers) | Modbus RTU |
 | `alphaess_smile_series` | AlphaESS SMILE household hybrid inverters and batteries | Modbus RTU / TCP |
+| `anexo_energy_meter` | Anexo (EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus) | Modbus RTU |
 | `ant_bms` | ANT BMS | Bluetooth LE |
 | `apsystems_ecu_sunspec` | APsystems ECU SunSpec gateway | Modbus TCP |
+| `bmr_pla33` | BMR PLA33RX and PLA33RX E DL network analyzers | Modbus RTU |
+| `carlo_em24_din` | Carlo Gavazzi EM24-DIN PFA / PFB / X (RS-485) | Modbus RTU |
+| `carlo_em300_et300` | Carlo Gavazzi EM330, EM340, ET330, ET340 three-phase meters | Modbus RTU |
+| `chint_ddsu666` | Chint DDSU666 and DDSU666-CT single-phase meters | Modbus RTU |
 | `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |
 | `daly_bms_x81` | Daly smart BMS, newer boards | Bluetooth LE |
+| `danfoss_tlx` | Danfoss TripleLynx TLX, TLX Pro and TLX Pro+ inverters | ComLynx serial |
+| `delta_rpi_gen2` | Delta RPI H3A to M50A solar inverters (variants 212-222) | Delta serial |
+| `delta_rpi_h_series` | Delta RPI H3 to H5A solar inverters (variants 207-211, 85, 88) | Delta serial |
+| `delta_rpi_m_series` | Delta RPI M6 to M30 solar inverters (variants 200-206) | Delta serial |
 | `deye_sunsynk` | Deye / Sunsynk single-phase hybrid inverters, core monitoring subset | Modbus |
 | `deye_sunsynk_hybrid` | Deye / Sunsynk single-phase hybrid inverters (SG01/02/03/04/05LP1 and US split-phase SG01LP1-US), full map | Modbus |
 | `deye_sunsynk_3ph_lv` | Deye / Sunsynk three-phase low-voltage hybrid inverters (SG04LP3 / SG05LP3) | Modbus |
@@ -982,19 +991,27 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sma_sunnyboy_tripower` | SMA Sunny Boy / Tripower | Modbus RTU |
 | `sma_sunspec` | SMA Sunny Boy / Tripower / Highpower SunSpec inverters | Modbus TCP |
 | `sma_tripower_storage_hybrid` | SMA Tripower Storage Hybrid | Modbus RTU |
+| `socomec_diris` | Socomec DIRIS A-10 and A-20 multifunction meters | Modbus RTU |
 | `sok_sk48v100_pace_bms` | SOK SK48V100 / PACE BMS | Modbus RTU |
 | `solaredge_sunspec` | SolarEdge SunSpec inverters | Modbus TCP |
+| `solarmax` | SolarMax SMT string inverters and SP series | Modbus TCP |
+| `solarmax_maxcomm` | SolarMax S, P and MT series inverters (MaxComm text protocol) | MaxComm serial / TCP |
+| `solarwatt_vision_one` | Solarwatt Inverter vision one (FoxESS H3-Smart registers) | Modbus RTU / TCP |
 | `solax_hybrid_g4` | SolaX X1/X3 Hybrid G4-style inverters | Modbus TCP |
 | `solark_hybrid` | Sol-Ark hybrid inverter | Modbus RTU |
 | `solark_v1.1` | Sol-Ark Modbus v1.1 | Modbus RTU |
 | `solinteg_integ_mht_25_50_k` | Solinteg INTEG MHT 25-50K inverters | Modbus RTU |
 | `solis_hybrid` | Solis / Ginlong hybrid inverters | Modbus TCP |
 | `solis_string` | Solis / Ginlong string inverters | Modbus TCP |
+| `solplanet_asw_lt_125kw` | Solplanet (AISWEI) ASW 110-125K-LT string inverters | Modbus RTU |
 | `srne_2021_v1.96` | SRNE energy-storage inverter v1.96 | Modbus RTU |
 | `srne_v1.7` | SRNE energy-storage inverter v1.7 | Modbus RTU |
 | `srne_v3.9` | SRNE controller / inverter v3.9 | Modbus RTU |
 | `sungrow_hybrid` | Sungrow SH / RS / RT hybrid inverters | Modbus TCP |
 | `sungrow_sg` | Sungrow SG-series string inverters | Modbus TCP |
+| `sunwaytech_inverters` | Sunways STH 4-12KTL-HT three-phase and WTS single-phase hybrid inverters | Modbus RTU |
+| `teltocharge` | Teltonika TeltoCharge EVC2 EV chargers | Modbus RTU / TCP |
+| `vacon_solar_8000_solar_inverter` | Vacon 8000 Solar NXV0010 to NXV1200 solar inverters | Modbus RTU / TCP |
 | `victron_bmv_battery_monitor` | Victron BMV battery monitor | Modbus RTU |
 | `victron_gx_generic_canbus` | CAN-bus BMS batteries (Victron GX, SMA, Pylontech V1.3 frame set) | CAN bus |
 | `victron_gx_v3.3` | Victron GX v3.3 | Modbus RTU |
@@ -1006,6 +1023,9 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `victron_venus_gx_system` | Victron Venus GX system | Modbus RTU |
 | `voltronic_bms_2020_03_25` | Voltronic BMS 2020-03-25 | Modbus RTU |
 | `voltronic_bms_v1.1` | Voltronic BMS v1.1 | Modbus RTU |
+| `weidmueller_energy_meter_610` | Weidmüller Energy Meter 610 | Modbus RTU |
+| `zetara_bms_slpo` | Zetara 48V (15S/16S) battery modules (SLPO BMS) | Modbus RTU |
+| `zetara_inspiration` | Zetara Inspiration-T hybrid inverter (AlphaESS Smile layout) | Modbus RTU / TCP |
 
 For device-specific wiring and installation instructions, see [`documentation/devices/`](../devices/).
 

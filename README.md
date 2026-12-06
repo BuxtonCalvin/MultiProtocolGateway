@@ -131,7 +131,7 @@ The web UI is available at **`http://localhost:1717`** as soon as the gateway st
 | **Input transports** (scrapers) | Modbus RTU, Modbus TCP, Modbus TLS, Modbus UDP, CAN bus, PACE BMS serial, Pylon serial, EG4 LL-S RS-485, Enphase REST (local HTTPS API) |
 | **Output transports** (bridges) | MQTT, Timescale DB (PostgreSQL hypertable), InfluxDB, InfluxDB3, Prometheus, JSON file |
 | **Web UI** | Full browser-based configuration and live management on port **1717** |
-| **Protocol library** | 63 manufacturers with register maps; 48 more with device metadata stubbed in |
+| **Protocol library** | 64 manufacturers with register maps; 47 more with device metadata stubbed in |
 | **Config management** | SQLite staging database; changes are previewed and committed — no raw file editing required. |
 | **Python versions** | 3.11 – 3.15 |
 | **Deployment** | Script, systemd service, Docker container, Home Assistant add-on |
@@ -214,7 +214,7 @@ Protocols whose register layout depends on the attached equipment (SunSpec) can 
 
 ### Live Device Analysis
 
-The **Analyze** page is the tool for working with new or undocumented hardware — including any of the 67 [stub protocols](#community-help-wanted-stub-protocols) that don't have a register map yet. For a plain-language, no-prior-experience walkthrough of this whole workflow, see [**Analyze.md**](documentation/usage/Analyze.md).
+The **Analyze** page is the tool for working with new or undocumented hardware — including any of the 66 [stub protocols](#community-help-wanted-stub-protocols) that don't have a register map yet. For a plain-language, no-prior-experience walkthrough of this whole workflow, see [**Analyze.md**](documentation/usage/Analyze.md).
 
 Select a physical device from the scraper page. Then in the analysis page, select one or more reference protocol maps, then click **Run Analysis**. MPG then:
 
@@ -314,6 +314,7 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **Chint** | DDSU666 and DDSU666-CT single-phase meters (`chint_ddsu666` via Modbus RTU) | **[`View Chint`](documentation/devices/Chint.md)** |
 | **Daly** | Daly smart BMS over Bluetooth Low Energy (`daly_bms_d2`, `daly_bms_x81` via Daly Bluetooth), or via a Wi-Fi / Ethernet serial server with `serial_network_daly` | **[`View Bluetooth batteries`](documentation/devices/Bluetooth.md)**, **[`View Wi-Fi and Ethernet batteries`](documentation/devices/Network.md)** |
 | **Danfoss** | TripleLynx TLX, TLX Pro and TLX Pro+ solar inverters (`danfoss_tlx` via the `serial_comlynx` transport; ComLynx, not Modbus) | **[`View Danfoss`](documentation/devices/Danfoss.md)** |
+| **Delta** | RPI M6 to M50A and H3 to H5A solar inverters (`delta_rpi_m_series`, `delta_rpi_h_series`, `delta_rpi_gen2` via the new `serial_delta` transport; Delta's own protocol, not Modbus) | **[`View Delta`](documentation/devices/Delta.md)** |
 | **Deye Sunsynk** | Single-Phase Hybrid Core Map (`deye_sunsynk` via Modbus), Single-Phase Hybrid Full Map (`deye_sunsynk_hybrid` via Modbus), Three-Phase LV Hybrid (`deye_sunsynk_3ph_lv` via Modbus), Three-Phase HV Hybrid (`deye_sunsynk_3ph_hv` via Modbus), Hybrid Microinverter / ESS (`deye_sunsynk_micro_ess` via Modbus) | **[`View Deye Sunsynk`](documentation/devices/Deye_Sunsynk.md)** |
 | **Eastron** | SDM120M Energy Meter (`eastron_eastron_sdm120m` via Modbus ) | **[`View Eastron`](documentation/devices/Eastron.md)** |
 | **EASUN / ISolar** | ISolar SMG II and EASUN SMG II inverters and compatible white-label units (`easun_smg_ii` via Modbus RTU over RS-232) | **[`View EASUN / ISolar`](documentation/devices/Easun.md)** |
@@ -372,13 +373,13 @@ MPG also supports any generic Modbus RTU or TCP device when given a register map
 
 ## Community Help Wanted: Stub Protocols
 
-Beyond the 63 manufacturers above, MPG has device metadata already stubbed in for **48 more manufacturers** — a JSON descriptor with the transport type and default settings, but no register map yet. These exist because someone requested or started the device but a full map hasn't been built. If you own one of these and can run the [Live Analysis tool](#live-device-analysis) against it, you can generate and commit a working register map directly from the web UI — no CSV editing required, and no need to already know the register layout. New to MPG? [**Analyze.md**](documentation/usage/Analyze.md) walks through this exact scenario (Create Protocol → Create Scraper → Analyze) start to finish for readers with no prior experience.
+Beyond the 64 manufacturers above, MPG has device metadata already stubbed in for **47 more manufacturers** — a JSON descriptor with the transport type and default settings, but no register map yet. These exist because someone requested or started the device but a full map hasn't been built. If you own one of these and can run the [Live Analysis tool](#live-device-analysis) against it, you can generate and commit a working register map directly from the web UI — no CSV editing required, and no need to already know the register layout. New to MPG? [**Analyze.md**](documentation/usage/Analyze.md) walks through this exact scenario (Create Protocol → Create Scraper → Analyze) start to finish for readers with no prior experience.
 
 A few of these already have a wiring/protocol reference guide to jump-start the work, even though the register map itself is still pending: **[KSTAR](documentation/devices/KSTAR.md)** and **[Sofar](documentation/devices/Sofar.md)**.
 
 ### Full list of stub-protocol manufacturers
 
-Ampowr, Angile, Autarco, Autel, Cadis, Chisage, Delta, Diehl AKO, Dornscheidt, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, ESY, Fairland, Fortona, Gotion, Hager, Hypontech, Hyxipower, Inepro, Itho Daalderop, Janitza, Kehua, KSTAR, Legrand, LitiOT, Mastervolt, Metcom, Midteq, Motoma, Nibe, Pilot, Power-Sonic, Raedian, Regitec, Remeha, Renon, Ritar, SAV, Schneider, Schüco, Siemens, Sinexcel, Sofar, Sunwoda
+Ampowr, Angile, Autarco, Autel, Cadis, Chisage, Diehl AKO, Dornscheidt, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, ESY, Fairland, Fortona, Gotion, Hager, Hypontech, Hyxipower, Inepro, Itho Daalderop, Janitza, Kehua, KSTAR, Legrand, LitiOT, Mastervolt, Metcom, Midteq, Motoma, Nibe, Pilot, Power-Sonic, Raedian, Regitec, Remeha, Renon, Ritar, SAV, Schneider, Schüco, Siemens, Sinexcel, Sofar, Sunwoda
 
 If you'd rather contribute a hand-built map, protocol CSVs use a standardized column set (`register`, `variable_name`, `documented_name`, `unit`, `data_type`, `values`, `read_interval`, `writable`, `adjustments`, `note`) — see [Protocol Maps & Register Configuration](#protocol-maps--register-configuration) for the full reference. Pull requests adding a register map, wiring notes, or corrections for any of these are welcome.
 

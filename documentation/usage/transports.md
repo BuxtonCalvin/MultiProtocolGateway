@@ -22,6 +22,7 @@ A **transport** is MPG's fundamental unit of configuration. Every device you rea
   - [Serial MaxComm (SolarMax)](#serial-maxcomm-solarmax)
   - [Serial HDLC](#serial-hdlc)
   - [Serial ComLynx](#serial-comlynx)
+  - [Serial Delta](#serial-delta)
   - [Serial Network](#serial-network)
   - [CAN Bus](#can-bus)
   - [Enphase REST](#enphase-rest)
@@ -168,6 +169,10 @@ transport_base
             └─ serial_pylon        Pylon ASCII protocol, command/response
             └─ serial_maxcomm      SolarMax MaxComm text protocol over RS485, command/response (shares `serial_maxcomm_base`)
        └─ serial_vebus             Victron MK2 length-framed binary protocol, command/response (own wire layer, `serial_mk2_client`)
+       └─ serial_length_transport  length-prefixed frames, command/response (own wire layer, `serial_length_client`)
+            └─ serial_jbd          JBD smart BMS
+            └─ serial_jk           JK BMS
+            └─ serial_delta        Delta Solivia / RPI solar inverters
        └─ serial_hdlc_transport    HDLC framing: 0x7E flags, 0x7D byte stuffing, PPP FCS-16, command/response (own wire layer, `serial_hdlc_client`)
             └─ serial_comlynx      Danfoss ComLynx solar inverters, one parameter per request
        └─ serial_network           Wi-Fi / Ethernet serial servers: TCP or UDP client, frame reassembly, reconnection (own wire layer, `serial_network_client`)
@@ -576,6 +581,36 @@ A ComLynx node is addressed by its network, subnet and node address. Tools such 
 The registry map's `register` column is `0xMMIISS.N`: the destination module `MM` (8 is the TLX communication board), the parameter index `II`, the sub-index `SS`, and `N` the byte offset within the four value bytes of the reply. The value bytes arrive least significant byte first, so the protocol file sets `byteorder` to `little_endian_byte_swap-DCBA`. The register `0x13` is the Get Node Information message, whose reply holds the product number (offset 0) and the serial number (offset 12).
 
 On connect MPG pings the inverter and logs its product and serial number. **Inverters sleep at night and do not answer**; that is not an error, and MPG stays disconnected without warnings and tries again every cycle. A parameter the inverter does not support is skipped quietly.
+
+---
+
+### Serial Delta
+
+Reads a Delta Solivia or RPI solar inverter over its RS485 port with Delta's own public protocol. **It is not Modbus**: the gateway asks one inverter for a block of data and the inverter answers with the whole block, framed as `STX ENQ address length command sub-command data CRC ETX` with a CRC-16 checksum. Built on `serial_length_transport` and read-only. See [Delta RPI Solar Inverters](../devices/Delta.md).
+
+```ini
+[transport.delta]
+transport = serial_delta
+protocol_version = delta_rpi_m_series
+port = /dev/ttyUSB0
+baudrate = 19200
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+```
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `port` | `/dev/ttyUSB0` | Serial port path. Hardware-ID addressing works as described under [Modbus RTU](#modbus-rtu). |
+| `baudrate` | `19200` | Baud rate. The protocol also allows 2400, 4800, 9600 and 38400. Also accepted as `baud`. |
+| `address` | required | Inverter address, 1-254, set in the inverter's menu. Also accepted as `unit_id`. |
+| `timeout` | `1.0` | Seconds to wait for a response. Inverters answer within milliseconds. |
+
+The registry map's `register` column is `0xCCSS.N`: the guide's command and sub-command as one number (`0x6001` measurement data, `0x6002` setup data, `0x0000` identification, `0x0040` software version) and `N` the byte offset into the response. One request returns a whole block. Values are big-endian, so no row needs an adjustment, and sub-commands of `0x80` and above are writes, which this transport refuses.
+
+The data block layout depends on the inverter variant. On connect MPG sends the identification request and compares the variant with the protocol file's `variants` list, and **warns if they differ**, because the values would be misread without any other error. After every exchange the transport waits the gap Delta's timing table asks for between frames (3 to 48 ms, depending on the baud rate).
+
+**Inverters sleep at night and do not answer**; that is not an error, and MPG stays disconnected without warnings and tries again every cycle.
 
 ---
 

@@ -64,7 +64,9 @@ TRANSPORTS_DIR: Path = REPO / "classes" / "transports"
 
 
 def raw_defaults() -> dict[str, Any]:
-    data: dict[str, Any] = json.loads((WEBSERVER_DIR / "transport_defaults.json").read_text(encoding="utf-8"))
+    data: dict[str, Any] = json.loads(
+        (WEBSERVER_DIR / "transport_defaults.json").read_text(encoding="utf-8")
+    )
     data.pop("_comment", None)
     return data
 
@@ -90,32 +92,48 @@ def serial_subclasses() -> list[type[serial_base]]:
 # scanner / library                                                           #
 # --------------------------------------------------------------------------- #
 
+
 def test_scanner_classifies_serial_pylon_sections_as_scrapers() -> None:
-    assert _classify_transport("transport.battery", {"transport": "serial_pylon"}, TRANSPORTS_DIR) == "scraper"
+    assert (
+        _classify_transport(
+            "transport.battery", {"transport": "serial_pylon"}, TRANSPORTS_DIR
+        )
+        == "scraper"
+    )
 
 
 def test_library_lists_serial_base_as_a_base_class_like_modbus_base() -> None:
-    library: dict[str, tr.TransportLibraryEntry] = scan_transport_library(TRANSPORTS_DIR)
+    library: dict[str, tr.TransportLibraryEntry] = scan_transport_library(
+        TRANSPORTS_DIR
+    )
     assert library["serial_base"]["classification"] == "base class"
-    assert library["serial_base"]["classification"] == library["modbus_base"]["classification"]
+    assert (
+        library["serial_base"]["classification"]
+        == library["modbus_base"]["classification"]
+    )
     assert library["serial_pylon"]["classification"] == "scraper"
 
 
 def test_serial_base_keys_reach_the_ui_through_the_template() -> None:
     """Keys read in serial_base.py are not visible in serial_pylon.py's AST; the template must carry them."""
-    base_keys: set[str] = set(_extract_settings_keys_from_ast(TRANSPORTS_DIR / "serial_base.py"))
+    base_keys: set[str] = set(
+        _extract_settings_keys_from_ast(TRANSPORTS_DIR / "serial_base.py")
+    )
     assert {"port", "baudrate", "baud", "address", "unit_id"} <= base_keys
 
     resolved: dict[str, str] = tr._resolve_transport("serial_pylon", raw_defaults())
     for key in ("port", "baudrate", "address"):
         assert key in resolved, f"serial_pylon would lose the '{key}' setting in the UI"
-    assert "ignore_checksum_errors" in _extract_settings_keys_from_ast(TRANSPORTS_DIR / "serial_pylon.py")
+    assert "ignore_checksum_errors" in _extract_settings_keys_from_ast(
+        TRANSPORTS_DIR / "serial_pylon.py"
+    )
     assert "ignore_checksum_errors" in resolved
 
 
 # --------------------------------------------------------------------------- #
 # registry structure                                                          #
 # --------------------------------------------------------------------------- #
+
 
 def test_serial_template_chain_mirrors_modbus() -> None:
     raw: dict[str, Any] = raw_defaults()
@@ -145,30 +163,39 @@ def test_serial_pylon_defaults_are_unchanged_by_the_refactor() -> None:
 
 
 @pytest.mark.parametrize("cls", serial_subclasses(), ids=lambda c: c.__name__)
-def test_every_serial_transport_is_wired_into_the_web_ui(cls: type[serial_base]) -> None:
+def test_every_serial_transport_is_wired_into_the_web_ui(
+    cls: type[serial_base],
+) -> None:
     name: str = cls.__name__
 
     # Proactively skip intermediate framework base classes
     if getattr(cls, "transport_type", None) == "base class":
         pytest.skip(f"Skipping intermediate framework class: {name}")
 
-    source: str = (TRANSPORTS_DIR / f"{cls.__module__.rsplit('.', 1)[-1]}.py").read_text(encoding="utf-8")
-    assert re.search(r'^\s+transport_type\s*(:\s*str\s*)?=\s*"scraper"', source, re.MULTILINE), (
+    source: str = (
+        TRANSPORTS_DIR / f"{cls.__module__.rsplit('.', 1)[-1]}.py"
+    ).read_text(encoding="utf-8")
+    assert re.search(
+        r'^\s+transport_type\s*(:\s*str\s*)?=\s*"scraper"', source, re.MULTILINE
+    ), (
         f"{name} must declare its own literal transport_type (AST scanner); inheriting it is not enough"
     )
 
 
-
 def test_serial_base_stays_framing_agnostic() -> None:
     """Framing belongs to a family (serial_frame_transport), so adding a protocol with another framing never touches serial_base."""
-    tree: ast.Module = ast.parse((TRANSPORTS_DIR / "serial_base.py").read_text(encoding="utf-8"))
+    tree: ast.Module = ast.parse(
+        (TRANSPORTS_DIR / "serial_base.py").read_text(encoding="utf-8")
+    )
     imported: list[str] = []
     for node in ast.walk(tree):
         if isinstance(node, ast.ImportFrom):
             imported += [node.module or "", *(alias.name for alias in node.names)]
         elif isinstance(node, ast.Import):
             imported += [alias.name for alias in node.names]
-    assert not [name for name in imported if "serial_frame" in name], "serial_base must not import a framing family"
+    assert not [name for name in imported if "serial_frame" in name], (
+        "serial_base must not import a framing family"
+    )
 
     module: ModuleType = importlib.import_module("classes.transports.serial_base")
     assert not hasattr(module, "serial_frame_client")
@@ -176,30 +203,80 @@ def test_serial_base_stays_framing_agnostic() -> None:
     assert not hasattr(serial_base, "EOI")
 
 
-def test_pylon_is_built_on_the_delimiter_family_and_frame_settings_stay_out_of_its_ui() -> None:
+def test_pylon_is_built_on_the_delimiter_family_and_frame_settings_stay_out_of_its_ui() -> (
+    None
+):
     assert issubclass(serial_pylon, serial_frame_transport)
     assert issubclass(serial_frame_transport, serial_base)
 
     resolved: dict[str, str] = tr._resolve_transport("serial_pylon", raw_defaults())
     for key in ("soi", "eoi", "async_mode"):
-        assert key not in resolved, f"{key} is fixed by the Pylon protocol, so the UI must not offer it"
+        assert key not in resolved, (
+            f"{key} is fixed by the Pylon protocol, so the UI must not offer it"
+        )
 
 
 def test_known_serial_transports() -> None:
     """If this fails you have added a serial transport: good. Add its tests, then update this list."""
     assert serial_pylon in serial_subclasses()
     assert serial_frame_transport in serial_subclasses()
-    assert sorted(c.__name__ for c in serial_subclasses()) == ["serial_bluetooth", "serial_bluetooth_ant", "serial_bluetooth_daly", "serial_bluetooth_eg4", "serial_bluetooth_jbd", "serial_bluetooth_jk", "serial_bluetooth_litime", "serial_bluetooth_modbus", "serial_bluetooth_pace", "serial_bluetooth_renogy", "serial_bluetooth_seplos", "serial_comlynx",  "serial_frame_transport", "serial_hdlc_transport", "serial_jbd", "serial_jk", "serial_length_transport", "serial_maxcomm", "serial_maxcomm_base", "serial_network", "serial_network_daly", "serial_network_eg4", "serial_network_jbd", "serial_network_jk", "serial_network_maxcomm", "serial_network_modbus", "serial_network_pace", "serial_network_renogy", "serial_network_seplos", "serial_pylon", "serial_vebus", "serial_vedirect"]
+    assert sorted(c.__name__ for c in serial_subclasses()) == [
+        "serial_bluetooth",
+        "serial_bluetooth_ant",
+        "serial_bluetooth_daly",
+        "serial_bluetooth_eg4",
+        "serial_bluetooth_jbd",
+        "serial_bluetooth_jk",
+        "serial_bluetooth_litime",
+        "serial_bluetooth_modbus",
+        "serial_bluetooth_pace",
+        "serial_bluetooth_renogy",
+        "serial_bluetooth_seplos",
+        "serial_comlynx",
+        "serial_delta",
+        "serial_frame_transport",
+        "serial_hdlc_transport",
+        "serial_jbd",
+        "serial_jk",
+        "serial_length_transport",
+        "serial_maxcomm",
+        "serial_maxcomm_base",
+        "serial_network",
+        "serial_network_daly",
+        "serial_network_eg4",
+        "serial_network_jbd",
+        "serial_network_jk",
+        "serial_network_maxcomm",
+        "serial_network_modbus",
+        "serial_network_pace",
+        "serial_network_renogy",
+        "serial_network_seplos",
+        "serial_pylon",
+        "serial_vebus",
+        "serial_vedirect",
+    ]
 
 
 def test_serial_frame_transport_defaults_keep_its_own_settings() -> None:
-    resolved: dict[str, str] = tr._resolve_transport("serial_frame_transport", raw_defaults())
-    for key, value in (("soi", "7E"), ("eoi", "0D"), ("timeout", "5.0"), ("async_mode", "False"),
-                       ("port", "/dev/ttyUSB0"), ("baudrate", "9600")):
+    resolved: dict[str, str] = tr._resolve_transport(
+        "serial_frame_transport", raw_defaults()
+    )
+    for key, value in (
+        ("soi", "7E"),
+        ("eoi", "0D"),
+        ("timeout", "5.0"),
+        ("async_mode", "False"),
+        ("port", "/dev/ttyUSB0"),
+        ("baudrate", "9600"),
+    ):
         assert resolved.get(key) == value, key
-    assert "baud" not in resolved, "baud is still accepted in a config, but the UI offers the canonical baudrate"
+    assert "baud" not in resolved, (
+        "baud is still accepted in a config, but the UI offers the canonical baudrate"
+    )
 
-    keys: set[str] = set(_extract_settings_keys_from_ast(TRANSPORTS_DIR / "serial_frame_transport.py"))
+    keys: set[str] = set(
+        _extract_settings_keys_from_ast(TRANSPORTS_DIR / "serial_frame_transport.py")
+    )
     assert {"soi", "eoi", "timeout", "async_mode"} <= keys
 
 
@@ -281,19 +358,34 @@ def web(tmp_path_factory: pytest.TempPathFactory) -> Iterator[SimpleNamespace]:
     manager = Manager(gateway)
 
     app: FastAPI = create_app(
-        config_dir=tmp, config_path=config_path, db_dir=tmp, gateway_instance=gateway,
-        gateway_manager=manager, log_path=tmp / "mpg.log", project_root=REPO,
+        config_dir=tmp,
+        config_path=config_path,
+        db_dir=tmp,
+        gateway_instance=gateway,
+        gateway_manager=manager,
+        log_path=tmp / "mpg.log",
+        project_root=REPO,
         protocols_dir=REPO / "protocols",
     )
     try:
         with TestClient(app) as client:
-            yield SimpleNamespace(client=client, config_path=config_path, reloads=manager.reloads, registry=registry)
+            yield SimpleNamespace(
+                client=client,
+                config_path=config_path,
+                reloads=manager.reloads,
+                registry=registry,
+            )
     finally:
         tr.configure(previous_registry_dir)
 
 
 def test_web_pages_render_with_serial_transports(web: SimpleNamespace) -> None:
-    for path in ("/", "/pages/transport-library", "/pages/transport-settings", "/pages/global-settings"):
+    for path in (
+        "/",
+        "/pages/transport-library",
+        "/pages/transport-settings",
+        "/pages/global-settings",
+    ):
         assert web.client.get(path).status_code == 200, path
 
     library = web.client.get("/pages/transport-library").text
@@ -310,21 +402,33 @@ def test_device_pages_exist_for_each_battery_section(web: SimpleNamespace) -> No
         assert "ignore_checksum_errors" in response.text
 
 
-def test_serial_frame_device_page_offers_its_own_and_the_serial_settings(web: SimpleNamespace) -> None:
+def test_serial_frame_device_page_offers_its_own_and_the_serial_settings(
+    web: SimpleNamespace,
+) -> None:
     response = web.client.get("/device/frame_listener")
     assert response.status_code == 200
     assert "serial_frame_transport" in response.text
 
-    rows: dict[Any, Any] = {r["key"]: r for r in web.client.get("/api/devices/frame_listener/settings").json()}
-    assert {"transport", "port", "baud", "soi", "eoi"} <= set(rows), "the keys the section actually uses"
+    rows: dict[Any, Any] = {
+        r["key"]: r
+        for r in web.client.get("/api/devices/frame_listener/settings").json()
+    }
+    assert {"transport", "port", "baud", "soi", "eoi"} <= set(rows), (
+        "the keys the section actually uses"
+    )
     assert rows["soi"]["value_disk"] == "7E"
     assert rows["baud"]["value_disk"] == "19200"
     assert rows["soi"]["default_value"] == "7E"
     assert tr.get_default_for("serial_frame_transport", "timeout") == "5.0"
 
 
-def test_device_settings_api_gets_defaults_from_the_serial_template(web: SimpleNamespace) -> None:
-    rows: dict[Any, Any] = {r["key"]: r for r in web.client.get("/api/devices/pylon_battery_1/settings").json()}
+def test_device_settings_api_gets_defaults_from_the_serial_template(
+    web: SimpleNamespace,
+) -> None:
+    rows: dict[Any, Any] = {
+        r["key"]: r
+        for r in web.client.get("/api/devices/pylon_battery_1/settings").json()
+    }
     assert {"transport", "port", "baudrate", "address", "protocol_version"} <= set(rows)
     assert rows["address"]["value_disk"] == "2"
     assert rows["address"]["default_value"] == "0"
@@ -333,16 +437,25 @@ def test_device_settings_api_gets_defaults_from_the_serial_template(web: SimpleN
 
 
 def test_transport_settings_api_describes_the_serial_keys(web: SimpleNamespace) -> None:
-    rows: dict[Any, Any] = {r["key"]: r for r in web.client.get("/api/transport-settings").json()}
-    assert rows["ignore_checksum_errors"]["transports"] == "serial_maxcomm, serial_network_maxcomm, serial_pylon"
-    assert rows["keys_per_query"]["transports"] == "serial_maxcomm, serial_network_maxcomm"
+    rows: dict[Any, Any] = {
+        r["key"]: r for r in web.client.get("/api/transport-settings").json()
+    }
+    assert (
+        rows["ignore_checksum_errors"]["transports"]
+        == "serial_maxcomm, serial_network_maxcomm, serial_pylon"
+    )
+    assert (
+        rows["keys_per_query"]["transports"] == "serial_maxcomm, serial_network_maxcomm"
+    )
     assert rows["keys_per_query"]["description"]
     assert rows["ignore_checksum_errors"]["description"]
     assert rows["unit_id"]["description"]
     assert "serial_base" in rows["unit_id"]["transports"]
 
 
-def test_startup_sync_leaves_the_committed_registry_unchanged(web: SimpleNamespace) -> None:
+def test_startup_sync_leaves_the_committed_registry_unchanged(
+    web: SimpleNamespace,
+) -> None:
     """If the scanner wants to add keys on startup, the committed JSON is stale and every web start dirties the tree."""
     for name in ("transport_defaults.json", "setting_descriptions.json"):
         committed = json.loads((WEBSERVER_DIR / name).read_text(encoding="utf-8"))
@@ -350,17 +463,34 @@ def test_startup_sync_leaves_the_committed_registry_unchanged(web: SimpleNamespa
         assert synced == committed, f"{name} changed during web startup sync"
 
 
-def test_editing_and_committing_a_serial_device_writes_config_cfg(web: SimpleNamespace) -> None:
+def test_editing_and_committing_a_serial_device_writes_config_cfg(
+    web: SimpleNamespace,
+) -> None:
     client = web.client
-    rows: dict[Any, Any] = {r["key"]: r for r in client.get("/api/devices/pylon_battery_1/settings").json()}
+    rows: dict[Any, Any] = {
+        r["key"]: r for r in client.get("/api/devices/pylon_battery_1/settings").json()
+    }
 
-    assert client.patch(f"/api/devices/pylon_battery_1/settings/{rows['address']['id']}", json={"value_staged": "4"}).status_code == 200
+    assert (
+        client.patch(
+            f"/api/devices/pylon_battery_1/settings/{rows['address']['id']}",
+            json={"value_staged": "4"},
+        ).status_code
+        == 200
+    )
 
-    created = client.post("/api/devices/pylon_battery_1/settings/create-and-activate", json={"key": "ignore_checksum_errors"})
+    created = client.post(
+        "/api/devices/pylon_battery_1/settings/create-and-activate",
+        json={"key": "ignore_checksum_errors"},
+    )
     assert created.status_code == 200
-    assert client.patch(
-        f"/api/devices/pylon_battery_1/settings/{created.json()['id']}", json={"value_staged": "true"}
-    ).status_code == 200
+    assert (
+        client.patch(
+            f"/api/devices/pylon_battery_1/settings/{created.json()['id']}",
+            json={"value_staged": "true"},
+        ).status_code
+        == 200
+    )
 
     diff = client.get("/api/commit/diff").json()
     assert diff["summary"]["total_changes"] == 2
@@ -372,6 +502,8 @@ def test_editing_and_committing_a_serial_device_writes_config_cfg(web: SimpleNam
     parser.read(web.config_path)
     assert parser["transport.pylon_battery_1"]["address"] == "4"
     assert parser["transport.pylon_battery_1"]["ignore_checksum_errors"] == "true"
-    assert parser["transport.pylon_battery_2"]["address"] == "3", "other batteries must be untouched"
+    assert parser["transport.pylon_battery_2"]["address"] == "3", (
+        "other batteries must be untouched"
+    )
     assert "ignore_checksum_errors" not in parser["transport.pylon_battery_2"]
     assert web.reloads, "the gateway should be asked to reload after a commit"

@@ -1,0 +1,119 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Delta Energy Systems (Germany) GmbH, Public Solar Inverter Communication Protocol (Version 1.2): section 8.8 measurement data (163 bytes), section 9.4 setup data (59 bytes), section 5 identification and software version, section 4 framing. Read with the serial_delta transport.",,,,,,,,,,,,
+"# PROTOCOL: Delta's own RS485 protocol, NOT Modbus: 19200 baud 8N1, STX ENQ address length command sub-command data CRC ETX, CRC-16/ARC. The register column is 0xCCSS.N: command CC and sub-command SS as one number (0x6001 measurement, 0x6002 setup, 0x0000 identification, 0x0040 software version) and N the byte offset into the response. Values are big-endian, so no adjustment is used.",,,,,,,,,,,,
+"# SCOPE: RPI H3 to H5A (variants 207-211) and SOLIVIA T4 TL 3.0 / 5.0 (85, 88). The protocol file's variants setting lists the variants this layout is valid for, and the transport warns on connect when an inverter reports another variant, because its values would be misread. A single-phase model reads 0 for phases 2 and 3 and a single-MPPT model reads 0 for input 2.",,,,,,,,,,,,
+"# STATIC: identification, firmware revisions, part and serial numbers, the variant and the setup block (grid protection settings) are read once per connection (startup). The status bytes are published raw because Delta's guide gives no bit table for these variants in its text. The write-only 'Store setup to EEPROM' byte and every write command are not mapped.",,,,,,,,,,,,
+0x0000.1,variant,Variant,,BYTE,,startup,R,,Inverter variant from the identification request; Delta's guide lists the variants in section 5.,,,diagnostic
+0x0040.0,software_version_major,Software version major,,BYTE,,startup,R,,"Software version of the communication controller (command 0, sub-command 64): major number.",,,diagnostic
+0x0040.1,software_version_minor,Software version minor,,BYTE,,startup,R,,Software version of the communication controller: minor number.,,,diagnostic
+0x6001.0,part_number,SAP part number,,ASCII.11,,startup,R,,"SAP part number, 11 characters.",,,diagnostic
+0x6001.11,serial_number,SAP serial number,,ASCII.18,,startup,R,,"SAP serial number, 18 characters.",,,diagnostic
+0x6001.29,date_code,SAP date code,,UINT,,startup,R,,SAP date code as a raw 32-bit value.,,,diagnostic
+0x6001.33,revision,SAP revision,,USHORT,,startup,R,,SAP revision as a raw 16-bit value.,,,diagnostic
+0x6001.35,dsp_firmware_revision_major,DSP FW Rev major,,BYTE,,startup,R,,"DSP FW Rev: major number (the guide sends major then minor, MSB first).",,,diagnostic
+0x6001.36,dsp_firmware_revision_minor,DSP FW Rev minor,,BYTE,,startup,R,,DSP FW Rev: minor number.,,,diagnostic
+0x6001.37,dsp_firmware_date_major,DSP FW Date major,,BYTE,,startup,R,,"DSP FW Date: major number (the guide sends major then minor, MSB first).",,,diagnostic
+0x6001.38,dsp_firmware_date_minor,DSP FW Date minor,,BYTE,,startup,R,,DSP FW Date: minor number.,,,diagnostic
+0x6001.39,redundant_mcu_firmware_revision_major,Redundant MCU FW Rev major,,BYTE,,startup,R,,"Redundant MCU FW Rev: major number (the guide sends major then minor, MSB first).",,,diagnostic
+0x6001.40,redundant_mcu_firmware_revision_minor,Redundant MCU FW Rev minor,,BYTE,,startup,R,,Redundant MCU FW Rev: minor number.,,,diagnostic
+0x6001.41,redundant_mcu_firmware_date_major,Redundant MCU FW Date major,,BYTE,,startup,R,,"Redundant MCU FW Date: major number (the guide sends major then minor, MSB first).",,,diagnostic
+0x6001.42,redundant_mcu_firmware_date_minor,Redundant MCU FW Date minor,,BYTE,,startup,R,,Redundant MCU FW Date: minor number.,,,diagnostic
+0x6001.43,display_mcu_firmware_revision_major,Display MCU FW Rev major,,BYTE,,startup,R,,"Display MCU FW Rev: major number (the guide sends major then minor, MSB first).",,,diagnostic
+0x6001.44,display_mcu_firmware_revision_minor,Display MCU FW Rev minor,,BYTE,,startup,R,,Display MCU FW Rev: minor number.,,,diagnostic
+0x6001.45,display_mcu_firmware_date_major,Display MCU FW Date major,,BYTE,,startup,R,,"Display MCU FW Date: major number (the guide sends major then minor, MSB first).",,,diagnostic
+0x6001.46,display_mcu_firmware_date_minor,Display MCU FW Date minor,,BYTE,,startup,R,,Display MCU FW Date: minor number.,,,diagnostic
+0x6001.47,display_webpage_ctrl_firmware_revision_major,Display WebPage Ctrl FW Rev major,,BYTE,,startup,R,,"Display WebPage Ctrl FW Rev: major number (the guide sends major then minor, MSB first).",,,diagnostic
+0x6001.48,display_webpage_ctrl_firmware_revision_minor,Display WebPage Ctrl FW Rev minor,,BYTE,,startup,R,,Display WebPage Ctrl FW Rev: minor number.,,,diagnostic
+0x6001.49,display_webpage_ctrl_firmware_date_major,Display WebPage Ctrl FW Date major,,BYTE,,startup,R,,"Display WebPage Ctrl FW Date: major number (the guide sends major then minor, MSB first).",,,diagnostic
+0x6001.50,display_webpage_ctrl_firmware_date_minor,Display WebPage Ctrl FW Date minor,,BYTE,,startup,R,,Display WebPage Ctrl FW Date: minor number.,,,diagnostic
+0x6001.51,display_wifi_ctrl_firmware_revision_major,Display WiFi Ctrl FW Rev major,,BYTE,,startup,R,,"Display WiFi Ctrl FW Rev: major number (the guide sends major then minor, MSB first).",,,diagnostic
+0x6001.52,display_wifi_ctrl_firmware_revision_minor,Display WiFi Ctrl FW Rev minor,,BYTE,,startup,R,,Display WiFi Ctrl FW Rev: minor number.,,,diagnostic
+0x6001.53,display_wifi_ctrl_firmware_date_major,Display WiFi Ctrl FW Date major,,BYTE,,startup,R,,"Display WiFi Ctrl FW Date: major number (the guide sends major then minor, MSB first).",,,diagnostic
+0x6001.54,display_wifi_ctrl_firmware_date_minor,Display WiFi Ctrl FW Date minor,,BYTE,,startup,R,,Display WiFi Ctrl FW Date: minor number.,,,diagnostic
+0x6001.55,ac_voltage_l1,AC Voltage(Phase1),0.1V,USHORT,,,R,,"AC voltage, phase 1.",voltage,measurement,
+0x6001.57,ac_current_l1,AC Current(Phase1),0.01A,USHORT,,,R,,"AC current, phase 1.",current,measurement,
+0x6001.59,ac_power_l1,AC Power(Phase1),W,USHORT,,,R,,"AC power, phase 1.",power,measurement,
+0x6001.61,ac_frequency_l1,AC Frequency(Phase1),0.01Hz,USHORT,,,R,,"AC frequency, phase 1.",frequency,measurement,
+0x6001.63,ac_voltage_l1_redundant,AC Voltage(Phase1) (read from Redundant),0.1V,USHORT,,,R,,"AC voltage, phase 1, measured by the redundant controller.",voltage,measurement,diagnostic
+0x6001.65,ac_frequency_l1_redundant,AC Frequency(Phase1) (read from Redundant),0.01Hz,USHORT,,,R,,"AC frequency, phase 1, measured by the redundant controller.",frequency,measurement,diagnostic
+0x6001.67,ac_voltage_l2,AC Voltage(Phase2),0.1V,USHORT,,,R,,"AC voltage, phase 2.",voltage,measurement,
+0x6001.69,ac_current_l2,AC Current(Phase2),0.01A,USHORT,,,R,,"AC current, phase 2.",current,measurement,
+0x6001.71,ac_power_l2,AC Power(Phase2),W,USHORT,,,R,,"AC power, phase 2.",power,measurement,
+0x6001.73,ac_frequency_l2,AC Frequency(Phase2),0.01Hz,USHORT,,,R,,"AC frequency, phase 2.",frequency,measurement,
+0x6001.75,ac_voltage_l2_redundant,AC Voltage(Phase2) (read from Redundant),0.1V,USHORT,,,R,,"AC voltage, phase 2, measured by the redundant controller.",voltage,measurement,diagnostic
+0x6001.77,ac_frequency_l2_redundant,AC Frequency(Phase2) (read from Redundant),0.01Hz,USHORT,,,R,,"AC frequency, phase 2, measured by the redundant controller.",frequency,measurement,diagnostic
+0x6001.79,ac_voltage_l3,AC Voltage(Phase3),0.1V,USHORT,,,R,,"AC voltage, phase 3.",voltage,measurement,
+0x6001.81,ac_current_l3,AC Current(Phase3),0.01A,USHORT,,,R,,"AC current, phase 3.",current,measurement,
+0x6001.83,ac_power_l3,AC Power(Phase3),W,USHORT,,,R,,"AC power, phase 3.",power,measurement,
+0x6001.85,ac_frequency_l3,AC Frequency(Phase3),0.01Hz,USHORT,,,R,,"AC frequency, phase 3.",frequency,measurement,
+0x6001.87,ac_voltage_l3_redundant,AC Voltage(Phase3) (read from Redundant),0.1V,USHORT,,,R,,"AC voltage, phase 3, measured by the redundant controller.",voltage,measurement,diagnostic
+0x6001.89,ac_frequency_l3_redundant,AC Frequency(Phase3) (read from Redundant),0.01Hz,USHORT,,,R,,"AC frequency, phase 3, measured by the redundant controller.",frequency,measurement,diagnostic
+0x6001.91,pv1_voltage,Solar Voltage at Input 1,0.1V,USHORT,,,R,,PV input 1 voltage. Reads 0 on a single-MPPT model.,voltage,measurement,
+0x6001.93,pv1_current,Solar Current at Input 1,0.01A,USHORT,,,R,,PV input 1 current.,current,measurement,
+0x6001.95,pv1_power,Solar Power at Input 1,W,USHORT,,,R,,PV input 1 power.,power,measurement,
+0x6001.97,pv2_voltage,Solar Voltage at Input 2,0.1V,USHORT,,,R,,PV input 2 voltage. Reads 0 on a single-MPPT model.,voltage,measurement,
+0x6001.99,pv2_current,Solar Current at Input 2,0.01A,USHORT,,,R,,PV input 2 current.,current,measurement,
+0x6001.101,pv2_power,Solar Power at Input 2,W,USHORT,,,R,,PV input 2 power.,power,measurement,
+0x6001.103,ac_power,ACPower,W,USHORT,,,R,,Total AC power.,power,measurement,
+0x6001.105,bus_voltage_positive,(+) Bus Voltage,0.1V,USHORT,,,R,,Positive DC bus voltage.,voltage,measurement,diagnostic
+0x6001.107,bus_voltage_negative,(-) Bus Voltage,0.1V,USHORT,,,R,,Negative DC bus voltage.,voltage,measurement,diagnostic
+0x6001.109,energy_today,Supplied ac energy today,0.001kWh,UINT,,,R,,"Energy supplied today, in Wh on the wire.",energy,total_increasing,
+0x6001.113,runtime_today,Inverter runtime today,s,UINT,,,R,,Inverter runtime today.,duration,total_increasing,diagnostic
+0x6001.117,total_energy,Supplied ac energy (total),kWh,UINT,,,R,,Lifetime energy supplied.,energy,total_increasing,
+0x6001.121,runtime_total,Inverter runtime(total),s,UINT,,,R,,Lifetime inverter runtime.,duration,total_increasing,diagnostic
+0x6001.125,temperature_inside_rack,Calculated temperature inside rack,°C,SHORT,,,R,,Calculated temperature inside the rack; signed.,temperature,measurement,
+0x6001.127,status_ac_output_1,Status AC Output 1,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.128,status_ac_output_2,Status AC Output 2,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.129,status_ac_output_3,Status AC Output 3,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.130,status_ac_output_4,Status AC Output 4,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.131,status_dc_input_1,Status DC Input 1,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.132,status_dc_input_2,Status DC Input 2,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.133,error_status,Error Status,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.134,error_status_ac_1,Error Status AC 1,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.135,global_error_1,Global Error 1,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.136,cpu_error,CPU Error,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.137,global_error_2,Global Error 2,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.138,limits_ac_output_1,Limits AC output 1,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.139,limits_ac_output_2,Limits AC output 2,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.140,global_error_3,Global Error 3,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.141,limits_dc_1,Limits DC 1,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.142,limits_dc_2,Limits DC 2,,BYTE,,,R,,"Status byte; Delta's guide lists no bit meanings for this variant in its text, so it is published as received.",,,diagnostic
+0x6001.143,history_status_1,History status message 1,,USHORT,,,R,,"History status message, 0xKKbb: KK is the kind (0x10 DC hardware, 0x20 communication, 0x30 DC limits, 0x40 AC hardware, 0x50 ENS hardware, 0x60 grid, 0x70 alarm, 0x80 bulk) and bb its bit pattern.",,,diagnostic
+0x6001.145,history_status_2,History status message 2,,USHORT,,,R,,"History status message, 0xKKbb: KK is the kind (0x10 DC hardware, 0x20 communication, 0x30 DC limits, 0x40 AC hardware, 0x50 ENS hardware, 0x60 grid, 0x70 alarm, 0x80 bulk) and bb its bit pattern.",,,diagnostic
+0x6001.147,history_status_3,History status message 3,,USHORT,,,R,,"History status message, 0xKKbb: KK is the kind (0x10 DC hardware, 0x20 communication, 0x30 DC limits, 0x40 AC hardware, 0x50 ENS hardware, 0x60 grid, 0x70 alarm, 0x80 bulk) and bb its bit pattern.",,,diagnostic
+0x6001.149,history_status_4,History status message 4,,USHORT,,,R,,"History status message, 0xKKbb: KK is the kind (0x10 DC hardware, 0x20 communication, 0x30 DC limits, 0x40 AC hardware, 0x50 ENS hardware, 0x60 grid, 0x70 alarm, 0x80 bulk) and bb its bit pattern.",,,diagnostic
+0x6001.151,history_status_5,History status message 5,,USHORT,,,R,,"History status message, 0xKKbb: KK is the kind (0x10 DC hardware, 0x20 communication, 0x30 DC limits, 0x40 AC hardware, 0x50 ENS hardware, 0x60 grid, 0x70 alarm, 0x80 bulk) and bb its bit pattern.",,,diagnostic
+0x6001.153,history_status_6,History status message 6,,USHORT,,,R,,"History status message, 0xKKbb: KK is the kind (0x10 DC hardware, 0x20 communication, 0x30 DC limits, 0x40 AC hardware, 0x50 ENS hardware, 0x60 grid, 0x70 alarm, 0x80 bulk) and bb its bit pattern.",,,diagnostic
+0x6001.155,history_status_7,History status message 7,,USHORT,,,R,,"History status message, 0xKKbb: KK is the kind (0x10 DC hardware, 0x20 communication, 0x30 DC limits, 0x40 AC hardware, 0x50 ENS hardware, 0x60 grid, 0x70 alarm, 0x80 bulk) and bb its bit pattern.",,,diagnostic
+0x6001.157,history_status_8,History status message 8,,USHORT,,,R,,"History status message, 0xKKbb: KK is the kind (0x10 DC hardware, 0x20 communication, 0x30 DC limits, 0x40 AC hardware, 0x50 ENS hardware, 0x60 grid, 0x70 alarm, 0x80 bulk) and bb its bit pattern.",,,diagnostic
+0x6001.159,history_status_9,History status message 9,,USHORT,,,R,,"History status message, 0xKKbb: KK is the kind (0x10 DC hardware, 0x20 communication, 0x30 DC limits, 0x40 AC hardware, 0x50 ENS hardware, 0x60 grid, 0x70 alarm, 0x80 bulk) and bb its bit pattern.",,,diagnostic
+0x6001.161,history_status_10,History status message 10,,USHORT,,,R,,"History status message, 0xKKbb: KK is the kind (0x10 DC hardware, 0x20 communication, 0x30 DC limits, 0x40 AC hardware, 0x50 ENS hardware, 0x60 grid, 0x70 alarm, 0x80 bulk) and bb its bit pattern.",,,diagnostic
+0x6002.0,grid_overvoltage_setpoint,Grid overvoltage setpoint,0.1V,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.2,grid_overvoltage_trip_time,Grid overvoltage trip time,0.01s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.4,grid_overvoltage_recovery_setpoint,Grid overvoltage recovery setpoint,0.1V,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.6,grid_undervoltage_setpoint,Grid undervoltage setpoint,0.1V,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.8,grid_undervoltage_trip_time,Grid undervoltage trip time,0.01s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.10,grid_undervoltage_recovery_setpoint,Grid undervoltage recovery setpoint,0.1V,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.12,grid_overvoltage_setpoint_slow,Grid overvoltage setpoint slow,0.1V,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.14,grid_overvoltage_trip_time_slow,Grid overvoltage trip time slow,0.01s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.16,grid_overvoltage_recovery_setpoint_slow,Grid overvoltage recovery setpoint slow,0.1V,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.18,grid_undervoltage_setpoint_slow,Grid undervoltage setpoint slow,0.1V,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.20,grid_undervoltage_trip_time_slow,Grid undervoltage trip time slow,0.01s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.22,grid_undervoltage_recovery_setpoint_slow,Grid undervoltage recovery setpoint slow,0.1V,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.24,grid_high_frequency_setpoint,Grid high frequency setpoint,0.01Hz,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.26,grid_high_frequency_trip_time,Grid high frequency trip time,0.01s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.28,grid_high_frequency_recovery_setpoint,Grid high frequency recovery setpoint,0.01Hz,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.30,grid_low_frequency_setpoint,Grid low frequency setpoint,0.01Hz,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.32,grid_low_frequency_trip_time,Grid low frequency trip time,0.01s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.34,grid_low_frequency_recovery_setpoint,Grid low frequency recovery setpoint,0.01Hz,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.36,dc_injection_current,DC Injection current,0.01A,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.38,dc_injection_time,DC Injection Time,0.1s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.40,active_islanding_gain,Active islanding gain,,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.42,short_restart_time,Short Restart Time (grid fault < 3 sec),0.1s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.44,insulation_resistance_setpoint,Insulation R Setpoint,kOhm,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.46,restart_time,restart time,0.1s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.48,grid_synchronization_time,Grid synchronization time,0.1s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.50,ground_current,Ground Current,0.1A,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.52,ground_current_time,Ground Current Time,0.1s,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.54,max_power,Max Power,W,USHORT,,startup,R,,"Grid protection setting, read once per connection. Read-only here.",,,config
+0x6002.56,country_configuration,Country_Configuration_Reg,,USHORT,,startup,R,,Country configuration register; names in country_configuration_codes in the protocol JSON. Read-only here.,,,config
