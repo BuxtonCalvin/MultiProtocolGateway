@@ -25,6 +25,7 @@
 
 | Manufacturer | Key Models | Interface | Protocol | Guide |
 | --- | --- | --- | --- | --- |
+| [Delta](Delta.md) | RPI M6 to M50A, H3 to H5A | RS485 | Delta protocol (serial_delta) | [Delta.md](Delta.md) |
 | [Deye / Sunsynk](Deye_Sunsynk.md) | SUN-xK-SG04LP3, SG05LP3, Sunsynk 5–16kW | RS485 RJ45 / Solarman TCP 8899 | Modbus RTU | [Deye_Sunsynk.md](Deye_Sunsynk.md) |
 | [A-Tronix](A_Tronix.md) | Hybridpower AX2 Gen3, AX / AX Plus hybrids | RS485 / Modbus TCP | Modbus RTU / TCP | [A_Tronix.md](A_Tronix.md) |
 | [ABB / FIMER](ABB_Fimer.md) | TRIO, REACT2, VSN300 / VSN700, legacy PVI / UNO | RS485 / Ethernet | Modbus RTU / TCP (SunSpec) | [ABB_Fimer.md](ABB_Fimer.md) |

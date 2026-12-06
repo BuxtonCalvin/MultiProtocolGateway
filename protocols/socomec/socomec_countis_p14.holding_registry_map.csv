@@ -1,0 +1,44 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: Socomec 'MODBUS tables of Countis P14' (the manufacturer's HTML communication table).,,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485 (Modbus TCP on the Ethernet models), FC03. Address, speed and parity are set on the meter. 32-bit values (U32, S32) use two registers; the tables do not state the word order, so the high word first is assumed, as in the manufacturer's own examples. The unit column is written 'unit / divisor', 'unit 10^n' or 'scale unit': V 10^-2, 'V / 100' and '0.01 V' are hundredths of a volt, 'm A' milliamps, 'W 10' and '10 W' tens of watts, 'k Wh' whole kWh, and 'Wh 10' hundredths of a kWh.",,,,,,,,,,,,
+"# SCOPE: Countis P14 (phase 1 measurement). The product identification, the network measurements (voltages, currents, frequency, powers and power factors), the energy counters and the meter's settings that identify it. The min, max and average tables, the quality and event tables, load curves, alarms, inputs and outputs, tariffs, setup and command registers are not mapped. Energy residuals (the part below one kWh) are not mapped.",,,,,,,,,,,,
+# STATIC: the product identification and the RS485 settings are read once per connection (startup). Undocumented gaps between mapped registers are declared unreadable_registers in the JSON so a request never spans one.,,,,,,,,,,,,
+25987_25988,energy_active_import,Total Positive active Energy : Ea+,kWh,UINT,,,R,,,energy,total_increasing,
+25990_25991,energy_active_export,Total Negative active Energy : Ea-,kWh,UINT,,,R,,,energy,total_increasing,
+25993_25994,energy_reactive_import,Total Positive reactive Energy : Er+,kvarh,UINT,,,R,,,,total_increasing,
+25996_25997,energy_reactive_export,Total Negative reactive Energy : Er-,kvarh,UINT,,,R,,,,total_increasing,
+25999_26000,energy_apparent,Total Apparent Energy : Eap,kVAh,UINT,,,R,,,,total_increasing,
+26016_26017,partial_energy_active_import,Partial positive active Energy : Ea+,kWh,UINT,,,R,,,energy,total_increasing,
+26019_26020,partial_energy_active_export,Partial negative active Energy : Ea-,kWh,UINT,,,R,,,energy,total_increasing,
+26022_26023,partial_energy_reactive_import,Partial positive reactive Energy : Er+,kvarh,UINT,,,R,,,,total_increasing,
+26025_26026,partial_energy_reactive_export,Partial negative reactive Energy : Er-,kvarh,UINT,,,R,,,,total_increasing,
+26028_26029,partial_energy_apparent,Partial Apparent Energy : Eap,kVAh,UINT,,,R,,,,total_increasing,
+50004,product_order_id,"Product order ID (Countis:100, Protection:200, Atys:300, Diris:400)",,USHORT,,startup,R,,,,,diagnostic
+50005,product_id,Product ID (EX: 1000 ATS3),,USHORT,,startup,R,,,,,diagnostic
+50006,modbus_table_version,JBUS Table Version (EX: 101 Version 1.01),,USHORT,,startup,R,,,,,diagnostic
+50007,software_version,Product software version (EX: 100 Version 1.00),,USHORT,,startup,R,,For example 100 is version 1.00.,,,diagnostic
+50008,serial_aa_ss,Serial_AA_SS,,HEX,,startup,R,,Part 1 of the serial number (hexadecimal).,,,diagnostic
+50009,serial_sst_l,Serial_SST_L,,HEX,,startup,R,,Part 2 of the serial number (hexadecimal).,,,diagnostic
+50010,serial_order,Serial_order,,USHORT,,startup,R,,Part 3 of the serial number.,,,diagnostic
+50018,version_major,Product version (Major),,USHORT,,startup,R,,,,,diagnostic
+50019,version_minor,Product version (Minor),,USHORT,,startup,R,,,,,diagnostic
+50020,version_revision,Product version (Revision),,USHORT,,startup,R,,,,,diagnostic
+50021,version_build,Product version (Build),,USHORT,,startup,R,,,,,diagnostic
+50042~50049,vendor_name,"Vendor name (EX : ""SOCOMEC"")",,ASCII,,startup,R,,,,,diagnostic
+50050~50057,product_name,"Product name (EX : ""DIRIS A40R"")",,ASCII,,startup,R,,,,,diagnostic
+50058~50065,extended_name,Extended name,,ASCII,,startup,R,,,,,diagnostic
+50520_50521,phase_1_n_voltage,Simple voltage : V1,0.01V,UINT,,,R,,,voltage,measurement,
+50526_50527,frequency,Frequency : F,0.01Hz,UINT,,,R,,,frequency,measurement,
+50528_50529,phase_1_current,Current : I1,0.001A,UINT,,,R,,,current,measurement,
+50536_50537,active_power,∑ Active Power +/- : P,10W,INT,,,R,,Signed.,power,measurement,
+50538_50539,reactive_power,∑ Reactive Power +/- : Q,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50540_50541,apparent_power,∑ Apparent Power : S,10VA,UINT,,,R,,,apparent_power,measurement,
+50542_50543,power_factor,∑ Power Factor : -: leading et + : lagging : PF,0.001,INT,,,R,,"Negative is leading, positive is lagging.",power_factor,measurement,
+50544_50545,phase_1_active_power,Active Power phase 1 +/- : P1,10W,INT,,,R,,Signed.,power,measurement,
+50550_50551,phase_1_reactive_power,Reactive Power phase 1 +/- : Q1,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50556_50557,phase_1_apparent_power,Apparent Power phase 1 : S1,10VA,UINT,,,R,,,apparent_power,measurement,
+50562_50563,phase_1_power_factor,Power Factor phase 1 -: leading and + : lagging : PF1,0.001,INT,,,R,,"Negative is leading, positive is lagging.",power_factor,measurement,
+57344,rs485_address,Slave Address,,USHORT,,startup,R,,Read-only here.,,,diagnostic
+57345,rs485_baud_rate,Baudrate : 1 : 2400 2 : 4800 3 : 9600 4 : 19200,,USHORT,@baud_rate_codes,startup,R,,,,,diagnostic
+57346,rs485_stop_bits,Stop bit : 0 : 1 stop bit 1 : 2 stop bits,,USHORT,@stop_bit_codes,startup,R,,,,,diagnostic
+57347,rs485_parity,Parity : 0 : None 1 : Odd 2 : Even,,USHORT,@parity_codes,startup,R,,,,,diagnostic

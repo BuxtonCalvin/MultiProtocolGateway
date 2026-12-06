@@ -160,6 +160,8 @@ class serial_length_transport(serial_base):
     ''' frame size = LENGTH_OFFSET + length value + LENGTH_ADJUST '''
     MAX_FRAME : int = 512
     ''' frames larger than this are treated as noise '''
+    DEFAULT_TIMEOUT : float = 5.0
+    ''' seconds a response may take; a protocol sets the speed of its devices '''
 
     OPEN_ON_INIT : bool = False
     PRUNE_SHORT_PAYLOADS : bool = True
@@ -173,7 +175,7 @@ class serial_length_transport(serial_base):
             raise ValueError(msg)
 
         # Set first: serial_base opens the port during construction when OPEN_ON_INIT is True.
-        self._timeout: float = float(settings.get("timeout", fallback="5.0"))
+        self._timeout: float = float(settings.get("timeout", fallback=str(self.DEFAULT_TIMEOUT)))
 
         super().__init__(settings)
 

@@ -40,16 +40,16 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 37,etouser_day,Etouser_day,0.1kWh,,0-65535,,,R,Electricity supplied to user from the grid today,energy,total_increasing
 38,vbus1,Vbus1,0.1V,,0-65535,,,R,Voltage of Bus 1,voltage,measurement
 39,vbus2,Vbus2,0.1V,,0-65535,,,R,Voltage of Bus 2,voltage,measurement
-40_41,epv1_all,Epv1_all,1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV1 cumulative power generation/AC energy storage Epv_all Low byte,energy,total_increasing
-42_43,epv2_all,Epv2_all,1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV2 cumulative power generation low high byte combined,energy,total_increasing
-44_45,epv3_all,Epv3_all,1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV3 cumulative power generation low byte (total PV=PV1+PV2+PV3),energy,total_increasing
-46_47,einv_all,Einv_all,1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Inverter output accumulated power low high byte combined,energy,total_increasing
-48_49,erec_all,Erec_all,1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,AC charging accumulates rectified power Low byte,energy,total_increasing
-50_51,echg_all,Echg_all,1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative charge energy low byte,energy,total_increasing
-52_53,edischg_all,Edischg_all,1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative discharge charge energy Low byte,energy,total_increasing
-54_55,eeps_all,Eeps_all,1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative inverter off-grid output energy Low byte,energy,total_increasing
-56_57,etogrid_all,Etogrid_all,1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Accumulate export energy Low byte,energy,total_increasing
-58_59,etouser_all,Etouser_all,1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative import energy Low byte,energy,total_increasing
+40_41,epv1_all,Epv1_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV1 cumulative power generation/AC energy storage Epv_all Low byte,energy,total_increasing
+42_43,epv2_all,Epv2_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV2 cumulative power generation low high byte combined,energy,total_increasing
+44_45,epv3_all,Epv3_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV3 cumulative power generation low byte (total PV=PV1+PV2+PV3),energy,total_increasing
+46_47,einv_all,Einv_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Inverter output accumulated power low high byte combined,energy,total_increasing
+48_49,erec_all,Erec_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,AC charging accumulates rectified power Low byte,energy,total_increasing
+50_51,echg_all,Echg_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative charge energy low byte,energy,total_increasing
+52_53,edischg_all,Edischg_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative discharge charge energy Low byte,energy,total_increasing
+54_55,eeps_all,Eeps_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative inverter off-grid output energy Low byte,energy,total_increasing
+56_57,etogrid_all,Etogrid_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Accumulate export energy Low byte,energy,total_increasing
+58_59,etouser_all,Etouser_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative import energy Low byte,energy,total_increasing
 60.b0,faultcode_e000,FaultCode_E000,,1bit,0-1,,,R,E000 Internal communication fault 1 (DSP-M3)
 60.b1,faultcode_e001,FaultCode_E001,,1bit,0-1,,,R,E001 Model fault
 60.b2,faultcode_e002,FaultCode_E002,,1bit,0-1,,,R,E002 reserved
@@ -186,7 +186,7 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 122,genfreq,GenFreq,0.01Hz,,,,,R,Generator frequency,frequency,measurement
 123,genpower,GenPower,W,,,,,R,system uptime counter in seconds misnamed as genpower,power,measurement
 124,egen_day,Egen_day,0.1kWh,,,,,R,Energy of generator today,energy,total_increasing
-125_126,egen_all,Egen_all,1kWh,UINT,,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Low byte of total generator energy,energy,total_increasing
+125_126,egen_all,Egen_all,0.1kWh,UINT,,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Low byte of total generator energy,energy,total_increasing
 127,epsvoltl1n,EPSVoltL1N,0.1V,,,,,R,Voltage of EPS L1N Voltage of generator for three phase: S phase,voltage,measurement
 128,epsvoltl2n,EPSVoltL2N,0.1V,,,,,R,Voltage of EPS L2N Voltage of generator for three phase: T phase,voltage,measurement
 129,peps_l1n,Peps_L1N,W,,,,,R,Active power of EPS L1N Off-grid active power of three phase: S phase,power,measurement
@@ -195,8 +195,8 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 132,seps_l2n,Seps_L2N,VA,,,,,R,Apparent power of EPS L2N Off-grid apparent power of three phase: T phase,apparent_power,measurement
 133,eepsl1n_day,EepsL1N_day,0.1kWh,,,,,R,Daily energy of EPSL1N Off-grid daily energy of three phase: S phase,energy,total_increasing
 134,eepsl2n_day,EepsL2N_day,0.1kWh,,,,,R,Daily energy of EPSL2N Off-grid daily energy of three phase: T phase,energy,total_increasing
-135_136,eepsl1n_all,EepsL1N_all,1kWh,UINT,,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Low byte of total EPSL1N energy Total off-grid power of three phase: S phase,energy,total_increasing
-137_138,eepsl2n_all,EepsL2N_all,1kWh,UINT,,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Low word of total EPSL2N energy Total off-grid power of three phase: T phase,energy,total_increasing
+135_136,eepsl1n_all,EepsL1N_all,0.1kWh,UINT,,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Low byte of total EPSL1N energy Total off-grid power of three phase: S phase,energy,total_increasing
+137_138,eepsl2n_all,EepsL2N_all,0.1kWh,UINT,,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Low word of total EPSL2N energy Total off-grid power of three phase: T phase,energy,total_increasing
 139,register_139,Register 139,,USHORT,0-65535,,,R,Unknown
 140,afci_currch1,AFCI_CurrCH1,mA,,,,,R,AFCI current,current,measurement
 141,afci_currch2,AFCI_CurrCH2,mA,,,,,R,AFCI current,current,measurement
@@ -226,7 +226,7 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 169,autotesttriptime__7_,AutoTestTripTime _7_,ms,,,,,R,,duration
 170,pload,Pload,W,,,,,R,Active power (in Watts) currently being utilized by the loads connected to the inverter,power,measurement
 171,eload_day,Eload_day,0.1kWh,,,,,R,represents the total energy in kilowatt-hours (kWh) consumed by the loads connected to the inverter for the current day.,energy,total_increasing
-172_173,eload_all,Eload_all,1kWh,UINT,,"{""Register_Endian"": ""little_endian-CDAB""}",,R,low bit  combine with high bit to get historical total,energy,total_increasing
+172_173,eload_all,Eload_all,0.1kWh,UINT,,"{""Register_Endian"": ""little_endian-CDAB""}",,R,low bit combine with high bit to get historical load total,energy,total_increasing
 174,switchstate_safetysw,SwitchState_SafetySw,,4bit,0-31,,,R,The status of the 5-digit safety DIP switch
 180,pinv_s,Pinv_S,W,,0-65535,,,R,On grid inverter power of three phase: S phase,power,measurement
 181,pinv_t,Pinv_T,W,,0-65535,,,R,On grid inverter power of three phase: T phase,power,measurement

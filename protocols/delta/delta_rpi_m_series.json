@@ -1,0 +1,13 @@
+{
+  "transport": "serial_delta",
+  "baud": 19200,
+  "variants": "200,201,202,203,204,205,206,27,28,43,44,89,90,91,93,95",
+  "send_holding_register": false,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "country_configuration_codes": {
+    "0": "Insulation disabled",
+    "1": "Insulation enabled"
+  }
+}

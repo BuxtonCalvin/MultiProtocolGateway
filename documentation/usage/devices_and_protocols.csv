@@ -24,6 +24,9 @@ Chint,DDSU666 and DDSU666-CT single-phase meters,chint_ddsu666,ModBus,https://gi
 Daly,"Smart BMS, older boards (Bluetooth)",daly_bms_d2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Daly,"Smart BMS, newer boards (Bluetooth)",daly_bms_x81,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Danfoss,"TripleLynx TLX, TLX Pro and TLX Pro+ inverters",danfoss_tlx,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Danfoss.md
+Delta,RPI M6 to M30 solar inverters (variants 200-206),delta_rpi_m_series,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
+Delta,"RPI H3 to H5A solar inverters (variants 207-211, 85, 88)",delta_rpi_h_series,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
+Delta,RPI H3A to M50A solar inverters (variants 212-222),delta_rpi_gen2,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
 Deye / Sunsynk,"Single-phase hybrid inverter (SG01/02/03/04/05LP1, US split-phase SG01LP1-US), core monitoring map",deye_sunsynk,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md
 Deye / Sunsynk,"Single-phase hybrid inverter (SG01/02/03/04/05LP1, US split-phase SG01LP1-US), full map",deye_sunsynk_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md
 Deye / Sunsynk,Three-phase low-voltage hybrid inverter (SG04LP3 / SG05LP3),deye_sunsynk_3ph_lv,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md

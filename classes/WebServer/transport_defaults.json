@@ -224,6 +224,11 @@
     "subnet": "0",
     "timeout": "1.0"
   },
+  "serial_delta": {
+    "$extends": "_serial_base",
+    "baudrate": "19200",
+    "timeout": "1.0"
+  },
   "modbus_pace": {
     "$extends": "_modbus_base",
     "baudrate": "9600",
