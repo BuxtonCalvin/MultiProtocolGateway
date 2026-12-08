@@ -106,8 +106,8 @@ ACTIVE_STATUSES: tuple[str, ...] = (PENDING, DEFERRED, RUNNING)
 # Rough throughput used ONLY for the "how long will this take" text shown before the admin chooses.  Once the run
 # starts the thermometer reports real progress and a measured ETA.  Tune from field reports.
 _EST_EXPANSION_FACTOR: float = 8.0          # compressed bytes -> bytes after decompression (typical for wide tables)
-_EST_BYTES_PER_SECOND_FAST: float = 60e6    # optimistic rewrite rate (SSD)
-_EST_BYTES_PER_SECOND_SLOW: float = 15e6    # pessimistic rewrite rate (SD card / network disk)
+_EST_BYTES_PER_SECOND_FAST: float = 60e5    # optimistic rewrite rate (SSD)
+_EST_BYTES_PER_SECOND_SLOW: float = 15e5    # pessimistic rewrite rate (SD card / network disk)
 _EST_FIXED_OVERHEAD_S: int = 90             # job pause, rollup drop/recreate, locks
 
 _NUMERIC_EPSILON: float = 1e-9
