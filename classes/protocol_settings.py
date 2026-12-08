@@ -733,6 +733,11 @@ class DataAdjustments:
         "big_endian-ABCD", "big_endian_byte_swap-BADC", "little_endian-CDAB", "little_endian_byte_swap-DCBA",
     )
     _FORMULA_NAME_RE: ClassVar[re.Pattern[str]] = re.compile(r"\{([A-Za-z_][A-Za-z0-9_]*)\}")
+    # One ``x?(lo,hi)->formula`` block of a ``High_Low`` adjustment, matched on text with the spaces already removed.
+    # Shared by ``apply_range_formula`` (evaluation) and ``output_is_integral`` (type analysis) so the two cannot drift apart.
+    _RANGE_BLOCK_RE: ClassVar[re.Pattern[str]] = re.compile(
+        r"x\?\s*[\(\[]\s*([\-0-9.]+)\s*,\s*([\-0-9.]+)\s*[\)\]]\s*->\s*(.+?)(?=x\?|$)"
+    )
     _HIGH_LOW_BLOCK_RE: ClassVar[re.Pattern[str]] = re.compile(r"x\?[\(\[]([\-0-9.]+),([\-0-9.]+)[\)\]]->(.+?)(?=x\?|$)")
     _VARIABLE_NAME_RE: ClassVar[re.Pattern[str]] = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 
@@ -1030,11 +1035,7 @@ class DataAdjustments:
                   needs an offset: ``x?(0,65535]->(x-2731)/10``.
         """
         cleaned_logic: str = logic.replace(" ", "")
-
-        pattern = (
-            r"x\?\s*[\(\[]\s*([\-0-9.]+)\s*,\s*([\-0-9.]+)\s*[\)\]]\s*->\s*(.+?)(?=x\?|$)"
-        )
-        logic_blocks: list[Any] = re.findall(pattern, cleaned_logic)
+        logic_blocks: list[Any] = self._RANGE_BLOCK_RE.findall(cleaned_logic)
 
         for lower, upper, formula in logic_blocks:
             lower_f = float(lower)
@@ -1051,6 +1052,99 @@ class DataAdjustments:
                     return raw_value
 
         return raw_value
+
+    @staticmethod
+    def formula_is_integral(formula: str) -> bool:
+        """Report whether a ``High_Low`` or ``Context`` formula always yields a whole number for a whole-number ``x``.
+
+        Input:    ``formula`` text using ``x`` for the value, e.g. ``x-65536`` or ``x/1000``.
+        Output:   True only when this is provable from the syntax: integer (or whole-float) constants, ``x``, unary
+                  ``-``/``+``, ``+ - * // %``, and ``**`` with a non-negative integer exponent.  True division,
+                  fractional constants, other names, ``{name}`` placeholders and anything unparsable give False.
+        Use case: choosing a storage type, where a wrong True would truncate real data and a wrong False only
+                  costs a float column.  Hence the conservative answer when unsure.
+        """
+
+        def whole(node: ast.AST) -> bool:
+            if isinstance(node, ast.Expression):
+                return whole(node.body)
+            if isinstance(node, ast.Constant):
+                constant: object = node.value
+                if isinstance(constant, bool):
+                    return False
+                if isinstance(constant, int):
+                    return True
+                return isinstance(constant, float) and constant.is_integer()
+            if isinstance(node, ast.Name):
+                return node.id == "x"
+            if isinstance(node, ast.UnaryOp):
+                return isinstance(node.op, (ast.USub, ast.UAdd)) and whole(node.operand)
+            if isinstance(node, ast.BinOp):
+                if isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.FloorDiv, ast.Mod)):
+                    return whole(node.left) and whole(node.right)
+                if isinstance(node.op, ast.Pow):
+                    exponent: ast.expr = node.right
+                    return (
+                        isinstance(exponent, ast.Constant)
+                        and isinstance(exponent.value, int)
+                        and not isinstance(exponent.value, bool)
+                        and exponent.value >= 0
+                        and whole(node.left)
+                    )
+                return False
+            return False
+
+        try:
+            tree: ast.Expression = ast.parse(re.sub(r"\s+", "", formula), mode="eval")
+        except SyntaxError:
+            return False
+        return whole(tree)
+
+    @classmethod
+    def output_is_integral(cls, adjustments: Mapping[str, object], unit_mod: float) -> bool:
+        """Report whether a row's FINAL decoded value is always a whole number (the end of the decode process).
+
+        Input:    the row's ``adjustments`` and ``unit_mod``, assuming the register itself decodes to a whole number
+                  (an integer data type).
+        Output:   True when every stage keeps the value whole: ``post_decode`` (either every ``High_Low`` formula, or
+                  ``unit_mod`` and ``Offset`` both whole numbers) and then ``Context`` (every formula it can choose,
+                  and a ``range`` that never goes negative, since negative powers of ten divide).  A ``{name}``
+                  placeholder in a Context formula counts as not whole because its value is unknown here.
+        Use case: a transport that stores values in typed columns (TimescaleDB) must size the column for what the
+                  decoder really emits, not for the register's declared data type.  ``post_decode`` replaces
+                  ``unit_mod`` and ``Offset`` with ``High_Low`` when it is present, and this mirrors that.
+        """
+        lowered: dict[str, object] = {str(key).lower(): value for key, value in adjustments.items()}
+
+        post_decode_whole: bool
+        high_low: object | None = lowered.get("high_low")
+        if high_low is not None:
+            blocks: list[tuple[str, str, str]] = cls._RANGE_BLOCK_RE.findall(str(high_low).replace(" ", ""))
+            post_decode_whole = all(cls.formula_is_integral(formula) for _lower, _upper, formula in blocks)
+        else:
+            post_decode_whole = float(unit_mod).is_integer()
+            offset: object | None = lowered.get("offset")
+            if offset is not None:
+                try:
+                    post_decode_whole = post_decode_whole and float(cast(str | int | float, offset)).is_integer()
+                except (TypeError, ValueError):
+                    pass                                    # post_decode ignores a non-numeric Offset, so it cannot affect the value
+        if not post_decode_whole:
+            return False
+
+        context: object | None = lowered.get("context")
+        if not isinstance(context, dict):
+            return True
+        spec: dict[str, object] = cast(dict[str, object], context)
+        formulas: list[str] = [text for text in (spec.get("formula"), spec.get("default")) if isinstance(text, str) and text.strip()]
+        cases: object | None = spec.get("cases")
+        if isinstance(cases, dict):
+            formulas.extend(str(formula) for formula in cast(dict[object, object], cases).values())
+        if "range" in spec:
+            bounds: tuple[int, int] | None = cls.context_range_bounds(spec["range"])
+            if bounds is not None and bounds[0] < 0:
+                return False                                # a negative exponent is x / 10**n
+        return all(cls.formula_is_integral(formula) for formula in formulas)
 
     @staticmethod
     def match_context_case(cases: Mapping[object, object], value: int | float | str) -> str:

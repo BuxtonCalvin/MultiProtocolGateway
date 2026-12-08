@@ -1,0 +1,260 @@
+<!--
+  Description: timescale_conversion_modal.html — banner + persistent "Run data conversion now?" modal for the TimescaleDB data conversion.
+  File: timescale_conversion_modal.html
+
+  Copyright 2026 Kevin Burke
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://apache.org
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+{#
+  partials/timescale_conversion_modal.html
+  Included once from base.html.  Driven by the timescale_conversion() Jinja global (see main.py), which returns the bridge's
+  in-memory snapshot — this partial never queries the database.
+
+    state "pending"  -> warning banner (detailed message + "Run data conversion now?" button) AND a modal that opens on every page
+                        load and CANNOT be dismissed (no close button, Esc and backdrop clicks are ignored) until the admin
+                        chooses Yes or No.
+    state "running"  -> info banner with a live thermometer (the run continues server-side whatever the browser does).
+    state "deferred" -> nothing here; the tool lives in the Timescale DB menu (see base.html) and on its own page.
+    state "none"     -> nothing.
+
+  Yes -> POST /api/timescale/conversion/start, the modal switches to a thermometer fed by polling /api/timescale/conversion/progress.
+  No  -> POST /api/timescale/conversion/decline, the page reloads so the Timescale DB menu now shows "Data Conversion".
+#}
+{% set conv = timescale_conversion() %}
+{% if conv and conv.state in ('pending', 'running') %}
+{% set n_cols = conv.column_total %}
+{% set names = conv.protocols | map(attribute='protocol_name') | list %}
+{% set examples = [] %}
+{% for p in conv.protocols %}{% for c in p.example_columns %}{% if examples | length < 6 %}{% set _ = examples.append(c) %}{% endif %}{% endfor %}{% endfor %}
+{% set factor = conv.protocols[0].factor if conv.protocols else '' %}
+
+{% if conv.state == 'pending' %}
+<!-- ===== DATA CONVERSION BANNER (pending) ===== -->
+<div id="tsconv-banner" class="tsconv-banner" role="alert" data-tsconv-state="{{ conv.state }}">
+  <span>
+    ⚠ <strong>TimescaleDB data conversion needed.</strong>
+    {{ n_cols }} field{{ '' if n_cols == 1 else 's' }} ({{ examples | join(', ') }}{{ ' …' if n_cols > examples | length else '' }})
+    in <strong>{{ names | join(', ') }}</strong> {{ 'is' if n_cols == 1 else 'are' }} still stored in an older unit scale.
+    New readings are converted automatically so nothing is lost; converting the history takes
+    <strong>{{ conv.estimate.text }}</strong>.
+  </span>
+  <button type="button" onclick="tsconvOpen()">Run data conversion now?</button>
+</div>
+
+<!-- ===== DATA CONVERSION MODAL (persistent until Yes / No) ===== -->
+<div id="tsconv-overlay" class="tsconv-overlay" hidden>
+  <div id="tsconv-panel" class="tsconv-panel" role="alertdialog" aria-modal="true"
+       aria-labelledby="tsconv-title" aria-describedby="tsconv-desc" tabindex="-1">
+
+    <!-- STEP 1: ask -->
+    <div id="tsconv-step-ask">
+      <div class="tsconv-head">
+        <h2 id="tsconv-title">Run data conversion now?</h2>
+        <p>TimescaleDB · {{ names | join(', ') }}</p>
+      </div>
+      <div id="tsconv-desc" class="tsconv-body">
+        <h3>What is happening</h3>
+        <p>
+          A protocol map was updated so that <strong>{{ n_cols }} field{{ '' if n_cols == 1 else 's' }}</strong>
+          ({% for c in examples %}<code>{{ c }}</code>{{ ', ' if not loop.last }}{% endfor %}{{ ' …' if n_cols > examples | length else '' }})
+          now report with a finer unit scale — for example the EG4 <code>*_all</code> energy totals moving from 1&nbsp;kWh to 0.1&nbsp;kWh steps.
+          Your database still stores those fields in the old scale
+          (the stored number is <strong>{{ factor }}×</strong> the value MPG now reports, e.g. <code>12345</code> instead of <code>1234.5</code>).
+        </p>
+
+        <h3>Right now</h3>
+        <p>
+          MPG converts every new reading back to the old scale before saving it, so the history stays consistent, nothing is rejected and
+          nothing is lost. Until the history is converted these fields stay in the old scale and cannot show the extra decimal digit.
+        </p>
+
+        <h3>If you choose “Yes”</h3>
+        <ul>
+          {% if conv.any_wide %}<li>The stored history of these fields is divided by {{ factor }} and the column type is changed from whole numbers to decimal (double precision).</li>{% endif %}
+          {% if conv.any_narrow %}<li>{% if conv.any_wide %}For protocols that are stored only in the shared narrow table ({{ conv.protocols | selectattr('kind', 'equalto', 'narrow') | map(attribute='protocol_name') | join(', ') }}), the{% else %}The{% endif %}
+            stored values of these fields in the shared narrow table are divided by {{ factor }}. No column or table structure changes.</li>{% endif %}
+          <li>{% if conv.any_wide %}Rollup views (hourly → monthly) are rebuilt{% else %}The shared rollup views are refreshed{% endif %}, and compressed data is temporarily decompressed — plan for up to
+            <strong>{{ conv.estimate.disk_text or 'several GB' }}</strong> of free disk space while it runs.</li>
+          <li><strong>How long:</strong> {{ conv.estimate.text }}. This is a rough estimate from your database size; the thermometer shows the real figure once it starts.</li>
+          <li>MPG keeps reading your devices. Readings are queued and written when the conversion finishes, so dashboards show a short pause in <em>newly written</em> data.</li>
+          <li>It runs on the server: you can close this tab. If messaging is configured you will get a notification when it finishes.</li>
+          <li>Afterwards, any Grafana panel that divides these fields by {{ factor }} itself must be changed back to plain values.</li>
+        </ul>
+
+        <h3>If you choose “No”</h3>
+        <p>
+          Nothing changes. MPG keeps converting new readings, a <strong>Data Conversion</strong> item is added to the
+          <strong>Timescale DB</strong> menu so you can run it whenever it suits you, and you will get a reminder notification each time MPG starts while it is still waiting.
+        </p>
+
+        <div class="tsconv-note">
+          <strong>Recommended:</strong> take a database backup first. The data change itself is applied in a single transaction —
+          if it fails, your data is left exactly as it was.
+        </div>
+        <div id="tsconv-ask-error" class="tsconv-error" hidden></div>
+      </div>
+      <div class="tsconv-foot">
+        <button type="button" id="tsconv-no" class="btn-secondary" onclick="tsconvNo()">No — not now</button>
+        <button type="button" id="tsconv-yes" class="btn-primary" onclick="tsconvYes()">Yes — run data conversion now</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: running (thermometer) -->
+    <div id="tsconv-step-run" hidden>
+      <div class="tsconv-head">
+        <h2>Converting data…</h2>
+        <p>This keeps running on the server even if you close this page.</p>
+      </div>
+      <div class="tsconv-body">
+        <div class="tsconv-thermo-phase" id="tsconv-m-phase" aria-live="polite">Starting…</div>
+        <div class="tsconv-thermo">
+          <div class="tsconv-thermo-track" role="progressbar" aria-label="Data conversion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="tsconv-m-fill" class="tsconv-thermo-fill"></div>
+          </div>
+          <div class="tsconv-thermo-meta">
+            <span id="tsconv-m-percent">0%</span>
+            <span id="tsconv-m-elapsed">Elapsed 0:00</span>
+            <span id="tsconv-m-eta">estimating…</span>
+          </div>
+        </div>
+        <div id="tsconv-m-error" class="tsconv-error" hidden></div>
+      </div>
+      <div class="tsconv-foot">
+        <button type="button" class="btn-secondary" onclick="tsconvHide()">Keep working (runs in the background)</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: result -->
+    <div id="tsconv-step-done" hidden>
+      <div class="tsconv-head"><h2 id="tsconv-done-title">Done</h2></div>
+      <div class="tsconv-body">
+        <p id="tsconv-done-text"></p>
+        <div class="tsconv-thermo"><div class="tsconv-thermo-track"><div id="tsconv-d-fill" class="tsconv-thermo-fill"></div></div></div>
+      </div>
+      <div class="tsconv-foot"><button type="button" class="btn-primary" onclick="location.reload()">Close</button></div>
+    </div>
+  </div>
+</div>
+{% else %}
+<!-- ===== DATA CONVERSION BANNER (running — live thermometer) ===== -->
+<div id="tsconv-banner" class="tsconv-banner tsconv-banner--running" role="status" aria-live="polite" data-tsconv-state="{{ conv.state }}">
+  <span style="flex: 1 1 22rem;">
+    ⏳ <strong>Converting TimescaleDB data…</strong> <span id="tsconv-b-phase">working</span>
+    <span class="tsconv-thermo" style="display:block; margin-top:0.25rem;">
+      <span class="tsconv-thermo-track" style="display:block;" role="progressbar" aria-label="Data conversion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span id="tsconv-b-fill" class="tsconv-thermo-fill" style="display:block;"></span>
+      </span>
+    </span>
+  </span>
+  <span><span id="tsconv-b-percent">0%</span> · <span id="tsconv-b-elapsed">Elapsed 0:00</span> · <span id="tsconv-b-eta"></span></span>
+  <span id="tsconv-b-error" class="tsconv-error" hidden></span>
+</div>
+{% endif %}
+
+<script src="/static/js/timescale-conversion.js"></script>
+<script>
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  // The server's state travels in a data attribute (no template syntax inside this script): "pending" or "running".
+  var banner = $('tsconv-banner');
+  var STATE = banner ? banner.getAttribute('data-tsconv-state') : '';
+
+  /* ---- persistent modal: only exists in the "pending" state ---- */
+  var overlay = $('tsconv-overlay');
+  var panel = $('tsconv-panel');
+
+  window.tsconvOpen = function () {
+    if (!overlay) { return; }
+    overlay.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (panel) { panel.focus(); }
+  };
+  window.tsconvHide = function () {
+    // Only reachable while the run is in progress (Yes already chosen): the modal may step aside, the banner thermometer takes over.
+    if (overlay) { overlay.hidden = true; document.body.style.overflow = ''; }
+  };
+
+  function show(step) {
+    ['ask', 'run', 'done'].forEach(function (s) { var el = $('tsconv-step-' + s); if (el) { el.hidden = (s !== step); } });
+  }
+
+  function askError(msg) {
+    var el = $('tsconv-ask-error');
+    if (el) { el.textContent = msg; el.hidden = !msg; }
+    ['tsconv-yes', 'tsconv-no'].forEach(function (id) { var b = $(id); if (b) { b.disabled = false; } });
+  }
+
+  var modalUi = { fill: 'tsconv-m-fill', phase: 'tsconv-m-phase', percent: 'tsconv-m-percent', elapsed: 'tsconv-m-elapsed', eta: 'tsconv-m-eta', error: 'tsconv-m-error' };
+  var bannerUi = { fill: 'tsconv-b-fill', phase: 'tsconv-b-phase', percent: 'tsconv-b-percent', elapsed: 'tsconv-b-elapsed', eta: 'tsconv-b-eta', error: 'tsconv-b-error' };
+
+  function finished(p) {
+    // Both outcomes end on a result screen; "Close" reloads so the banner / menu item reflect the new server state.
+    var ok = p.ok === true;
+    var title = $('tsconv-done-title'), text = $('tsconv-done-text'), fill = $('tsconv-d-fill');
+    if (fill) { fill.style.width = '100%'; fill.classList.add(ok ? 'tsconv-thermo-fill--done' : 'tsconv-thermo-fill--error'); }
+    if (title) { title.textContent = ok ? 'Conversion complete' : 'Conversion stopped with errors'; }
+    if (text) {
+      text.textContent = ok
+        ? (p.warning ? 'Your history now uses the new unit scale. Note: ' + p.warning : 'Your history now uses the new unit scale and the rollups were rebuilt. This prompt and the menu item will no longer appear.')
+        : ((p.error || 'The conversion did not complete.') + ' Your data is unchanged and is still being written consistently. You can retry from Timescale DB → Data Conversion.');
+    }
+    if (overlay) { overlay.hidden = false; document.body.style.overflow = 'hidden'; }
+    show('done');
+  }
+
+  window.tsconvYes = function () {
+    ['tsconv-yes', 'tsconv-no'].forEach(function (id) { var b = $(id); if (b) { b.disabled = true; } });
+    askError('');
+    window.MpgTsConversion.start(modalUi,
+      function () { show('run'); },
+      finished,
+      function (msg) { askError('Could not start the conversion: ' + msg); });
+  };
+
+  window.tsconvNo = function () {
+    ['tsconv-yes', 'tsconv-no'].forEach(function (id) { var b = $(id); if (b) { b.disabled = true; } });
+    window.MpgTsConversion.decline(
+      function () { location.reload(); },
+      function (msg) { askError('Could not save your choice: ' + msg); });
+  };
+
+  if (STATE === 'pending' && overlay) {
+    // Not dismissible: swallow Escape and keep Tab inside the dialog until Yes or No is chosen (or the run is under way).
+    document.addEventListener('keydown', function (e) {
+      if (overlay.hidden) { return; }
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return; }
+      if (e.key === 'Tab' && panel) {
+        var f = panel.querySelectorAll('button:not([disabled])');
+        if (!f.length) { e.preventDefault(); return; }
+        var first = f[0], last = f[f.length - 1];
+        if (!panel.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    }, true);
+    tsconvOpen();
+  }
+
+  /* ---- running state (page loaded mid-run): thermometer in the banner ---- */
+  if (STATE === 'running') {
+    window.MpgTsConversion.watch(bannerUi, function () {
+      // The tool page shows its own result message; every other page reloads so the banner/menu reflect the new state.
+      if (!$('tsconv-page-progress')) { location.reload(); }
+    });
+  }
+})();
+</script>
+{% endif %}

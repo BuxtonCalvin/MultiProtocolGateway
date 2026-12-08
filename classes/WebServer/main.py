@@ -73,7 +73,7 @@ from .routers.timescale import router as timescale_router
 from .routers.timeshift import router as timeshift_router
 from .routers.transport_settings import router as transport_settings_router
 from .scanner import Scanner
-from .services.bridge_service import is_timescale_available
+from .services.bridge_service import is_timescale_available, scale_conversion_snapshot
 from .services.influxdb_service import is_influxdb1_available, is_influxdb3_available
 from .services.setting_description_service import seed_setting_descriptions
 
@@ -399,6 +399,13 @@ def create_app(
     # always reads the current live value at render time.
     templates.env.globals["timescale_bridge_available"] = (  # type: ignore[reportArgumentType]
         lambda: is_timescale_available(getattr(app.state, "gateway", None))
+    )
+
+    # Jinja global — base.html's TimescaleDB data-conversion banner/modal and the "Data Conversion" menu item.  Returns the
+    # bridge's in-memory snapshot (never queries the database) or None when no TimescaleDB bridge is attached.
+    # snapshot["state"] is "none" | "pending" | "deferred" | "running".
+    templates.env.globals["timescale_conversion"] = (  # type: ignore[reportArgumentType]
+        lambda: scale_conversion_snapshot(getattr(app.state, "gateway", None))
     )
 
     # Jinja globals — base.html's "InfluxDB" nav pad and its two version-

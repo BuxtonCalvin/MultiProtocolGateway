@@ -74,7 +74,7 @@ import time
 import uuid
 from dataclasses import dataclass
 from datetime import datetime
-from typing import TYPE_CHECKING, Generator, Iterable, Literal, cast
+from typing import TYPE_CHECKING, Any, Generator, Iterable, Literal, cast
 
 import requests
 from starlette.datastructures import State
@@ -521,6 +521,54 @@ def is_timescale_available(gateway: "Protocol_Gateway | None") -> bool:
     `timescale_bridge_available()` Jinja global registered in main.py.
     """
     return get_timescale_bridge(gateway) is not None
+
+
+# ---------------------------------------------------------------------------
+# TimescaleDB data conversion (protocol-map unit/scale change) — see
+# classes/timescale_scale_conversion.py.  Thin wrappers so routers and the
+# Jinja globals never reach into the bridge object themselves.
+# ---------------------------------------------------------------------------
+
+def _scale_conversion_manager(gateway: "Protocol_Gateway | None") -> Any:
+    bridge: "timescaledb | None" = get_timescale_bridge(gateway)
+    return getattr(bridge, "scale_conversion", None) if bridge is not None else None
+
+
+def scale_conversion_snapshot(gateway: "Protocol_Gateway | None") -> dict[str, Any] | None:
+    """
+    Current state of any pending/deferred/running TimescaleDB data conversion, or None when there is no TimescaleDB bridge.
+    Never touches the database (it runs on every page render), so it is safe while the database is unreachable.
+    state is one of "none" | "pending" | "deferred" | "running".
+    """
+    mgr: Any = _scale_conversion_manager(gateway)
+    if mgr is None:
+        return None
+    try:
+        return cast("dict[str, Any]", mgr.snapshot())
+    except Exception as exc:  # a banner must never break page rendering
+        _log.warning(f"scale_conversion_snapshot failed: {exc}")
+        return None
+
+
+def scale_conversion_progress(gateway: "Protocol_Gateway | None") -> dict[str, Any] | None:
+    mgr: Any = _scale_conversion_manager(gateway)
+    return cast("dict[str, Any]", mgr.progress()) if mgr is not None else None
+
+
+def decline_scale_conversion(gateway: "Protocol_Gateway | None") -> int:
+    """The admin answered "No": keep compat mode, expose the tool in the Timescale DB menu. Returns protocols affected."""
+    mgr: Any = _scale_conversion_manager(gateway)
+    if mgr is None:
+        raise RuntimeError("No TimescaleDB bridge is attached to this gateway.")
+    return int(mgr.decline())
+
+
+def start_scale_conversion(gateway: "Protocol_Gateway | None") -> bool:
+    """Starts the conversion on a background thread.  False when there is nothing to convert or one is already running."""
+    mgr: Any = _scale_conversion_manager(gateway)
+    if mgr is None:
+        raise RuntimeError("No TimescaleDB bridge is attached to this gateway.")
+    return bool(mgr.start())
 
 
 def _get_live_transport(gateway: "Protocol_Gateway | None", protocol_name: str) -> transport_base | None:

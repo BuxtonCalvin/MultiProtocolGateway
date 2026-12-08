@@ -1288,3 +1288,60 @@ aside .flatpickr-calendar {
 .dark .flatpickr-time input:hover,
 .dark .flatpickr-time input:focus,
 .dark .flatpickr-calendar .numInputWrapper:hover { background: var(--mpg-700); }
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   TimescaleDB data-conversion banner / modal / thermometer
+   (partials/timescale_conversion_modal.html, pages/timescale_data_conversion.html,
+   static/js/timescale-conversion.js).  Self-contained on purpose: written with the
+   theme variables only so it does not depend on a Tailwind rebuild.
+   ══════════════════════════════════════════════════════════════════════ */
+.tsconv-banner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem; font-size: 0.875rem; line-height: 1.35;
+  color: var(--mpg-warning);
+  background-color: color-mix(in oklab, var(--mpg-warning) 10%, transparent);
+  border-bottom: 1px solid color-mix(in oklab, var(--mpg-warning) 40%, transparent);
+}
+.tsconv-banner--running {
+  color: var(--mpg-accent);
+  background-color: color-mix(in oklab, var(--mpg-accent) 10%, transparent);
+  border-bottom-color: color-mix(in oklab, var(--mpg-accent) 40%, transparent);
+}
+.tsconv-banner button { text-decoration: underline; font-weight: 600; cursor: pointer; background: none; border: 0; color: inherit; }
+.tsconv-banner button:hover { text-decoration: none; }
+
+.tsconv-overlay {
+  position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; padding: 1rem;
+  background-color: rgb(0 0 0 / 0.65);
+}
+.tsconv-overlay[hidden] { display: none; }
+.tsconv-panel {
+  width: 100%; max-width: 44rem; max-height: calc(100vh - 2rem); overflow-y: auto;
+  background-color: var(--mpg-800); color: var(--mpg-100);
+  border: 1px solid var(--mpg-600); border-radius: 0.5rem; box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.5);
+}
+.tsconv-head { padding: 0.9rem 1.25rem; border-bottom: 1px solid var(--mpg-700); }
+.tsconv-head h2 { font-size: 1.05rem; font-weight: 600; margin: 0; }
+.tsconv-head p { margin: 0.2rem 0 0; font-size: 0.75rem; color: var(--mpg-400); }
+.tsconv-body { padding: 1rem 1.25rem; font-size: 0.85rem; line-height: 1.5; color: var(--mpg-100); }
+.tsconv-body h3 { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mpg-400); margin: 0.9rem 0 0.25rem; }
+.tsconv-body h3:first-child { margin-top: 0; }
+.tsconv-body p, .tsconv-body ul { margin: 0.2rem 0; }
+.tsconv-body ul { padding-left: 1.1rem; list-style: disc; }
+.tsconv-body code { font-size: 0.8rem; background-color: var(--mpg-700); padding: 0.05rem 0.3rem; border-radius: 0.25rem; }
+.tsconv-note { margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.375rem; font-size: 0.8rem;
+  background-color: color-mix(in oklab, var(--mpg-accent) 10%, transparent); border: 1px solid color-mix(in oklab, var(--mpg-accent) 35%, transparent); }
+.tsconv-error { margin-top: 0.75rem; padding: 0.5rem 0.75rem; border-radius: 0.375rem; font-size: 0.8rem; color: var(--mpg-danger);
+  background-color: color-mix(in oklab, var(--mpg-danger) 12%, transparent); border: 1px solid color-mix(in oklab, var(--mpg-danger) 40%, transparent); }
+.tsconv-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; padding: 0.75rem 1.25rem; border-top: 1px solid var(--mpg-700); }
+
+/* thermometer */
+.tsconv-thermo { margin-top: 0.75rem; }
+.tsconv-thermo-track { width: 100%; height: 0.75rem; border-radius: 9999px; overflow: hidden; background-color: var(--mpg-700); }
+.tsconv-thermo-fill { height: 100%; width: 0%; border-radius: 9999px; background-color: var(--mpg-accent); transition: width 0.4s ease-out; }
+.tsconv-thermo-fill--error { background-color: var(--mpg-danger); }
+.tsconv-thermo-fill--done { background-color: #16a34a; }
+.tsconv-thermo-meta { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.3rem; font-size: 0.75rem; color: var(--mpg-400); }
+.tsconv-thermo-phase { margin-top: 0.5rem; font-size: 0.85rem; }
+.tsconv-page-card { max-width: 48rem; border: 1px solid var(--mpg-600); border-radius: 0.5rem; background-color: var(--mpg-800); color: var(--mpg-100); }

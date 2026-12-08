@@ -49,7 +49,7 @@ import json
 import logging
 import re
 from datetime import datetime
-from typing import TYPE_CHECKING, Iterable, Iterator
+from typing import TYPE_CHECKING, Any, Iterable, Iterator
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, HTTPException, Request
@@ -64,6 +64,7 @@ from ..services.bridge_service import (
     MetricPreview,
     NotBridgedError,
     RollupViewGroup,
+    decline_scale_conversion,
     get_staged_columns,
     get_staged_metric_edits,
     get_timescale_bridge,
@@ -81,9 +82,12 @@ from ..services.bridge_service import (
     refresh_selected_rollups,
     require_timescale_protocols_linked,
     resolve_wide_table_name,
+    scale_conversion_progress,
+    scale_conversion_snapshot,
     stage_field_deletion,
     stage_metric_edit,
     staged_deletion_count,
+    start_scale_conversion,
     timescale_linked_protocols_or_none,
     unstage_metric_edit,
 )
@@ -888,3 +892,81 @@ def rebuild_compression_endpoint(payload: RebuildCompressionRequest, request: Re
         f"Compression rebuild triggered via admin UI for {len(payload.protocol_names)} group(s)."
     )
     return StreamingResponse(event_stream(), media_type="application/x-ndjson")
+
+
+# ---------------------------------------------------------------------------
+# Data Conversion — one-time rescale of history after a protocol-map unit change
+# (e.g. EG4 "*_all" energy counters from 1kWh to 0.1kWh).  See
+# classes/timescale_scale_conversion.py for the full design.
+#
+#   * The conversion itself runs on a background thread inside the bridge, NOT inside a request, so closing the tab
+#     or navigating away cannot interrupt it.  The browser only polls /api/timescale/conversion/progress.
+#   * "pending"  -> persistent banner + non-dismissible modal on every page (see partials/timescale_conversion_modal.html).
+#   * "deferred" -> the admin said No: "Data Conversion" appears under the Timescale DB menu and opens the page below.
+#   * after a clean run nothing is pending, so the banner and the menu item disappear by themselves.
+# ---------------------------------------------------------------------------
+
+@router.get("/api/timescale/conversion/status")
+def conversion_status(request: Request) -> dict[str, Any]:
+    _require_bridge(request)
+    snap: dict[str, Any] | None = scale_conversion_snapshot(getattr(request.app.state, "gateway", None))
+    if snap is None:
+        raise HTTPException(status_code=404, detail="No TimescaleDB bridge is attached to this gateway.")
+    return snap
+
+
+@router.get("/api/timescale/conversion/progress")
+def conversion_progress(request: Request) -> dict[str, Any]:
+    _require_bridge(request)
+    snap: dict[str, Any] | None = scale_conversion_progress(getattr(request.app.state, "gateway", None))
+    if snap is None:
+        raise HTTPException(status_code=404, detail="No TimescaleDB bridge is attached to this gateway.")
+    # Include the overall state so a poller can tell "finished and nothing left" from "finished with errors".
+    snapshot: dict[str, Any] = scale_conversion_snapshot(getattr(request.app.state, "gateway", None)) or {}
+    state: str = str(snapshot.get("state", "none"))
+    return {**snap, "state": state}
+
+
+@router.post("/api/timescale/conversion/decline")
+def conversion_decline(request: Request) -> dict[str, Any]:
+    """The admin answered No.  Keeps compat mode; the tool becomes available in the Timescale DB menu."""
+    _require_bridge(request)
+    try:
+        n: int = decline_scale_conversion(getattr(request.app.state, "gateway", None))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    _log.info(f"TimescaleDB data conversion deferred via admin UI ({n} protocol(s)).")
+    return {"status": "deferred", "protocols": n}
+
+
+@router.post("/api/timescale/conversion/start")
+def conversion_start(request: Request) -> dict[str, Any]:
+    """The admin answered Yes (modal or menu tool).  Starts the background conversion and returns immediately."""
+    _require_bridge(request)
+    try:
+        started = start_scale_conversion(getattr(request.app.state, "gateway", None))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    if not started:
+        # Already running, or nothing left to convert — either way the poller shows the truth.
+        return {"status": "not_started"}
+    _log.info("TimescaleDB data conversion started via admin UI.")
+    return {"status": "started"}
+
+
+@router.get("/pages/timescale-data-conversion", response_class=HTMLResponse, response_model=None)
+async def timescale_data_conversion_page(request: Request):
+    """
+    "Data Conversion" tool page — reached from the Timescale DB menu after the admin answered No to the prompt.
+    Always renders (even when nothing is pending, e.g. right after a successful run) so a bookmarked or open tab never 404s.
+    """
+    gateway: "Protocol_Gateway | None" = getattr(request.app.state, "gateway", None)
+    if not is_timescale_available(gateway):
+        raise HTTPException(status_code=404, detail="No TimescaleDB bridge is attached to this gateway.")
+    with session_scope() as db:
+        nav: NavData = get_nav_data(db)
+    return request.app.state.templates.TemplateResponse(
+        request=request,
+        name="pages/timescale_data_conversion.html",
+        context={**base_context(request, nav), "conversion": scale_conversion_snapshot(gateway)},
+    )

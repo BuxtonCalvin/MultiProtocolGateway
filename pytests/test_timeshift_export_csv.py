@@ -27,8 +27,7 @@ from typing import Any
 
 import pytest
 from fastapi import FastAPI
-from fastapi.testclient import TestClient
-from httpx import Response
+from http_support import HttpClient, HttpResponse, make_http_client
 
 from classes.WebServer.routers import timeshift as ts_router
 from classes.WebServer.services import timeshift_service as ts
@@ -41,10 +40,10 @@ PARAMS: dict[str, str] = {
 
 
 @pytest.fixture
-def client() -> TestClient:
+def client() -> HttpClient:
     app: FastAPI = FastAPI()
     app.include_router(ts_router.router)
-    return TestClient(app)
+    return make_http_client(app)
 
 
 def _windows(*row_sets: list[dict[str, Any]]) -> Generator[ts.ExportWindow, None, None]:
@@ -119,23 +118,23 @@ class TestWriteExportCsv:
 
 
 class TestExportEndpoints:
-    def test_stream_reports_progress_then_a_token_that_downloads_the_file_once(self, client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_stream_reports_progress_then_a_token_that_downloads_the_file_once(self, client: HttpClient, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(ts_router, "_require_bridge", _fake_bridge)
         monkeypatch.setattr(ts_router, "iter_export_windows", _two_windows)
-        resp: Response = client.get("/api/timeshift/export/stream", params=PARAMS)
+        resp: HttpResponse = client.get("/api/timeshift/export/stream", params=PARAMS)
         assert resp.status_code == 200 and resp.headers["content-type"].startswith("application/x-ndjson")
         events: list[dict[str, Any]] = _events(resp.text)
         assert events[-1]["type"] == "done" and events[-1]["rows"] == 2
         assert events[-1]["filename"] == "device_data_20260101_20260701_v1.csv"
         assert all(e["type"] == "progress" for e in events[:-1]) and events[:-1]
 
-        download: Response = client.get(f"/api/timeshift/export/file/{events[-1]['token']}")
+        download: HttpResponse = client.get(f"/api/timeshift/export/file/{events[-1]['token']}")
         assert download.status_code == 200 and download.headers["content-type"].startswith("text/csv")
         assert download.headers["content-disposition"] == 'attachment; filename="device_data_20260101_20260701_v1.csv"'
         assert download.text == "time,soc\r\nt1,5\r\nt2,6\r\n"
         assert client.get(f"/api/timeshift/export/file/{events[-1]['token']}").status_code == 404   # one-shot: deleted after sending
 
-    def test_a_failure_while_reading_is_an_error_event(self, client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_a_failure_while_reading_is_an_error_event(self, client: HttpClient, monkeypatch: pytest.MonkeyPatch) -> None:
         def boom(*_a: Any) -> Generator[ts.ExportWindow, None, None]:
             yield ts.ExportWindow(1, 2, [{"time": "t"}])
             raise RuntimeError("influx went away")
@@ -145,12 +144,12 @@ class TestExportEndpoints:
         events: list[dict[str, Any]] = _events(client.get("/api/timeshift/export/stream", params=PARAMS).text)
         assert events[-1] == {"type": "error", "detail": "Export failed: influx went away"}
 
-    def test_a_bad_request_is_still_an_http_error_not_a_stream(self, client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    def test_a_bad_request_is_still_an_http_error_not_a_stream(self, client: HttpClient, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(ts_router, "_require_bridge", _fake_bridge)
-        resp: Response = client.get("/api/timeshift/export/stream", params={**PARAMS, "start_time": "not a date"})
+        resp: HttpResponse = client.get("/api/timeshift/export/stream", params={**PARAMS, "start_time": "not a date"})
         assert resp.status_code == 400
 
-    def test_unknown_token_is_a_404(self, client: TestClient) -> None:
+    def test_unknown_token_is_a_404(self, client: HttpClient) -> None:
         assert client.get("/api/timeshift/export/file/nope").status_code == 404
 
 

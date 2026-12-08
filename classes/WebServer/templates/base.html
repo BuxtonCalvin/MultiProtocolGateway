@@ -383,6 +383,17 @@
             Rebuild Compression
           </a>
         </li>
+        {# Appears only after the admin answered "No" to the data-conversion prompt (or a run failed); vanishes once a run
+           finishes without errors.  See partials/timescale_conversion_modal.html. #}
+        {% set _tsconv = timescale_conversion() %}
+        {% if _tsconv and _tsconv.show_menu %}
+        <li role="none">
+          <a href="/pages/timescale-data-conversion" role="menuitem"
+             class="dropdown-item block px-4 py-2 text-mpg-200 hover:bg-mpg-600 hover:text-white">
+            Data Conversion
+          </a>
+        </li>
+        {% endif %}
       </ul>
     </div>
     {% endif %}
@@ -593,6 +604,9 @@
   </button>
 </div>
 {% endif %}
+
+<!-- ===== TIMESCALEDB DATA CONVERSION (banner + persistent modal) ===== -->
+{% if timescale_bridge_available() %}{% include "partials/timescale_conversion_modal.html" %}{% endif %}
 
 <!-- ===== GATEWAY RELOAD BANNER (settled, server-rendered) =====
      gateway_reload_status() is a Jinja global (see main.py) reading the

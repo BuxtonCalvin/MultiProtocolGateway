@@ -34,8 +34,7 @@ import pandas as pd
 import pytest
 from fastapi import FastAPI
 from fastapi.templating import Jinja2Templates
-from fastapi.testclient import TestClient
-from httpx import Response
+from http_support import HttpClient, HttpResponse, make_http_client
 from influxdb.exceptions import InfluxDBClientError  # type: ignore[import-untyped]
 
 from classes.WebServer.routers import timeshift as ts_router
@@ -236,7 +235,7 @@ class TestUniqueMatching:
 
 
 class TestDuplicateTargetEndpoints:
-    def _client(self, templates: Jinja2Templates) -> TestClient:
+    def _client(self, templates: Jinja2Templates) -> HttpClient:
         return TestInfluxImportEndpoint()._client(templates)  # pyright: ignore[reportPrivateUsage]
 
     def _payload(self) -> dict[str, Any]:
@@ -259,13 +258,13 @@ class TestDuplicateTargetEndpoints:
 
     def test_preview_flags_duplicate_targets(self, templates: Jinja2Templates) -> None:
         with self._patches():
-            resp: Response = self._client(templates).post("/api/timeshift/preview", json=self._payload())
+            resp: HttpResponse = self._client(templates).post("/api/timeshift/preview", json=self._payload())
         assert resp.status_code == 200
         assert "will not succeed" in resp.text and "same destination field" in resp.text
 
     def test_import_refuses_duplicate_targets_before_writing(self, templates: Jinja2Templates) -> None:
         with self._patches(), patch.object(ts_router, "write_points_v1") as write:
-            resp: Response = self._client(templates).post("/api/timeshift/import", json=self._payload())
+            resp: HttpResponse = self._client(templates).post("/api/timeshift/import", json=self._payload())
         assert resp.status_code == 400 and "same destination field" in resp.json()["detail"]
         write.assert_not_called()
 
@@ -356,12 +355,12 @@ class TestPanels:
 # ---------------------------------------------------------------------------
 
 class TestInfluxImportEndpoint:
-    def _client(self, templates: Jinja2Templates) -> TestClient:
+    def _client(self, templates: Jinja2Templates) -> HttpClient:
         app = FastAPI()
         app.include_router(ts_router.router)
         app.state.templates = templates
         app.state.gateway = None
-        return TestClient(app)
+        return make_http_client(app)
 
     def _payload(self) -> dict[str, Any]:
         return {
@@ -382,7 +381,7 @@ class TestInfluxImportEndpoint:
             patch.object(ts, "get_influxdb1_bridge", return_value=_v1_bridge(RP_7D)),
             patch.object(ts_router, "write_points_v1") as write,
         ):
-            resp: Response = self._client(templates).post("/api/timeshift/import", json=self._payload())
+            resp: HttpResponse = self._client(templates).post("/api/timeshift/import", json=self._payload())
         assert resp.status_code == 409
         assert "retention policy" in resp.json()["detail"] and "Target Start" in resp.json()["detail"]
         write.assert_not_called()
@@ -394,6 +393,6 @@ class TestInfluxImportEndpoint:
             patch.object(ts_router, "load_influx_field_types", return_value={}),
             patch.object(ts, "get_influxdb1_bridge", return_value=_v1_bridge(RP_7D)),
         ):
-            resp: Response = self._client(templates).post("/api/timeshift/preview", json=self._payload())
+            resp: HttpResponse = self._client(templates).post("/api/timeshift/preview", json=self._payload())
         assert resp.status_code == 200
         assert "will not succeed" in resp.text and "autogen" in resp.text

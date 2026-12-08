@@ -1,0 +1,129 @@
+<!--
+  Description: Defines the Timescale DB "Data Conversion" admin screen.
+  File: timescale_data_conversion.html
+
+  Copyright 2026 Kevin Burke
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://apache.org
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+{#
+  pages/timescale_data_conversion.html
+  The tool behind Timescale DB -> Data Conversion.  The menu item only exists while a conversion is deferred (the admin answered
+  "No" to the prompt) or running; after a run that finishes without errors there is nothing left to convert and the item disappears.
+  This page therefore also has to render sensibly when nothing is pending (an open tab, a bookmark).
+#}
+{% extends "base.html" %}
+{% block title %}Timescale DB — Data Conversion — MPG Admin{% endblock %}
+{% block content %}
+{% set conv = conversion %}
+<div id="tsconv-page" class="col-span-12 flex flex-col gap-3 px-1 py-2" data-tsconv-state="{{ conv.state if conv else 'none' }}">
+  <h1 class="surface-title text-xs font-semibold uppercase tracking-widest">Data Conversion</h1>
+
+  {% if conv and conv.protocols %}
+  <div class="tsconv-page-card">
+    <div class="tsconv-body">
+      <h3>What needs converting</h3>
+      <p>
+        <strong>{{ conv.column_total }}</strong> field{{ '' if conv.column_total == 1 else 's' }} are still stored in an older unit scale:
+      </p>
+      <ul>
+        {% for p in conv.protocols %}
+        <li>
+          <strong>{{ p.protocol_name }}</strong> — {{ p.column_count }} field{{ '' if p.column_count == 1 else 's' }}
+          {% if p.kind == 'narrow' %}<em>(shared narrow table only)</em> {% endif %}({% for c in p.example_columns %}<code>{{ c }}</code>{{ ', ' if not loop.last }}{% endfor %}{{ ' …' if p.column_count > p.example_columns | length else '' }}),
+          stored values are {{ p.factor }}× the values MPG now reports.
+        </li>
+        {% endfor %}
+      </ul>
+
+      <h3>Meanwhile</h3>
+      <p>New readings are converted back to the old scale before saving, so nothing is lost and the history stays consistent.</p>
+
+      <h3>What running it does</h3>
+      <ul>
+        {% if conv.any_wide %}<li>Divides the stored history of these fields by the factor above and changes the column type from whole numbers to decimal (double precision).</li>{% endif %}
+        {% if conv.any_narrow %}<li>{% if conv.any_wide %}For protocols stored only in the shared narrow table, divides{% else %}Divides{% endif %} the stored values of these fields in the shared narrow table by the factor above. No column or table structure changes.</li>{% endif %}
+        <li>{% if conv.any_wide %}Rebuilds the hourly → monthly rollup views{% else %}Refreshes the shared rollup views{% endif %}; temporarily decompresses data (up to about <strong>{{ conv.estimate.disk_text or 'several GB' }}</strong> of free disk).</li>
+        <li><strong>Estimated time:</strong> {{ conv.estimate.text }} (rough; the thermometer shows the real figure).</li>
+        <li>New readings are queued while it runs and written afterwards. It continues on the server if you close this page, and sends a notification when it finishes.</li>
+      </ul>
+      <div class="tsconv-note"><strong>Recommended:</strong> take a database backup first. If the data change fails it is rolled back and your data is left as it was.</div>
+      {% if conv.last_error %}<div class="tsconv-error"><strong>Last attempt failed:</strong> {{ conv.last_error }}</div>{% endif %}
+    </div>
+    <div class="tsconv-foot">
+      <button type="button" id="tsconv-run" class="btn-primary" onclick="tsconvRunFromPage()">Run data conversion now</button>
+    </div>
+  </div>
+  {% else %}
+  <div class="tsconv-page-card"><div class="tsconv-body">
+    <p id="tsconv-nothing">Nothing needs converting. All stored fields match the unit scales in the loaded protocol maps.</p>
+  </div></div>
+  {% endif %}
+
+  <!-- thermometer (shown while running, and for the final result of a run that finished while this page was open) -->
+  <div id="tsconv-page-progress" class="tsconv-page-card" hidden>
+    <div class="tsconv-body">
+      <div class="tsconv-thermo-phase" id="tsconv-p-phase" aria-live="polite">Starting…</div>
+      <div class="tsconv-thermo">
+        <div class="tsconv-thermo-track" role="progressbar" aria-label="Data conversion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="tsconv-p-fill" class="tsconv-thermo-fill"></div>
+        </div>
+        <div class="tsconv-thermo-meta">
+          <span id="tsconv-p-percent">0%</span><span id="tsconv-p-elapsed">Elapsed 0:00</span><span id="tsconv-p-eta">estimating…</span>
+        </div>
+      </div>
+      <div id="tsconv-p-error" class="tsconv-error" hidden></div>
+      <p id="tsconv-p-result" style="margin-top:0.75rem;" hidden></p>
+    </div>
+  </div>
+</div>
+
+<script src="/static/js/timescale-conversion.js"></script>
+<script>
+  (function () {
+    var ui = { fill: 'tsconv-p-fill', phase: 'tsconv-p-phase', percent: 'tsconv-p-percent', elapsed: 'tsconv-p-elapsed', eta: 'tsconv-p-eta', error: 'tsconv-p-error' };
+    function $(id) { return document.getElementById(id); }
+
+    function done(p) {
+      var res = $('tsconv-p-result'), err = $('tsconv-p-error');
+      if (p.nothing && p.ok) { $('tsconv-page-progress').hidden = true; return; }
+      res.hidden = false;
+      if (p.ok) {
+        res.textContent = 'Conversion complete. ' + (p.warning ? 'Note: ' + p.warning + ' ' : '') + 'This menu item will disappear when you leave or reload the page.';
+      } else {
+        err.hidden = false;
+        err.textContent = (p.error || 'The conversion did not complete.') + ' Your data is unchanged. You can try again after fixing the cause (see the server log).';
+        var b = $('tsconv-run'); if (b) { b.disabled = false; }
+      }
+    }
+
+    window.tsconvRunFromPage = function () {
+      var b = $('tsconv-run'); if (b) { b.disabled = true; }
+      window.MpgTsConversion.start(ui,
+        function () { $('tsconv-page-progress').hidden = false; },
+        done,
+        function (msg) { $('tsconv-page-progress').hidden = false; $('tsconv-p-error').hidden = false; $('tsconv-p-error').textContent = 'Could not start: ' + msg; if (b) { b.disabled = false; } });
+    };
+
+    // Opened while a run is already in progress (started from the modal, or earlier in another tab): attach to it.
+    // The server's state travels in a data attribute, so there is no template syntax inside this script.
+    var pageRoot = $('tsconv-page');
+    if (pageRoot && pageRoot.getAttribute('data-tsconv-state') === 'running') {
+      $('tsconv-page-progress').hidden = false;
+      var runBtn = $('tsconv-run'); if (runBtn) { runBtn.disabled = true; }
+      window.MpgTsConversion.watch(ui, done);
+    }
+  })();
+</script>
+{% endblock %}
