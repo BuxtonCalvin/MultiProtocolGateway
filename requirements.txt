@@ -4,7 +4,7 @@
 aiofiles>=25.1.0              # static file serving
 alembic>=1.20.1               # for database migrations
 bleak>=3.1.0                  # for Bluetooth Low Energy support (used by the serial_bluetooth transports)
-fastapi>=0.165.0              # for building the web server and API
+fastapi>=0.165.1              # for building the web server and API
 httpx2>=0.30.0                # for async HTTP requests (used by influxdb3_out)
 influxdb>=5.3.2               # InfluxDB v1 client (used by timeshift_service and influxdb_out)
 influxdb3-python>=0.21.0      # InfluxDB v3 client (used by influxdb3_out and timeshift_service)
@@ -12,7 +12,7 @@ jinja2>=3.1.6                 # for HTML templating in FastAPI
 markdown>=3.11.4              # for rendering Markdown in FastAPI docs
 openpyxl>=3.1.5               # for reading/writing Excel files
 paho-mqtt>=2.2.0              # for MQTT support (used by mqtt transport)
-pandas>=3.1.1                 # for data manipulation and analysis
+pandas>=3.1.2                 # for data manipulation and analysis
 prometheus_client>=0.26.0     # for prometheus metrics support
 psycopg2-binary>=2.9.13       # for PostgreSQL database interactions (used by timescaledb transport)
 pyarrow>=26.0.1               # imported directly (influxdb3_out)
@@ -30,7 +30,7 @@ sqlalchemy-timescaledb>=0.4.1 # for TimescaleDB support in SQLAlchemy (used by t
 starlette>=1.10.0              # imported directly (State); also a fastapi dependency
 typing_extensions>=4.16.0     # for strict typing support in Python versions < 3.11
 tzlocal>=5.4.5                # for timezone handling in multiple services
-uvicorn[standard]>=0.54.0     # for running FastAPI applications
+uvicorn[standard]>=0.55.0     # for running FastAPI applications
 watchdog>=7.1.1               # file watcher
 xlrd>=2.0.2                   # for reading/writing Excel files
 
