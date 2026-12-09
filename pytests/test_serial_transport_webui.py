@@ -448,7 +448,7 @@ def test_transport_settings_api_describes_the_serial_keys(web: SimpleNamespace) 
         == "serial_maxcomm, serial_mbus, serial_network_maxcomm, serial_network_mbus, serial_pylon"
     )
     assert (
-        rows["keys_per_query"]["transports"] == "serial_maxcomm, serial_mbus, serial_network_maxcomm, serial_network_mbus"
+        rows["keys_per_query"]["transports"] == "serial_maxcomm, serial_network_maxcomm"
     )
     assert rows["keys_per_query"]["description"]
     assert rows["ignore_checksum_errors"]["description"]
