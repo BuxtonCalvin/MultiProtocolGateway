@@ -1,0 +1,90 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Socomec 'COUNTIS P - M-BUS Communication Tables' (COMMUNICATION-TABLE 2025-10-17, the manufacturer's PDF): the M-Bus telegram format (EN 13757), the SND_UD commands and the data records of the seven subtelegrams, for the Countis P06, P36 and P46. Not tested against hardware.",,,,,,,,,,,,
+"# TRANSPORT: serial_mbus over RS485 or an M-Bus level converter (2400 baud, 8 data bits, even parity, 1 stop bit), or serial_network_mbus over TCP. register_key_type is text: the register column is '<telegram>:<DIF> <VIF> [<VIFE>...]' in hex, with '#n' for the nth record of those bytes in that telegram (the tariff counters share their bytes with the system energies, so only the order tells them apart). The telegram number is the 'subtelegram' number of the manufacturer's tables: the meter answers each REQ_UD2 with the next one.",,,,,,,,,,,,
+"# SCOPE: Countis P06 (single phase), P36 and P46 (three phase). The meter returns 7F, 7FFF or 7FFFFFFF for a value it does not have (the phases 2 and 3 of the P06), and the transport leaves those out. Telegram 2 (the energies per tariff) and the lot number are not mapped. The demand and angle rows of telegram 6 ship read disabled (RD): they cost a sixth telegram, about a second more per read, so enable them only if you want them. The meter's settings are written with SND_UD commands, which MPG does not send.",,,,,,,,,,,,
+"# STATIC: the information telegram (7) is read once per connection (startup): product order ID, model, firmware, serial number, wiring mode, CT and PT ratios, current direction and the demand integration time. A telegram cannot be skipped, so that read passes through telegrams 1 to 6 once.",,,,,,,,,,,,
+1:04 06,energy_active_import,System IMP Active Energy,kWh,UINT,,,R,,,energy,total_increasing,
+1:04 FB 02,energy_reactive_import,System IMP Reactive Energy,kvarh,UINT,,,R,,,,total_increasing,
+1:04 06#2,energy_active_export,System EXP Active Energy,kWh,UINT,,,R,,,energy,total_increasing,
+1:04 FB 02#2,energy_reactive_export,System EXP Reactive Energy,kvarh,UINT,,,R,,,,total_increasing,
+1:01 7C 03 72 61 74,tariff_in_use,Tariff in use,,USHORT,1-4,,R,,Tariff number 1 to 4 (the key bytes spell 'tar').,,,diagnostic
+1:04 2C,active_power,System Active Power (+/-),10W,INT,,,R,,Signed. VIF 2C is 10 W per count.,power,measurement,
+1:04 AC FC 01,phase_1_active_power,Phase 1 Active Power (+/-),10W,INT,,,R,,Signed.,power,measurement,
+1:04 AC FC 02,phase_2_active_power,Phase 2 Active Power (+/-),10W,INT,,,R,,Signed.,power,measurement,
+1:04 AC FC 03,phase_3_active_power,Phase 3 Active Power (+/-),10W,INT,,,R,,Signed.,power,measurement,
+1:04 FD C7 FC 05,line_12_voltage,Phase 1 to Phase 2 Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+1:04 FD C7 FC 06,line_23_voltage,Phase 2 to Phase 3 Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+1:04 FD C7 FC 07,line_31_voltage,Phase 3 to Phase 1 Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+1:04 FD C7 FC 01,phase_1_n_voltage,Phase 1 to Neutral Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+1:04 FD C7 FC 02,phase_2_n_voltage,Phase 2 to Neutral Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+1:04 FD C7 FC 03,phase_3_n_voltage,Phase 3 to Neutral Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+1:04 FD D9 FC 01,phase_1_current,Phase 1 Current,0.001A,UINT,,,R,,,current,measurement,
+1:04 FD D9 FC 02,phase_2_current,Phase 2 Current,0.001A,UINT,,,R,,,current,measurement,
+1:04 FD D9 FC 03,phase_3_current,Phase 3 Current,0.001A,UINT,,,R,,,current,measurement,
+1:04 FD D9 FC 04,neutral_current,Neutral Current,0.001A,UINT,,,R,,,current,measurement,
+3:04 86 FC 01,phase_1_energy_active_import,Phase 1 IMP Active Energy,kWh,UINT,,,R,,,energy,total_increasing,
+3:04 86 FC 02,phase_2_energy_active_import,Phase 2 IMP Active Energy,kWh,UINT,,,R,,,energy,total_increasing,
+3:04 86 FC 03,phase_3_energy_active_import,Phase 3 IMP Active Energy,kWh,UINT,,,R,,,energy,total_increasing,
+3:04 86 FC 01#2,phase_1_energy_active_export,Phase 1 EXP Active Energy,kWh,UINT,,,R,,,energy,total_increasing,
+3:04 86 FC 02#2,phase_2_energy_active_export,Phase 2 EXP Active Energy,kWh,UINT,,,R,,,energy,total_increasing,
+3:04 86 FC 03#2,phase_3_energy_active_export,Phase 3 EXP Active Energy,kWh,UINT,,,R,,,energy,total_increasing,
+3:04 FB 82 FC 01,phase_1_energy_reactive_import,Phase 1 IMP Reactive Energy,kvarh,UINT,,,R,,,,total_increasing,
+3:04 FB 82 FC 02,phase_2_energy_reactive_import,Phase 2 IMP Reactive Energy,kvarh,UINT,,,R,,,,total_increasing,
+3:04 FB 82 FC 03,phase_3_energy_reactive_import,Phase 3 IMP Reactive Energy,kvarh,UINT,,,R,,,,total_increasing,
+3:04 FB 82 FC 01#2,phase_1_energy_reactive_export,Phase 1 EXP Reactive Energy,kvarh,UINT,,,R,,,,total_increasing,
+3:04 FB 82 FC 02#2,phase_2_energy_reactive_export,Phase 2 EXP Reactive Energy,kvarh,UINT,,,R,,,,total_increasing,
+3:04 FB 82 FC 03#2,phase_3_energy_reactive_export,Phase 3 EXP Reactive Energy,kvarh,UINT,,,R,,,,total_increasing,
+3:04 FB 04,energy_apparent,System Apparent Energy,kVAh,UINT,,,R,,,,total_increasing,
+3:04 06#3,partial_energy_active_import,PARTIAL COUNTER: IMP System,kWh,UINT,,,R,,Resettable partial counter.,energy,total_increasing,
+3:04 06#4,partial_energy_active_export,PARTIAL COUNTER: EXP System,kWh,UINT,,,R,,Resettable partial counter.,energy,total_increasing,
+3:04 FB 02#3,partial_energy_reactive_import,PARTIAL COUNTER: IMP System Reactive Energy,kvarh,UINT,,,R,,Resettable partial counter.,,total_increasing,
+3:04 FB 02#4,partial_energy_reactive_export,PARTIAL COUNTER: EXP System Reactive Energy,kvarh,UINT,,,R,,Resettable partial counter.,,total_increasing,
+3:04 FB 04#2,partial_energy_apparent,PARTIAL COUNTER: System Apparent Energy,kVAh,UINT,,,R,,Resettable partial counter.,,total_increasing,
+3:04 06#5,balance_energy_active,BALANCE COUNTER: System,kWh,INT,,,R,,Net (import minus export) active energy; signed.,energy,total,
+3:04 FB 02#5,balance_energy_reactive,BALANCE COUNTER: System Reactive Energy (+/-),kvarh,INT,,,R,,Net reactive energy; signed.,,total,
+4:04 FD C7 FC 08,line_voltage_average,Phase to Phase Voltage Average,0.01V,UINT,,,R,,,voltage,measurement,
+4:04 FD D9 FC 08,system_current,Average (System Current),0.001A,UINT,,,R,,,current,measurement,
+4:02 FF 94 FF 50,frequency,Frequency,0.001Hz,USHORT,,,R,,,frequency,measurement,
+4:04 FD C7 FC 04,phase_voltage_average,Phase to Neutral Voltage Average,0.01V,UINT,,,R,,,voltage,measurement,
+5:04 FD BA F3 FC 01,phase_1_power_factor,Phase 1 Power Factor (+/-),0.001,INT,,,R,,Signed.,power_factor,measurement,
+5:04 FD BA F3 FC 02,phase_2_power_factor,Phase 2 Power Factor (+/-),0.001,INT,,,R,,Signed.,power_factor,measurement,
+5:04 FD BA F3 FC 03,phase_3_power_factor,Phase 3 Power Factor (+/-),0.001,INT,,,R,,Signed.,power_factor,measurement,
+5:04 FD BA F3,power_factor,System Power Factor (+/-),0.001,INT,,,R,,Signed.,power_factor,measurement,
+5:04 FB 95 FC 01,phase_1_reactive_power,Phase 1 Reactive Power (+/-),10var,INT,,,R,,Signed; 0.01 kvar per count.,reactive_power,measurement,
+5:04 FB 95 FC 02,phase_2_reactive_power,Phase 2 Reactive Power (+/-),10var,INT,,,R,,Signed; 0.01 kvar per count.,reactive_power,measurement,
+5:04 FB 95 FC 03,phase_3_reactive_power,Phase 3 Reactive Power (+/-),10var,INT,,,R,,Signed; 0.01 kvar per count.,reactive_power,measurement,
+5:04 FB 15,reactive_power,System Reactive Power (+/-),10var,INT,,,R,,Signed; 0.01 kvar per count.,reactive_power,measurement,
+5:04 FB B5 FC 01,phase_1_apparent_power,Phase 1 Apparent Power,10VA,UINT,,,R,,0.01 kVA per count.,apparent_power,measurement,
+5:04 FB B5 FC 02,phase_2_apparent_power,Phase 2 Apparent Power,10VA,UINT,,,R,,0.01 kVA per count.,apparent_power,measurement,
+5:04 FB B5 FC 03,phase_3_apparent_power,Phase 3 Apparent Power,10VA,UINT,,,R,,0.01 kVA per count.,apparent_power,measurement,
+5:04 FB 35,apparent_power,System Apparent Power,10VA,UINT,,,R,,0.01 kVA per count.,apparent_power,measurement,
+6:02 FB AB FC 01,phase_1_angle,Phase 1 Voltage-Current Angle,0.1°,SHORT,,,RD,,,,measurement,diagnostic
+6:02 FB AB FC 02,phase_2_angle,Phase 2 Voltage-Current Angle,0.1°,SHORT,,,RD,,,,measurement,diagnostic
+6:02 FB AB FC 03,phase_3_angle,Phase 3 Voltage-Current Angle,0.1°,SHORT,,,RD,,,,measurement,diagnostic
+6:02 FB 2B,angle_average,Phase Voltage-Current Angles Average,0.1°,SHORT,,,RD,,,,measurement,diagnostic
+6:04 FD D9 FC 01,phase_1_current_demand,Phase 1 Current DMD,0.001A,UINT,,,RD,,,current,measurement,diagnostic
+6:04 FD D9 FC 02,phase_2_current_demand,Phase 2 Current DMD,0.001A,UINT,,,RD,,,current,measurement,diagnostic
+6:04 FD D9 FC 03,phase_3_current_demand,Phase 3 Current DMD,0.001A,UINT,,,RD,,,current,measurement,diagnostic
+6:04 FD D9 FC 04,neutral_current_demand,Neutral Current DMD,0.001A,UINT,,,RD,,,current,measurement,diagnostic
+6:04 2C,active_power_demand,Active Power DMD,10W,INT,,,RD,,,power,measurement,diagnostic
+6:04 FB 35,apparent_power_demand,System Apparent Power DMD,10VA,UINT,,,RD,,,apparent_power,measurement,diagnostic
+6:04 FB 15,reactive_power_demand,System Reactive Power DMD,10var,INT,,,RD,,,reactive_power,measurement,diagnostic
+6:04 FD D9 FC 01#2,phase_1_current_demand_max,Phase 1 Current DMD MAX,0.001A,UINT,,,RD,,,current,measurement,diagnostic
+6:04 FD D9 FC 02#2,phase_2_current_demand_max,Phase 2 Current DMD MAX,0.001A,UINT,,,RD,,,current,measurement,diagnostic
+6:04 FD D9 FC 03#2,phase_3_current_demand_max,Phase 3 Current DMD MAX,0.001A,UINT,,,RD,,,current,measurement,diagnostic
+6:04 2C#2,active_power_demand_max,System Active Power DMD MAX,10W,INT,,,RD,,,power,measurement,diagnostic
+6:04 FB 35#2,apparent_power_demand_max,System Apparent Power DMD MAX,10VA,UINT,,,RD,,,apparent_power,measurement,diagnostic
+6:04 FB 15#2,reactive_power_demand_max,Reactive Power DMD MAX,10var,INT,,,RD,,,reactive_power,measurement,diagnostic
+7:02 FD 0C,product_order_id,Product order ID,,USHORT,,startup,R,,Always 100 (Countis).,,,diagnostic
+7:02 FD 0C#2,model,Model,,USHORT,@model_codes,startup,R,,,,,diagnostic
+7:02 FD 0F,firmware_release,Firmware release,,USHORT,,startup,R,,Major and minor as decimal digits: 3456 is version 34.56.,,,diagnostic
+7:04 FD 0F,firmware_checksum,Firmware checksum,,UINT,,startup,R,,,,,diagnostic
+7:02 79,serial_number_high,"Serial number, first word",,USHORT,,startup,R,,"The serial number is the two words, first word in the high half.",,,diagnostic
+7:02 79#2,serial_number_low,"Serial number, second word",,USHORT,,startup,R,,,,,diagnostic
+7:02 FD 67,wiring_mode,Wiring mode,,USHORT,@wiring_codes,startup,R,,,,,diagnostic
+7:02 FD 67#2,ct_secondary,CT secondary,A,USHORT,,startup,R,,,,,diagnostic
+7:02 FD 67#3,ct_primary,CT primary,A,USHORT,,startup,R,,,,,diagnostic
+7:02 FD 67#4,pt_primary,PT primary,V,USHORT,,startup,R,,,,,diagnostic
+7:02 FD 67#5,pt_secondary,PT secondary,V,USHORT,,startup,R,,,,,diagnostic
+7:01 FD 67,current_direction,Current direction,,16BIT_FLAGS,@current_direction_codes,startup,R,,Bit x is 1 when the direction of current x is reversed.,,,diagnostic
+7:01 FD 67#2,demand_integration_time,DMD integration time,min,USHORT,"5,8,10,15,20,25,30,40,50,60",startup,R,,,,,diagnostic

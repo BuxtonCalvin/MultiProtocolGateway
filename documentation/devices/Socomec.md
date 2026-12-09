@@ -1,8 +1,8 @@
 # Socomec DIRIS and Countis Meters - MQTT Integration Guide
 
-> **Supported Models:** DIRIS A-10 (`socomec_diris`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`), B-10 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43, ECi2 and the P04, P14, P34 and P44 (`socomec_countis_*`)
+> **Supported Models:** DIRIS A-10 (`socomec_diris`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`), B-10 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43, ECi2, the P04, P14, P34 and P44, and the P06, P36 and P46 M-BUS meters (`socomec_countis_*`)
 > **Protocol:** Modbus RTU over RS485 (Modbus TCP on the Ethernet models E18 and E43)
-> **Status:** All protocols are available in MPG and are built from Socomec's own communication tables. None has been confirmed on hardware. Not covered: the Countis E44, E50 and E53, the Countis P M-BUS meters (M-BUS is not Modbus), and the DIRIS A-20
+> **Status:** All protocols are available in MPG and are built from Socomec's own communication tables. None has been confirmed on hardware. Not covered: the Countis E44, E50 and E53, and the DIRIS A-20
 
 ---
 
@@ -31,7 +31,7 @@ The DIRIS A14 (the MID meter) uses the same blocks as the A-10 but has total, pa
 
 ### DIRIS A-40, A-100, B-10 and Digiware S-135
 
-Socomec's newer meters share one layout, unlike the older A-10 and A-20 block above. The product identification is at 50000, each **load** (a measured circuit) has 52 instantaneous registers starting at 18432 and its energy meters from 19840, and the network voltages are at 36864. A load's blocks repeat every 2048 registers: load 2 starts at 20480, load 3 at 22528 and load 4 at 24576. Which protocol to use depends on the meter and its firmware:
+Socomec's newer meters share one layout, unlike the older A-10 block above. The product identification is at 50000, each **load** (a measured circuit) has 52 instantaneous registers starting at 18432 and its energy meters from 19840, and the network voltages are at 36864. A load's blocks repeat every 2048 registers: load 2 starts at 20480, load 3 at 22528 and load 4 at 24576. Which protocol to use depends on the meter and its firmware:
 
 | Protocol | Meters | Loads | Notes |
 | --- | --- | --- | --- |
@@ -61,7 +61,7 @@ The tables do not state the word order of 32-bit values or the serial settings. 
 
 ### Countis E-series and ECi2
 
-The Countis energy meters keep the common block of Socomec's older tables, the same one the DIRIS A-10 and A-20 use (product identification at 50000, measurements at 50512, total energies at 50946), but their tables differ from model to model, so each has its own protocol:
+The Countis energy meters keep the common block of Socomec's older tables, the same one the DIRIS A-10 uses (product identification at 50000, measurements at 50512, total energies at 50946), but their tables differ from model to model, so each has its own protocol:
 
 | Protocol | Meter | Measures | Notes |
 | --- | --- | --- | --- |
@@ -93,6 +93,14 @@ bridge = transport.mqtt
 device_manufacturer = Socomec
 device_model = Countis E24
 ```
+
+---
+
+### Countis P M-BUS (P06, P36, P46)
+
+The Countis P M-BUS meters speak M-Bus (EN 13757) instead of Modbus, so they use the `serial_mbus` transport (RS485 or an M-Bus level converter at 2400 baud, 8E1) or `serial_network_mbus` (TCP) with the `socomec_countis_p_mbus` protocol. The meter answers each request with the next of seven telegrams of data records: telegram 1 holds the system energies, the power and the voltages and currents; 3 the energies per phase and the partial and balance counters; 4 the voltage and current averages and the frequency; 5 the power factors and the power per phase; 6 the angles and the demand values; 7 the meter's information and setup.
+
+The map publishes the system and per-phase energies (import, export, reactive and apparent), the partial and balance counters, the power, voltages, currents, frequency and power factors, and, read once per connection from telegram 7, the model, firmware, serial number, wiring mode and the CT and PT ratios. The demand and angle rows of telegram 6 ship read-disabled, because they cost a sixth telegram. The energies per tariff (telegram 2) are not mapped: the meter writes them with the same bytes as the system energies, so the map could only tell them apart by position. The meter's settings are written with SND_UD commands, which MPG does not send. See [Serial M-Bus](../usage/transports.md#serial-m-bus) for the transport and its settings.
 
 ---
 
@@ -163,7 +171,7 @@ address = 1
 read_interval = 10
 bridge = transport.mqtt
 device_manufacturer = Socomec
-device_model = DIRIS A-20
+device_model = DIRIS A-10
 ```
 
 ---
@@ -187,9 +195,9 @@ The rows are built from Socomec's own communication tables, and the generators c
 
 ## 9. Not Mapped
 
-- The second measurement block at 768 (0x0300) of the A-10 and A-20, which holds values not affected by the transformer ratios
+- The second measurement block at 768 (0x0300) of the A-10, which holds values not affected by the transformer ratios
 - Other DIRIS families (A-20, A-30, I31, U and D series, Digiware M and D modules read directly), earlier A-40 firmware (the older 0xC550 block) and the Countis E44, E50 and E53, whose tables were not available
-- The Countis P M-BUS meters (M-BUS is not Modbus) and the SunSpec models and multi-fluid feeders of the A-100
+- The SunSpec models and multi-fluid feeders of the A-100. The SunSpec models (the common model at 40000, the integer meter model 203 at 40070, the float meter model 213 at 40177 and a Socomec vendor model at 40303) can be read with the SunSpec discovery (`discovery: sunspec`, with the `meter` and `meter_float` anchors; see the dynamic register discovery guide); the native map above is more complete
 - Alarms, logical inputs and outputs (except the A-10's states), tariffs, setup parameters other than those listed, and the min, max and average tables
 - Writing the meter's settings
 
@@ -197,7 +205,7 @@ The rows are built from Socomec's own communication tables, and the generators c
 
 ## 10. Source Documents
 
-- Socomec "MODBUS tables of Diris A-10" and "Diris A-20" (socomec.fr, socomec.us), as excerpted by search
+- Socomec "MODBUS tables of DIRIS A-10" (2026-09)
 - AutomationDirect *DIRIS A Multifunction Meters* manual (a worked read of 0xC550)
 - AGG Software register maps for Socomec Countis E and DIRIS meters (the common product block)
 - `protocols/socomec/socomec_diris.json`
@@ -211,3 +219,4 @@ The rows are built from Socomec's own communication tables, and the generators c
 - `protocols/socomec/socomec_countis_e03.json`, `_e04`, `_e13`, `_e24` and `_eci2`, each with a `.holding_registry_map.csv`
 - Socomec "MODBUS tables of" DIRIS A-10, DIRIS A14, DIRIS A-100 RJ12 and 333 mV (2025-02 and 2026-09, which are identical), Countis E18, E23, E28, E43, P04, P14, P34, P44-2QCT and P44-4QCT
 - `protocols/socomec/socomec_diris_a14.json`, `_a100.json`, `socomec_countis_e18.json`, `_e43.json`, `_p04.json`, `_p14.json`, `_p34.json`, `_p44_2qct.json` and `_p44_4qct.json`, each with a `.holding_registry_map.csv`
+- Socomec "COUNTIS P - M-BUS Communication Tables" (2025-10), `protocols/socomec/socomec_countis_p_mbus.json` and `.holding_registry_map.csv`, and `classes/transports/serial_mbus.py`, `serial_network_mbus.py` and `serial_mbus_base.py`

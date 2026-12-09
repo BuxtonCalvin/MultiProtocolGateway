@@ -194,6 +194,17 @@
   "serial_maxcomm_base": {
     "$extends": "_serial_base"
   },
+  "serial_mbus": {
+    "$extends": "_serial_base",
+    "baudrate": "2400",
+    "timeout": "5.0",
+    "send_nke": "True",
+    "max_telegrams": "8",
+    "ignore_checksum_errors": "False"
+  },
+  "serial_mbus_base": {
+    "$extends": "_serial_base"
+  },
   "serial_pylon": {
     "$extends": "_serial_base",
     "ignore_checksum_errors": "False",
@@ -462,6 +473,13 @@
     "$extends": "_network_base",
     "port": "12345",
     "keys_per_query": "16",
+    "ignore_checksum_errors": "False"
+  },
+  "serial_network_mbus": {
+    "$extends": "_network_base",
+    "port": "10001",
+    "send_nke": "True",
+    "max_telegrams": "8",
     "ignore_checksum_errors": "False"
   },
   "serial_network_modbus": {
