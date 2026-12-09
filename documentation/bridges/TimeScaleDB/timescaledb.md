@@ -329,6 +329,14 @@ The refresh policy runs once per bucket. Its end offset is one bucket, and its s
 | etc. | etc. |
 
 - Each metric column has the type declared for it in `metric_catalog` (for example `DOUBLE PRECISION`, `SMALLINT`, `BOOLEAN` or `TEXT`).
+- The type is chosen for the value the decoder **actually emits**, not just for the register's declared data type. A register's data
+  type says how its bytes are read, but decoding continues: `unit_mod` and `Offset` are applied (or, when present, a `High_Low` formula
+  replaces them), and a `Context` formula can rescale again. A `USHORT` register with unit `1` and `High_Low: x?(0,1000]->x/1000`
+  (a power factor) therefore produces fractions, so it gets a `DOUBLE PRECISION` column instead of the integer column its declared
+  type would map to. An integer column is only used when every stage provably keeps the value a whole number; if that cannot be
+  proven (true division, a fractional constant, a `{name}` placeholder, a negative `Context` range) the column is `DOUBLE PRECISION`.
+  An existing integer column for such a register is widened at startup when the database allows it; values already stored in it were
+  truncated by the old column type and cannot be recovered.
 - An enum metric has two columns: the numeric code under the metric's name, and a `<metric>_desc` TEXT column holding the description.
 - A reading is written with a plain `INSERT`. A column with no value in that reading is stored as NULL.
 - Columns are created automatically for the metrics in the current variable mask when the gateway loads or reloads.
@@ -742,6 +750,115 @@ A date range can be copied from one database to the other — **InfluxDB → Tim
 - **Existing data at the same timestamps is overwritten.** Rows or points that match on timestamp (and device or tags) take the imported values.
 - **Destination limits still apply.** An InfluxDB destination refuses a range older than its retention policy (Preview shows the error before anything is written), and a TimescaleDB import can take several minutes while compressed chunks in the range are decompressed.
 - **Large ranges.** The export builds the whole range in memory before the download starts, so copy a very large range in pieces (for example a week at a time) rather than all at once.
+
+### 4.7a Data Conversion — when a protocol map changes a unit scale
+
+A protocol map can change the *scale* of a register. The EG4 `*_all` energy totals are the example: the map used to say `1kWh`
+and now says `0.1kWh`, because the register really counts tenths of a kWh. The raw register value is unchanged, but the value MPG
+publishes is now 10x smaller and has a decimal digit.
+
+A wide-table column created under the old map is a `BIGINT` holding the old representation (`12345` for 1234.5 kWh). A new column
+created under the new map is `DOUBLE PRECISION` holding `1234.5`. Mixing the two in one column would silently corrupt the series, so
+MPG never changes such a column on its own.
+
+**Which maps this applies to.** Only the maps shipped in this repository, and only for the changes the project has documented.
+`protocols/scale_history.json` is the list of what MPG recognizes: each protocol, each metric, and its documented change
+(`{"eg4_18kpv": {"epv1_all": {"from": 1.0, "to": 0.1}, ...}}`). Anything not on that list is **never detected, never nagged about
+and never converted**:
+
+- a **custom map** you wrote, or a shipped map you edited and saved under **another name**;
+- any map that is not in the repository;
+- a recognized map where **you** chose a different scale from the documented one.
+
+Keeping the field structure of the map you use is your decision, and MPG does not second-guess it. Such a map behaves exactly as it
+always has: no banner, no menu item, no notification, no conversion, and nothing is written to the database for it. To keep the old
+structure of a shipped map, copy it to a new name and use the copy. A conversion will not run for a map MPG does not recognize.
+Anything that is recognized still asks you first (see below).
+
+**Detection.** `metric_catalog.unit_mod` records the scale each column was created with. At startup the bridge compares it with the
+scale the loaded map declares. For a recognized change, if the column holds the documented old scale, the map now declares the
+documented new scale, and the column would have to be widened from an integer to a float type, MPG:
+
+1. leaves the column and the catalog row exactly as they are and logs `SCALE CHANGE DETECTED ...` at WARNING level;
+2. converts every new reading back to the stored scale before writing it (wide **and** narrow tables), so the series stays consistent,
+   nothing is truncated and nothing is rejected;
+3. records the pending conversion in a small `scale_conversion_state` table (so your answer survives restarts) and sends **one** push
+   notification when MPG starts. It is not repeated on a timer and not repeated if the database reconnects; it is sent again only
+   the next time MPG itself is started, while the conversion is still waiting.
+
+**Asking you.** While the conversion is undecided every page of the web UI shows a warning banner and a modal, **Run data conversion
+now?**, that cannot be dismissed until you choose. It explains what is happening, how long it should take (a rough estimate from your
+database size), how much temporary disk space is needed, and what Yes and No do.
+
+- **Yes** starts the conversion on a background thread inside MPG. A thermometer shows the live phase, percentage, elapsed time and
+  ETA. It keeps running if you close the browser; a notification is sent when it finishes (or fails).
+- **No** changes nothing except that **Timescale DB -> Data Conversion** appears in the menu so you can run it later. You will get the
+  startup reminder each time MPG starts while it is still waiting, and no other nag.
+- When a run finishes without errors nothing is pending any more, so the banner and the menu item disappear by themselves. If it fails,
+  your data is unchanged and the menu item stays so you can retry.
+
+**What the conversion does.** It runs in two stages.
+
+*Stage 1, convert the data, is all or nothing.* For each affected protocol MPG pauses writes (readings are queued), pauses the
+compression job, drops the wide rollup views, decompresses the chunks one at a time, then in **one transaction** retypes the columns to
+`DOUBLE PRECISION` (dividing the stored values by the factor, using exact `numeric` arithmetic), rescales the matching rows in
+`device_metrics_narrow` (only for devices of that protocol), and updates `metric_catalog` (`data_type`, `unit_mod`). If anything fails,
+the transaction rolls back and nothing has changed. The moment it commits, your stored data is converted, compat mode is off, and
+you get a notification saying so.
+
+*Stage 2, bring the rollup views up to date.* It rebuilds the wide rollup views, then refreshes the four shared narrow rollup views
+(hourly, daily, weekly, monthly) **one at a time**, each reported separately. On a large database, and especially on a hard drive, this
+stage can take a long time. It cannot undo or fail the conversion: if it fails or is interrupted, your data is still correct, only the
+rollups are stale until the next refresh, and **Timescale DB -> Rebuild Rollup Views** brings them up to date. Charts that read the
+rollups show the old scale for history until they catch up; charts that read the raw tables are correct as soon as stage 1 commits.
+
+**Locks.** Stage 1 needs locks that a long query on the same tables (a dashboard, a backup, a database tool scanning the table) can
+hold. It never waits for them indefinitely, because a waiting schema change also queues every other query behind it. Each attempt waits
+at most 30 seconds, then rolls back, pauses, and tries again, up to ten times. If the table stays busy it stops without changing
+anything and the message names the sessions that were in the way. End or wait out that session and run it again; the chunks are
+already decompressed, so the retry is quick to get back to this step.
+
+**Reading the thermometer.** The bar is a position along the steps, not a clock. Only a step that counts its own work (decompressing
+chunks) shows an ETA, and only for that step. A step that cannot report progress (the all-or-nothing transaction, and each rollup
+refresh) shows moving stripes, how long that step has run, and a line from the database saying what it is doing: waiting for a lock
+held by another session, waiting on disk I/O, or working. Sitting on one step for a long time is normal on a big database; a "waiting
+for a lock" line is the one to act on. Compression of the decompressed chunks resumes through the normal compression policy; run
+**Rebuild Compression** if you want it done at once.
+
+Things to know:
+
+- **Don't browse the big table while it runs.** Selecting `device_metrics_narrow` in a database tool such as pgAdmin, or opening its
+  Statistics tab, starts a full scan of it. Each scan competes for the same disk, and several of them can slow the conversion badly.
+- **A spinning disk is much slower than an SSD.** Expect hours, not minutes, for a database in the tens of gigabytes. One real 70 GB
+  database (about 1.5 years of data) on a hard drive took 222 minutes end to end (about 3 hours 40 minutes), most of it in the data
+  rewrite and the rollup refresh.
+- **To see what the database is doing**, in `psql` or any SQL tool (read-only):
+  `SELECT pid, state, wait_event_type, wait_event, now() - query_start AS running, left(query, 100) FROM pg_stat_activity WHERE datname = current_database() AND state <> 'idle';`
+  A `wait_event_type` of `Lock` means it is blocked by another session; `IO` means it is waiting on the disk.
+- **Take a backup first.** The data change is atomic, but decompression and the rollup rebuild are not part of that transaction.
+- Free disk space for the decompressed data is needed while it runs (the dialog shows an estimate).
+- Grafana panels that divide these fields by 10 themselves must be changed back to plain values afterwards.
+- `catalog.unit_mod` is both the detector and the marker, so the conversion can never be applied twice.
+- Changing `variable_mask` so a protocol crosses the 160-metric boundary (wide <-> narrow-only) in the same release as a scale change is
+  not handled; convert first, then change the mask.
+
+**Narrow-only protocols (more than 160 metrics).** An unmasked EG4 18kpv map has 374 variables, so it is stored only in the shared
+`device_metrics_narrow` table. That history has exactly the same old-scale problem, but there is no wide table and no
+`metric_catalog` row to remember the scale. For these protocols MPG keeps a small `narrow_scale_registry (protocol_name, metric_name,
+unit_mod)` table, written the first time it sees a recognized protocol (an unrecognized one is never recorded), and everything above
+works the same way with these differences:
+
+- Detection compares the map's scale with that registry (`unit_mod` there is the marker, just as in the catalog for wide tables).
+- New readings are converted back to the old scale as exact floats (no rounding).
+- The conversion only rescales the protocol's rows in the narrow table (scoped to that protocol's devices) and updates the registry in
+  the same transaction. No column type changes, no wide rollups; the shared narrow rollup views are refreshed afterwards.
+- **Installs that predate the registry.** A recognized metric MPG has never recorded is baselined at the scale the map declares *now*,
+  which is right for a new install and for an upgrade done *before* the map changed. If the map and the code change in the same
+  upgrade, MPG uses the documented change in `protocols/scale_history.json`: when there is no record, the narrow table already holds
+  rows for the metric, and the map declares the documented new scale, the stored history is taken to be at the documented old scale.
+  It has no effect while the map still declares the old scale. The file currently covers the `*_all` energy totals of `eg4_18kpv`,
+  `eg4_v58` and `lxp_12k_hybrid`. When a shipped map's unit scale changes in a future release, add its `from`/`to` entry to the file;
+  that entry is what makes MPG recognize the change.
 
 ### 4.8 How the Three Ways of Changing Data Compare
 

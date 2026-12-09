@@ -30,8 +30,7 @@ import pandas as pd
 import pytest
 from fastapi import FastAPI, HTTPException
 from fastapi.templating import Jinja2Templates
-from fastapi.testclient import TestClient
-from httpx import Response
+from http_support import HttpClient, HttpResponse, make_http_client
 from influxdb.exceptions import InfluxDBClientError  # type: ignore[import-untyped]
 
 from classes.WebServer.routers import timeshift as ts_router
@@ -176,12 +175,12 @@ class TestBatchedWriters:
 
 class TestStreamingImportEndpoint:
     @pytest.fixture
-    def client(self) -> TestClient:
+    def client(self) -> HttpClient:
         app = FastAPI()
         app.include_router(ts_router.router)
         app.state.templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
         app.state.gateway = None
-        return TestClient(app)
+        return make_http_client(app)
 
     def _payload(self) -> dict[str, Any]:
         return {
@@ -190,7 +189,7 @@ class TestStreamingImportEndpoint:
             "source_is_local": False, "source_start": "2020-01-01T00:00:00", "target_start": "2020-01-01T00:00:00",
         }
 
-    def test_import_streams_progress_then_the_result_panel(self, client: TestClient) -> None:
+    def test_import_streams_progress_then_the_result_panel(self, client: HttpClient) -> None:
         df = pd.DataFrame({"Time": ["2020-01-01 00:00:00", "2020-01-01 00:05:00"], "v": [1.0, 2.0]})
 
         def fake_write(_gw: Any, points: list[ts.InfluxPointDict], _coerce: bool, on_progress: Any) -> int:
@@ -204,14 +203,14 @@ class TestStreamingImportEndpoint:
             patch.object(ts_router, "check_influx_retention", return_value=None),
             patch.object(ts_router, "write_points_v1", side_effect=fake_write),
         ):
-            resp: Response = client.post("/api/timeshift/import", json=self._payload())
+            resp: HttpResponse = client.post("/api/timeshift/import", json=self._payload())
         assert resp.status_code == 200 and resp.headers["content-type"].startswith("application/x-ndjson")
         events: list[dict[str, Any]] = _lines(resp.text.splitlines())
         assert events[0]["type"] == "progress" and events[0]["label"] == "Writing points · 2 of 2"
         assert events[-1]["type"] == "done" and events[-1]["points_written"] == 2
         assert "Wrote 2 points to InfluxDB" in events[-1]["html"]
 
-    def test_a_failing_write_is_an_error_event(self, client: TestClient) -> None:
+    def test_a_failing_write_is_an_error_event(self, client: HttpClient) -> None:
         df = pd.DataFrame({"Time": ["2020-01-01 00:00:00"], "v": [1.0]})
         with (
             patch.object(ts_router, "_require_bridge", return_value=MagicMock()),
@@ -220,5 +219,5 @@ class TestStreamingImportEndpoint:
             patch.object(ts_router, "check_influx_retention", return_value=None),
             patch.object(ts_router, "write_points_v1", side_effect=RuntimeError("connection reset")),
         ):
-            resp: Response = client.post("/api/timeshift/import", json=self._payload())
+            resp: HttpResponse = client.post("/api/timeshift/import", json=self._payload())
         assert _lines(resp.text.splitlines())[-1] == {"type": "error", "detail": "Import failed: connection reset"}

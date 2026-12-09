@@ -14,6 +14,7 @@ Dynamic register discovery lets a protocol describe its registers **relative to 
 - [The SunSpec provider](#the-sunspec-provider)
 - [Repeating blocks](#repeating-blocks)
 - [SunSpec maps in the library](#sunspec-maps-in-the-library)
+- [SunSpec over RS485 and the startup read](#sunspec-over-rs485-and-the-startup-read)
 - [What happens on connect and reconnect](#what-happens-on-connect-and-reconnect)
 - [Naming of repeated equipment](#naming-of-repeated-equipment)
 - [Runtime-only rows](#runtime-only-rows)
@@ -138,9 +139,16 @@ Every SunSpec protocol map below keeps its previous fixed layout as the `discove
 | `enphase_iq_gateway_sunspec` | 40000 | inverter (101-103), meter (201-204), DER model 704 | The meter follows the chain instead of being assumed to follow the inverter. The 704 rows disappear when the gateway has no model 704. Their offsets are still unverified. |
 | `abb_fimer_vsn300_sunspec` | **0** | inverter (103), 160 and its MPPT modules, 120, 123 | Marker at address 0, set with `sunspec_base_address`. |
 | `abb_fimer_react2_sunspec` | 40000 | inverter (101), 120, 121, 122, 123, 160 and its MPPT modules, vendor models 65230, 65233, 65234 | Models 126-145 that the map does not cover sit inside the model 123 gap. |
+| `kostal_sunspec` | 40000 | inverter (101-103), meters, 120, 123, 160 and its MPPT modules, battery model 802 | Nearly every row is a template row (177 of 186). |
 | `abb_fimer_sunspec` | 0 | not converted | The covered prefix (models 1, 103, 160 and vendor model 64061) is fixed by the vendor, so static rows are correct. Only the TRIO-only blocks after it (64062, 403, 64063) move, and the map does not cover them yet. |
 
 The `abb_fimer_trio_*` maps are proprietary register maps rather than SunSpec and are unaffected.
+
+### SunSpec over RS485 and the startup read
+
+Discovery and the startup read live in the Modbus base class, so a SunSpec map works over **Modbus RTU as well as Modbus TCP**. The library's SunSpec protocols are for network devices; the only one declared for `modbus_rtu`, `abb_fimer_sunspec`, has a fixed layout and no `discovery`, so no library protocol combines the two. A device that offers SunSpec over RS485, such as a Delta RPI inverter set to `Prot. Sunspec` (see [Delta](../devices/Delta.md#7-sunspec-mode-modbus-rtu)), needs a protocol file with `transport` `modbus_rtu` and `discovery` `sunspec`; the config supplies `baudrate` and `address`.
+
+None of the library SunSpec maps marks a row `startup`. Their static blocks (the common model, nameplate and basic settings) are therefore re-read every cycle. A new SunSpec map should mark those rows `startup` so they are read once per connection.
 
 ## What happens on connect and reconnect
 

@@ -128,8 +128,14 @@ from sqlalchemy.orm.session import Session
 from tzlocal import get_localzone_name
 
 from classes.protocol_settings import (
+    Data_Type,
+    DataAdjustments,
     Registry_Type,
     registry_map_entry,
+)
+from classes.timescale_scale_conversion import (
+    ScaleConversionManager,
+    to_legacy_representation,
 )
 from defs.common import TransportSettings
 
@@ -1067,6 +1073,10 @@ class timescaledb(transport_base):
         self.hypertable_mgr: "HyperTableManager | None" = None
         self.rollup_mgr: "RollupManager | None" = None
 
+        # Detects protocol-map scale changes (e.g. unit 1kWh -> 0.1kWh) that no longer match the stored columns, keeps writes
+        # consistent in the meantime, and runs the one-time data conversion from the web UI.  See timescale_scale_conversion.py.
+        self.scale_conversion: ScaleConversionManager = ScaleConversionManager(self)
+
         # SQLAlchemy init runtime
         # If a shared manager is provided, use it.
         # Otherwise create an instance-scoped one.
@@ -1931,6 +1941,23 @@ class timescaledb(transport_base):
 
                     return db_id
 
+    def _decoded_data_type(self, declared_type: Any, unit_mod: float, adjustments: dict[str, object]) -> Any:
+        """
+        Returns the data type of the value the decoder actually emits, which is what the database column must hold.
+
+        The register's declared type says how the raw bytes are read, but the decode process does not stop there:
+        ``post_decode`` applies ``unit_mod`` and ``Offset`` or, when present, replaces them with a ``High_Low`` formula
+        (``x/1000``), and a ``Context`` formula can then rescale again.  A UINT register with ``High_Low: x/1000``
+        therefore produces fractions, and storing it in the BIGINT column its declared type maps to would truncate
+        every value.  When the declared type maps to an integer column but ``DataAdjustments.output_is_integral``
+        cannot prove the final value is whole, FLOAT64 is returned instead; every other type is returned unchanged.
+        """
+        type_name: str = getattr(declared_type, "name", declared_type)
+        sql_type: str = self.timescale_type_map.get(type_name, "")
+        if sql_type in (*self.INT_TYPES, "NUMERIC") and not DataAdjustments.output_is_integral(adjustments, unit_mod):
+            return Data_Type.FLOAT64
+        return declared_type
+
     def _extract_metric_names(
         self,
         registry_map: dict[Registry_Type, list[registry_map_entry]],
@@ -2000,10 +2027,12 @@ class timescaledb(transport_base):
                     continue
                 seen_names.add(entry.variable_name)
 
+                declared_type: Any = getattr(entry, 'data_type', '')
+                unit_mod: float = getattr(entry, 'unit_mod', 1.0)   # default to 1.0 — no scaling
                 results.append((
                     entry.variable_name,
-                    getattr(entry, 'data_type', ''),
-                    getattr(entry, 'unit_mod', 1.0),   # default to 1.0 — no scaling
+                    self._decoded_data_type(declared_type, unit_mod, getattr(entry, 'adjustments', None) or {}),
+                    unit_mod,
                     getattr(entry, 'note', '')
                 ))
 
@@ -2178,13 +2207,18 @@ class timescaledb(transport_base):
                             {"p": protocol}
                         ).scalar_one()
 
+                        # Forget what the previous pass found for this protocol; the loop below re-adds what is still pending.
+                        self.scale_conversion.begin_detection(protocol)
+
                         # metric name, data_type, unit_mod, note
                         for m, d, u, n in metric_start_names:
                             # 1. Check for existing clean name that has already been mapped.
-                            clean_value: Any | None = session.execute(
-                                text("SELECT clean_column_name FROM metric_catalog WHERE metric_name = :m  AND protocol_id = :p""" ),
+                            existing_row: Any | None = session.execute(
+                                text("SELECT clean_column_name, unit_mod FROM metric_catalog WHERE metric_name = :m  AND protocol_id = :p"),
                                 {"m": m, "p": protocol_id}
-                            ).scalar()
+                            ).fetchone()
+                            clean_value: Any | None = existing_row[0] if existing_row else None
+                            stored_unit: float | None = existing_row[1] if existing_row else None
 
                             d_type: str = self._timescale_type(d,u)
 
@@ -2205,6 +2239,31 @@ class timescaledb(transport_base):
                                     """),
                                     {"tname": table_name, "col": clean_value},
                                 ).scalar()
+
+                                # SCALE CHANGE GUARD.  If a map change this project made (listed in protocols/scale_history.json)
+                                # leaves this column at the old unit scale AND the column would have to be widened from an integer
+                                # to a float type, do NOT alter it here: the old rows would keep their old scale (12345) next to new
+                                # ones (1234.5).  Keep the column, the catalog row and the stored unit_mod untouched ("compat mode"),
+                                # convert new values back to the stored scale on write, and let the admin run the one-time conversion
+                                # from the web UI.  A custom map, or any unit change that is not listed, never gets here: it behaves
+                                # exactly as it always has.
+                                recognized_old_unit: float | None = self.scale_conversion.recognized_old_unit(protocol, m, stored_unit, u)
+                                if (
+                                    recognized_old_unit is not None
+                                    and physical_type is not None
+                                    and physical_type.upper() in self.INT_TYPES
+                                    and d_type.upper() in self.FLOAT_TYPES
+                                    and u is not None
+                                ):
+                                    self.scale_conversion.record_column(
+                                        protocol, table_name, m, clean_value, recognized_old_unit, float(u), physical_type.upper()
+                                    )
+                                    session.execute(
+                                        text("UPDATE metric_catalog SET notes = :n WHERE metric_name = :m AND protocol_id = :p"),
+                                        {"n": n, "m": m, "p": protocol_id},
+                                    )
+                                    self.protocol_metric_mappings.setdefault(protocol, {})[m] = (clean_value, physical_type.upper())
+                                    continue
 
                                 effective_d_type: str = d_type
                                 if physical_type is not None and physical_type.upper() != d_type.upper():
@@ -2306,6 +2365,10 @@ class timescaledb(transport_base):
 
                     self._cache_wide_table_columns(table_name)  # cache existing wide table columns for fast lookup validation during writes
                     self.sync_single_table_schema(table_name)  # resync ORM table after dynamic column changes
+                    try:
+                        self.scale_conversion.finish_detection(protocol)  # publish compat factors, persist/load the admin's decision, notify
+                    except Exception as exc:  # never let the scale check break schema setup
+                        self._log.error(f"Scale-conversion bookkeeping for '{protocol}' failed: {exc}")
 
                     self._log.info(f"Ensured {len(metric_start_names)} metric columns.")
                     return True
@@ -2602,6 +2665,20 @@ class timescaledb(transport_base):
         if metric_count >= self.WIDE_TABLE_COLUMN_LIMIT:
             self._log.warning(f"Protocol '{protocol}' has {metric_count} metrics — exceeds {self.WIDE_TABLE_COLUMN_LIMIT} column limit, using narrow table only.")
             self._protocol_wide_table_map[protocol] = None
+            # No wide table means no metric_catalog rows, so nothing records the unit scale the stored history was written
+            # under.  For a protocol this project lists in protocols/scale_history.json, check (and baseline) it in
+            # narrow_scale_registry so the documented map change is detected and the narrow history can be converted.  Any other
+            # protocol (a custom map, a copy under another name) returns at once without touching the database — see
+            # timescale_scale_conversion.py.
+            try:
+                numeric_units: dict[str, float] = {
+                    name: float(unit) for name, dtype, unit, _note in metric_names
+                    if isinstance(unit, (int, float)) and not isinstance(unit, bool)
+                    and self._timescale_type(dtype, unit) not in ("TEXT", "BOOLEAN")
+                }
+                self.scale_conversion.check_narrow_only(protocol, numeric_units)
+            except Exception as exc:  # a failed scale check must never stop schema registration or ingestion
+                self._log.error(f"Scale check for narrow-only protocol '{protocol}' failed: {exc}")
             # A narrow-only protocol still writes to the shared narrow table, so with rollups enabled it needs the shared
             # narrow rollups (and the rollup manager that owns them) just like a protocol with a wide table. Without this
             # call, a deployment whose first protocol was narrow-only never got a RollupManager at all.
@@ -3139,6 +3216,8 @@ class timescaledb(transport_base):
             processed_narrow_data: dict[str, Any] = {}
             metric_mapping: dict[str, tuple[str, str]] = self.protocol_metric_mappings.get(protocol, {})
 
+            legacy_factors: dict[str, Any] = self.scale_conversion.legacy_factors.get(protocol, {})
+
             for k, v in datacopy.items():
                 mapping_info: tuple[str, str] | None = metric_mapping.get(k)
 
@@ -3149,6 +3228,14 @@ class timescaledb(transport_base):
                 else:
                     clean_key: str = k
                     field_type_upper = "UNKNOWN"
+
+                # Compat mode: this column still holds the OLD unit scale until the admin runs the data conversion (see
+                # timescale_scale_conversion.py).  Convert the value the map now publishes (1234.5) back to the stored scale
+                # (12345) — for the wide AND the narrow table, which share the same legacy history — so the series stays consistent.
+                legacy_factor: Any | None = legacy_factors.get(clean_key)
+                if legacy_factor is not None:
+                    # integer wide column -> whole number; narrow-only protocol (no mapping, so type UNKNOWN) -> exact float
+                    v = to_legacy_representation(v, legacy_factor, integral=field_type_upper in self.INT_TYPES)
 
                 # 2. Prepare Narrow Data
                 # We send the raw value so _flush_batch_narrow can sort it into numeric value vs ascii

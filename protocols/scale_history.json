@@ -1,0 +1,212 @@
+{
+ "eg4_18kpv": {
+  "epv1_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "epv2_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "epv3_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "einv_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "erec_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "echg_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "edischg_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eeps_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "etogrid_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "etouser_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "egen_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eepsl1n_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eepsl2n_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eload_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "pf": {
+   "from": 1.0,
+   "to": 0.001
+  },
+  "pf_t": {
+   "from": 1.0,
+   "to": 0.001
+  },
+  "pf_s": {
+   "from": 1.0,
+   "to": 0.001
+  }  
+ },
+ "eg4_v58": {
+  "epv1_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "epv2_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "epv3_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "einv_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "erec_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "echg_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "edischg_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eeps_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "etogrid_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "etouser_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "egen_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eepsl1n_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eepsl2n_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eload_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "pf": {
+   "from": 1.0,
+   "to": 0.001
+  },
+  "pf_t": {
+   "from": 1.0,
+   "to": 0.001
+  },
+  "pf_s": {
+   "from": 1.0,
+   "to": 0.001
+  }
+ },
+ "lxp_12k_hybrid": {
+  "epv1_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "epv2_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "epv3_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "einv_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "erec_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "echg_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "edischg_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eeps_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "etogrid_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "etouser_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "egen_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eepsl1n_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eepsl2n_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "eload_all": {
+   "from": 1.0,
+   "to": 0.1
+  },
+  "pf": {
+   "from": 1.0,
+   "to": 0.001
+  },
+  "pf_t": {
+   "from": 1.0,
+   "to": 0.001
+  },
+  "pf_s": {
+   "from": 1.0,
+   "to": 0.001
+  }
+ }
+}

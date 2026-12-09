@@ -15,10 +15,11 @@
 4. [MPG Configuration](#4-mpg-configuration)
 5. [What the Maps Publish](#5-what-the-maps-publish)
 6. [How It Works](#6-how-it-works)
-7. [Troubleshooting](#7-troubleshooting)
-8. [Verification Status](#8-verification-status)
-9. [Not Mapped](#9-not-mapped)
-10. [Source Documents](#10-source-documents)
+7. [SunSpec Mode](#7-sunspec-mode-modbus-rtu)
+8. [Troubleshooting](#8-troubleshooting)
+9. [Verification Status](#9-verification-status)
+10. [Not Mapped](#10-not-mapped)
+11. [Source Documents](#11-source-documents)
 
 ---
 
@@ -107,7 +108,54 @@ Energy today is published in kWh, voltage, current and frequency in their usual 
 
 ---
 
-## 7. Troubleshooting
+## 7. SunSpec Mode (Modbus RTU)
+
+Most Delta RPI inverters can speak **SunSpec over Modbus RTU** on the same RS485 port instead of the Delta protocol described above. The two are mutually exclusive: the inverter answers one or the other, so switching changes which MPG protocol applies.
+
+### Switching the inverter
+
+- Delta's RPI M50A manual: **Main Menu > General settings > Protocol**, then choose `Prot. Delta/Solivia` or `Prot. Sunspec`. The newer Flex models document the switch as an optional step.
+- Teleport's instructions for newer firmware: **Main Menu > Settings > Coefficients Settings**, set the baud rate to 19200 and the protocol to Sunspec, and give each inverter a unique **Inverter ID** in the install settings.
+- Menu names differ between models and firmware, so check the inverter's own manual. Solar-Log lists SunSpec support from COM firmware 2.44 on the RPI M15A and M20A, 1.39 on the M30A and 1.38 on the M50A.
+
+### Which models
+
+The SunSpec Alliance certifies these Delta models:
+
+| Certified models | SunSpec models |
+| --- | --- |
+| RPI M30A, M50A; RPI H7U, H10U | 1, 103, 120, 121, 122, 123, 127, 160 |
+| The larger M-series and U-series family (M6A to M125HV, M24U to M80U) | the above plus 126, 128-132, 135, 136, 139, 140 and 401 |
+
+### What MPG handles today
+
+| Piece | Status |
+| --- | --- |
+| **Transport** | The Modbus RTU transport reads SunSpec like any other Modbus device. Use `baudrate = 19200` and set `address` to the inverter's ID. |
+| **Discovery** | The SunSpec provider walks the model chain on connect and resolves the template rows. It runs in the Modbus base class, so it works over RS485 exactly as over TCP. Model 103 is the inverter, model 160 gives the MPPT modules, and models 1, 120, 121, 122, 123 and 127 are addressed by number. All of them are covered. |
+| **Startup read** | Works for SunSpec rows, but see below. |
+| **Protocol file** | **None exists for Delta.** |
+
+The closest existing protocol is `abb_fimer_react2_sunspec`. It templates the standard models Delta certifies (103, 120, 121, 122, 123 and 160 with its MPPT modules) and adds ABB vendor and battery rows. In a simulation of discovery against a Delta-style chain (models 1, 103, 120, 121, 122, 123, 127, 160), it kept 150 of its 254 rows (common 8, inverter 37, nameplate 20, settings 13, status 18, controls 30 and the MPPT rows) and dropped the 104 rows for models the chain lacks. **That was a simulation; nothing has been run against a Delta inverter.**
+
+An interim configuration, **untested**, would override the protocol's default TCP transport:
+
+``` ini
+[transport.delta_sunspec]
+transport = modbus_rtu
+protocol_version = abb_fimer_react2_sunspec
+port = /dev/ttyUSB0
+baudrate = 19200
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+```
+
+The caveats: the protocol is ABB-branded, and none of the library's SunSpec maps marks rows `startup`, so the common model, nameplate and basic settings blocks are re-read every cycle instead of once. A dedicated Delta SunSpec protocol would use `transport` `modbus_rtu`, 19200 baud and `discovery` `sunspec`, template the standard models above, and mark the static blocks `startup`. See [Dynamic Register Discovery](../usage/dynamic_register_discovery.md).
+
+---
+
+## 8. Troubleshooting
 
 | Symptom | Likely cause | Resolution |
 | --- | --- | --- |
@@ -120,23 +168,27 @@ Energy today is published in kWh, voltage, current and frequency in their usual 
 
 ---
 
-## 8. Verification Status
+## 9. Verification Status
 
 The CRC follows the guide's test vector (the ASCII string `123456789` gives `0xBB3D`). The measurement layouts were checked by adding up every field's size against the sizes Delta documents (155, 163 and 158 bytes) and the setup block against its documented 59 bytes. The transport runs against a simulated inverter through the real serial client, including a data block that contains `0x03` bytes. **It has not been run on a real inverter by the maintainer.**
 
 ---
 
-## 9. Not Mapped
+## 10. Not Mapped
 
 - **Status byte meanings.** The guide gives no bit table for these variants in its text, so the status and error bytes are published raw, and the history messages as raw 16-bit values (`0xKKbb`, with `KK` the kind).
 - The "Store setup to EEPROM" byte and every write command: the transport is read-only.
 - The other variant families (older SOLIVIA, SOLIVIA NA and AP, DELTA TL): their layouts are in the same guide and could be added as further protocols.
-- Delta's SunSpec Modbus option, which some M-series firmware offers: it is a different protocol on the same port.
+- **Delta's SunSpec mode** has no Delta protocol file yet; see [SunSpec Mode](#7-sunspec-mode-modbus-rtu).
 
 ---
 
-## 10. Source Documents
+## 11. Source Documents
 
 - Delta Energy Systems (Germany) GmbH, *Public Solar Inverter Communication Protocol, Version 1.2*: sections 4 (framing), 5 (variants), 8.4, 8.8 and 8.9 (measurement data) and 9.4 (setup data)
+- Delta, *RPI M50A Installation and Operation Manual*, protocol setting (General settings > Protocol)
+- SunSpec Alliance, Delta Electronics certification entries (028-001, 028-002, 028-003)
+- Teleport (Withthegrid), Delta Electronics asset library
+- Solar-Log, Components Connection Manual (SunSpec firmware requirements)
 - `classes/transports/serial_delta.py`
 - `protocols/delta/delta_rpi_m_series.json`, `delta_rpi_h_series.json`, `delta_rpi_gen2.json` and their `.registry_map.csv` files
