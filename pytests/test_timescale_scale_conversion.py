@@ -526,7 +526,7 @@ def test_load_scale_history(tmp_path: Path) -> None:
 def test_shipped_scale_history_matches_the_maps() -> None:
     history: dict[str, dict[str, ScaleChange]] = load_scale_history()
     assert set(history) == {"eg4_18kpv", "eg4_v58", "lxp_12k_hybrid"}
-    assert len(history["eg4_18kpv"]) == 14
+    assert len(history["eg4_18kpv"]) == 17
     assert all(change == ScaleChange(1.0, 0.1) for change in history["eg4_18kpv"].values())
     assert "epv1_all" in history["eg4_18kpv"]
 
