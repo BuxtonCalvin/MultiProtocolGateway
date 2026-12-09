@@ -77,7 +77,8 @@ import json
 import logging
 import threading
 import time
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -106,11 +107,16 @@ ACTIVE_STATUSES: tuple[str, ...] = (PENDING, DEFERRED, RUNNING)
 # Rough throughput used ONLY for the "how long will this take" text shown before the admin chooses.  Once the run
 # starts the thermometer reports real progress and a measured ETA.  Tune from field reports.
 _EST_EXPANSION_FACTOR: float = 8.0          # compressed bytes -> bytes after decompression (typical for wide tables)
-_EST_BYTES_PER_SECOND_FAST: float = 60e5    # optimistic rewrite rate (SSD)
-_EST_BYTES_PER_SECOND_SLOW: float = 15e5    # pessimistic rewrite rate (SD card / network disk)
+_EST_BYTES_PER_SECOND_FAST: float = 60e6    # optimistic rewrite rate (SSD)
+_EST_BYTES_PER_SECOND_SLOW: float = 15e6    # pessimistic rewrite rate (SD card / network disk)
 _EST_FIXED_OVERHEAD_S: int = 90             # job pause, rollup drop/recreate, locks
 
 _NUMERIC_EPSILON: float = 1e-9
+
+NARROW_TABLE: str = "device_metrics_narrow"
+# The shared narrow rollups, finest first: each coarser view is built from the one before, so the order matters.
+NARROW_VIEWS: tuple[str, ...] = ("hourly_rollup_narrow", "daily_rollup_narrow", "weekly_rollup_narrow", "monthly_rollup_narrow")
+POSTGRES_LOCK_NOT_AVAILABLE: str = "55P03"      # SQLSTATE raised when lock_timeout expires
 
 
 # --- pure helpers (unit-tested without a database) ------------------------------------------------------------------
@@ -234,6 +240,31 @@ def estimate_seconds(total_bytes: int) -> tuple[int, int]:
     return low, max(high, low)
 
 
+def is_lock_timeout(exc: BaseException) -> bool:
+    """True when ``exc`` is PostgreSQL giving up on a lock wait (``lock_timeout`` expired, SQLSTATE 55P03)."""
+    original: object = getattr(exc, "orig", None)
+    code: object = getattr(original, "pgcode", None)
+    return code == POSTGRES_LOCK_NOT_AVAILABLE or "lock timeout" in str(exc).lower()
+
+
+def describe_activity(state: str | None, wait_event_type: str | None, wait_event: str | None) -> str:
+    """
+    Turn what ``pg_stat_activity`` says about the conversion's own database session into one honest sentence for the thermometer.
+
+    A long step that cannot report percentage progress still has a visible pulse: is PostgreSQL waiting on someone else's lock,
+    waiting on the disk, or busy?  An empty string means there is nothing worth saying (no active statement was found).
+    """
+    if state is None:
+        return ""
+    if wait_event_type == "Lock":
+        return "Waiting for a lock held by another session; nothing can proceed until it is released."
+    if wait_event_type == "IO":
+        return "Waiting on disk I/O. This is the slow part, and it is slower still on a hard drive."
+    if state.startswith("idle"):
+        return "Between database batches."
+    return "Working (PostgreSQL is busy and not waiting on anything)."
+
+
 def humanize_bytes(n: int) -> str:
     """'4.2 GB' — for the temporary-disk-space hint."""
     size: float = float(max(n, 0))
@@ -288,6 +319,7 @@ class ConversionItem:
 
 
 @dataclass
+@dataclass
 class ProgressState:
     running: bool = False
     finished: bool = False
@@ -303,18 +335,31 @@ class ProgressState:
     chunks_done: int = 0
     chunks_total: int = 0
     last_warning: str | None = None
+    step: str = ""                          # stable name of the step in progress (``phase`` adds detail such as "3 of 40")
+    step_started_at: float = 0.0
+    step_fraction: float | None = None      # 0..1 for a step that can measure itself; None for a step that cannot
+    activity: str | None = None             # what PostgreSQL is doing for the step right now
+    converted: int = 0                      # protocols whose all-or-nothing data change has committed in this run
 
     def snapshot(self) -> dict[str, Any]:
+        """
+        The percentage is a position along the steps, not a clock.  The ETA is only ever for the CURRENT step and only when that step
+        measures itself (chunks decompressed); a step that cannot report progress shows how long it has run instead of a made-up ETA.
+        """
         now: float = time.time()
         elapsed: float = ((self.finished_at or now) - self.started_at) if self.started_at else 0.0
+        step_elapsed: float = (now - self.step_started_at) if (self.running and self.step_started_at) else 0.0
         eta: float | None = None
-        if self.running and self.percent >= 3.0 and elapsed > 5:
-            eta = elapsed * (100.0 - self.percent) / self.percent
+        if self.running and self.step_fraction is not None and self.step_fraction >= 0.03 and step_elapsed > 5:
+            eta = step_elapsed * (1.0 - self.step_fraction) / self.step_fraction
+        all_converted: bool = self.protocols_total > 0 and self.converted >= self.protocols_total
         return {
             "running": self.running, "finished": self.finished, "ok": self.ok, "error": self.error,
-            "phase": self.phase, "percent": round(self.percent, 1), "elapsed_s": int(elapsed),
-            "eta_s": None if eta is None else int(eta), "protocol_name": self.protocol_name,
-            "protocols_done": self.protocols_done, "protocols_total": self.protocols_total,
+            "phase": self.phase, "step": self.step, "percent": round(self.percent, 1), "elapsed_s": int(elapsed),
+            "step_elapsed_s": int(step_elapsed), "indeterminate": self.running and self.step_fraction is None,
+            "eta_s": None if eta is None else int(eta), "eta_scope": "step", "activity": self.activity or "",
+            "protocol_name": self.protocol_name, "protocols_done": self.protocols_done, "protocols_total": self.protocols_total,
+            "converted": self.converted, "data_converted": all_converted, "stage": "rollups" if all_converted else "convert",
             "chunks_done": self.chunks_done, "chunks_total": self.chunks_total, "warning": self.last_warning,
         }
 
@@ -341,6 +386,14 @@ class ScaleConversionManager:
             last_error       text
         )
     """
+
+    # The all-or-nothing data step waits for the locks it needs for at most this long per attempt, then retries.  Without a bound,
+    # a long query on the table (a dashboard, a backup) would make the schema change wait forever while it queued up every other
+    # query behind it.
+    lock_timeout_s: int = 30
+    lock_attempts: int = 10
+    lock_retry_pause_s: float = 30.0
+    activity_poll_s: float = 5.0
 
     REGISTRY_DDL: str = """
         CREATE TABLE IF NOT EXISTS narrow_scale_registry (
@@ -667,7 +720,8 @@ class ScaleConversionManager:
             targets: list[str] = [p for p, s in self._status.items() if s in (PENDING, DEFERRED) and p in self._items and self._items[p].columns]
             if not targets:
                 return False
-            self._progress = ProgressState(running=True, phase="Preparing", started_at=time.time(), protocols_total=len(targets))
+            self._progress = ProgressState(running=True, phase="Preparing", step="Preparing", started_at=time.time(), step_started_at=time.time(),
+                                            protocols_total=len(targets))
             for p in targets:
                 self._status[p] = RUNNING
         for p in targets:
@@ -713,12 +767,142 @@ class ScaleConversionManager:
 
     # ------------------------------------------------------------------ the conversion engine
     def _set_phase(self, phase: str, percent: float | None = None, **fields: Any) -> None:
+        """Update the detail line (and optionally the position or other progress fields) without starting a new step."""
         with self._lock:
             self._progress.phase = phase
             if percent is not None:
                 self._progress.percent = max(self._progress.percent, min(100.0, percent))  # never goes backwards
             for k, v in fields.items():
                 setattr(self._progress, k, v)
+
+    def _begin_step(self, label: str, percent: float | None = None, *, fraction: float | None = None) -> None:
+        """
+        Start a named step.  ``fraction`` is the step's own 0..1 progress when it can measure it (decompression counts chunks);
+        leave it None for a step that cannot, and the thermometer will say so instead of guessing.
+        """
+        with self._lock:
+            self._progress.step = label
+            self._progress.step_started_at = time.time()
+            self._progress.step_fraction = fraction
+            self._progress.activity = None
+        self._set_phase(label, percent)
+
+    def _set_activity(self, activity: str | None) -> None:
+        with self._lock:
+            self._progress.activity = activity or None
+
+    @contextmanager
+    def _watch(self, *, backend_pid: int | None = None, statement_pattern: str | None = None) -> Generator[None, None, None]:
+        """
+        While the block runs, poll ``pg_stat_activity`` and show what PostgreSQL is doing for it (waiting on a lock, on the disk, or
+        busy).  Finds the statement by backend pid (our own session) or by a statement-text pattern (a refresh run on another
+        session).  Purely informational: any failure is ignored, and the thread ends with the block.
+        """
+        stop: threading.Event = threading.Event()
+
+        def poll() -> None:
+            while not stop.wait(self.activity_poll_s):
+                description: str = ""
+                try:
+                    with self._bridge.SessionFactory() as session:
+                        if backend_pid is not None:
+                            row: Sequence[Any] | None = session.execute(
+                                text("SELECT state, wait_event_type, wait_event FROM pg_stat_activity WHERE pid = :p"),
+                                {"p": backend_pid}).first()
+                        else:
+                            row = session.execute(
+                                text("SELECT state, wait_event_type, wait_event FROM pg_stat_activity "
+                                     "WHERE datname = current_database() AND pid <> pg_backend_pid() AND state <> 'idle' "
+                                     "AND query ILIKE :pattern ORDER BY query_start LIMIT 1"),
+                                {"pattern": statement_pattern or "%"}).first()
+                    if row is not None:
+                        description = describe_activity(row[0], row[1], row[2])
+                except Exception as exc:
+                    _log.debug("scale-conversion activity probe failed: %s", exc)
+                self._set_activity(description)
+
+        thread: threading.Thread = threading.Thread(target=poll, name="scale-conversion-activity", daemon=True)
+        thread.start()
+        try:
+            yield
+        finally:
+            stop.set()
+            thread.join(timeout=5)
+            self._set_activity(None)
+
+    def _lock_holders(self, tables: list[str]) -> str:
+        """Who is holding locks on the tables the data step needs, for the failure message.  Best effort; "" when unknown."""
+        parts: list[str] = []
+        try:
+            with self._bridge.SessionFactory() as session:
+                for table in tables:
+                    rows: Sequence[Sequence[Any]] = session.execute(
+                        text("SELECT DISTINCT a.pid, a.application_name, a.state, now() - a.xact_start AS age, "
+                             "left(regexp_replace(a.query, '\\s+', ' ', 'g'), 70) AS query "
+                             "FROM pg_locks l JOIN pg_stat_activity a ON a.pid = l.pid "
+                             "WHERE l.granted AND l.relation = CAST(:t AS regclass) AND a.pid <> pg_backend_pid() "
+                             "ORDER BY age DESC NULLS LAST LIMIT 3"),
+                        {"t": table}).fetchall()
+                    for row in rows:
+                        name: str = str(row[1]) if row[1] else "unnamed application"
+                        parts.append(f"pid {row[0]} ({name}, {row[2]}, open for {str(row[3]).split('.')[0]}) running: {row[4]}")
+        except Exception as exc:
+            _log.debug("could not list lock holders: %s", exc)
+        return "; ".join(dict.fromkeys(parts))
+
+    def _run_data_transaction(self, work: Callable[[Session], None], *, tables: list[str], what: str) -> None:
+        """
+        Run ``work`` as ONE all-or-nothing transaction (a failure anywhere rolls back everything), but never wait on a lock forever.
+
+        Each attempt sets a ``lock_timeout``; if another session holds a conflicting lock for that long, the attempt rolls back
+        (nothing was changed), the reason is shown, and it tries again after a pause.  After ``lock_attempts`` the run fails with a
+        message naming the sessions holding the locks.  The lock timeout bounds each wait for a lock, not how long the work takes.
+        """
+        bridge: timescaledb = self._bridge
+        attempts: int = max(1, self.lock_attempts)
+        for attempt in range(1, attempts + 1):
+            try:
+                with bridge.schema_lock:
+                    with bridge.SessionFactory() as session:
+                        with session.begin():
+                            session.execute(text("SELECT set_config('lock_timeout', :t, true)"), {"t": f"{self.lock_timeout_s}s"})
+                            backend_pid: int = int(session.execute(text("SELECT pg_backend_pid()")).scalar_one())
+                            bridge.schema_advisory_lock(session)
+                            with self._watch(backend_pid=backend_pid):
+                                work(session)
+            except Exception as exc:
+                if not is_lock_timeout(exc):
+                    raise
+                holders: str = self._lock_holders(tables)
+                detail: str = f" Held by: {holders}." if holders else ""
+                _log.warning("Scale conversion could not get a lock on %s (attempt %d of %d).%s", what, attempt, attempts, detail)
+                if attempt >= attempts:
+                    message: str = (f"Could not get the lock needed to convert {what} after {attempts} attempts "
+                                    f"({self.lock_timeout_s} seconds each): another session is using the table.{detail} "
+                                    "Nothing was changed. End or wait out that session (a long query, a backup or a dashboard) and run it again.")
+                    raise RuntimeError(message) from exc
+                self._set_phase(f"Waiting for another session to release a lock (attempt {attempt} of {attempts})", None)
+                self._set_activity(f"Another session holds a lock on the table.{detail}".strip())
+                time.sleep(self.lock_retry_pause_s)
+            else:
+                return
+
+    def _refresh_narrow_views(self, rollup_mgr: RollupManager, lo: float, hi: float) -> None:
+        """
+        Refresh the shared narrow rollups one at a time over the rewritten history, reporting each.  Failures are not fatal: the data
+        is already converted, and the background refresh policy (or Rebuild Rollup Views) catches the views up later.
+        """
+        epoch: datetime = datetime(2000, 1, 1, tzinfo=timezone.utc)
+        now: datetime = datetime.now(timezone.utc)
+        for index, view in enumerate(NARROW_VIEWS, 1):
+            self._begin_step(f"Refreshing {view} ({index} of {len(NARROW_VIEWS)})", lo + (hi - lo) * (index - 1) / len(NARROW_VIEWS))
+            try:
+                with self._watch(statement_pattern=f"%refresh_continuous_aggregate%{view}%"):
+                    rollup_mgr.refresh_view_range(view, epoch, now)
+            except Exception as exc:
+                _log.warning("Could not refresh %s after conversion: %s", view, exc)
+                self._set_phase(f"Could not refresh {view}", None, last_warning=f"Could not refresh {view}: {exc}")
+            self._set_phase(f"Refreshed {view}", lo + (hi - lo) * index / len(NARROW_VIEWS))
 
     def _run(self, targets: list[str]) -> None:
         failures: list[str] = []
@@ -777,7 +961,8 @@ class ScaleConversionManager:
         with self._bridge.SessionFactory() as session:
             chunks: list[str] = self._chunks(session, table)
         total: int = max(len(chunks), 1)
-        self._set_phase(label, lo, chunks_done=0, chunks_total=len(chunks))
+        self._begin_step(label, lo, fraction=0.0)
+        self._set_phase(label, None, chunks_done=0, chunks_total=len(chunks))
         for i, chunk in enumerate(chunks, 1):
             try:
                 with self._bridge.SessionFactory() as session:
@@ -786,12 +971,17 @@ class ScaleConversionManager:
                             hm.set_lock_timeout(session, hm.get_dynamic_settings_helper()["lock_timeout"])
                         session.execute(text("CALL convert_to_rowstore(CAST(:c AS regclass), if_columnstore => true)"), {"c": chunk})
             except Exception as exc:
-                # Best effort — a chunk that cannot be decompressed will make the ALTER fail loudly (and roll back) below.
+                # Best effort: a chunk that cannot be decompressed will make the ALTER fail loudly (and roll back) below.
                 _log.warning("Could not decompress %s: %s", chunk, exc)
                 self._set_phase(label, None, last_warning=f"Could not decompress {chunk}: {exc}")
-            self._set_phase(f"{label} ({i} of {len(chunks)})", lo + (hi - lo) * i / total, chunks_done=i, chunks_total=len(chunks))
+            self._set_phase(f"{label} ({i} of {len(chunks)})", lo + (hi - lo) * i / total,
+                            chunks_done=i, chunks_total=len(chunks), step_fraction=i / total)
 
     def _convert_protocol(self, item: ConversionItem, lo: float, hi: float) -> None:
+        """
+        Two stages.  Stage 1 converts the data and is ALL OR NOTHING: one transaction retypes the wide columns, rescales the matching
+        narrow rows and updates the catalog.  Stage 2 brings the rollup views up to date; it cannot undo or fail the conversion.
+        """
         if item.wide_table_name is None:
             self._convert_narrow_only(item, lo, hi)
             return
@@ -803,38 +993,25 @@ class ScaleConversionManager:
 
         span: float = hi - lo
         wide: str = item.wide_table_name
-        narrow: str = "device_metrics_narrow"
         cols: list[ConversionColumn] = list(item.columns.values())
         suffix: str = wide.removeprefix("device_metrics_")
         view_names: list[str] = [f"{g}_rollup_{suffix}" for g in ("hourly", "daily", "weekly", "monthly")]
-        narrow_views: list[str] = ["hourly_rollup_narrow", "daily_rollup_narrow", "weekly_rollup_narrow", "monthly_rollup_narrow"]
         paused: dict[str, list[int]] = {}
 
-        # Stage weights (percent of this protocol's share)
-        w_prep: float = 0.04
-        w_dec_wide: float = 0.28
-        w_dec_narrow: float = 0.28
-        w_alter: float = 0.20
-        w_rollups: float = 0.20
-        a: float = lo
-        def seg(w: float) -> tuple[float, float]:
-            nonlocal a
-            start: float = a
-            a += span * w
-            return start, a
+        def at(share: float) -> float:
+            """A position on the bar, as a share of this protocol's slice of it."""
+            return lo + span * share
 
         bridge.migration_in_progress.set()          # pause the flush worker (nesting-safe)
         try:
-            # 1. validate against the live catalog: refuse to run if the scale has already been changed by someone else.
-            s: float
-            e: float
-            s, e = seg(w_prep)
-            self._set_phase("Checking the catalog", s)
+            # --- stage 1: convert the data ---------------------------------------------------------------------------------
+            # Validate against the live catalog: refuse to run if the scale has already been changed by someone else.
+            self._begin_step("Checking the catalog", at(0.0))
             with bridge.SessionFactory() as session:
                 pid: int = session.execute(text("SELECT protocol_id FROM protocol_registry WHERE protocol_name = :p"),
                                            {"p": item.protocol_name}).scalar_one()
-                rows: Sequence[Sequence[Any]] = session.execute(text("SELECT clean_column_name, unit_mod, data_type FROM metric_catalog WHERE protocol_id = :pid"),
-                                       {"pid": pid}).fetchall()
+                rows: Sequence[Sequence[Any]] = session.execute(
+                    text("SELECT clean_column_name, unit_mod, data_type FROM metric_catalog WHERE protocol_id = :pid"), {"pid": pid}).fetchall()
             catalog: dict[str, tuple[float | None, str]] = {r[0]: (r[1], str(r[2]).upper()) for r in rows}
             for c in cols:
                 cur: tuple[float | None, str] | None = catalog.get(c.column)
@@ -843,37 +1020,32 @@ class ScaleConversionManager:
                                     "restart MPG so detection runs again.")
                     raise RuntimeError(message)
             # Every table involved: pause its compression job for the duration.
-            for t in (wide, narrow):
+            for table in (wide, NARROW_TABLE):
                 with bridge.SessionFactory() as session:
-                    paused[t] = hypertable_mgr.pause_compression_job_for_table(session, t)
+                    paused[table] = hypertable_mgr.pause_compression_job_for_table(session, table)
                     session.commit()
 
-            # 2. tear down this protocol's wide rollups (they SELECT the columns by name and block ALTER TYPE).
-            self._set_phase("Removing the wide-table rollups", e - (e - s) * 0.5)
+            # Tear down this protocol's wide rollups (they SELECT the columns by name and block ALTER TYPE).
+            self._begin_step("Removing the wide-table rollups", at(0.03))
             with bridge.SessionFactory() as session:
                 rollup_mgr.drop_protocol_rollup(session=session, view_names=view_names)
             rollup_mgr.mark_rollup_setup_complete_helper(item.protocol_name, complete=False)
 
-            # 3. decompress (progress per chunk)
-            s, e = seg(w_dec_wide)
-            self._decompress(wide, s, e, "Decompressing the wide table")
-            s, e = seg(w_dec_narrow)
-            self._decompress(narrow, s, e, "Decompressing the shared table")
+            self._decompress(wide, at(0.05), at(0.27), "Decompressing the wide table")
+            self._decompress(NARROW_TABLE, at(0.27), at(0.49), "Decompressing the shared table")
 
-            # 4. the data change: one atomic transaction -> either all of it applies or none of it.
-            s, e = seg(w_alter)
-            self._set_phase("Converting stored values and column types", s)
+            def convert(session: Session) -> None:
+                self._alter_wide(session, wide, cols, hypertable_mgr)
+                self._update_narrow(session, NARROW_TABLE, pid, cols)
+                for c in cols:
+                    session.execute(text("""
+                        UPDATE metric_catalog SET data_type = 'DOUBLE PRECISION', unit_mod = :u
+                         WHERE protocol_id = :pid AND clean_column_name = :c AND unit_mod = :old
+                    """), {"u": c.new_unit, "pid": pid, "c": c.column, "old": c.old_unit})
+
+            self._begin_step("Converting the column types and stored values (one all-or-nothing step)", at(0.49))
+            self._run_data_transaction(convert, tables=[wide, NARROW_TABLE], what="the data")
             with bridge.schema_lock:
-                with bridge.SessionFactory() as session:
-                    with session.begin():
-                        bridge.schema_advisory_lock(session)
-                        self._alter_wide(session, wide, cols, hypertable_mgr)
-                        self._update_narrow(session, narrow, pid, cols)
-                        for c in cols:
-                            session.execute(text("""
-                                UPDATE metric_catalog SET data_type = 'DOUBLE PRECISION', unit_mod = :u
-                                 WHERE protocol_id = :pid AND clean_column_name = :c AND unit_mod = :old
-                            """), {"u": c.new_unit, "pid": pid, "c": c.column, "old": c.old_unit})
                 bridge.sync_single_table_schema(wide)
             # The data change has committed.  From this instant the protocol IS converted: switch the write path to the new scale
             # BEFORE the flush gate is released (finally block below), otherwise a queued reading could be multiplied by the legacy
@@ -883,32 +1055,25 @@ class ScaleConversionManager:
                 if c.metric_name in mapping:
                     mapping[c.metric_name] = (c.column, "DOUBLE PRECISION")
             self._mark_converted(item)
-            self._set_phase("Converted", e)
+            self._set_phase("Data converted. The rollup views are catching up.", at(0.77))
 
-            # 5. rebuild the rollups over the converted data and refresh the shared narrow rollups for the rewritten range.
-            #    A failure here does NOT undo (or fail) the conversion: the data is correct, rollup_setup_complete stays False so the
-            #    bridge rebuilds the rollups on its next reconnect/restart, and the admin can run "Rebuild Rollup Views" at any time.
-            s, e = seg(w_rollups)
+            # --- stage 2: bring the rollup views up to date ----------------------------------------------------------------
+            # A failure here does NOT undo (or fail) the conversion: the data is correct, rollup_setup_complete stays False so the
+            # bridge rebuilds the rollups on its next reconnect or restart, and the admin can run "Rebuild Rollup Views" at any time.
             try:
-                self._set_phase("Rebuilding the rollup views", s)
-                rollup_mgr.add_wide_rollup(item.protocol_name, wide, force=True)
-                self._set_phase("Refreshing the shared rollups", s + (e - s) * 0.6)
-                now: datetime = datetime.now(timezone.utc)
-                for v in narrow_views:
-                    try:
-                        rollup_mgr.refresh_view_range(v, datetime(2000, 1, 1, tzinfo=timezone.utc), now)
-                    except Exception as exc:  # non-fatal: the background refresh policy will catch up
-                        _log.warning("Could not refresh %s after conversion: %s", v, exc)
-                        self._set_phase("Refreshing the shared rollups", None, last_warning=f"Could not refresh {v}: {exc}")
+                self._begin_step("Rebuilding the wide rollup views", at(0.77))
+                with self._watch(statement_pattern=f"%refresh_continuous_aggregate%{suffix}%"):
+                    rollup_mgr.add_wide_rollup(item.protocol_name, wide, force=True)
+                self._refresh_narrow_views(rollup_mgr, at(0.80), at(1.0))
             except Exception as exc:
                 _log.exception("Rollups could not be rebuilt after the data conversion of '%s'", item.protocol_name)
                 self._set_phase("Rollups need attention", None,
                                 last_warning=f"Data converted, but the rollup views could not be rebuilt ({exc}). They are rebuilt "
-                                             "automatically at the next reconnect/restart, or use Timescale DB → Rebuild Rollup Views.")
-            self._set_phase("Finishing", e)
+                                             "automatically at the next reconnect or restart, or use Timescale DB → Rebuild Rollup Views.")
+            self._set_phase("Finishing", hi)
         finally:
             bridge.migration_in_progress.clear()
-            for t, ids in paused.items():
+            for table, ids in paused.items():
                 if not ids:
                     continue
                 try:
@@ -916,13 +1081,13 @@ class ScaleConversionManager:
                         hypertable_mgr.resume_compression_job_for_table(session, ids)
                         session.commit()
                 except Exception as exc:
-                    _log.warning("Could not resume compression job(s) %s for '%s': %s", ids, t, exc)
+                    _log.warning("Could not resume compression job(s) %s for '%s': %s", ids, table, exc)
 
     def _convert_narrow_only(self, item: ConversionItem, lo: float, hi: float) -> None:
         """
         Conversion for a protocol that only writes to the shared narrow table: rescale its narrow rows and advance the registry's
-        unit_mod in ONE transaction.  No column type changes and no wide rollups are involved; only the shared narrow rollups
-        (which aggregate the rewritten values) are refreshed afterwards.
+        unit_mod in ONE all-or-nothing transaction.  No column type changes and no wide rollups are involved; afterwards the shared
+        narrow rollups (which aggregate the rewritten values) are refreshed, which cannot undo or fail the conversion.
         """
         bridge: timescaledb = self._bridge
         rollup_mgr: RollupManager | None = bridge.rollup_mgr
@@ -930,15 +1095,16 @@ class ScaleConversionManager:
         if rollup_mgr is None or hypertable_mgr is None:
             raise RuntimeError("The bridge is not connected to TimescaleDB yet. Try again in a minute.")
 
-        narrow: str = "device_metrics_narrow"
-        narrow_views: list[str] = ["hourly_rollup_narrow", "daily_rollup_narrow", "weekly_rollup_narrow", "monthly_rollup_narrow"]
         cols: list[ConversionColumn] = list(item.columns.values())
         span: float = hi - lo
         paused: list[int] = []
 
+        def at(share: float) -> float:
+            return lo + span * share
+
         bridge.migration_in_progress.set()          # queue new readings while the rows are rewritten
         try:
-            self._set_phase("Checking the scale records", lo)
+            self._begin_step("Checking the scale records", at(0.0))
             with bridge.SessionFactory() as session:
                 pid: int = session.execute(text("SELECT protocol_id FROM protocol_registry WHERE protocol_name = :p"),
                                            {"p": item.protocol_name}).scalar_one()
@@ -953,34 +1119,26 @@ class ScaleConversionManager:
                                     "restart MPG so detection runs again.")
                     raise RuntimeError(message)
             with bridge.SessionFactory() as session:
-                paused = hypertable_mgr.pause_compression_job_for_table(session, narrow)
+                paused = hypertable_mgr.pause_compression_job_for_table(session, NARROW_TABLE)
                 session.commit()
 
-            self._decompress(narrow, lo + span * 0.05, lo + span * 0.50, "Decompressing the shared table")
+            self._decompress(NARROW_TABLE, at(0.05), at(0.45), "Decompressing the shared table")
 
-            self._set_phase("Converting stored values", lo + span * 0.50)
-            with bridge.schema_lock:
-                with bridge.SessionFactory() as session:
-                    with session.begin():
-                        bridge.schema_advisory_lock(session)
-                        self._update_narrow(session, narrow, pid, cols)
-                        session.execute(
-                            text("UPDATE narrow_scale_registry SET unit_mod = :u, recorded_at = now() "
-                                 "WHERE protocol_name = :p AND metric_name = :m AND unit_mod = :old"),
-                            [{"u": c.new_unit, "p": item.protocol_name, "m": c.column, "old": c.old_unit} for c in cols])
-            # committed: the protocol IS converted — switch the write path before the flush gate is released (finally below)
+            def convert(session: Session) -> None:
+                self._update_narrow(session, NARROW_TABLE, pid, cols)
+                session.execute(
+                    text("UPDATE narrow_scale_registry SET unit_mod = :u, recorded_at = now() "
+                         "WHERE protocol_name = :p AND metric_name = :m AND unit_mod = :old"),
+                    [{"u": c.new_unit, "p": item.protocol_name, "m": c.column, "old": c.old_unit} for c in cols])
+
+            self._begin_step("Converting the stored values (one all-or-nothing step)", at(0.45))
+            self._run_data_transaction(convert, tables=[NARROW_TABLE], what="the shared table")
+            # committed: the protocol IS converted. Switch the write path before the flush gate is released (finally below).
             self._mark_converted(item)
-            self._set_phase("Converted", lo + span * 0.80)
+            self._set_phase("Data converted. The rollup views are catching up.", at(0.75))
 
             try:
-                self._set_phase("Refreshing the shared rollups", lo + span * 0.82)
-                now: datetime = datetime.now(timezone.utc)
-                for v in narrow_views:
-                    try:
-                        rollup_mgr.refresh_view_range(v, datetime(2000, 1, 1, tzinfo=timezone.utc), now)
-                    except Exception as exc:  # non-fatal: the background refresh policy catches up
-                        _log.warning("Could not refresh %s after conversion: %s", v, exc)
-                        self._set_phase("Refreshing the shared rollups", None, last_warning=f"Could not refresh {v}: {exc}")
+                self._refresh_narrow_views(rollup_mgr, at(0.75), at(1.0))
             except Exception as exc:
                 self._set_phase("Rollups need attention", None, last_warning=f"Data converted, but the shared rollups could not be refreshed ({exc}). "
                                                                            "Use Timescale DB → Rebuild Rollup Views.")
@@ -993,14 +1151,22 @@ class ScaleConversionManager:
                         hypertable_mgr.resume_compression_job_for_table(session, paused)
                         session.commit()
                 except Exception as exc:
-                    _log.warning("Could not resume compression job(s) %s for '%s': %s", paused, narrow, exc)
+                    _log.warning("Could not resume compression job(s) %s for '%s': %s", paused, NARROW_TABLE, exc)
 
     def _mark_converted(self, item: ConversionItem) -> None:
-        """Compat mode off for this protocol, state DONE.  Called as soon as the data transaction commits."""
+        """
+        Compat mode off for this protocol, state DONE.  Called the moment the data transaction commits, because from that instant the
+        stored data IS converted.  Announces that on its own (the rollup views still have to catch up, which can take a long time).
+        """
         with self._lock:
             self._items.pop(item.protocol_name, None)
+            self._progress.converted += 1
         self.publish_factors(item.protocol_name)
         self._set_status(item.protocol_name, DONE, stamp="finished_at")
+        self._send(f"MPG: TimescaleDB data conversion succeeded for {item.protocol_name}: your stored data now uses the new unit scale. "
+                   "The rollup views are catching up in the background, which can take a long time on a large database; charts that read "
+                   "the rollups show the old scale for history until they finish. You do not need to wait for it.",
+                   "MPG data converted", 0)
 
     # --- SQL ------------------------------------------------------------------------------------------------------
     @staticmethod

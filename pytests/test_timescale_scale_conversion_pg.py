@@ -38,14 +38,15 @@ import logging
 import os
 import threading
 import time
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 from sqlalchemy import create_engine, text
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine, RootTransaction
 from sqlalchemy.orm import Session, sessionmaker
 
 from classes.timescale_scale_conversion import (
@@ -61,7 +62,7 @@ if TYPE_CHECKING:
     from classes.transports.timescaledb import HyperTableManager, RollupManager
 
 PG_URL: str | None = os.environ.get("MPG_TEST_PG_URL")
-pytestmark = pytest.mark.skipif(not PG_URL, reason="MPG_TEST_PG_URL not set")
+pytestmark: pytest.MarkDecorator = pytest.mark.skipif(not PG_URL, reason="MPG_TEST_PG_URL not set")
 
 WIDE: str = "device_metrics_wide__eg4_18kpv"
 
@@ -95,6 +96,7 @@ class FakeTimescaleManagers:
 
     def __init__(self) -> None:
         self.calls: list[str] = []
+        self.fail_refresh: set[str] = set()                # views whose refresh should raise
 
     def pause_compression_job_for_table(self, session: Session, table: str) -> list[int]:
         self.calls.append(f"pause:{table}")
@@ -120,6 +122,9 @@ class FakeTimescaleManagers:
 
     def refresh_view_range(self, view: str, start: datetime, end: datetime) -> None:
         self.calls.append(f"refresh:{view}")
+        if view in self.fail_refresh:
+            message: str = f"refresh of {view} failed"
+            raise RuntimeError(message)
 
 
 @dataclass
@@ -259,8 +264,14 @@ def test_full_flow_detect_compat_convert(harness: Harness) -> None:
     assert "eg4_18kpv" not in manager.legacy_factors
     assert bridge.protocol_metric_mappings["eg4_18kpv"]["epv1_all"] == ("epv1_all", "DOUBLE PRECISION")
     assert "add_wide_rollup" in harness.fake.calls and "drop_rollups" in harness.fake.calls
+    assert [call for call in harness.fake.calls if call.startswith("refresh:")] == [
+        "refresh:hourly_rollup_narrow", "refresh:daily_rollup_narrow", "refresh:weekly_rollup_narrow", "refresh:monthly_rollup_narrow",
+    ]                                                              # one view at a time, finest first
     assert not bridge.migration_in_progress.is_set()               # the flush gate is released
     assert any("finished successfully" in message for _title, message, _priority in harness.sent)
+    assert progress["converted"] == 1 and progress["data_converted"] is True and progress["stage"] == "rollups"
+    titles: list[str] = [title for title, _message, _priority in harness.sent if title in ("MPG data converted", "MPG data conversion")]
+    assert titles == ["MPG data converted", "MPG data conversion"]  # "data converted" is announced separately, before the finish
 
     # after conversion: plain writes, quiet detection, and nothing can be applied twice
     wide, _ = bridge._process_raw_metrics({"epv1_all": 1234.6}, "eg4_18kpv")
@@ -464,3 +475,142 @@ def test_a_listed_map_with_a_scale_the_project_did_not_document_is_left_alone(ha
     assert ensure_columns(bridge, 0.5)
     assert harness.manager.overall_state() == "none" and harness.manager.legacy_factors == {}
     assert harness.sent == []
+
+
+# --------------------------------------------------------------------------------------------- a busy table: bounded lock waits
+class LockHolder:
+    """A second connection that holds a table lock inside an open transaction, the way a long query or a backup would."""
+
+    def __init__(self, engine: Engine, lock_sql: str) -> None:
+        self._connection: Connection = engine.connect()
+        self._transaction: RootTransaction = self._connection.begin()
+        self._connection.execute(text(lock_sql))
+        self._released: bool = False
+
+    def release(self) -> None:
+        if not self._released:
+            self._released = True
+            self._transaction.rollback()
+            self._connection.close()
+
+
+@contextmanager
+def hold_lock(bridge: timescaledb, lock_sql: str) -> Generator[LockHolder, None, None]:
+    holder: LockHolder = LockHolder(bridge.engine, lock_sql)
+    try:
+        yield holder
+    finally:
+        holder.release()
+
+
+def make_patient_quickly(manager: ScaleConversionManager, attempts: int, timeout_s: int = 1) -> None:
+    """Short waits so the tests are fast; the production defaults are 30 seconds per attempt and ten attempts."""
+    manager.lock_timeout_s = timeout_s
+    manager.lock_attempts = attempts
+    manager.lock_retry_pause_s = 0.1
+    manager.activity_poll_s = 0.1
+
+
+def test_a_busy_wide_table_fails_fast_changes_nothing_and_names_the_holder(harness: Harness) -> None:
+    bridge: timescaledb = harness.bridge
+    manager: ScaleConversionManager = harness.manager
+    install_legacy_wide_data(bridge)
+    assert ensure_columns(bridge, 0.1)
+    make_patient_quickly(manager, attempts=2)
+
+    with hold_lock(bridge, "LOCK TABLE device_metrics_wide__eg4_18kpv IN ACCESS SHARE MODE"):
+        assert manager.start() is True
+        progress: dict[str, Any] = wait_until_finished(manager)
+
+    assert progress["ok"] is False
+    assert "Nothing was changed" in progress["error"] and "after 2 attempts" in progress["error"]
+    assert "LOCK TABLE" in progress["error"] and "pid" in progress["error"]          # who was in the way
+    assert column_type(bridge, "epv1_all") == "bigint"                                # the schema change never happened
+    assert sorted(row[0] for row in query(bridge, "SELECT epv1_all FROM device_metrics_wide__eg4_18kpv")) == [12000, 12345]
+    assert query(bridge, "SELECT unit_mod FROM metric_catalog WHERE clean_column_name = 'epv1_all'")[0][0] == 1.0
+    assert manager.snapshot()["show_menu"] and manager.legacy_factors["eg4_18kpv"]     # still consistent, retry offered
+    assert not bridge.migration_in_progress.is_set()
+    assert progress["converted"] == 0
+    assert not any(title == "MPG data converted" for title, _message, _priority in harness.sent)
+
+
+def test_the_conversion_retries_and_succeeds_once_the_lock_is_released(harness: Harness, caplog: pytest.LogCaptureFixture) -> None:
+    bridge: timescaledb = harness.bridge
+    manager: ScaleConversionManager = harness.manager
+    install_legacy_wide_data(bridge)
+    assert ensure_columns(bridge, 0.1)
+    make_patient_quickly(manager, attempts=20)
+
+    with caplog.at_level(logging.WARNING), hold_lock(bridge, "LOCK TABLE device_metrics_wide__eg4_18kpv IN ACCESS SHARE MODE") as holder:
+        timer: threading.Timer = threading.Timer(2.0, holder.release)               # the dashboard query finishes
+        timer.start()
+        assert manager.start() is True
+        progress: dict[str, Any] = wait_until_finished(manager)
+        timer.join()
+
+    assert progress["ok"] is True, progress
+    assert "could not get a lock" in caplog.text.lower()                              # it had to wait at least once
+    assert column_type(bridge, "epv1_all") == "double precision"
+    assert sorted(row[0] for row in query(bridge, "SELECT epv1_all FROM device_metrics_wide__eg4_18kpv")) == [1200.0, 1234.5]
+
+
+def test_the_thermometer_says_it_is_waiting_on_a_lock(harness: Harness) -> None:
+    bridge: timescaledb = harness.bridge
+    manager: ScaleConversionManager = harness.manager
+    install_legacy_wide_data(bridge)
+    assert ensure_columns(bridge, 0.1)
+    make_patient_quickly(manager, attempts=20, timeout_s=5)
+
+    seen: list[str] = []
+    with hold_lock(bridge, "LOCK TABLE device_metrics_wide__eg4_18kpv IN ACCESS SHARE MODE") as holder:
+        assert manager.start() is True
+        deadline: float = time.time() + 4.0
+        while time.time() < deadline and not any("lock" in text_.lower() for text_ in seen):
+            seen.append(str(manager.progress()["activity"]))
+            time.sleep(0.1)
+        holder.release()
+        progress: dict[str, Any] = wait_until_finished(manager)
+
+    assert any("lock held by another session" in text_ for text_ in seen), seen        # taken from pg_stat_activity
+    assert progress["ok"] is True, progress
+    assert progress["activity"] == ""                                                  # cleared once the step ends
+
+
+def test_a_busy_shared_table_blocks_the_narrow_only_conversion_without_changing_anything(harness: Harness) -> None:
+    bridge: timescaledb = harness.bridge
+    manager: ScaleConversionManager = harness.manager
+    recognize_big(manager)
+    device_id: int = install_narrow_only_data(bridge)
+    manager.check_narrow_only("eg4_big", BIG)
+    manager.check_narrow_only("eg4_big", {**BIG, "epv1_all": 0.1, "eload_all": 0.1})
+    make_patient_quickly(manager, attempts=2)
+
+    with hold_lock(bridge, "LOCK TABLE device_metrics_narrow IN SHARE MODE"):            # conflicts with the UPDATE's row locks
+        assert manager.start() is True
+        progress: dict[str, Any] = wait_until_finished(manager)
+
+    assert progress["ok"] is False and "Nothing was changed" in progress["error"]
+    assert narrow_values(bridge, device_id, "epv1_all") == [12000.0, 12345.0]
+    assert registry(bridge)["epv1_all"] == 1.0
+    assert manager.snapshot()["show_menu"] and manager.legacy_factors["eg4_big"]
+    assert not bridge.migration_in_progress.is_set()
+
+
+def test_one_rollup_view_failing_does_not_undo_the_conversion_or_skip_the_others(harness: Harness) -> None:
+    bridge: timescaledb = harness.bridge
+    manager: ScaleConversionManager = harness.manager
+    install_legacy_wide_data(bridge)
+    assert ensure_columns(bridge, 0.1)
+    harness.fake.fail_refresh.add("daily_rollup_narrow")
+
+    assert manager.start() is True
+    progress: dict[str, Any] = wait_until_finished(manager)
+
+    assert progress["ok"] is True, progress                                           # the data is converted; this is only a warning
+    assert "daily_rollup_narrow" in str(progress["warning"])
+    assert [call for call in harness.fake.calls if call.startswith("refresh:")] == [
+        "refresh:hourly_rollup_narrow", "refresh:daily_rollup_narrow", "refresh:weekly_rollup_narrow", "refresh:monthly_rollup_narrow",
+    ]                                                                                 # the views after the failed one were still refreshed
+    assert column_type(bridge, "epv1_all") == "double precision"
+    assert manager.overall_state() == "none"
+

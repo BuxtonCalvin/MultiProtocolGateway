@@ -797,15 +797,44 @@ database size), how much temporary disk space is needed, and what Yes and No do.
 - When a run finishes without errors nothing is pending any more, so the banner and the menu item disappear by themselves. If it fails,
   your data is unchanged and the menu item stays so you can retry.
 
-**What the conversion does.** For each affected protocol: pauses writes (readings are queued), pauses the compression job, drops the
-wide rollup views, decompresses the chunks one at a time, then in **one transaction** retypes the columns to `DOUBLE PRECISION`
-(dividing the stored values by the factor, using exact `numeric` arithmetic), rescales the matching rows in `device_metrics_narrow`
-(only for devices of that protocol), and updates `metric_catalog` (`data_type`, `unit_mod`). Finally it rebuilds the rollup views and
-refreshes the shared narrow rollups. Compression of the decompressed chunks resumes through the normal compression policy; run
+**What the conversion does.** It runs in two stages.
+
+*Stage 1, convert the data, is all or nothing.* For each affected protocol MPG pauses writes (readings are queued), pauses the
+compression job, drops the wide rollup views, decompresses the chunks one at a time, then in **one transaction** retypes the columns to
+`DOUBLE PRECISION` (dividing the stored values by the factor, using exact `numeric` arithmetic), rescales the matching rows in
+`device_metrics_narrow` (only for devices of that protocol), and updates `metric_catalog` (`data_type`, `unit_mod`). If anything fails,
+the transaction rolls back and nothing has changed. The moment it commits, your stored data is converted, compat mode is off, and
+you get a notification saying so.
+
+*Stage 2, bring the rollup views up to date.* It rebuilds the wide rollup views, then refreshes the four shared narrow rollup views
+(hourly, daily, weekly, monthly) **one at a time**, each reported separately. On a large database, and especially on a hard drive, this
+stage can take a long time. It cannot undo or fail the conversion: if it fails or is interrupted, your data is still correct, only the
+rollups are stale until the next refresh, and **Timescale DB -> Rebuild Rollup Views** brings them up to date. Charts that read the
+rollups show the old scale for history until they catch up; charts that read the raw tables are correct as soon as stage 1 commits.
+
+**Locks.** Stage 1 needs locks that a long query on the same tables (a dashboard, a backup, a database tool scanning the table) can
+hold. It never waits for them indefinitely, because a waiting schema change also queues every other query behind it. Each attempt waits
+at most 30 seconds, then rolls back, pauses, and tries again, up to ten times. If the table stays busy it stops without changing
+anything and the message names the sessions that were in the way. End or wait out that session and run it again; the chunks are
+already decompressed, so the retry is quick to get back to this step.
+
+**Reading the thermometer.** The bar is a position along the steps, not a clock. Only a step that counts its own work (decompressing
+chunks) shows an ETA, and only for that step. A step that cannot report progress (the all-or-nothing transaction, and each rollup
+refresh) shows moving stripes, how long that step has run, and a line from the database saying what it is doing: waiting for a lock
+held by another session, waiting on disk I/O, or working. Sitting on one step for a long time is normal on a big database; a "waiting
+for a lock" line is the one to act on. Compression of the decompressed chunks resumes through the normal compression policy; run
 **Rebuild Compression** if you want it done at once.
 
 Things to know:
 
+- **Don't browse the big table while it runs.** Selecting `device_metrics_narrow` in a database tool such as pgAdmin, or opening its
+  Statistics tab, starts a full scan of it. Each scan competes for the same disk, and several of them can slow the conversion badly.
+- **A spinning disk is much slower than an SSD.** Expect hours, not minutes, for a database in the tens of gigabytes. One real 70 GB
+  database (about 1.5 years of data) on a hard drive took 222 minutes end to end (about 3 hours 40 minutes), most of it in the data
+  rewrite and the rollup refresh.
+- **To see what the database is doing**, in `psql` or any SQL tool (read-only):
+  `SELECT pid, state, wait_event_type, wait_event, now() - query_start AS running, left(query, 100) FROM pg_stat_activity WHERE datname = current_database() AND state <> 'idle';`
+  A `wait_event_type` of `Lock` means it is blocked by another session; `IO` means it is waiting on the disk.
 - **Take a backup first.** The data change is atomic, but decompression and the rollup rebuild are not part of that transaction.
 - Free disk space for the decompressed data is needed while it runs (the dialog shows an estimate).
 - Grafana panels that divide these fields by 10 themselves must be changed back to plain values afterwards.

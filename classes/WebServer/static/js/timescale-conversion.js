@@ -39,17 +39,14 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
-  function fmtEta(seconds) {
-    if (seconds == null) { return 'estimating…'; }
-    if (seconds < 90) { return 'about a minute left'; }
-    return 'about ' + Math.round(seconds / 60) + ' min left';
-  }
-
   function setText(el, text) { if (el) { el.textContent = text; } }
 
   /**
-   * ui = { fill, phase, percent, elapsed, eta, error }  — element ids (strings); all optional.
+   * ui = { fill, phase, percent, elapsed, eta, activity, converted, error }  - element ids (strings); all optional.
    * Paints one progress snapshot into those elements.
+   *
+   * The bar is a position along the steps, not a clock.  A step that cannot measure itself (p.indeterminate) shows stripes, how
+   * long it has run and what PostgreSQL is doing; only a step that counts its own work (decompressing chunks) shows an ETA.
    */
   function paint(ui, p) {
     var fill = $(ui.fill);
@@ -57,6 +54,7 @@
       fill.style.width = Math.min(100, Math.max(0, p.percent || 0)) + '%';
       fill.classList.toggle('tsconv-thermo-fill--error', !!(p.finished && p.ok === false));
       fill.classList.toggle('tsconv-thermo-fill--done', !!(p.finished && p.ok === true));
+      fill.classList.toggle('tsconv-thermo-fill--indeterminate', !!p.indeterminate);
       var bar = fill.parentElement;
       if (bar) {
         bar.setAttribute('aria-valuenow', String(Math.round(p.percent || 0)));
@@ -69,7 +67,28 @@
     setText($(ui.phase), phase);
     setText($(ui.percent), (p.percent < 10 ? (p.percent || 0).toFixed(1) : String(Math.round(p.percent))) + '%');
     setText($(ui.elapsed), 'Elapsed ' + fmtClock(p.elapsed_s));
-    setText($(ui.eta), p.running ? fmtEta(p.eta_s) : '');
+
+    var detail = '';
+    if (p.running) {
+      if (p.eta_s != null) {
+        detail = (p.eta_s < 90 ? 'about a minute' : 'about ' + Math.round(p.eta_s / 60) + ' min') + ' left in this step';
+      } else if (p.indeterminate) {
+        detail = 'This step has run ' + fmtClock(p.step_elapsed_s) + ' and cannot report progress';
+      }
+    }
+    setText($(ui.eta), detail);
+    setText($(ui.activity), p.running ? (p.activity || '') : '');
+
+    var converted = $(ui.converted);
+    if (converted) {
+      var any = p.running && p.converted > 0;
+      converted.hidden = !any;
+      if (any) {
+        converted.textContent = p.data_converted
+          ? '\u2713 Your data is converted. The rollup views are catching up in the background; you do not need to wait for them.'
+          : '\u2713 Data converted for ' + p.converted + ' of ' + p.protocols_total + ' protocols.';
+      }
+    }
   }
 
   function stop() { var c = cancels; cancels = []; c.forEach(function (fn) { fn(); }); }

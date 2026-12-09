@@ -85,6 +85,11 @@
           {% if conv.any_wide %}<li>The stored history of these fields is divided by {{ factor }} and the column type is changed from whole numbers to decimal (double precision).</li>{% endif %}
           {% if conv.any_narrow %}<li>{% if conv.any_wide %}For protocols that are stored only in the shared narrow table ({{ conv.protocols | selectattr('kind', 'equalto', 'narrow') | map(attribute='protocol_name') | join(', ') }}), the{% else %}The{% endif %}
             stored values of these fields in the shared narrow table are divided by {{ factor }}. No column or table structure changes.</li>{% endif %}
+          <li><strong>Two stages.</strong> Stage 1 converts the data in <em>one all-or-nothing transaction</em>: if anything goes wrong, nothing is changed.
+            Stage 2 brings the rollup views up to date. That can take a long time on a large database or a hard drive, but your data is
+            already converted when it starts, and you get a notification at each stage.</li>
+          <li>If another session (a long query, a backup, a dashboard) holds a lock on the tables, MPG waits and retries for several minutes, then
+            stops without changing anything and tells you which session was in the way.</li>
           <li>{% if conv.any_wide %}Rollup views (hourly → monthly) are rebuilt{% else %}The shared rollup views are refreshed{% endif %}, and compressed data is temporarily decompressed — plan for up to
             <strong>{{ conv.estimate.disk_text or 'several GB' }}</strong> of free disk space while it runs.</li>
           <li><strong>How long:</strong> {{ conv.estimate.text }}. This is a rough estimate from your database size; the thermometer shows the real figure once it starts.</li>
@@ -119,6 +124,7 @@
       </div>
       <div class="tsconv-body">
         <div class="tsconv-thermo-phase" id="tsconv-m-phase" aria-live="polite">Starting…</div>
+        <div id="tsconv-m-converted" class="tsconv-converted" hidden></div>
         <div class="tsconv-thermo">
           <div class="tsconv-thermo-track" role="progressbar" aria-label="Data conversion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div id="tsconv-m-fill" class="tsconv-thermo-fill"></div>
@@ -126,8 +132,9 @@
           <div class="tsconv-thermo-meta">
             <span id="tsconv-m-percent">0%</span>
             <span id="tsconv-m-elapsed">Elapsed 0:00</span>
-            <span id="tsconv-m-eta">estimating…</span>
+            <span id="tsconv-m-eta"></span>
           </div>
+          <div id="tsconv-m-activity" class="tsconv-activity" aria-live="polite"></div>
         </div>
         <div id="tsconv-m-error" class="tsconv-error" hidden></div>
       </div>
@@ -157,6 +164,8 @@
         <span id="tsconv-b-fill" class="tsconv-thermo-fill" style="display:block;"></span>
       </span>
     </span>
+    <span id="tsconv-b-converted" class="tsconv-activity" hidden></span>
+    <span id="tsconv-b-activity" class="tsconv-activity" style="display:block;"></span>
   </span>
   <span><span id="tsconv-b-percent">0%</span> · <span id="tsconv-b-elapsed">Elapsed 0:00</span> · <span id="tsconv-b-eta"></span></span>
   <span id="tsconv-b-error" class="tsconv-error" hidden></span>
@@ -197,8 +206,8 @@
     ['tsconv-yes', 'tsconv-no'].forEach(function (id) { var b = $(id); if (b) { b.disabled = false; } });
   }
 
-  var modalUi = { fill: 'tsconv-m-fill', phase: 'tsconv-m-phase', percent: 'tsconv-m-percent', elapsed: 'tsconv-m-elapsed', eta: 'tsconv-m-eta', error: 'tsconv-m-error' };
-  var bannerUi = { fill: 'tsconv-b-fill', phase: 'tsconv-b-phase', percent: 'tsconv-b-percent', elapsed: 'tsconv-b-elapsed', eta: 'tsconv-b-eta', error: 'tsconv-b-error' };
+  var modalUi = { fill: 'tsconv-m-fill', phase: 'tsconv-m-phase', percent: 'tsconv-m-percent', elapsed: 'tsconv-m-elapsed', eta: 'tsconv-m-eta', activity: 'tsconv-m-activity', converted: 'tsconv-m-converted', error: 'tsconv-m-error' };
+  var bannerUi = { fill: 'tsconv-b-fill', phase: 'tsconv-b-phase', percent: 'tsconv-b-percent', elapsed: 'tsconv-b-elapsed', eta: 'tsconv-b-eta', activity: 'tsconv-b-activity', converted: 'tsconv-b-converted', error: 'tsconv-b-error' };
 
   function finished(p) {
     // Both outcomes end on a result screen; "Close" reloads so the banner / menu item reflect the new server state.

@@ -1345,3 +1345,15 @@ aside .flatpickr-calendar {
 .tsconv-thermo-meta { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.3rem; font-size: 0.75rem; color: var(--mpg-400); }
 .tsconv-thermo-phase { margin-top: 0.5rem; font-size: 0.85rem; }
 .tsconv-page-card { max-width: 48rem; border: 1px solid var(--mpg-600); border-radius: 0.5rem; background-color: var(--mpg-800); color: var(--mpg-100); }
+
+/* thermometer: a step that cannot measure itself shows moving stripes instead of a made-up ETA; activity line; "data converted" note */
+.tsconv-thermo-fill--indeterminate {
+  background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.3) 0 10px, transparent 10px 20px);
+  background-size: 28px 28px;
+  animation: tsconv-stripes 1s linear infinite;
+}
+@keyframes tsconv-stripes { to { background-position: 28px 0; } }
+@media (prefers-reduced-motion: reduce) { .tsconv-thermo-fill--indeterminate { animation: none; } }
+.tsconv-activity { margin-top: 0.35rem; min-height: 1rem; font-size: 0.75rem; color: var(--mpg-400); }
+.tsconv-converted { margin-top: 0.6rem; padding: 0.4rem 0.6rem; border-radius: 0.375rem; font-size: 0.8rem; color: #16a34a;
+  background-color: color-mix(in oklab, #16a34a 12%, transparent); border: 1px solid color-mix(in oklab, #16a34a 40%, transparent); }

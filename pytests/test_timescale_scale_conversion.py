@@ -55,9 +55,11 @@ from classes.timescale_scale_conversion import (
     ConversionItem,
     ScaleChange,
     ScaleConversionManager,
+    describe_activity,
     estimate_seconds,
     humanize_bytes,
     humanize_duration,
+    is_lock_timeout,
     load_scale_history,
     plan_narrow_scales,
     scale_factor,
@@ -657,4 +659,141 @@ def test_every_recognized_change_matches_the_shipped_map() -> None:
             assert entry.unit_mod == pytest.approx(change.new_unit), f"{protocol}: {metric} declares {entry.unit_mod}, history says {change.new_unit}"
             decoded_type: object = bridge._decoded_data_type(entry.data_type, entry.unit_mod, entry.adjustments)
             assert bridge._timescale_type(decoded_type, entry.unit_mod) == "DOUBLE PRECISION"
+
+
+# --------------------------------------------------------------------------------------------- honest progress, two stages
+@pytest.mark.parametrize(
+    ("state", "wait_event_type", "wait_event", "expected"),
+    [
+        ("active", "Lock", "relation", "lock held by another session"),
+        ("active", "IO", "DataFileRead", "disk I/O"),
+        ("active", "IO", "AioIoCompletion", "disk I/O"),
+        ("idle in transaction", None, None, "Between database batches"),
+        ("active", None, None, "Working"),
+        ("active", "Client", "ClientRead", "Working"),
+    ],
+)
+def test_describe_activity_says_what_postgresql_is_doing(state: str, wait_event_type: str | None, wait_event: str | None, expected: str) -> None:
+    assert expected in describe_activity(state, wait_event_type, wait_event)
+
+
+def test_describe_activity_has_nothing_to_say_without_a_statement() -> None:
+    assert describe_activity(None, None, None) == ""
+
+
+class FakePostgresError(Exception):
+    def __init__(self, pgcode: str | None) -> None:
+        super().__init__("boom")
+        self.pgcode: str | None = pgcode
+
+
+class FakeWrappedError(Exception):
+    """Shaped like SQLAlchemy's DBAPIError: the driver's exception is on ``.orig``."""
+
+    def __init__(self, message: str, original: Exception | None) -> None:
+        super().__init__(message)
+        self.orig: Exception | None = original
+
+
+def test_is_lock_timeout_recognizes_the_postgres_error_code_and_message() -> None:
+    assert is_lock_timeout(FakeWrappedError("x", FakePostgresError("55P03"))) is True
+    assert is_lock_timeout(RuntimeError("canceling statement due to lock timeout")) is True
+    assert is_lock_timeout(FakeWrappedError("x", FakePostgresError("23505"))) is False
+    assert is_lock_timeout(RuntimeError("disk full")) is False
+
+
+def start_run_clock(manager: ScaleConversionManager, step_seconds_ago: float) -> None:
+    """Pretend a run is in progress and the current step began ``step_seconds_ago`` seconds ago."""
+    with manager._lock:
+        manager._progress.running = True
+        manager._progress.started_at = time.time() - step_seconds_ago - 10
+        manager._progress.step_started_at = time.time() - step_seconds_ago
+
+
+def test_a_step_that_cannot_measure_itself_gets_no_eta(mgr: RecordingManager) -> None:
+    start_run_clock(mgr, 2700)                                              # 45 minutes into the single all-or-nothing step
+    mgr._begin_step("Converting (one all-or-nothing step)", 49.0)
+    with mgr._lock:
+        mgr._progress.step_started_at = time.time() - 2700
+    progress: dict[str, Any] = mgr.progress()
+    assert progress["indeterminate"] is True and progress["eta_s"] is None
+    assert 2690 <= progress["step_elapsed_s"] <= 2710 and progress["eta_scope"] == "step"
+    assert progress["percent"] == 49.0                                      # a position along the steps, not an estimate of time
+
+
+def test_a_step_that_counts_its_work_gets_an_eta_for_that_step_only(mgr: RecordingManager) -> None:
+    start_run_clock(mgr, 600)
+    mgr._begin_step("Decompressing", 10.0, fraction=0.0)
+    with mgr._lock:
+        mgr._progress.step_started_at = time.time() - 600
+    mgr._set_phase("Decompressing (5 of 10)", 20.0, step_fraction=0.5)
+    progress: dict[str, Any] = mgr.progress()
+    assert progress["indeterminate"] is False
+    assert progress["eta_s"] is not None and 590 <= progress["eta_s"] <= 610   # half done in 10 minutes -> about 10 more
+
+
+def test_no_eta_before_the_step_has_enough_data_or_after_the_run(mgr: RecordingManager) -> None:
+    start_run_clock(mgr, 600)
+    mgr._begin_step("Decompressing", 10.0, fraction=0.01)
+    with mgr._lock:
+        mgr._progress.step_started_at = time.time() - 600
+    assert mgr.progress()["eta_s"] is None                                  # 1% is too little to extrapolate from
+    with mgr._lock:
+        mgr._progress.step_fraction = 0.5
+        mgr._progress.running = False
+    assert mgr.progress()["eta_s"] is None and mgr.progress()["indeterminate"] is False
+
+
+def test_beginning_a_step_clears_the_previous_activity(mgr: RecordingManager) -> None:
+    start_run_clock(mgr, 5)
+    mgr._set_activity("Waiting on disk I/O.")
+    assert mgr.progress()["activity"] == "Waiting on disk I/O."
+    mgr._begin_step("Next step", 30.0)
+    assert mgr.progress()["activity"] == ""
+
+
+def test_data_converted_is_announced_on_its_own_before_the_run_finishes(mgr: RecordingManager) -> None:
+    detect(mgr)
+    start_run_clock(mgr, 5)
+    with mgr._lock:
+        mgr._progress.protocols_total = 1
+    assert mgr.progress()["data_converted"] is False and mgr.progress()["stage"] == "convert"
+    mgr._mark_converted(mgr._items["eg4_18kpv"])
+    progress: dict[str, Any] = mgr.progress()
+    assert progress["converted"] == 1 and progress["data_converted"] is True and progress["stage"] == "rollups"
+    announcements: list[tuple[str, str, int]] = [sent for sent in mgr.sent if sent[0] == "MPG data converted"]
+    assert len(announcements) == 1
+    assert "eg4_18kpv" in announcements[0][1] and "rollup" in announcements[0][1] and "do not need to wait" in announcements[0][1]
+
+
+def test_a_failed_run_never_announces_converted_data(mgr: RecordingManager, monkeypatch: pytest.MonkeyPatch) -> None:
+    detect(mgr)
+    monkeypatch.setattr(mgr, "_convert_protocol", fake_convert(mgr, ok=False))
+    mgr.start()
+    wait_until_finished(mgr)
+    assert not any(sent[0] == "MPG data converted" for sent in mgr.sent)
+    assert mgr.progress()["converted"] == 0
+
+
+def test_a_successful_run_sends_the_converted_notice_then_the_finish_notice(mgr: RecordingManager, monkeypatch: pytest.MonkeyPatch) -> None:
+    detect(mgr)
+    monkeypatch.setattr(mgr, "_convert_protocol", fake_convert(mgr, ok=True))
+    mgr.start()
+    wait_until_finished(mgr)
+    titles: list[str] = [sent[0] for sent in mgr.sent if sent[0] in ("MPG data converted", "MPG data conversion")]
+    assert titles == ["MPG data converted", "MPG data conversion"]
+
+
+def test_the_thermometer_has_places_for_the_step_activity_and_converted_note() -> None:
+    html: str = render_modal(make_snapshot("pending"))
+    for element in ("tsconv-m-activity", "tsconv-m-converted", "tsconv-m-eta"):
+        assert f'id="{element}"' in html
+    running: str = render_modal(make_snapshot("running"))
+    assert 'id="tsconv-b-activity"' in running and 'id="tsconv-b-converted"' in running
+    assert "Two stages" in html and "all-or-nothing" in html
+
+
+def test_the_tool_page_describes_the_two_stages() -> None:
+    page: str = make_environment(None).get_template("pages/timescale_data_conversion.html").render(conversion=make_snapshot("deferred"))
+    assert "Two stages" in page and 'id="tsconv-p-activity"' in page and 'id="tsconv-p-converted"' in page
 

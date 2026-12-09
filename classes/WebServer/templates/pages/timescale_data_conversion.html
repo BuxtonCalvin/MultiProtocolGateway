@@ -55,6 +55,11 @@
         {% if conv.any_wide %}<li>Divides the stored history of these fields by the factor above and changes the column type from whole numbers to decimal (double precision).</li>{% endif %}
         {% if conv.any_narrow %}<li>{% if conv.any_wide %}For protocols stored only in the shared narrow table, divides{% else %}Divides{% endif %} the stored values of these fields in the shared narrow table by the factor above. No column or table structure changes.</li>{% endif %}
         <li>{% if conv.any_wide %}Rebuilds the hourly → monthly rollup views{% else %}Refreshes the shared rollup views{% endif %}; temporarily decompresses data (up to about <strong>{{ conv.estimate.disk_text or 'several GB' }}</strong> of free disk).</li>
+        <li><strong>Two stages.</strong> Stage 1 converts the data in <em>one all-or-nothing transaction</em>: if anything goes wrong, nothing is changed.
+          Stage 2 brings the rollup views up to date. That can take a long time on a large database or a hard drive, but your data is already converted
+          when it starts, and you get a notification at each stage.</li>
+        <li>If another session (a long query, a backup, a dashboard) holds a lock on the tables, MPG waits and retries for several minutes, then stops
+          without changing anything and tells you which session was in the way.</li>
         <li><strong>Estimated time:</strong> {{ conv.estimate.text }} (rough; the thermometer shows the real figure).</li>
         <li>New readings are queued while it runs and written afterwards. It continues on the server if you close this page, and sends a notification when it finishes.</li>
       </ul>
@@ -75,13 +80,15 @@
   <div id="tsconv-page-progress" class="tsconv-page-card" hidden>
     <div class="tsconv-body">
       <div class="tsconv-thermo-phase" id="tsconv-p-phase" aria-live="polite">Starting…</div>
+      <div id="tsconv-p-converted" class="tsconv-converted" hidden></div>
       <div class="tsconv-thermo">
         <div class="tsconv-thermo-track" role="progressbar" aria-label="Data conversion progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
           <div id="tsconv-p-fill" class="tsconv-thermo-fill"></div>
         </div>
         <div class="tsconv-thermo-meta">
-          <span id="tsconv-p-percent">0%</span><span id="tsconv-p-elapsed">Elapsed 0:00</span><span id="tsconv-p-eta">estimating…</span>
+          <span id="tsconv-p-percent">0%</span><span id="tsconv-p-elapsed">Elapsed 0:00</span><span id="tsconv-p-eta"></span>
         </div>
+        <div id="tsconv-p-activity" class="tsconv-activity" aria-live="polite"></div>
       </div>
       <div id="tsconv-p-error" class="tsconv-error" hidden></div>
       <p id="tsconv-p-result" style="margin-top:0.75rem;" hidden></p>
@@ -92,7 +99,7 @@
 <script src="/static/js/timescale-conversion.js"></script>
 <script>
   (function () {
-    var ui = { fill: 'tsconv-p-fill', phase: 'tsconv-p-phase', percent: 'tsconv-p-percent', elapsed: 'tsconv-p-elapsed', eta: 'tsconv-p-eta', error: 'tsconv-p-error' };
+    var ui = { fill: 'tsconv-p-fill', phase: 'tsconv-p-phase', percent: 'tsconv-p-percent', elapsed: 'tsconv-p-elapsed', eta: 'tsconv-p-eta', activity: 'tsconv-p-activity', converted: 'tsconv-p-converted', error: 'tsconv-p-error' };
     function $(id) { return document.getElementById(id); }
 
     function done(p) {
