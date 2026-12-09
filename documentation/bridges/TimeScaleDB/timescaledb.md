@@ -337,6 +337,23 @@ The refresh policy runs once per bucket. Its end offset is one bucket, and its s
   proven (true division, a fractional constant, a `{name}` placeholder, a negative `Context` range) the column is `DOUBLE PRECISION`.
   An existing integer column for such a register is widened at startup when the database allows it; values already stored in it were
   truncated by the old column type and cannot be recovered.
+- **Power factor columns (`pf`, `pf_s`, `pf_t`) in existing installs stay integer unless you widen them by hand.** In the EG4 and
+  LuxPower maps these decode to a fraction only when the matching holding register's power factor setting has been changed from its
+  default. At the default the inverter reports a whole number, so the integer history already stored is correct, and most installs never
+  change that setting. New installs get a `DOUBLE PRECISION` column from the start. If you do change the setting and want fractional
+  power factors stored in an existing wide table, widen the column yourself (change the table name to match your protocol, and
+  repeat for `pf_s` and `pf_t` if you use them):
+
+  ```sql
+  ALTER TABLE device_metrics_wide__eg4_18kpv ALTER COLUMN pf TYPE double precision;
+  ```
+
+  Values already stored are kept as they are; only new readings keep their fractions. MPG tries this same change itself at startup. It
+  logs a warning that it is attempting to migrate the column, then, if the database refuses, an error beginning "Could not migrate
+  column" that ends "until this is resolved manually". The database typically refuses when wide rollup views read the column or it
+  lives in compressed chunks. The column then simply stays an integer type with no other effect, and the same refusal applies to your
+  own ALTER until the rollup views and compressed chunks are out of the way, so take a backup first. Installs that store the protocol
+  only in the shared narrow table (more than 160 metrics) are not affected: that table already stores floats.
 - An enum metric has two columns: the numeric code under the metric's name, and a `<metric>_desc` TEXT column holding the description.
 - A reading is written with a plain `INSERT`. A column with no value in that reading is stored as NULL.
 - Columns are created automatically for the metrics in the current variable mask when the gateway loads or reloads.

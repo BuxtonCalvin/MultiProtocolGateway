@@ -1,0 +1,25 @@
+{
+  "transport": "serial_mbus",
+  "register_key_type": "text",
+  "baud": 2400,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "model_codes": {
+    "150": "Countis P06",
+    "151": "Countis P36",
+    "152": "Countis P46"
+  },
+  "wiring_codes": {
+    "0": "1 phase, 2 wires, 1 current",
+    "2": "3 phases, 3 wires, 2 currents",
+    "3": "3 phases, 3 wires, 3 currents",
+    "5": "3 phases, 4 wires, 3 currents"
+  },
+  "current_direction_codes": {
+    "b0": "I1 reversed",
+    "b1": "I2 reversed",
+    "b2": "I3 reversed"
+  }
+}

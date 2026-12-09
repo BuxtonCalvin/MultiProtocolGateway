@@ -168,6 +168,7 @@ transport_base
        └─ serial_frame_transport   SOI/EOI delimited frames, listen-only or command/response
             └─ serial_pylon        Pylon ASCII protocol, command/response
             └─ serial_maxcomm      SolarMax MaxComm text protocol over RS485, command/response (shares `serial_maxcomm_base`)
+            └─ serial_mbus         M-Bus meters (Countis P M-BUS) over RS485 or an M-Bus level converter (shares `serial_mbus_base`)
        └─ serial_vebus             Victron MK2 length-framed binary protocol, command/response (own wire layer, `serial_mk2_client`)
        └─ serial_length_transport  length-prefixed frames, command/response (own wire layer, `serial_length_client`)
             └─ serial_jbd          JBD smart BMS
@@ -178,6 +179,7 @@ transport_base
        └─ serial_network           Wi-Fi / Ethernet serial servers: TCP or UDP client, frame reassembly, reconnection (own wire layer, `serial_network_client`)
             └─ serial_network_modbus   Modbus RTU over a serial server (EG4, Daly, Renogy)
             └─ serial_network_maxcomm  SolarMax MaxComm text protocol over TCP (shares `serial_maxcomm_base`)
+            └─ serial_network_mbus     M-Bus meters over TCP (shares `serial_mbus_base`)
 ```
 
 A protocol subclasses the family that matches its framing, so adding one never touches `serial_base` or the other protocols. There are three cases.
@@ -614,6 +616,51 @@ The data block layout depends on the inverter variant. On connect MPG sends the 
 
 ---
 
+### Serial M-Bus
+
+Reads **M-Bus** meters, the meter bus of EN 13757. The protocol shipped is `socomec_countis_p_mbus` for the Socomec Countis P06, P36 and P46, but the transport reads any meter that answers REQ_UD2 with variable-data telegrams. M-Bus is a master and slave bus: the gateway sends a short frame and the meter answers with a telegram of self-describing **data records** (a DIF, a VIF and a little-endian value). A meter that has more than one telegram marks the first with `1F`, and the gateway asks again with the frame count bit toggled until the last (`0F`). The Countis P has seven.
+
+`serial_mbus` opens a serial port (an RS485 adapter or an M-Bus level converter) at **2400 baud, 8 data bits, even parity, 1 stop bit**. `serial_network_mbus` opens a TCP connection to an M-Bus gateway, or to a serial server on the level converter set to a transparent TCP server. Both are read-only, and both read the protocol's `register` column as the records' bytes (see [Text Keys](protocols.md#text-keys-labels-and-obis-codes)):
+
+| Register | Meaning |
+| --- | --- |
+| `1:04 06` | Telegram 1, the record whose DIF is 04 and VIF is 06 |
+| `3:04 86 FC 01` | Telegram 3, DIF 04 and the VIF and VIFE bytes 86 FC 01 |
+| `1:04 06#2` | The second record in telegram 1 with those bytes (the meter repeats a DIF and VIF, and only the order tells the records apart) |
+
+```ini
+[transport.countis_p]
+transport = serial_mbus
+protocol_version = socomec_countis_p_mbus
+port = /dev/ttyUSB0
+address = 1
+read_interval = 30
+bridge = transport.mqtt
+
+[transport.countis_p_network]
+transport = serial_network_mbus
+protocol_version = socomec_countis_p_mbus
+host = 192.168.1.90
+port = 10001
+address = 1
+read_interval = 30
+bridge = transport.mqtt
+```
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `port` | `/dev/ttyUSB0` (RS485) or `10001` (network) | Serial port path, or the TCP port of the gateway. |
+| `host` | none (required for the network transport) | IP address or hostname of the gateway. |
+| `address` | `0` | The meter's primary address, 0 to 250. Several meters share a bus by address: give each its own section with the same port. |
+| `send_nke` | `true` | Reset the link with SND_NKE before every read, so the meter always starts with its first telegram. |
+| `max_telegrams` | `8` | The most telegrams one read collects, 1 to 32. A telegram cannot be skipped, so a read collects 1 to the highest telegram the protocol map needs, never more than this. |
+| `ignore_checksum_errors` | `false` | Decode telegrams that fail their checksum or length check instead of discarding them. |
+| `timeout` | `5.0` | Seconds to wait for each telegram. A telegram of 230 bytes takes about a second at 2400 baud. |
+
+M-Bus is slow, so keep `read_interval` at 30 seconds or more. The records that are read once per connection (the meter's information telegram, number 7) are read only on the first cycle, and an enabled row in a higher telegram makes every cycle collect the telegrams before it. A value the meter marks not available (7F, 7FFF or 7FFFFFFF, such as the second and third phase of a single-phase meter) is left out.
+
+---
+
 ### Serial Network
 
 Reads batteries (and other devices) whose serial port is on the Wi-Fi or Ethernet network, through a serial server: a module with a UART on one side and a TCP or UDP socket on the other. `serial_network` is the framing family for them, built on `serial_base` like the other serial transports; each manufacturer has a transport of its own on top of it, because each speaks its own protocol. It uses only Python's standard library. The serial server must be transparent (raw bytes in both directions) and must be the only client of its socket: most modules accept one TCP client at a time, so close any vendor tool first. A module set to convert to Modbus TCP is read by [Modbus TCP](#modbus-tcp) instead.
@@ -628,6 +675,7 @@ Reads batteries (and other devices) whose serial port is on the Wi-Fi or Etherne
 | `serial_network_renogy` | Renogy Smart Lithium | `renogy_bms` |
 | `serial_network_seplos` | Seplos V2 BMS | `seplos_bms_v2` |
 | `serial_network_maxcomm` | SolarMax S / P / MT inverters (MaxComm, TCP port 12345) | `solarmax_maxcomm` |
+| `serial_network_mbus` | Socomec Countis P M-BUS meters through an M-Bus gateway | `socomec_countis_p_mbus` |
 
 ```ini
 [transport.jbd_battery]
