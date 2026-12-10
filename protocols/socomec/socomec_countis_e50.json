@@ -1,0 +1,28 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "50011-50017",
+      "50022-50041",
+      "50066-50511",
+      "50526-50527",
+      "50534-50535",
+      "50568-50769",
+      "50790-57343"
+    ]
+  },
+  "network_type_codes": {
+    "0": "1BL",
+    "1": "2BL",
+    "2": "3BL",
+    "3": "3NBL",
+    "4": "4BL",
+    "5": "4NBL"
+  }
+}

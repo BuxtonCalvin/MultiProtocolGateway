@@ -43,6 +43,8 @@ from pytests.conftest import approx
 PROTOCOL_DIR: Path = Path(__file__).resolve().parents[1] / "protocols" / "socomec"
 ALL: list[str] = [
     "socomec_diris_a14",
+    "socomec_diris_a20",
+    "socomec_countis_e50",
     "socomec_diris_a100",
     "socomec_countis_e18",
     "socomec_countis_e43",
@@ -269,3 +271,61 @@ def test_the_a100_decodes_loads_network_and_serial_settings() -> None:
     assert info["load_1_status_desc"] == "Enabled"
     assert info["rs485_baud_rate_desc"] == "57600"
     assert info["rs485_stop_bits_desc"] == "2"
+
+
+def test_the_a20_has_the_system_values_and_the_2nbl_network_type_but_no_temperature() -> (
+    None
+):
+    info: dict[str, int | float | str] = _decode(
+        "socomec_diris_a20",
+        {
+            **_u32(50568, 12000),
+            **_u32(50570, 39850),
+            **_u32(50572, 23010),
+            57344: 6,
+            57345: 5,
+            57346: 100,
+        },
+    )
+    assert info["system_current"] == approx(12.0)
+    assert info["system_line_voltage"] == approx(398.5)
+    assert info["system_phase_voltage"] == approx(230.1)
+    assert info["network_type_desc"] == "2NBL"
+    a20: set[str] = {row["variable_name"] for row in _rows("socomec_diris_a20")}
+    a10: set[str] = {row["variable_name"] for row in _rows("socomec_diris")}
+    assert "module_temperature" not in a20
+    assert {"system_current", "system_line_voltage", "system_phase_voltage"}.isdisjoint(
+        a10
+    )
+    assert not {"energy_active_import", "energy_active_export"} & a20, (
+        "the totals at 50770 are reserved on the A-20 as on the A-10"
+    )
+    assert (
+        _decode("socomec_diris_a20", {**_u32(50780, 1234)})[
+            "partial_energy_active_import"
+        ]
+        == 1234
+    )
+
+
+def test_the_e50_publishes_whole_kwh_totals_and_partials_and_no_frequency() -> None:
+    registers: dict[int, int] = {}
+    registers.update(_u32(50770, 123456))
+    registers.update(_u32(50772, 2500))
+    registers.update(_u32(50774, 7000))
+    registers.update(_u32(50776, 50))
+    registers.update(_u32(50780, 78))
+    registers.update(_u32(50520, 23010))
+    registers.update({57344: 3, 57345: 5, 57346: 400})
+    info: dict[str, int | float | str] = _decode("socomec_countis_e50", registers)
+    assert info["energy_active_import"] == 123456
+    assert info["energy_reactive_import"] == 2500
+    assert info["energy_apparent"] == 7000
+    assert info["energy_active_export"] == 50
+    assert info["partial_energy_active_import"] == 78
+    assert info["phase_1_n_voltage"] == approx(230.1)
+    assert info["network_type_desc"] == "3NBL"
+    assert info["ct_primary"] == 400
+    assert "frequency" not in {
+        row["variable_name"] for row in _rows("socomec_countis_e50")
+    }

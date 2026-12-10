@@ -1,0 +1,54 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "50011-50017",
+      "50022-50041",
+      "50066-50511",
+      "50574-50581",
+      "50586-50779",
+      "50790-51967",
+      "51972-57343"
+    ]
+  },
+  "network_type_codes": {
+    "0": "1BL",
+    "1": "2BL",
+    "2": "3BL",
+    "3": "3NBL",
+    "4": "4BL",
+    "5": "4NBL",
+    "6": "2NBL"
+  },
+  "power_factor_type_codes": {
+    "0": "Undefined",
+    "1": "Leading",
+    "2": "Lagging"
+  },
+  "input_state_codes": {
+    "b0": "Input 1",
+    "b1": "Input 2",
+    "b2": "Input 3",
+    "b3": "Input 4",
+    "b4": "Input 5",
+    "b5": "Input 6",
+    "b6": "Input 7",
+    "b7": "Input 8"
+  },
+  "output_state_codes": {
+    "b0": "Output 1",
+    "b1": "Output 2",
+    "b2": "Output 3",
+    "b3": "Output 4",
+    "b4": "Output 5",
+    "b5": "Output 6",
+    "b6": "Output 7",
+    "b7": "Output 8"
+  }
+}

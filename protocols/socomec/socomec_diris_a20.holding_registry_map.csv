@@ -1,0 +1,66 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Socomec 'MODBUS tables of DIRIS A-20' (the manufacturer's HTML communication table). Unlike the A-10 the A-20 has the system values (I Sys, U Sys, V Sys) and the 2NBL network type, and it has no module temperature. Like the A-10 it has no total energy counters: the totals at 50770 to 50778 are reserved, so only the partial (resettable) counters and the hour meter are published.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485 (Modbus TCP on the Ethernet models), FC03. Address, speed and parity are set on the meter. 32-bit values (U32, S32) use two registers; the tables do not state the word order, so the high word first is assumed, as in the manufacturer's own examples. The unit column is written 'unit / divisor', 'unit 10^n' or 'scale unit': V 10^-2, 'V / 100' and '0.01 V' are hundredths of a volt, 'm A' milliamps, 'W 10' and '10 W' tens of watts, 'k Wh' whole kWh, and 'Wh 10' hundredths of a kWh.",,,,,,,,,,,,
+"# SCOPE: DIRIS A-20 (the older 0xC550 block). The product identification, the network measurements (voltages, currents, frequency, powers and power factors), the energy counters and the meter's settings that identify it. The min, max and average tables, the quality and event tables, load curves, alarms, inputs and outputs, tariffs, setup and command registers are not mapped. Energy residuals (the part below one kWh) are not mapped.",,,,,,,,,,,,
+"# STATIC: the product identification, the network type, the current transformer ratio and the input and output counts are read once per connection (startup). Undocumented gaps between mapped registers are declared unreadable_registers in the JSON so a request never spans one.",,,,,,,,,,,,
+50004,product_order_id,"Product order ID (Countis:100, Protection:200, Atys:300, Diris:400)",,USHORT,,startup,R,,,,,diagnostic
+50005,product_id,Product ID (EX: 1000 ATS3),,USHORT,,startup,R,,,,,diagnostic
+50006,modbus_table_version,JBUS Table Version (EX: 101 Version 1.01),,USHORT,,startup,R,,,,,diagnostic
+50007,software_version,Product software version (EX: 100 Version 1.00),,USHORT,,startup,R,,For example 100 is version 1.00.,,,diagnostic
+50008,serial_aa_ss,Serial_AA_SS,,HEX,,startup,R,,Part 1 of the serial number (hexadecimal).,,,diagnostic
+50009,serial_sst_l,Serial_SST_L,,HEX,,startup,R,,Part 2 of the serial number (hexadecimal).,,,diagnostic
+50010,serial_order,Serial_order,,USHORT,,startup,R,,Part 3 of the serial number.,,,diagnostic
+50018,version_major,Product version (Major),,USHORT,,startup,R,,,,,diagnostic
+50019,version_minor,Product version (Minor),,USHORT,,startup,R,,,,,diagnostic
+50020,version_revision,Product version (Revision),,USHORT,,startup,R,,,,,diagnostic
+50021,version_build,Product version (Build),,USHORT,,startup,R,,,,,diagnostic
+50042~50049,vendor_name,"Vendor name (EX : ""SOCOMEC"")",,ASCII,,startup,R,,,,,diagnostic
+50050~50057,product_name,"Product name (EX : ""DIRIS A40R"")",,ASCII,,startup,R,,,,,diagnostic
+50058~50065,extended_name,Extended name,,ASCII,,startup,R,,,,,diagnostic
+50512_50513,hour_meter,Hour Meter,0.01h,UINT,,,R,,,duration,total_increasing,diagnostic
+50514_50515,line_12_voltage,Phase to Phase Voltage: U12,0.01V,UINT,,,R,,,voltage,measurement,
+50516_50517,line_23_voltage,Phase to Phase Voltage: U23,0.01V,UINT,,,R,,,voltage,measurement,
+50518_50519,line_31_voltage,Phase to Phase Voltage: U31,0.01V,UINT,,,R,,,voltage,measurement,
+50520_50521,phase_1_n_voltage,Simple voltage : V1,0.01V,UINT,,,R,,,voltage,measurement,
+50522_50523,phase_2_n_voltage,Simple voltage : V2,0.01V,UINT,,,R,,,voltage,measurement,
+50524_50525,phase_3_n_voltage,Simple voltage : V3,0.01V,UINT,,,R,,,voltage,measurement,
+50526_50527,frequency,Frequency : F,0.01Hz,UINT,,,R,,,frequency,measurement,
+50528_50529,phase_1_current,Current : I1,0.001A,UINT,,,R,,,current,measurement,
+50530_50531,phase_2_current,Current : I2,0.001A,UINT,,,R,,,current,measurement,
+50532_50533,phase_3_current,Current : I3,0.001A,UINT,,,R,,,current,measurement,
+50534_50535,neutral_current,Neutral Current : In,0.001A,UINT,,,R,,,current,measurement,
+50536_50537,active_power,? Active Power +/- : P,10W,INT,,,R,,Signed.,power,measurement,
+50538_50539,reactive_power,? Reactive Power +/- : Q,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50540_50541,apparent_power,? Apparent Power : S,10VA,UINT,,,R,,,apparent_power,measurement,
+50542_50543,power_factor,? Power Factor : -: leading et + : lagging : PF,0.001,INT,,,R,,"Negative is leading, positive is lagging.",power_factor,measurement,
+50544_50545,phase_1_active_power,Active Power phase 1 +/- : P1,10W,INT,,,R,,Signed.,power,measurement,
+50546_50547,phase_2_active_power,Active Power phase 2 +/- : P2,10W,INT,,,R,,Signed.,power,measurement,
+50548_50549,phase_3_active_power,Active Power phase 3 +/- : P3,10W,INT,,,R,,Signed.,power,measurement,
+50550_50551,phase_1_reactive_power,Reactive Power phase 1 +/- : Q1,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50552_50553,phase_2_reactive_power,Reactive Power phase 2 +/- : Q2,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50554_50555,phase_3_reactive_power,Reactive Power phase 3 +/- : Q3,10var,INT,,,R,,Signed.,reactive_power,measurement,
+50556_50557,phase_1_apparent_power,Apparent Power phase 1 : S1,10VA,UINT,,,R,,,apparent_power,measurement,
+50558_50559,phase_2_apparent_power,Apparent Power phase 2 : S2,10VA,UINT,,,R,,,apparent_power,measurement,
+50560_50561,phase_3_apparent_power,Apparent Power phase 3 : S3,10VA,UINT,,,R,,,apparent_power,measurement,
+50562_50563,phase_1_power_factor,Power Factor phase 1 -: leading and + : lagging : PF1,0.001,INT,,,R,,"Negative is leading, positive is lagging.",power_factor,measurement,
+50564_50565,phase_2_power_factor,Power Factor phase 2 -: leading and + : lagging : PF2,0.001,INT,,,R,,"Negative is leading, positive is lagging.",power_factor,measurement,
+50566_50567,phase_3_power_factor,Power Factor phase 3 -: leading and + : lagging : PF3,0.001,INT,,,R,,"Negative is leading, positive is lagging.",power_factor,measurement,
+50568_50569,system_current,System value I Sys : ( I1+I2+I3) / 3,0.001A,UINT,,,R,,,current,measurement,diagnostic
+50570_50571,system_line_voltage,System value U Sys : (U12 + U23 + U31 ) / 3,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+50572_50573,system_phase_voltage,System value V Sys : (V1 + V2 + V3 ) / 3,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+50582,power_factor_type,Total Power Factor Type 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+50583,phase_1_power_factor_type,Power factor type : sPF1 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+50584,phase_2_power_factor_type,Power factor type : sPF2 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+50585,phase_3_power_factor_type,Power factor type : sPF3 0 : undefined 1 : leading 2 : lagging,,USHORT,@power_factor_type_codes,,R,,,,,
+50780_50781,partial_energy_active_import,Partial Positive Active Energy: Ea+,kWh,UINT,,,R,,,energy,total_increasing,
+50782_50783,partial_energy_reactive_import,Partial Positive Reactive Energy: Er +,kvarh,UINT,,,R,,,,total_increasing,
+50784_50785,partial_energy_apparent,Partial Apparent Energy : Es,kVAh,UINT,,,R,,,,total_increasing,
+50786_50787,partial_energy_active_export,Partial Negative Active Energy : Ea-,kWh,UINT,,,R,,,energy,total_increasing,
+50788_50789,partial_energy_reactive_export,Partial Negative Reactive Energy : Er -,kvarh,UINT,,,R,,,,total_increasing,
+51968,input_count,Input count,,USHORT,,startup,R,,,,,diagnostic
+51969,input_state,Input State: Bit 0 : Input 1 Open or ClosedBit x : Input x Open or Closed,,16BIT_FLAGS,@input_state_codes,,R,,Bit x is 1 when input x is closed (the table does not give the polarity).,,,diagnostic
+51970,output_count,Output count,,USHORT,,startup,R,,,,,diagnostic
+51971,output_state,Output State: Bit 0 : Output 1 Open or ClosedBit x : Output x Open or Closed,,16BIT_FLAGS,@output_state_codes,,R,,Bit x is 1 when output x is closed.,,,diagnostic
+57344,network_type,Network Type : 0 : 1BL 1 : 2BL 2 : 3BL 3 : 3NBL 4 : 4BL 5 : 4NBL 6 : 2NBL,,USHORT,@network_type_codes,startup,R,,Wiring configured on the meter.,,,diagnostic
+57345,ct_secondary,Current Transformer secondary : 1 : 1 A 5 : 5 A,A,USHORT,"1,5",startup,R,,Current transformer secondary: 1 A or 5 A.,,,diagnostic
+57346,ct_primary,Current Transformer primary,A,USHORT,,startup,R,,Current transformer primary.,,,diagnostic

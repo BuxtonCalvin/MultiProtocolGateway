@@ -1,8 +1,8 @@
 # Socomec DIRIS and Countis Meters - MQTT Integration Guide
 
-> **Supported Models:** DIRIS A-10 (`socomec_diris`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`), B-10 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43, ECi2, the P04, P14, P34 and P44, and the P06, P36 and P46 M-BUS meters (`socomec_countis_*`)
-> **Protocol:** Modbus RTU over RS485 (Modbus TCP on the Ethernet models E18 and E43)
-> **Status:** All protocols are available in MPG and are built from Socomec's own communication tables. None has been confirmed on hardware. Not covered: the Countis E44, E50 and E53, and the DIRIS A-20
+> **Supported Models:** DIRIS A-10 (`socomec_diris`), A-20 (`socomec_diris_a20`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`), B-10 and B-30 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43 (also E44), E50 (also E53, E50R and E53R), ECi2, the P04, P14, P34 and P44, and the P06, P36 and P46 M-BUS meters (`socomec_countis_*`)
+> **Protocol:** Modbus RTU over RS485 (Modbus TCP on the Ethernet models E18 and E43/E44), and M-Bus for the Countis P M-BUS
+> **Status:** All protocols are available in MPG and are built from Socomec's own communication tables. None has been confirmed on hardware. Not covered: the Socomec devices that are not energy meters (Digiware R-60 RCM and U-32DC modules, ISOM insulation monitors and fault locating, the RESYS B40 and the ATyS aM transfer switch controller), and the DIRIS A-40 firmware before 1.7
 
 ---
 
@@ -25,7 +25,7 @@
 
 ## 1. Overview
 
-The DIRIS A-10 (DIN rail) is a three-phase multifunction meter with an RS485 Modbus RTU port. Its table (the version of 2026-09) keeps the measurements in a block starting at register 50512 (0xC550) that is affected by the current and voltage transformer ratios, so the values are already in primary units. The same base addresses (identity at 50000 and measurements at 50512) appear in the Countis E and P tables, and in the A14. The A-20 is expected to share the A-10 table but its table was not available.
+The DIRIS A-10 (DIN rail) is a three-phase multifunction meter with an RS485 Modbus RTU port. Its table (the version of 2026-09) keeps the measurements in a block starting at register 50512 (0xC550) that is affected by the current and voltage transformer ratios, so the values are already in primary units. The same base addresses (identity at 50000 and measurements at 50512) appear in the Countis E and P tables, and in the A14. The DIRIS A-20 has its own protocol, `socomec_diris_a20`: its table adds the system values (I Sys, U Sys and V Sys) and the 2NBL network type, and has no module temperature.
 
 The DIRIS A14 (the MID meter) uses the same blocks as the A-10 but has total, partial and per-tariff energies; `socomec_diris_a14` publishes the totals in hundredths of a kWh (the block at 50946) and the meter clock at 57600.
 
@@ -36,7 +36,7 @@ Socomec's newer meters share one layout, unlike the older A-10 block above. The 
 | Protocol | Meters | Loads | Notes |
 | --- | --- | --- | --- |
 | `socomec_diris_a40` | DIRIS A-40 and A-41, firmware 1.7 and later | 1 | Also the tariff in progress. Variable names have no load prefix. Earlier A-40 firmware uses the older 0xC550 block, as in `socomec_diris` and `socomec_diris_a14` |
-| `socomec_diris_b10` | DIRIS B-10 | 4 | `load_1_` to `load_4_` prefixes, the network voltages and four temperature probe inputs |
+| `socomec_diris_b10` | DIRIS B-10 and B-30 (the B-30 table maps to the same 226 rows) | 4 | `load_1_` to `load_4_` prefixes, the network voltages and four temperature probe inputs |
 | `socomec_diris_digiware_s135` | DIRIS Digiware S-135 | 3 | `load_1_` to `load_3_` prefixes and the meter clock |
 | `socomec_diris_a100` | DIRIS A-100, RJ12 and 333 mV versions (identical registers) | 4 | Loads at 13520, 13644, 13768 and 13892; energies at 18128 and every 124 registers; the network voltages at 22416 |
 
@@ -72,7 +72,8 @@ The Countis energy meters keep the common block of Socomec's older tables, the s
 | `socomec_countis_eci2` | Countis ECi2 | Seven pulse or logical inputs | Counts pulses from other meters; it does not measure the network |
 | `socomec_countis_e24` | Countis E23, E24 and E28 | Three phases | The E23 and E28 tables match the E24 on every row this protocol maps, so one protocol covers the three |
 | `socomec_countis_e18` | Countis E18 | Phase 1 | **Modbus TCP**; frequency in Hz / 1000; the unit ID at 29440 |
-| `socomec_countis_e43` | Countis E43 | Three phases | **Modbus TCP**; adds energies per line (`line_1_` to `line_3_`), the network type and the CT ratio; the unit ID at 58368 |
+| `socomec_countis_e43` | Countis E43 and E44 (identical tables) | Three phases | **Modbus TCP**; adds energies per line (`line_1_` to `line_3_`), the network type and the CT ratio; the unit ID at 58368 |
+| `socomec_countis_e50` | Countis E50, E53, E50R and E53R | Three phases | Totals and partials in whole kWh, kvarh and kVAh at 50770; no frequency and no serial settings in the table |
 | `socomec_countis_p04`, `_p14` | Countis P04, P14 | Phase 1 | Energies at 25984 (total and partial); serial settings at 57344 |
 | `socomec_countis_p34` | Countis P34 | Three phases | As the P04 with three phases |
 | `socomec_countis_p44_2qct`, `_p44_4qct` | Countis P44 with two or four measurement channels | Per channel | Variables are prefixed `channel_1_` to `channel_4_`; each channel repeats the measurement block 62 registers apart and has its own energy block |
@@ -217,6 +218,7 @@ The rows are built from Socomec's own communication tables, and the generators c
 - `protocols/socomec/socomec_diris_digiware_s135.json` and `.holding_registry_map.csv`
 - Socomec "MODBUS tables of Countis E03, E04, E13, E14, E24 and ECi2"
 - `protocols/socomec/socomec_countis_e03.json`, `_e04`, `_e13`, `_e24` and `_eci2`, each with a `.holding_registry_map.csv`
-- Socomec "MODBUS tables of" DIRIS A-10, DIRIS A14, DIRIS A-100 RJ12 and 333 mV (2025-02 and 2026-09, which are identical), Countis E18, E23, E28, E43, P04, P14, P34, P44-2QCT and P44-4QCT
+- Socomec "MODBUS tables of" DIRIS A-10, A-20, A14, B-30 (checked against the B-10 map), Countis E44 (identical to the E43) and E50 / E53 / E50R / E53R, DIRIS A14, DIRIS A-100 RJ12 and 333 mV (2025-02 and 2026-09, which are identical), Countis E18, E23, E28, E43, P04, P14, P34, P44-2QCT and P44-4QCT
 - `protocols/socomec/socomec_diris_a14.json`, `_a100.json`, `socomec_countis_e18.json`, `_e43.json`, `_p04.json`, `_p14.json`, `_p34.json`, `_p44_2qct.json` and `_p44_4qct.json`, each with a `.holding_registry_map.csv`
 - Socomec "COUNTIS P - M-BUS Communication Tables" (2025-10), `protocols/socomec/socomec_countis_p_mbus.json` and `.holding_registry_map.csv`, and `classes/transports/serial_mbus.py`, `serial_network_mbus.py` and `serial_mbus_base.py`
+- `protocols/socomec/socomec_diris_a20.json`, `socomec_countis_e50.json`, each with a `.holding_registry_map.csv`
