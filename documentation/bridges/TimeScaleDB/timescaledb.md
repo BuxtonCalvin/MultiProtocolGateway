@@ -792,6 +792,15 @@ always has: no banner, no menu item, no notification, no conversion, and nothing
 structure of a shipped map, copy it to a new name and use the copy. A conversion will not run for a map MPG does not recognize.
 Anything that is recognized still asks you first (see below).
 
+Two things to know about that advice. The protocol name is part of the TimescaleDB table name (`device_metrics_wide__<name>`), so a copy
+under a new name starts a **new wide table**: the history stays in the old one, and dashboards that read the wide table must be pointed
+at the new one. And if you run Docker and have **added registers to one of the three maps this release changes** (`eg4_18kpv`, `eg4_v58`,
+`lxp_12k_hybrid`), the update replaces that map in your volume. The start-up script saves your copy first, to
+`config/backups/protocols/<date-time>/`, and warns in the container log. See
+[Protocol maps and Docker updates](../../docker/protocol_maps_and_updates.md) for what to do next. If you put an old copy of such a
+map back under the same name after the conversion, MPG changes nothing in the database, logs `MAP MISMATCH`, and keeps storing readings
+at the converted scale until you update the map.
+
 **Detection.** `metric_catalog.unit_mod` records the scale each column was created with. At startup the bridge compares it with the
 scale the loaded map declares. For a recognized change, if the column holds the documented old scale, the map now declares the
 documented new scale, and the column would have to be widened from an integer to a float type, MPG:

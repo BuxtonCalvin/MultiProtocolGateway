@@ -35,8 +35,17 @@ cp -n /defaults/config/*.txt /app/config/ 2>/dev/null
 echo "Refreshing protocols from image..."
 mkdir -p /app/protocols
 
-# Only copies if the image file is newer, leaving unique local files untouched
-cp -ru /defaults/protocols/. /app/protocols/
+# Same rule as `cp -ru` (only copies if the image file is newer, leaving unique local files untouched), except that a map the image
+# is about to replace is saved first to /app/config/backups/protocols/<timestamp>/ and listed in the log, so a user's edited map
+# (for example registers added with the analysis function) is never lost.  See tools/sync_protocols.sh.
+if [ -f /app/tools/sync_protocols.sh ]; then
+    bash /app/tools/sync_protocols.sh /defaults/protocols /app/protocols /app/config/backups/protocols || {
+        echo "Protocol sync script failed; falling back to a plain update."
+        cp -ru /defaults/protocols/. /app/protocols/
+    }
+else
+    cp -ru /defaults/protocols/. /app/protocols/
+fi
 
 # Start the App ---
 exec "$@"

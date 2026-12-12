@@ -68,6 +68,7 @@ import warnings
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from pathlib import Path
 from threading import Lock, RLock
 from typing import (
@@ -2239,6 +2240,21 @@ class timescaledb(transport_base):
                                     """),
                                     {"tname": table_name, "col": clean_value},
                                 ).scalar()
+
+                                # REVERTED MAP GUARD.  The reverse of the guard below: this column was already converted to the new unit scale
+                                # (the catalog holds the documented new scale) but the loaded map declares the documented OLD one again,
+                                # because an older copy of the map was restored.  Altering the column to match the map would narrow the
+                                # converted DOUBLE column back to an integer, and writing at the map's scale would mix two scales in one
+                                # column.  So change nothing: keep the column and the catalog row, and convert readings to the stored scale.
+                                reverted_factor: Decimal | None = self.scale_conversion.reverted_factor(protocol, m, stored_unit, u)
+                                if reverted_factor is not None and physical_type is not None:
+                                    self.scale_conversion.record_reverted(protocol, clean_value, reverted_factor)
+                                    session.execute(
+                                        text("UPDATE metric_catalog SET notes = :n WHERE metric_name = :m AND protocol_id = :p"),
+                                        {"n": n, "m": m, "p": protocol_id},
+                                    )
+                                    self.protocol_metric_mappings.setdefault(protocol, {})[m] = (clean_value, physical_type.upper())
+                                    continue
 
                                 # SCALE CHANGE GUARD.  If a map change this project made (listed in protocols/scale_history.json)
                                 # leaves this column at the old unit scale AND the column would have to be widened from an integer

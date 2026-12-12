@@ -62,6 +62,7 @@ from classes.timescale_scale_conversion import (
     is_lock_timeout,
     load_scale_history,
     plan_narrow_scales,
+    plan_reverted_narrow,
     scale_factor,
     scales_differ,
     to_legacy_representation,
@@ -526,6 +527,8 @@ def test_load_scale_history(tmp_path: Path) -> None:
 def test_shipped_scale_history_matches_the_maps() -> None:
     history: dict[str, dict[str, ScaleChange]] = load_scale_history()
     assert set(history) == {"eg4_18kpv", "eg4_v58", "lxp_12k_hybrid"}
+    assert len(history["eg4_18kpv"]) == 14
+    assert all(change == ScaleChange(1.0, 0.1) for change in history["eg4_18kpv"].values())
     assert "epv1_all" in history["eg4_18kpv"]
 
 
@@ -794,4 +797,63 @@ def test_the_thermometer_has_places_for_the_step_activity_and_converted_note() -
 def test_the_tool_page_describes_the_two_stages() -> None:
     page: str = make_environment(None).get_template("pages/timescale_data_conversion.html").render(conversion=make_snapshot("deferred"))
     assert "Two stages" in page and 'id="tsconv-p-activity"' in page and 'id="tsconv-p-converted"' in page
+
+
+# --------------------------------------------------------------------------------------------- an old map restored after the conversion
+def test_reverted_factor_applies_only_to_the_documented_transition_in_reverse(mgr: RecordingManager) -> None:
+    mgr._history = {"eg4_18kpv": {"epv1_all": ScaleChange(1.0, 0.1)}}
+    assert mgr.reverted_factor("eg4_18kpv", "epv1_all", 0.1, 1.0) == Decimal("0.1")      # converted database, old map restored
+    assert mgr.reverted_factor("eg4_18kpv", "epv1_all", 1.0, 0.1) is None                # that is the forward case, not a reversal
+    assert mgr.reverted_factor("eg4_18kpv", "epv1_all", 0.1, 0.1) is None                # converted and the map is current: all is well
+    assert mgr.reverted_factor("my_custom_map", "epv1_all", 0.1, 1.0) is None            # a map the project does not know
+    assert mgr.reverted_factor("eg4_18kpv", "vbat", 0.1, 1.0) is None                    # a metric the project did not change
+    assert mgr.reverted_factor("eg4_18kpv", "epv1_all", 0.1, 0.5) is None                # the owner's own scale
+    assert mgr.reverted_factor("eg4_18kpv", "epv1_all", 0.5, 1.0) is None
+    assert mgr.reverted_factor("eg4_18kpv", "epv1_all", None, 1.0) is None
+
+
+def test_plan_reverted_narrow_finds_only_the_documented_reversal() -> None:
+    history: dict[str, ScaleChange] = {"a": ScaleChange(1.0, 0.1), "b": ScaleChange(1.0, 0.1)}
+    assert plan_reverted_narrow({"a": 1.0, "b": 0.1}, {"a": 0.1, "b": 0.1}, history) == {"a": (0.1, 1.0)}
+    assert plan_reverted_narrow({"a": 1.0}, {"a": 1.0}, history) == {}                  # never converted: that is just the old scale
+    assert plan_reverted_narrow({"a": 0.5}, {"a": 0.1}, history) == {}                  # the owner's own scale
+    assert plan_reverted_narrow({"other": 1.0}, {"other": 0.1}, history) == {}          # not documented
+    assert plan_reverted_narrow({}, {"a": 0.1}, history) == {}
+
+
+def test_a_reverted_column_is_written_at_the_stored_scale_as_an_exact_float(mgr: RecordingManager) -> None:
+    mgr._history = {"eg4_18kpv": {"epv1_all": ScaleChange(1.0, 0.1)}}
+    mgr.begin_detection("eg4_18kpv")
+    mgr.record_reverted("eg4_18kpv", "epv1_all", Decimal("0.1"))
+    mgr.finish_detection("eg4_18kpv")
+    bridge: timescaledb = make_write_bridge(mgr)
+    bridge.protocol_metric_mappings["eg4_18kpv"]["epv1_all"] = ("epv1_all", "DOUBLE PRECISION")      # the column is already converted
+    wide: dict[str, Any]
+    narrow: dict[str, Any]
+    wide, narrow = bridge._process_raw_metrics({"epv1_all": 12345, "vbat": 52.4}, "eg4_18kpv")
+    assert wide == {"epv1_all": 1234.5, "vbat": 52.4} and isinstance(wide["epv1_all"], float)      # tenths restored, nothing rounded away
+    assert narrow == {"epv1_all": 1234.5, "vbat": 52.4}
+
+
+def test_a_reverted_map_is_announced_once_and_offers_no_conversion(mgr: RecordingManager, caplog: pytest.LogCaptureFixture) -> None:
+    mgr._history = {"eg4_18kpv": {"epv1_all": ScaleChange(1.0, 0.1)}}
+    with caplog.at_level(logging.WARNING):
+        for _ in range(3):                                                             # three schema passes in one process
+            mgr.begin_detection("eg4_18kpv")
+            mgr.record_reverted("eg4_18kpv", "epv1_all", Decimal("0.1"))
+            mgr.finish_detection("eg4_18kpv")
+    assert mgr.overall_state() == "none" and mgr.snapshot()["protocols"] == []         # nothing to ask the admin
+    assert caplog.text.count("MAP MISMATCH") == 1 and "(x0.1)" in caplog.text
+    mismatch: list[tuple[str, str, int]] = [sent for sent in mgr.sent if sent[0] == "MPG map mismatch"]
+    assert len(mismatch) == 1 and "eg4_18kpv" in mismatch[0][1]
+
+
+def test_a_map_that_is_current_again_clears_the_reverted_factor(mgr: RecordingManager) -> None:
+    mgr.begin_detection("eg4_18kpv")
+    mgr.record_reverted("eg4_18kpv", "epv1_all", Decimal("0.1"))
+    mgr.finish_detection("eg4_18kpv")
+    assert "eg4_18kpv" in mgr.legacy_factors
+    mgr.begin_detection("eg4_18kpv")                                                   # the next start finds the current map
+    mgr.finish_detection("eg4_18kpv")
+    assert "eg4_18kpv" not in mgr.legacy_factors
 

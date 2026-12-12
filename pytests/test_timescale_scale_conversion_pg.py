@@ -42,6 +42,7 @@ from collections.abc import Generator, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
+from decimal import Decimal
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -62,7 +63,7 @@ if TYPE_CHECKING:
     from classes.transports.timescaledb import HyperTableManager, RollupManager
 
 PG_URL: str | None = os.environ.get("MPG_TEST_PG_URL")
-pytestmark: pytest.MarkDecorator = pytest.mark.skipif(not PG_URL, reason="MPG_TEST_PG_URL not set")
+pytestmark = pytest.mark.skipif(not PG_URL, reason="MPG_TEST_PG_URL not set")
 
 WIDE: str = "device_metrics_wide__eg4_18kpv"
 
@@ -613,4 +614,70 @@ def test_one_rollup_view_failing_does_not_undo_the_conversion_or_skip_the_others
     ]                                                                                 # the views after the failed one were still refreshed
     assert column_type(bridge, "epv1_all") == "double precision"
     assert manager.overall_state() == "none"
+
+
+# --------------------------------------------------------------------------------------------- an old map restored after the conversion
+def convert_wide_install(harness: Harness) -> None:
+    """Install the legacy data, switch to the new map, and run the conversion to the end."""
+    install_legacy_wide_data(harness.bridge)
+    assert ensure_columns(harness.bridge, 0.1)
+    assert harness.manager.start() is True
+    assert wait_until_finished(harness.manager)["ok"] is True
+
+
+def test_restoring_the_old_map_after_the_conversion_alters_nothing_and_keeps_the_stored_scale(harness: Harness, caplog: pytest.LogCaptureFixture) -> None:
+    """The docker update replaces an edited map; the owner restores their old copy (unit 1kWh) on a database that is already converted.
+    Without the guard the type-drift code tries to narrow the DOUBLE column back to BIGINT, rounding the tenths away."""
+    bridge: timescaledb = harness.bridge
+    manager: ScaleConversionManager = harness.manager
+    convert_wide_install(harness)
+    assert column_type(bridge, "epv1_all") == "double precision"
+
+    with caplog.at_level(logging.WARNING):
+        assert ensure_columns(bridge, 1.0)                                                  # the old map is loaded again
+
+    assert column_type(bridge, "epv1_all") == "double precision"                           # never narrowed
+    assert query(bridge, "SELECT data_type, unit_mod FROM metric_catalog WHERE clean_column_name = 'epv1_all'")[0] == ("DOUBLE PRECISION", 0.1)
+    assert sorted(row[0] for row in query(bridge, "SELECT epv1_all FROM device_metrics_wide__eg4_18kpv")) == [1200.0, 1234.5]    # tenths intact
+    assert manager.overall_state() == "none" and manager.snapshot()["protocols"] == []
+    assert caplog.text.count("MAP MISMATCH") == 1 and "attempting to migrate" not in caplog.text
+    wide: dict[str, Any]
+    narrow: dict[str, Any]
+    wide, narrow = bridge._process_raw_metrics({"epv1_all": 12346}, "eg4_18kpv")           # the old map publishes tenths as whole kWh
+    assert wide["epv1_all"] == 1234.6 and narrow["epv1_all"] == 1234.6                     # stored at the converted scale in both tables
+    assert any(title == "MPG map mismatch" for title, _message, _priority in harness.sent)
+
+    # the owner updates the map to the current version: the guard steps aside by itself
+    assert ensure_columns(bridge, 0.1)
+    assert manager.legacy_factors == {}
+    wide, _ = bridge._process_raw_metrics({"epv1_all": 1234.6}, "eg4_18kpv")
+    assert wide["epv1_all"] == 1234.6
+
+
+def test_restoring_the_old_map_after_a_narrow_only_conversion_keeps_the_stored_scale(harness: Harness) -> None:
+    bridge: timescaledb = harness.bridge
+    manager: ScaleConversionManager = harness.manager
+    recognize_big(manager)
+    device_id: int = install_narrow_only_data(bridge)
+    manager.check_narrow_only("eg4_big", BIG)
+    manager.check_narrow_only("eg4_big", {**BIG, "epv1_all": 0.1, "eload_all": 0.1})
+    assert manager.start() is True and wait_until_finished(manager)["ok"] is True
+    assert registry(bridge)["epv1_all"] == 0.1
+
+    manager.check_narrow_only("eg4_big", BIG)                                              # the old map is loaded again
+    assert manager.overall_state() == "none" and manager.legacy_factors["eg4_big"]["epv1_all"] == Decimal("0.1")
+    assert registry(bridge)["epv1_all"] == 0.1 and narrow_values(bridge, device_id, "epv1_all") == [1200.0, 1234.5]
+    _wide: dict[str, Any]
+    narrow: dict[str, Any]
+    _wide, narrow = bridge._process_raw_metrics({"epv1_all": 12346, "vbat": 52.5}, "eg4_big")
+    assert narrow == {"epv1_all": 1234.6, "vbat": 52.5}                                    # only the changed metric is rescaled
+
+
+def test_restoring_an_old_copy_of_a_custom_map_is_not_this_projects_business(harness: Harness) -> None:
+    """A map the project does not list is never recognized, so the guard never engages for it."""
+    manager: ScaleConversionManager = harness.manager
+    manager._history = {"eg4_18kpv": {"epv1_all": ScaleChange(1.0, 0.1)}}
+    assert manager.reverted_factor("my_custom_map", "epv1_all", 0.1, 1.0) is None
+    manager.check_narrow_only("my_custom_map", {"epv1_all": 1.0})
+    assert manager.legacy_factors == {} and harness.sent == []
 

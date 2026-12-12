@@ -59,6 +59,12 @@ narrow table already holds data for it, in which case the history is assumed to 
 The conversion for such a protocol only rescales narrow rows (no column type changes, no wide rollups), and the registry's
 ``unit_mod`` plays the role the catalog's plays for wide tables.
 
+The reverse case.  If the database has already been converted and a map that declares the OLD scale is loaded again (an older copy
+of the map was restored, for example from a backup), writing at the old scale would mix two scales in one column, and the
+type-drift code would try to narrow the converted DOUBLE column back to an integer.  For an allow-listed metric whose stored scale is
+the documented new one while the map declares the documented old one, nothing is altered and readings are converted to the stored
+scale on write (the same factor, stored / map, that the forward case uses), with a loud warning.  Nothing is offered for conversion.
+
 Because the catalog's (or registry's) ``unit_mod`` is both the detector and the marker, the conversion cannot be applied twice:
 once ``unit_mod`` matches the map, nothing is detected any more and compat mode switches itself off.
 
@@ -192,6 +198,26 @@ def plan_narrow_scales(
         elif declares_new and not scales_differ(recorded_unit, change.old_unit):
             pending[metric] = (recorded_unit, new_unit)
     return to_record, pending
+
+
+def plan_reverted_narrow(
+    current: dict[str, float],
+    recorded: dict[str, float],
+    history: dict[str, ScaleChange],
+) -> dict[str, tuple[float, float]]:
+    """
+    Metrics of a narrow-only protocol that were already converted (the registry holds the documented NEW scale) while the loaded map
+    declares the documented OLD scale again.  Maps each to (stored_unit, map_unit).  Only documented transitions are considered.
+    """
+    reverted: dict[str, tuple[float, float]] = {}
+    for metric, change in history.items():
+        map_unit: float | None = current.get(metric)
+        stored_unit: float | None = recorded.get(metric)
+        if map_unit is None or stored_unit is None:
+            continue
+        if not scales_differ(stored_unit, change.new_unit) and not scales_differ(map_unit, change.old_unit):
+            reverted[metric] = (stored_unit, map_unit)
+    return reverted
 
 
 def load_scale_history(path: Path | None = None) -> dict[str, dict[str, ScaleChange]]:
@@ -414,6 +440,8 @@ class ScaleConversionManager:
         self._progress: ProgressState = ProgressState()
         self._thread: threading.Thread | None = None
         self._reminded: set[str] = set()                      # protocols already announced by push notification in this process
+        self._reverted: dict[str, dict[str, Decimal]] = {}    # protocol -> column -> factor, for maps restored to the old scale
+        self._reverted_noted: set[str] = set()                # protocols already warned about (log + notification) in this process
         self._table_ready: bool = False
         self._estimate: dict[str, Any] | None = None          # cached size estimate; refreshed off-thread, never during a page render
         self._estimate_busy: bool = False
@@ -423,9 +451,10 @@ class ScaleConversionManager:
 
     # ------------------------------------------------------------------ detection (called from _ensure_columns_for_metrics)
     def begin_detection(self, protocol_name: str) -> None:
-        """Forget what the previous pass found for this protocol; the pass that follows re-adds what is still pending."""
+        """Forget what the previous pass found for this protocol; the pass that follows re-adds what is still pending or reverted."""
         with self._lock:
             self._items.pop(protocol_name, None)
+            self._reverted.pop(protocol_name, None)
 
     def record_column(self, protocol_name: str, wide_table_name: str | None, metric_name: str, column: str,
                       old_unit: float, new_unit: float, physical_type: str | None) -> Decimal:
@@ -474,6 +503,8 @@ class ScaleConversionManager:
 
                 to_record: dict[str, float]
                 to_record, pending = plan_narrow_scales(metric_units, recorded, history, has_data)
+                for metric, (stored_unit, map_unit) in plan_reverted_narrow(metric_units, recorded, history).items():
+                    self.record_reverted(protocol_name, metric, scale_factor(stored_unit, map_unit))
                 if to_record:
                     session.execute(
                         text("INSERT INTO narrow_scale_registry (protocol_name, metric_name, unit_mod) VALUES (:p, :m, :u) "
@@ -495,6 +526,42 @@ class ScaleConversionManager:
             self._history = load_scale_history()
         return self._history
 
+    def reverted_factor(self, protocol_name: str, metric_name: str, stored_unit: float | None, map_unit: float | None) -> Decimal | None:
+        """
+        Wide-table gate for the reverse case.  Returns the factor (stored scale / map scale) when the project documented this change,
+        the column already holds the documented NEW scale, and the loaded map declares the documented OLD one again; else None.
+        """
+        change: ScaleChange | None = self._scale_history().get(protocol_name, {}).get(metric_name)
+        if change is None or stored_unit is None or map_unit is None:
+            return None
+        if scales_differ(stored_unit, change.new_unit) or scales_differ(map_unit, change.old_unit):
+            return None
+        return scale_factor(stored_unit, map_unit)
+
+    def record_reverted(self, protocol_name: str, column: str, factor: Decimal) -> None:
+        """Keep writing this column at its stored scale although the loaded map declares the old one."""
+        with self._lock:
+            self._reverted.setdefault(protocol_name, {})[column] = factor
+
+    def _note_reverted(self, protocol_name: str) -> None:
+        """Say so, loudly, once per protocol per process start: an older map is loaded against a database that was already converted."""
+        with self._lock:
+            columns: list[str] = sorted(self._reverted.get(protocol_name, {}))
+            if not columns or protocol_name in self._reverted_noted:
+                return
+            self._reverted_noted.add(protocol_name)
+            factor: Decimal = self._reverted[protocol_name][columns[0]]
+        sample: str = ", ".join(columns[:6]) + (" …" if len(columns) > 6 else "")
+        _log.warning(
+            "MAP MISMATCH for protocol '%s': %d field(s) (e.g. %s) were already converted to the new unit scale, but the loaded map "
+            "declares the old one again (an older copy of the map was probably restored). Nothing was changed in the database; readings "
+            "are converted to the stored scale (x%s) so history stays consistent. Update the map to the current version.",
+            protocol_name, len(columns), sample, format(factor, "f"),
+        )
+        self._send(f"MPG: the map for {protocol_name} declares the old unit scale for {len(columns)} field(s) that were already converted. "
+                   "Nothing was changed in the database and readings are still stored consistently, but the map is out of date. "
+                   "Update it to the current version.", "MPG map mismatch", 0)
+
     def recognized_old_unit(self, protocol_name: str, metric_name: str, stored_unit: float | None, new_unit: float | None) -> float | None:
         """
         Wide-table gate.  Returns the scale the column's history is stored at when this is a change the project recognizes, else None.
@@ -511,10 +578,11 @@ class ScaleConversionManager:
         return change.old_unit
 
     def publish_factors(self, protocol_name: str) -> None:
-        """Swap in the write-path factor table for this protocol (atomic dict replacement)."""
+        """Swap in the write-path factor table for this protocol (atomic dict replacement): pending columns and reverted ones."""
         with self._lock:
             item: ConversionItem | None = self._items.get(protocol_name)
             new_map: dict[str, Decimal] = {c: col.factor for c, col in item.columns.items()} if item else {}
+            new_map.update(self._reverted.get(protocol_name, {}))
             factors: dict[str, dict[str, Decimal]] = dict(self.legacy_factors)
             if new_map:
                 factors[protocol_name] = new_map
@@ -528,6 +596,7 @@ class ScaleConversionManager:
         reminder for the protocol.
         """
         self.publish_factors(protocol_name)
+        self._note_reverted(protocol_name)
         with self._lock:
             item: ConversionItem | None = self._items.get(protocol_name)
         if item is None or not item.columns:
