@@ -1,0 +1,235 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 19200,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "discovery": "sunspec",
+  "discovery_defaults": {
+    "model_1_1_base": 40002,
+    "inverter_1_base": 40070,
+    "model_120_1_base": 40122,
+    "model_121_1_base": 40150,
+    "model_122_1_base": 40182,
+    "model_123_1_base": 40228,
+    "model_160_1_base": 40266,
+    "mppt_1_base": 40276,
+    "mppt_2_base": 40296,
+    "mppt_3_base": 40316,
+    "mppt_4_base": 40336,
+    "mppt_5_base": 40356,
+    "mppt_6_base": 40376,
+    "mppt_7_base": 40396,
+    "mppt_8_base": 40416,
+    "mppt_9_base": 40436,
+    "mppt_10_base": 40456,
+    "mppt_11_base": 40476,
+    "mppt_12_base": 40496
+  },
+  "operating_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby"
+  },
+  "alarm_1_codes": {
+    "b0": "Ground fault",
+    "b1": "DC over voltage",
+    "b2": "AC disconnect open",
+    "b3": "DC disconnect open",
+    "b4": "Grid disconnect",
+    "b5": "Cabinet open",
+    "b6": "Manual shutdown",
+    "b7": "Over temperature",
+    "b8": "Over frequency",
+    "b9": "Under frequency",
+    "b10": "AC over voltage",
+    "b11": "AC under voltage",
+    "b12": "Blown string fuse",
+    "b13": "Under temperature",
+    "b14": "Memory loss",
+    "b15": "Hardware test failure"
+  },
+  "pv_connection_codes": {
+    "b0": "Connected",
+    "b1": "Available",
+    "b2": "Operating",
+    "b3": "Test"
+  },
+  "ecp_connection_codes": {
+    "b0": "Connected",
+    "b1": "Available",
+    "b2": "Operating",
+    "b3": "Test"
+  },
+  "storage_connection_codes": {
+    "b0": "Connected",
+    "b1": "Available",
+    "b2": "Operating",
+    "b3": "Test"
+  },
+  "nameplate_der_type_codes": {
+    "4": "PV",
+    "82": "PV and storage"
+  },
+  "connect_control_codes": {
+    "0": "Disconnect",
+    "1": "Connect"
+  },
+  "power_limit_enabled_codes": {
+    "0": "Disabled",
+    "1": "Enabled"
+  },
+  "power_factor_setpoint_enabled_codes": {
+    "0": "Disabled",
+    "1": "Enabled"
+  },
+  "reactive_power_enabled_codes": {
+    "0": "Disabled",
+    "1": "Enabled"
+  },
+  "reactive_power_mode_codes": {
+    "0": "None",
+    "1": "Percent of WMax",
+    "2": "Percent of VArMax",
+    "3": "Percent of VArAval"
+  },
+  "mppt_1_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_2_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_3_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_4_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_5_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_6_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_7_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_8_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_9_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_10_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_11_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt_12_state_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  }
+}
