@@ -937,6 +937,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `delta_rpi_gen2` | Delta RPI H3A to M50A solar inverters (variants 212-222) | Delta serial |
 | `delta_rpi_h_series` | Delta RPI H3 to H5A solar inverters (variants 207-211, 85, 88) | Delta serial |
 | `delta_rpi_m_series` | Delta RPI M6 to M30 solar inverters (variants 200-206) | Delta serial |
+| `delta_rpi_sunspec` | Delta RPI inverters switched to SunSpec (models 103, 120-123, 160) | Modbus RTU |
 | `deye_sunsynk` | Deye / Sunsynk single-phase hybrid inverters, core monitoring subset | Modbus |
 | `deye_sunsynk_hybrid` | Deye / Sunsynk single-phase hybrid inverters (SG01/02/03/04/05LP1 and US split-phase SG01LP1-US), full map | Modbus |
 | `deye_sunsynk_3ph_lv` | Deye / Sunsynk three-phase low-voltage hybrid inverters (SG04LP3 / SG05LP3) | Modbus |

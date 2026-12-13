@@ -588,7 +588,7 @@ On connect MPG pings the inverter and logs its product and serial number. **Inve
 
 ### Serial Delta
 
-Reads a Delta Solivia or RPI solar inverter over its RS485 port with Delta's own public protocol. **It is not Modbus**: the gateway asks one inverter for a block of data and the inverter answers with the whole block, framed as `STX ENQ address length command sub-command data CRC ETX` with a CRC-16 checksum. Built on `serial_length_transport` and read-only. See [Delta RPI Solar Inverters](../devices/Delta.md).
+Reads a Delta Solivia or RPI solar inverter over its RS485 port with Delta's own public protocol. **It is not Modbus**: the gateway asks one inverter for a block of data and the inverter answers with the whole block, framed as `STX ENQ address length command sub-command data CRC ETX` with a CRC-16 checksum. Built on `serial_length_transport` and read-only. See [Delta RPI Solar Inverters](../devices/Delta.md). Inverters switched to SunSpec use a Modbus RTU transport and `delta_rpi_sunspec` instead, described on the same page.
 
 ```ini
 [transport.delta]

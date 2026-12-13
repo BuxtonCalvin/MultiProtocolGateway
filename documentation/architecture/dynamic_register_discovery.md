@@ -14,10 +14,12 @@ Dynamic register discovery lets a protocol describe its registers **relative to 
 - [The SunSpec provider](#the-sunspec-provider)
 - [Repeating blocks](#repeating-blocks)
 - [SunSpec maps in the library](#sunspec-maps-in-the-library)
+- [SunSpec over RS485 and the startup read](#sunspec-over-rs485-and-the-startup-read)
 - [What happens on connect and reconnect](#what-happens-on-connect-and-reconnect)
 - [Naming of repeated equipment](#naming-of-repeated-equipment)
 - [Runtime-only rows](#runtime-only-rows)
 - [Writing a new provider](#writing-a-new-provider)
+- [Startup read](#startup-read)
 - [Limitations](#limitations)
 
 ---
@@ -137,9 +139,17 @@ Every SunSpec protocol map below keeps its previous fixed layout as the `discove
 | `enphase_iq_gateway_sunspec` | 40000 | inverter (101-103), meter (201-204), DER model 704 | The meter follows the chain instead of being assumed to follow the inverter. The 704 rows disappear when the gateway has no model 704. Their offsets are still unverified. |
 | `abb_fimer_vsn300_sunspec` | **0** | inverter (103), 160 and its MPPT modules, 120, 123 | Marker at address 0, set with `sunspec_base_address`. |
 | `abb_fimer_react2_sunspec` | 40000 | inverter (101), 120, 121, 122, 123, 160 and its MPPT modules, vendor models 65230, 65233, 65234 | Models 126-145 that the map does not cover sit inside the model 123 gap. |
-| `abb_fimer_sunspec` | 0 | not converted | The covered prefix (models 1, 103, 160 and vendor model 64061) is fixed by the vendor, so static rows are correct. Only the TRIO-only blocks after it (64062, 403, 64063) move, and the map does not cover them yet. |
+| `kostal_sunspec` | 40000 | inverter (101-103), meters, 120, 123, 160 and its MPPT modules, battery model 802 | Nearly every row is a template row (177 of 186). |
+| `delta_rpi_sunspec` | probed (40000, 0, 50000) | common (1), inverter (103), 120, 121, 122, 123, 160 and up to 12 MPPT modules | The first library protocol to combine `modbus_rtu` with discovery. Every row, including the common model, is a template row, so the base address and the order of the models do not matter. The static blocks are `startup` rows. |
+| `abb_fimer_sunspec` | 0 | not converted | The covered prefix (models 1, 103, 160 and vendor model 64061) is fixed by the vendor, so static rows are correct: the chain adds up to register 298, no row reaches past 297, and `pytests/test_abb_fimer_sunspec_chain.py` checks both. Only the TRIO-only blocks after it (64062, 403, 64063) move, and the map does not cover them yet. It needs discovery only if the map is extended past register 297 or a product reports a different number of MPPT modules, which would move the vendor block. |
 
 The `abb_fimer_trio_*` maps are proprietary register maps rather than SunSpec and are unaffected.
+
+### SunSpec over RS485 and the startup read
+
+Discovery and the startup read live in the Modbus base class, so a SunSpec map works over **Modbus RTU as well as Modbus TCP**. `delta_rpi_sunspec` is the first library protocol to combine `modbus_rtu` with `discovery`; see [Delta](../devices/Delta.md#7-sunspec-mode-modbus-rtu). The other library SunSpec protocols are for network devices, and `abb_fimer_sunspec`, the only other one declared for `modbus_rtu`, has a fixed layout and no `discovery`.
+
+`delta_rpi_sunspec` marks its static blocks (the common model, nameplate, basic settings and the MPPT labels) `startup`, so they are read once per connection. No other library SunSpec map does yet, so theirs are re-read every cycle. A new SunSpec map should mark those rows `startup`.
 
 ## What happens on connect and reconnect
 
@@ -151,6 +161,8 @@ The `abb_fimer_trio_*` maps are proprietary register maps rather than SunSpec an
 4. Otherwise reload the registry map(s) that contain template rows and **clear all register failure tracking**, because the trackers are keyed by address range and the ranges have just changed.
 
 If the device does not answer, the layout already in place (the JSON defaults on first connect) is kept and a warning is logged. Discovery runs again on the next reconnect. A fault inside discovery is logged and never prevents the connection from coming up.
+
+After discovery, `read_startup_registers()` reads the rows marked `startup` and the record blocks once (see [Startup read](#startup-read)). It runs even for protocols that are not dynamic, and does nothing when the protocol has no such rows.
 
 ## Naming of repeated equipment
 
@@ -169,9 +181,40 @@ Entries created from a template row carry `registry_map_entry.dynamic = True`. T
 3. Register the class in `_PROVIDERS` in `classes/discovery/__init__.py`.
 4. In the protocol JSON set `"discovery": "<name>"` and `discovery_defaults`, and write the CSV rows as templates.
 
+## Startup read
+
+Discovery providers (above) answer *where things are*: they return anchors that template rows expand against. The **startup read** answers *what rarely changes*: it captures the values of rows that need no polling. Both run once per connection from `init_after_connect`, discovery first, so a startup row can sit at a discovered address.
+
+| Piece | File | Role |
+| --- | --- | --- |
+| `read interval` = `startup` | CSV | Marks a row as read once per connection (`registry_map_entry.read_at_startup`). |
+| `record_blocks` | protocol JSON | Declares numbered records read whole (`RecordBlock`); seeds the `<name>_count` and `<name>_<k>_base` template anchors. |
+| `unreadable_registers` | protocol JSON | Registers no request may touch; read ranges are split around them. |
+| `read_startup_values` | `classes/discovery/startup.py` | Reads every readable startup row and record, decodes through `process_registery`, returns the values. Never raises. |
+| `StartupCache` | `classes/discovery/startup.py` | Per-transport cache: `refresh` after connect, `retry_due` at each cycle start, `merge_into` on each cycle's data. |
+| `read_startup_registers`, `_start_cycle_tracking`, `post_process_data` | `classes/transports/modbus_base.py` | The three hook points: read at connect, retry at cycle start, add the cached values to the cycle's data. |
+
+### Flow
+
+1. `init_after_connect` -> `discover_register_structure()` (anchors) -> `read_startup_registers()`.
+2. The routine collects the readable startup rows of each registry type (`RD`/`WO` rows and `_desc` companions are not requested). Ordinary rows are grouped into requests within `batch_size` that never span an unreadable register.
+3. Each record block is read one record at a time: one request of exactly `words` registers at `address + (k - 1) * address_step`, only for records with at least one enabled row. Words land at the record's *virtual* addresses (`VIRTUAL_REGISTER_BASE` and up, spaced by the protocol's `register_address_step`), so the fields decode through the normal machinery without colliding with real registers.
+4. The decoded values go to `protocol_settings.static_values` and are added to every poll cycle in `post_process_data`. `static_values` also sits behind the values decoded in each pass for Context formulas, so a polled row can scale by a ratio that is not polled.
+
+### Failure policy
+
+- A request that gets no answer is counted and its rows are left out. After three unanswered ordinary requests in a row the read stops, and a device that answered none of its ordinary rows is not asked for records.
+- Unanswered *records* count only against their block: three in a row abandon the block, because a meter with less history than the block allows is normal.
+- An incomplete read is retried at the start of a poll cycle, up to three more times, a minute apart (`StartupCache.RETRY_SECONDS`, `MAX_ATTEMPTS`). The cache keeps what an earlier attempt captured.
+
+### What it does not do
+
+It does not refresh while connected: a change at the device is picked up at the next connection. Periodic refresh of record blocks (for example the last month's totals after a month boundary) would add a schedule to `StartupCache`.
+
 ## Limitations
 
 - Discovery reads the device once per connect. A device whose structure changes while it stays connected is picked up at the next reconnect.
 - If discovery cannot read the device on connect, the defaults stay in force until the next reconnect.
 - Startup order is: every transport connects (and discovers), then the bridges are initialized. The first discovery therefore always runs before a bridge such as TimescaleDB creates its columns from the register names. Equipment that first appears at a *later* reconnect changes the map after the bridges were initialized; restart the gateway so the bridges register the new variable names. (Whether a bridge picks up new names without a restart was not checked.)
 - Template rows that use `{i}` need a `<stem>_count` anchor. A row with `{i}` and no `_{i}_` anchor in its register cell is skipped with a warning.
+- The startup read captures values once per connection and does not refresh them while connected; see [Startup read](#startup-read).
