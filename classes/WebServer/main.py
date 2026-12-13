@@ -75,6 +75,10 @@ from .routers.transport_settings import router as transport_settings_router
 from .scanner import Scanner
 from .services.bridge_service import is_timescale_available, scale_conversion_snapshot
 from .services.influxdb_service import is_influxdb1_available, is_influxdb3_available
+from .services.protocol_service import (
+    announce_replacement_on_startup,
+    load_replacement_notice,
+)
 from .services.setting_description_service import seed_setting_descriptions
 
 _log: logging.Logger = logging.getLogger(__name__)
@@ -325,6 +329,9 @@ def create_app(
         app.state.scanner         = scanner
         app.state.transports_dir  = project_root / "classes" / "transports"
 
+        # If an update replaced protocol maps in the volume (see tools/sync_protocols.sh), say so once per start; the banner stays until dismissed.
+        announce_replacement_on_startup(app.state.config_dir, protocols_dir)
+
         # Seed/update the setting_descriptions table on every startup
         with session_scope() as db:
             n, _ = seed_setting_descriptions(db, app.state.transports_dir)
@@ -399,6 +406,13 @@ def create_app(
     # always reads the current live value at render time.
     templates.env.globals["timescale_bridge_available"] = (  # type: ignore[reportArgumentType]
         lambda: is_timescale_available(getattr(app.state, "gateway", None))
+    )
+
+    # Jinja global — base.html's "an update replaced your protocol maps" banner.  None when nothing is pending, which is always the case
+    # outside Docker (the notice file is written by the container's sync script).
+    templates.env.globals["protocol_replacement_notice"] = (  # type: ignore[reportArgumentType]
+        lambda: load_replacement_notice(app.state.config_dir, app.state.protocols_dir)
+        if getattr(app.state, "config_dir", None) is not None and getattr(app.state, "protocols_dir", None) is not None else None
     )
 
     # Jinja global — base.html's TimescaleDB data-conversion banner/modal and the "Data Conversion" menu item.  Returns the

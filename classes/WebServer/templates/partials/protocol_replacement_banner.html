@@ -1,0 +1,67 @@
+<!--
+  Description: protocol_replacement_banner.html — "an update replaced your protocol maps" banner, shown on every page until dismissed.
+  File: protocol_replacement_banner.html
+
+  Copyright 2026 Kevin Burke
+
+  Licensed under the Apache License, Version 2.0 (the "License");
+  you may not use this file except in compliance with the License.
+  You may obtain a copy of the License at
+
+      http://apache.org
+
+  Unless required by applicable law or agreed to in writing, software
+  distributed under the License is distributed on an "AS IS" BASIS,
+  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+  See the License for the specific language governing permissions and
+  limitations under the License.
+-->
+
+{#
+  partials/protocol_replacement_banner.html
+  Included once from base.html.  Driven by the protocol_replacement_notice() Jinja global (see main.py), which is None unless the
+  container's sync script (tools/sync_protocols.sh) replaced a protocol map in the volume and the user has not dismissed the notice.
+
+  The banner leads with the saved copies that hold registers the new map does not have (almost certainly the user's additions),
+  because the first update after the safeguard was added saves every different file it replaces, edited or not.
+  Dismiss -> POST /api/protocols/replacement-notice/acknowledge (static/js/protocol-replacement-notice.js).  No template syntax in any script.
+#}
+{% set notice = protocol_replacement_notice() %}
+{% if notice %}
+{% set edited = notice.likely_edited %}
+{% set total = notice.files | length %}
+<div id="mpg-replaced-banner" class="mpg-replaced-banner" role="alert" data-ack-url="/api/protocols/replacement-notice/acknowledge">
+  <div class="mpg-replaced-main">
+    <span>
+      ⚠ <strong>An update replaced {{ total }} protocol map file{{ '' if total == 1 else 's' }} in your volume.</strong>
+      {% if edited %}
+      {{ edited | length }} of them had registers that are not in the new version, which are probably yours:
+      {% for file in edited[:4] %}<code>{{ file.relative_path }}</code> ({{ file.added_registers }} register{{ '' if file.added_registers == 1 else 's' }}){{ ', ' if not loop.last }}{% endfor %}{{ ' …' if edited | length > 4 else '' }}.
+      {% else %}
+      None of the saved copies has registers that are missing from the new maps, so these are probably just older shipped versions.
+      {% endif %}
+      Your previous copies are saved in <code>config/backups/protocols/{{ notice.sets[-1].stamp }}/</code>.
+      Re-apply your registers to the <em>new</em> map (do not copy the old file back over it), or copy your map to a new name.
+    </span>
+    <button type="button" id="mpg-replaced-dismiss" class="mpg-replaced-button">Dismiss</button>
+  </div>
+  <details class="mpg-replaced-details">
+    <summary>Show all {{ total }} file{{ '' if total == 1 else 's' }}</summary>
+    {% for replaced_set in notice.sets %}
+    <p class="mpg-replaced-set">Saved in <code>config/backups/protocols/{{ replaced_set.stamp }}/</code></p>
+    <ul>
+      {% for file in replaced_set.files %}
+      <li>
+        <code>{{ file.relative_path }}</code> —
+        {% if not file.saved_copy_exists %}saved copy no longer available (older backups are cleaned up)
+        {% elif file.added_registers is none %}differs from the new version (not compared)
+        {% elif file.added_registers > 0 %}<strong>{{ file.added_registers }} register{{ '' if file.added_registers == 1 else 's' }} not in the new map</strong>
+        {% else %}no registers missing from the new map (probably an older shipped version){% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+  </details>
+</div>
+<script src="/static/js/protocol-replacement-notice.js"></script>
+{% endif %}

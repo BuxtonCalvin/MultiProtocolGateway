@@ -30,6 +30,9 @@
 #   * a volume file that is newer than the image's is the user's and is never touched, and files that exist only in the volume
 #     (a custom map) are never touched.
 #
+# <backup-root>/PENDING_NOTICE.tsv is how the web UI learns that files were replaced: one "<timestamp><TAB><relative path>" line per saved
+# file, appended on every update and removed by MPG when the user dismisses the notice (the saved copies themselves are not removed).
+#
 # <backup-root>/.installed.sha256 remembers what was installed, so only genuinely changed files are saved.  The first time this
 # script runs there is no record yet, so every different file it replaces is saved (that is the safe direction to be wrong in).
 # The newest MPG_PROTOCOL_BACKUPS_KEEP backup sets (default 10) are kept.
@@ -117,6 +120,9 @@ if [ "${#saved[@]}" -gt 0 ]; then
         echo
         printf '%s\n' "${saved[@]}"
     } > "$backup_dir/REPLACED.txt"
+    for rel in "${saved[@]}"; do
+        printf '%s\t%s\n' "$stamp" "$rel" >> "$BACKUP_ROOT/PENDING_NOTICE.tsv"
+    done
     echo "================================================================================"
     echo "WARNING: ${#saved[@]} protocol file(s) that differed from what this image last installed were replaced."
     echo "If you edited any of them (for example by adding registers), your previous copies are saved in:"

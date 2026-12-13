@@ -605,6 +605,9 @@
 </div>
 {% endif %}
 
+<!-- ===== PROTOCOL MAPS REPLACED BY AN UPDATE (Docker volume; banner until dismissed) =====-->
+{% include "partials/protocol_replacement_banner.html" %}
+
 <!-- ===== TIMESCALEDB DATA CONVERSION (banner + persistent modal) ===== -->
 {% if timescale_bridge_available() %}{% include "partials/timescale_conversion_modal.html" %}{% endif %}
 

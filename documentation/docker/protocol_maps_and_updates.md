@@ -21,6 +21,7 @@ Before the container replaces a map whose content differs from what the image la
 * The saved copy goes to `config/backups/protocols/<date-time>/`, in the same relative path as the map
   (for example `.../eg4/eg4_18kpv.input_registry_map.csv`), together with a `REPLACED.txt` listing every file in that set.
 * The container log prints a `WARNING` block with the same list and the folder name.
+* MPG tells you in the web UI and by notification (see the next section).
 * The newest 10 backup sets are kept. Set `MPG_PROTOCOL_BACKUPS_KEEP` in the container's environment to keep a different number.
 * The first start after this safeguard is added has no record of what was installed before, so it saves **every** different file it
   replaces, edited or not. After that, only files that really differ from what was installed are saved.
@@ -29,6 +30,25 @@ If the sync script is ever missing or fails, the container falls back to the pla
 
 **Updating from an image older than this safeguard?** The new image's start-up script does the replacing, so your edited maps are
 saved. Copying them somewhere yourself before you update costs nothing and is still a good habit.
+
+## How MPG tells you
+
+The update happens before MPG starts, so MPG picks the news up from a small file the sync script leaves behind
+(`config/backups/protocols/PENDING_NOTICE.tsv`):
+
+* **A banner on every page** of the web UI, until you dismiss it. It leads with the saved copies that contain **registers the new map
+  does not have**. Those are almost certainly your additions, and the banner names them with a count. The first update after this
+  safeguard was added saves every different file it replaces, edited or not, so the banner separates the two groups. "Show all files"
+  lists each file with one of: *N registers not in the new map*, *no registers missing from the new map (probably an older shipped
+  version)*, *differs from the new version (not compared)* (files that are not register-map CSVs), or *saved copy no longer
+  available* (older backups are cleaned up).
+* **One notification each time MPG starts** while the notice is still pending, sent through your configured messaging services. It is
+  urgent when a saved copy has registers the new map lacks. It never repeats on a timer, and loading pages sends nothing.
+* **Dismiss** removes the banner and stops the startup notification. It does not delete the saved copies, which stay in
+  `config/backups/protocols/` until the newest-10 cleanup removes them.
+
+The check compares registers by their register address and variable name, so a changed unit or description is not counted as an added
+register. Outside Docker there is no sync script, so no banner or notification ever appears.
 
 ## After an update replaced a map you edited
 

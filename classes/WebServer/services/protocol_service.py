@@ -21,10 +21,12 @@ services/protocol_service.py — Protocol register queries and toggle mutations.
 
 from __future__ import annotations
 
+import csv
 import json
 import logging
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Literal, Sequence, Tuple
@@ -1491,3 +1493,201 @@ def get_protocol_groups(protocols_dir: Path) -> list[ProtocolGroup]:
             groups.append({"group": group_dir.name, "protocols": protocols})
 
     return groups
+
+
+# ---------------------------------------------------------------------------
+# Replaced protocol maps (Docker updates)
+#
+# In Docker the protocol maps live in a volume and an update refreshes them from the image.  tools/sync_protocols.sh saves a copy of any
+# map it is about to replace to config/backups/protocols/<timestamp>/ and records each one in PENDING_NOTICE.tsv (one
+# "<timestamp><TAB><relative path>" line per file).  That happens before MPG starts, so MPG's part is to make sure the user hears about it:
+#
+#   * a banner on every page of the web UI until the user dismisses it (partials/protocol_replacement_banner.html), and
+#   * one push notification each time MPG starts while the notice is still pending.
+#
+# The first update after the safeguard exists saves EVERY different file it replaces, edited or not, so a bare list of file names would
+# mostly be false alarms.  For each saved .csv map, count_added_registers() therefore compares the saved copy with the map now in use and
+# counts the registers the user's copy has that the new map does not.  Those are the registers a user added (with the analysis function,
+# for example) and would otherwise lose; they are what the banner leads with.
+#
+# Outside Docker there is no sync script, so no notice file ever appears and none of this does anything.
+# ---------------------------------------------------------------------------
+
+REPLACEMENT_NOTICE_FILE_NAME: str = "PENDING_NOTICE.tsv"
+REPLACEMENT_BACKUP_FOLDER_PARTS: tuple[str, str] = ("backups", "protocols")
+REPLACEMENT_NOTICE_TITLE: str = "MPG protocol maps replaced"
+
+# Column names that identify one register in a register map.
+_REPLACEMENT_KEY_COLUMNS: tuple[str, ...] = ("register", "variable_name")
+
+
+@dataclass(frozen=True)
+class ReplacedFile:
+    """One map the update replaced, with what could be worked out about the user's saved copy of it."""
+
+    relative_path: str
+    stamp: str
+    saved_copy: Path
+    saved_copy_exists: bool
+    added_registers: int | None     # registers in the saved copy that the map now in use lacks; None when it could not be compared
+
+    @property
+    def likely_edited(self) -> bool:
+        """True when the saved copy holds registers the new map does not: almost certainly the user's additions."""
+        return self.added_registers is not None and self.added_registers > 0
+
+
+@dataclass(frozen=True)
+class ReplacedSet:
+    """The files saved by one update, in one backup folder."""
+
+    stamp: str
+    folder: Path
+    files: tuple[ReplacedFile, ...]
+
+
+@dataclass(frozen=True)
+class ReplacementNotice:
+    """Everything the banner needs."""
+
+    sets: tuple[ReplacedSet, ...]
+
+    @property
+    def files(self) -> tuple[ReplacedFile, ...]:
+        return tuple(file for replaced_set in self.sets for file in replaced_set.files)
+
+    @property
+    def likely_edited(self) -> tuple[ReplacedFile, ...]:
+        return tuple(file for file in self.files if file.likely_edited)
+
+    @property
+    def other(self) -> tuple[ReplacedFile, ...]:
+        return tuple(file for file in self.files if not file.likely_edited)
+
+    @property
+    def latest_folder(self) -> Path:
+        return self.sets[-1].folder
+
+
+def replacement_backup_root(config_dir: Path) -> Path:
+    """``<config dir>/backups/protocols``, where the sync script keeps its saved copies and the notice file."""
+    return config_dir.joinpath(*REPLACEMENT_BACKUP_FOLDER_PARTS)
+
+
+def replacement_notice_path(config_dir: Path) -> Path:
+    return replacement_backup_root(config_dir) / REPLACEMENT_NOTICE_FILE_NAME
+
+
+def _replacement_register_keys(path: Path) -> set[tuple[str, ...]] | None:
+    """The identifying (register, variable_name) of every row of a register-map CSV, or None if the file cannot be read as one."""
+    try:
+        with path.open(encoding="utf-8", newline="") as handle:
+            rows: list[list[str]] = list(csv.reader(handle))
+    except (OSError, UnicodeDecodeError, csv.Error):
+        return None
+    if not rows:
+        return None
+    header: list[str] = [name.strip().lower() for name in rows[0]]
+    if not all(column in header for column in _REPLACEMENT_KEY_COLUMNS):
+        return None
+    positions: list[int] = [header.index(column) for column in _REPLACEMENT_KEY_COLUMNS]
+    keys: set[tuple[str, ...]] = set()
+    for row in rows[1:]:
+        if len(row) > max(positions):
+            keys.add(tuple(row[position].strip() for position in positions))
+    return keys
+
+
+def count_added_registers(saved_copy: Path, current: Path) -> int | None:
+    """How many registers the saved copy has that the map now in use does not.  None if either file is not a readable register map."""
+    saved_keys: set[tuple[str, ...]] | None = _replacement_register_keys(saved_copy)
+    current_keys: set[tuple[str, ...]] | None = _replacement_register_keys(current)
+    if saved_keys is None or current_keys is None:
+        return None
+    return len(saved_keys - current_keys)
+
+
+def _read_replacement_notice_lines(path: Path) -> list[tuple[str, str]]:
+    """``(timestamp, relative path)`` for every well-formed line, in file order, without duplicates.  Malformed lines are ignored."""
+    try:
+        text: str = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return []
+    entries: list[tuple[str, str]] = []
+    for line in text.splitlines():
+        raw_stamp: str
+        separator: str
+        raw_relative: str
+        raw_stamp, separator, raw_relative = line.partition("\t")
+        stamp: str = raw_stamp.strip()
+        relative: str = raw_relative.strip()
+        if separator and stamp and relative and (stamp, relative) not in entries:
+            entries.append((stamp, relative))
+    return entries
+
+
+def load_replacement_notice(config_dir: Path, protocols_dir: Path) -> ReplacementNotice | None:
+    """The pending notice, or None when there is nothing to tell the user (the normal case, and always the case outside Docker)."""
+    root: Path = replacement_backup_root(config_dir)
+    entries: list[tuple[str, str]] = _read_replacement_notice_lines(replacement_notice_path(config_dir))
+    if not entries:
+        return None
+    by_stamp: dict[str, list[ReplacedFile]] = {}
+    for stamp, relative in entries:
+        saved: Path = root / stamp / relative
+        exists: bool = saved.is_file()
+        added: int | None = count_added_registers(saved, protocols_dir / relative) if exists else None
+        by_stamp.setdefault(stamp, []).append(ReplacedFile(relative, stamp, saved, exists, added))
+    sets: tuple[ReplacedSet, ...] = tuple(
+        ReplacedSet(stamp, root / stamp, tuple(sorted(files, key=lambda file: file.relative_path)))
+        for stamp, files in sorted(by_stamp.items())
+    )
+    return ReplacementNotice(sets)
+
+
+def acknowledge_replacement_notice(config_dir: Path) -> bool:
+    """The user dismissed the notice.  Removes the notice file only; the saved copies stay.  True if there was a notice to dismiss."""
+    path: Path = replacement_notice_path(config_dir)
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def describe_replacement_notice(notice: ReplacementNotice, config_dir: Path) -> str:
+    """One short paragraph for a push notification."""
+    total: int = len(notice.files)
+    edited: int = len(notice.likely_edited)
+    where: str = notice.latest_folder.relative_to(config_dir.parent).as_posix() if notice.latest_folder.is_relative_to(config_dir.parent) \
+        else notice.latest_folder.as_posix()
+    head: str = f"MPG: an update replaced {total} protocol map file{'' if total == 1 else 's'} in your volume."
+    if edited:
+        names: str = ", ".join(file.relative_path for file in notice.likely_edited[:3]) + (" …" if edited > 3 else "")
+        head += f" {edited} of them had registers that are not in the new version ({names})."
+    return (f"{head} Your previous copies are saved in {where}. "
+            "Re-apply your registers to the new map, or copy your map to a new name. Open the MPG web UI for the list.")
+
+
+def send_notice_via_messaging(message: str, title: str, priority: int) -> None:
+    """The real sender: MPG's configured messaging services.  Imported here so importing this module stays cheap."""
+    from classes.messaging.message_handler import send_message
+
+    send_message(message=message, title=title, priority=priority)
+
+
+def announce_replacement_on_startup(config_dir: Path, protocols_dir: Path, send: Callable[[str, str, int], None] = send_notice_via_messaging) -> bool:
+    """
+    Send one push notification, at MPG start, if a notice is pending.  Called once per start; nothing repeats on a timer, and the
+    notice keeps showing as a banner until the user dismisses it.  Never raises: a notification problem must not stop MPG starting.
+    """
+    try:
+        notice: ReplacementNotice | None = load_replacement_notice(config_dir, protocols_dir)
+        if notice is None:
+            return False
+        send(describe_replacement_notice(notice, config_dir), REPLACEMENT_NOTICE_TITLE, 1 if notice.likely_edited else 0)
+    except Exception as exc:
+        _log.warning("Could not announce replaced protocol maps: %s", exc)
+        return False
+    else:
+        return True

@@ -55,6 +55,8 @@ from ..services.protocol_service import (
     DeviceRegisterView,
     ProtocolTab,
     RegistersPage,
+    ReplacementNotice,
+    acknowledge_replacement_notice,
     adjustment_editor_options,
     build_json_desc_rows,
     build_synthetic_rows,
@@ -63,6 +65,7 @@ from ..services.protocol_service import (
     get_protocol_json,
     get_protocol_registers,
     get_protocols_for_device,
+    load_replacement_notice,
     materialize_and_toggle_virtual_metric,
     register_row_sort_key,
     toggle_register_field,
@@ -144,6 +147,42 @@ def preview_adjustments_value(
         payload.value, payload.x, payload.unit_mod, payload.variables,
         cast("dict[str, object]", options["context_variable_definitions"]),
     )
+
+
+# --- Replaced protocol maps (Docker updates) --------------------------------------------------------------------------------------
+# The notice itself is rendered into every page by partials/protocol_replacement_banner.html (see "Replaced protocol maps" in
+# services/protocol_service.py for what it contains and where it comes from).  These two endpoints are all the browser needs: one to look,
+# one to dismiss.  They are declared before the "/{protocol_name}/{registry_type}" routes below so those wildcards can never shadow them.
+
+@router.get("/replacement-notice")
+def replacement_notice(request: Request) -> dict[str, object]:
+    """What the banner shows, as JSON: whether a notice is pending, the folder the saved copies are in, and each replaced file."""
+    config_dir: Path = request.app.state.config_dir
+    protocols_dir: Path = request.app.state.protocols_dir
+    notice: ReplacementNotice | None = load_replacement_notice(config_dir, protocols_dir)
+    if notice is None:
+        return {"pending": False, "files": []}
+    return {
+        "pending": True,
+        "folder": notice.latest_folder.as_posix(),
+        "files": [
+            {
+                "path": file.relative_path, "stamp": file.stamp, "saved_copy_exists": file.saved_copy_exists,
+                "added_registers": file.added_registers, "likely_edited": file.likely_edited,
+            }
+            for file in notice.files
+        ],
+    }
+
+
+@router.post("/replacement-notice/acknowledge")
+def acknowledge_notice(request: Request) -> dict[str, bool]:
+    """The user dismissed the banner.  Removes the notice only; the saved copies of the maps stay where they are."""
+    config_dir: Path = request.app.state.config_dir
+    dismissed: bool = acknowledge_replacement_notice(config_dir)
+    if dismissed:
+        _log.info("Replaced-protocol-maps notice dismissed via the admin UI.")
+    return {"acknowledged": dismissed}
 
 
 @router.get("/{protocol_name}/{registry_type}")
