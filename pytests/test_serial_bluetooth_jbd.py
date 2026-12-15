@@ -29,8 +29,7 @@ from typing import Any
 
 import pytest
 from bluetooth_support import FakeDevice, make_transport
-from conftest import approx
-from conftest import dummy_settings as DummySettings
+from conftest import DummySettings, approx
 
 from classes.protocol_settings import protocol_settings
 from classes.transports.serial_bluetooth_jbd import serial_bluetooth_jbd
