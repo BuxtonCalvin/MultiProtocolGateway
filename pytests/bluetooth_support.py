@@ -61,7 +61,7 @@ class FakeDevice:
         self.connects: int = 0
         self.disconnects: int = 0
 
-    def notify(self, client: serial_bluetooth_client, data: bytes) -> None:
+    def notify(self, client:serial_bluetooth_client, data: bytes) -> None:
         for start in range(0, len(data), self.slice_size):
             client._on_notification(None, bytearray(data[start:start + self.slice_size]))  # type: ignore[arg-type]
 
@@ -86,11 +86,13 @@ def install_bluetooth_layer(monkeypatch: pytest.MonkeyPatch, device: FakeDevice 
             self._buffer.clear()
             self._request_pending = False
             self._lost = False
+        self.authenticated = False
         self._ble = StubLink()  # type: ignore[assignment]
 
     async def disconnect(self: serial_bluetooth_client) -> None:
         fake.disconnects += 1
         self._ble = None
+        self.authenticated = False
 
     async def write(self: serial_bluetooth_client, data: bytes) -> None:
         fake.written.append(bytes(data))

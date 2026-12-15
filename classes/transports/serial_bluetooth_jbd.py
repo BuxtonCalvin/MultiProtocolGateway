@@ -44,7 +44,8 @@ from types import SimpleNamespace
 
 from defs.common import TransportSettings
 
-from .serial_bluetooth import serial_bluetooth
+from .serial_base import SerialClient
+from .serial_bluetooth import serial_bluetooth, serial_bluetooth_client
 
 
 class serial_bluetooth_jbd(serial_bluetooth):
@@ -177,6 +178,10 @@ class serial_bluetooth_jbd(serial_bluetooth):
         if not self._password:
             return True
 
+        client: SerialClient | None = self._client
+        if isinstance(client, serial_bluetooth_client) and client.authenticated:
+            return True
+
         reply: bytes | None = self._exchange_until(self.COMMAND_AUTH, lambda candidate: candidate[:2] == self.AUTH_HEAD, self._password)
         if reply is None:
             self._log.warning(f"JBD pack {self.port} did not answer the password")
@@ -184,4 +189,8 @@ class serial_bluetooth_jbd(serial_bluetooth):
         if reply[4] != 0 or sum(reply[2:5]) & 0xFF != reply[5]:
             self._log.error(f"JBD pack {self.port} refused the password; check the password setting")
             return False
+
+        if isinstance(client, serial_bluetooth_client):
+            client.authenticated = True
         return True
+

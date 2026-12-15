@@ -30,6 +30,7 @@ from typing import Any
 import pytest
 from bluetooth_support import FakeDevice, make_transport
 from conftest import approx
+from conftest import dummy_settings as DummySettings
 
 from classes.protocol_settings import protocol_settings
 from classes.transports.serial_bluetooth_jbd import serial_bluetooth_jbd
@@ -271,3 +272,35 @@ def test_a_data_frame_containing_ff_aa_is_not_mistaken_for_a_password_reply() ->
     body: bytes = bytes([0x04, 0x00, 0x04]) + b"\xff\xaa\xff\xaa"
     frame: bytes = b"\xdd" + body + ((0x10000 - sum(body[1:])) & 0xFFFF).to_bytes(2, "big") + b"\x77"
     assert serial_bluetooth_jbd.extract_frame(bytearray(frame)) == frame
+
+def test_shared_client_authenticates_only_once(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A second section sharing an authenticated JBD client skips sending a duplicate password frame."""
+    device: FakeDevice = locked_pack("123456")
+    first: Any = make(monkeypatch, device, password="123456")  # noqa: S106
+    second: Any = serial_bluetooth_jbd(DummySettings(bluetooth_address="AA:BB:CC:DD:EE:FF", protocol_version="jbd_bms", password="123456", timeout="0.3"))  # type: ignore[arg-type]  # noqa: S106
+    try:
+        assert first.connect()
+        assert second.connect()
+        auth_writes: list[bytes] = [req for req in device.written if req[:3] == b"\xff\xaa\x15"]
+        assert len(auth_writes) == 1
+    finally:
+        first.cleanup()
+        second.cleanup()
+
+def test_reconnect_reauthenticates_after_link_drop(monkeypatch: pytest.MonkeyPatch) -> None:
+    """When a password-protected JBD pack drops its BLE link, the password is sent again on reconnect."""
+    device: FakeDevice = locked_pack("123456")
+    transport: Any = make(monkeypatch, device, password="123456")  # noqa: S106
+    try:
+        assert transport.connect()
+        assert transport.read_data()["cell_count"] == 17
+
+        device.drop(transport.client)
+        # First read after drop detects disconnect and marks transport disconnected; next read reconnects & re-auths
+        _ = transport.read_data()
+        assert transport.read_data()["cell_count"] == 17
+
+        auth_writes: list[bytes] = [req for req in device.written if req[:3] == b"\xff\xaa\x15"]
+        assert len(auth_writes) == 2
+    finally:
+        transport.cleanup()
