@@ -146,13 +146,14 @@ class serial_bluetooth_jbd(serial_bluetooth):
             Bluetooth password authentication (FF AA 15 ...) COMMAND_AUTH is handled exclusively by the JBD Bluetooth module itself,
             not by the BMS mainboard over UART/RS485.
         '''
-        if command == self.COMMAND_AUTH:  # (in serial_bluetooth_jbd only)
+        if command == self.COMMAND_AUTH and info:
             auth: bytes = bytes([command, len(info)]) + info
             return self.AUTH_HEAD + auth + bytes([sum(auth) & 0xFF])
 
         mode: int = self.WRITE if command in (self.CMD_ENTER_FACTORY, self.CMD_EXIT_FACTORY) else self.READ
         body: bytes = bytes([command, len(info)]) + info
         return bytes([self.START, mode]) + body + self.calculate_checksum(body).to_bytes(2, "big") + bytes([self.END])
+
 
     def _forget_startup(self) -> None:
         super()._forget_startup()

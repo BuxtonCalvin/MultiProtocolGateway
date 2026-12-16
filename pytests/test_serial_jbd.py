@@ -206,10 +206,8 @@ def test_the_protocol_loads_and_names_its_transport() -> None:
     names: list[str] = [entry.variable_name for entry in settings.get_registry_map(registry_type)]
     assert len(names) == len(set(names)), "variable names must be unique"
 
-
 def test_it_polls_the_three_read_commands(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert make(monkeypatch)._poll_commands() == [3, 4, 5]
-
+    assert make(monkeypatch)._poll_commands() == ALL_COMMANDS
 
 def test_the_documents_narrative_example_decodes_to_its_stated_values(monkeypatch: pytest.MonkeyPatch) -> None:
     out: dict[str, Any] = make(monkeypatch)._process_raw({3: payload_of(NARRATIVE_03), 4: payload_of(NARRATIVE_04), 5: payload_of(RESPONSE_05_VERSION)})
