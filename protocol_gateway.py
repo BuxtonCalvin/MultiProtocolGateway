@@ -22,6 +22,7 @@ Main module for Inverters ModBus data to various bridges.
 from __future__ import annotations
 
 import importlib
+import signal
 import sys
 import threading
 import time
@@ -2321,11 +2322,20 @@ def main(args: list[str] | None = None) -> None:
     # call manager.reload() and swap in a new gateway without contending
     # with this thread for the loop. This thread just needs to stay alive
     # for the process to keep running, and to still catch Ctrl+C cleanly.
+    stop_requested: threading.Event = threading.Event()
+
+    def _handle_sigterm(signum: int, frame: object) -> None:
+        logging.getLogger(__name__).info("Shutting down (SIGTERM)...")
+        stop_requested.set()
+
+    signal.signal(signal.SIGTERM, _handle_sigterm)
+
     try:
-        while True:
-            time.sleep(1)
+        while not stop_requested.is_set():
+            stop_requested.wait(timeout=1.0)
     except KeyboardInterrupt:
         logging.getLogger(__name__).info("Shutting down (KeyboardInterrupt)...")
+    finally:
         manager.stop()
 
 
