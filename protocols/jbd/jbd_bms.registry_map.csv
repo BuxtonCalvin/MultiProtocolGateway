@@ -78,7 +78,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 38.0,cell_under_voltage,Cell Under Voltage,0.001V,USHORT,,startup,,,register 0x26; millivolts,voltage,,diagnostic
 39.0,cell_under_voltage_recovery,Cell Under Voltage Recovery,0.001V,USHORT,,startup,,,register 0x27; millivolts,voltage,,diagnostic
 40.0,charge_over_current,Charge Over Current,0.01A,USHORT,,startup,,,register 0x28; units of 10 mA,current,,diagnostic
-41.0,discharge_over_current,Discharge Over Current,0.01A,SHORT,,startup,,"{""High_Low"": ""x<0->-x""}",register 0x29; units of 10 mA (stored negative in JBD EEPROM),current,,diagnostic
+41.0,discharge_over_current,Discharge Over Current,0.01A,SHORT,,startup,,"{""High_Low"": ""x?(-32769,0)->-x x?(0,32767]->x""}",register 0x29; units of 10 mA (stored negative in JBD EEPROM),current,,diagnostic
 42.0,balance_start_voltage,Balance Start Voltage,0.001V,USHORT,,startup,,,register 0x2A; millivolts,voltage,,diagnostic
 43.0,balance_start_delta,Balance Start Delta,0.001V,USHORT,,startup,,,register 0x2B; millivolts,voltage,,diagnostic
 44.0,shunt_resistance,Shunt Resistance,0.1mOhm,USHORT,,startup,,,register 0x2C; units of 0.1 mOhm,,,diagnostic
