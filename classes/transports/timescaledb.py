@@ -788,9 +788,9 @@ class timescaledb(transport_base):
         "INT64": "BIGINT",    # PostgreSQL BIGINT is a signed 64-bit integer
         "ACC32": "BIGINT",
         # Flags & Bits (Integers for Delta-Delta compression)
-        "_8BIT_FLAGS": "SMALLINT",
-        "_16BIT_FLAGS": "INTEGER",
-        "_32BIT_FLAGS": "BIGINT",
+        "_8BIT_FLAGS": "TEXT",
+        "_16BIT_FLAGS": "TEXT",
+        "_32BIT_FLAGS": "TEXT",
         # Strings (Dictionary compression)
         "ASCII": "TEXT",
         "HEX": "TEXT",
