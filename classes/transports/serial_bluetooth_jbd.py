@@ -154,19 +154,27 @@ class serial_bluetooth_jbd(serial_bluetooth):
         body: bytes = bytes([command, len(info)]) + info
         return bytes([self.START, mode]) + body + self.calculate_checksum(body).to_bytes(2, "big") + bytes([self.END])
 
+    def _forget_startup(self) -> None:
+        super()._forget_startup()
+        self._eeprom_attempted = False
+
     def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
-        # Unlock factory mode only if there are uncached EEPROM startup commands (>= 0x10) pending
-        pending_eeprom: bool = any(
+        pending_eeprom: bool = not getattr(self, "_eeprom_attempted", False) and any(
             cmd >= 0x10 and cmd not in self._startup_payloads
             for cmd in self._startup_commands()
         )
         in_factory: bool = False
         if pending_eeprom:
+            self._eeprom_attempted = True
             reply: bytes | None = self._exchange(self.CMD_ENTER_FACTORY, self.FACTORY_KEY)
             in_factory = reply is not None and self.decode_frame(reply) is not None
 
         try:
-            yield from super()._poll_commands_iter()
+            for command in self._poll_commands():
+                if command >= 0x10 and command not in self._startup_payloads and not in_factory:
+                    yield command, None
+                    continue
+                yield command, self._read_command_cached(command)
         finally:
             if in_factory:
                 self._exchange(self.CMD_EXIT_FACTORY, self.FACTORY_EXIT_DATA)
