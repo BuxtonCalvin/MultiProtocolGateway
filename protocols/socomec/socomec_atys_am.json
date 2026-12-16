@@ -1,0 +1,188 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "516-559",
+      "568-879",
+      "886-1327",
+      "1331-5951",
+      "5961-5974",
+      "5984-5997",
+      "6007-6020",
+      "6030-12287",
+      "12294-12319",
+      "12329",
+      "12339-20479",
+      "20495-21247",
+      "21262-22015",
+      "22029-22063",
+      "22067-22271",
+      "22288-23295",
+      "23319-23551",
+      "23567-36863",
+      "36887-36907",
+      "36931-37119",
+      "37144-37295",
+      "37320-50003",
+      "50011-50016",
+      "50022-50024",
+      "50067-57343",
+      "57348-57599"
+    ]
+  },
+  "operating_mode_codes": {
+    "0": "Manual Mode",
+    "16": "Auto Mode",
+    "32": "Control Mode",
+    "64": "Inhibit Mode"
+  },
+  "switch_position_codes": {
+    "0": "Unknown",
+    "1": "Position 0",
+    "2": "Position 1",
+    "3": "Position 2"
+  },
+  "relay_state_codes": {
+    "0": "Not Active",
+    "1": "Active"
+  },
+  "priority_codes": {
+    "1": "Source 1",
+    "2": "Source 2"
+  },
+  "source_state_codes": {
+    "0": "Under Threshold BusBar",
+    "1": "Present",
+    "2": "Available"
+  },
+  "test_codes": {
+    "0": "None",
+    "1": "TOF",
+    "4": "TON"
+  },
+  "alarm_summary_codes": {
+    "0": "None",
+    "1": "Alarm (Inhibit or phase rotation)",
+    "2": "Fault (ATS)",
+    "3": "Alarm + Fault"
+  },
+  "fault_codes": {
+    "0": "None",
+    "2": "Failed to Transfer",
+    "3": "Operating Factor Fault",
+    "5": "Genset Failed to Start",
+    "7": "Unknown Position"
+  },
+  "switch_over_cause_codes": {
+    "0": "None",
+    "1": "Manual",
+    "2": "Remote controlled",
+    "3": "Under voltage source 1",
+    "4": "Under voltage source 2",
+    "5": "Over voltage source 1",
+    "6": "Over voltage source 2",
+    "7": "Under Frequence source 1",
+    "8": "Under Frequence source 2",
+    "9": "Over Frequence source 1",
+    "10": "Over Frequence source 2",
+    "13": "Rotation Source 1",
+    "14": "Rotation Source 2"
+  },
+  "available_codes": {
+    "0": "Not available",
+    "1": "Available"
+  },
+  "limit_codes": {
+    "0": "unlimited",
+    "1": "limited"
+  },
+  "yes_no_codes": {
+    "0": "NO",
+    "1": "YES"
+  },
+  "enabled_codes": {
+    "0": "Disabled",
+    "1": "Enabled"
+  },
+  "alarm_status_codes": {
+    "0": "Inactive",
+    "1": "Active",
+    "2": "Finished",
+    "3": "FinishedAndAck"
+  },
+  "alarm_cause_codes": {
+    "0": "Cause Unknown",
+    "20": "Fault Active"
+  },
+  "criticality_codes": {
+    "0": "Information",
+    "1": "Warning",
+    "2": "Critical"
+  },
+  "computed_connection_codes": {
+    "0": "Not computed",
+    "1": "1P + N",
+    "2": "2P",
+    "3": "2P + N",
+    "4": "3P",
+    "5": "3P + N"
+  },
+  "computed_frequency_codes": {
+    "0": "50 Hz",
+    "1": "60 Hz",
+    "2": "NU - Error"
+  },
+  "computed_rotation_codes": {
+    "0": "V1 - V2 - V3",
+    "1": "V1 - V3 - V2"
+  },
+  "diagnosis_codes": {
+    "0": "Not Diagnosticated",
+    "1": "NOK",
+    "2": "OK"
+  },
+  "connection_codes": {
+    "0": "Not defined",
+    "1": "1P + N",
+    "4": "3P",
+    "5": "3P + N"
+  },
+  "frequency_codes": {
+    "0": "50 Hz",
+    "1": "60 Hz"
+  },
+  "rotation_codes": {
+    "0": "V1 - V2 - V3",
+    "1": "V1 - V3 - V2",
+    "3": "No rotation check"
+  },
+  "application_codes": {
+    "0": "M-M",
+    "1": "M-G"
+  },
+  "baud_rate_codes": {
+    "0": "1200",
+    "1": "2400",
+    "2": "4800",
+    "3": "9600",
+    "4": "19200",
+    "5": "38400",
+    "6": "57600",
+    "7": "115200"
+  },
+  "stop_bit_codes": {
+    "0": "1",
+    "1": "2"
+  },
+  "parity_codes": {
+    "0": "None",
+    "1": "Odd",
+    "2": "Even"
+  }
+}
