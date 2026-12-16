@@ -39,10 +39,12 @@ from types import SimpleNamespace
 
 from defs.common import TransportSettings
 
+from .serial_jbd import JbdPackedFieldsMixin
 from .serial_network import serial_network
 
 
-class serial_network_jbd(serial_network):
+class serial_network_jbd(JbdPackedFieldsMixin, serial_network):
+
 
     transport_type : str = "scraper"
     ''' declared here, not inherited: the web UI scanner reads this file with ast and does not follow inheritance '''

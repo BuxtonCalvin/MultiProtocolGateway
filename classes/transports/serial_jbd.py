@@ -18,6 +18,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterator
+from types import SimpleNamespace
 
 # JBD frames are binary and carry their own length:
 #
@@ -32,14 +33,68 @@ from collections.abc import Iterator
 # The commands this transport polls come from the protocol's registry map: 0x03 (pack status),
 # 0x04 (cell voltages) and 0x05 (hardware version). JBD has no addressing, so there is one pack
 # per port. Writing to the pack (MOSFET control, parameters) is not implemented.
-from types import SimpleNamespace
+from typing import Any
 
 from defs.common import TransportSettings
 
 from .serial_length_transport import serial_length_transport
 
+_JBD_DELAY_FIELDS: tuple[tuple[str, str], ...] = (
+    ("charge_temperature_delays_raw", "charge_temperature"),
+    ("discharge_temperature_delays_raw", "discharge_temperature"),
+    ("pack_voltage_delays_raw", "pack_voltage"),
+    ("cell_voltage_delays_raw", "cell_voltage"),
+    ("charge_over_current_delays_raw", "charge_over_current"),
+    ("discharge_over_current_delays_raw", "discharge_over_current"),
+)
 
-class serial_jbd(serial_length_transport):
+
+def _decode_jbd_packed_date(raw: int) -> str | None:
+    """Decode JBD bit-packed date ((year - 2000) << 9 | month << 5 | day) to YYYY-MM-DD."""
+    year: int = 2000 + ((raw >> 9) & 0x7F)
+    month: int = (raw >> 5) & 0x0F
+    day: int = raw & 0x1F
+    if not (1 <= month <= 12 and 1 <= day <= 31):
+        return None
+    return f"{year:04d}-{month:02d}-{day:02d}"
+
+
+class JbdPackedFieldsMixin:
+    """Decodes bit-packed JBD date and protection-delay registers into synthetic fields."""
+
+    @property
+    def synthetic_fields_metadata(self) -> list[tuple[str, str, float, str, str]]:
+        fields: list[tuple[str, str, float, str, str]] = [
+            ("production_date", "ASCII", 1.0, "Synthetic: production date decoded from production_date_raw (YYYY-MM-DD).", ""),
+            ("manufacture_date", "ASCII", 1.0, "Synthetic: configured manufacture date decoded from manufacture_date_raw (YYYY-MM-DD).", ""),
+        ]
+        for raw_name, prefix in _JBD_DELAY_FIELDS:
+            fields.append((f"{prefix}_trigger_delay", "USHORT", 1.0, f"Synthetic: trigger delay in seconds from {raw_name} high byte.", ""))
+            fields.append((f"{prefix}_release_delay", "USHORT", 1.0, f"Synthetic: release delay in seconds from {raw_name} low byte.", ""))
+        return fields
+
+    def post_process_data(self, info: dict[str, int | float | str]) -> dict[str, int | float | str]:
+        super_post: Any = getattr(super(), "post_process_data", None)
+        if callable(super_post):
+            result: Any = super_post(info)
+            info = result
+
+        for raw_key, out_key in (("production_date_raw", "production_date"), ("manufacture_date_raw", "manufacture_date")):
+            raw_val: int | float | str | None = info.get(raw_key)
+            if isinstance(raw_val, int):
+                decoded_date: str | None = _decode_jbd_packed_date(raw_val)
+                if decoded_date is not None:
+                    info[out_key] = decoded_date
+
+        for raw_key, prefix in _JBD_DELAY_FIELDS:
+            raw_val = info.get(raw_key)
+            if isinstance(raw_val, int):
+                info[f"{prefix}_trigger_delay"] = (raw_val >> 8) & 0xFF
+                info[f"{prefix}_release_delay"] = raw_val & 0xFF
+
+        return info
+
+class serial_jbd(JbdPackedFieldsMixin, serial_length_transport):
 
     transport_type : str = "scraper"
     ''' declared here, not inherited: the web UI scanner reads this file with ast and does not follow inheritance '''

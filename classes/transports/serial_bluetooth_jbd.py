@@ -48,9 +48,10 @@ from defs.common import TransportSettings
 
 from .serial_base import SerialClient
 from .serial_bluetooth import serial_bluetooth, serial_bluetooth_client
+from .serial_jbd import JbdPackedFieldsMixin
 
 
-class serial_bluetooth_jbd(serial_bluetooth):
+class serial_bluetooth_jbd(JbdPackedFieldsMixin, serial_bluetooth):
 
     transport_type : str = "scraper"
     ''' declared here, not inherited: the web UI scanner reads this file with ast and does not follow inheritance '''
