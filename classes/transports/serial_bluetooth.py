@@ -55,7 +55,7 @@ import logging
 import re
 import threading
 import time
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine, Iterator
 from types import SimpleNamespace
 from typing import Any, TypeVar
 
@@ -596,6 +596,12 @@ class serial_bluetooth(serial_base):
                     client.close()
             return connected
 
+    def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
+        if not self._link_up() and not self.connect():
+            for command in self._poll_commands():
+                yield command, None
+            return
+        yield from super()._poll_commands_iter()
 
     def _link_up(self) -> bool:
         '''
