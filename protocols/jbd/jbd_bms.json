@@ -18,7 +18,10 @@
     "b9": "discharge over current",
     "b10": "short circuit",
     "b11": "front detection IC error",
-    "b12": "software lock MOS"
+    "b12": "software lock MOS",
+    "b13": "charge MOSFET fault",
+    "b14": "discharge MOSFET fault",
+    "b15": "secondary protection"
   },
   "mosfet_status_codes": {
     "b0": "charging MOSFET on",
@@ -59,5 +62,33 @@
     "b13": "cell 30 balancing",
     "b14": "cell 31 balancing",
     "b15": "cell 32 balancing"
+  },
+  "function_config_codes": {
+    "b0": "switch enabled",
+    "b1": "load detect enabled",
+    "b2": "balance enabled",
+    "b3": "charge balance only",
+    "b4": "LED indicator enabled",
+    "b5": "multiple NTC enabled",
+    "b6": "NTC 1 enabled",
+    "b7": "NTC 2 enabled"
+  },
+  "temperature_sensor_mask_codes": {
+    "b0": "NTC 1 enabled",
+    "b1": "NTC 2 enabled",
+    "b2": "NTC 3 enabled",
+    "b3": "NTC 4 enabled",
+    "b4": "NTC 5 enabled",
+    "b5": "NTC 6 enabled",
+    "b6": "NTC 7 enabled",
+    "b7": "NTC 8 enabled",
+    "b8": "NTC 9 enabled",
+    "b9": "NTC 10 enabled",
+    "b10": "NTC 11 enabled",
+    "b11": "NTC 12 enabled",
+    "b12": "NTC 13 enabled",
+    "b13": "NTC 14 enabled",
+    "b14": "NTC 15 enabled",
+    "b15": "NTC 16 enabled"
   }
 }

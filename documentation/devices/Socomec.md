@@ -1,6 +1,6 @@
 # Socomec DIRIS and Countis Meters - MQTT Integration Guide
 
-> **Supported Models:** DIRIS A-10 (`socomec_diris`), A-20 (`socomec_diris_a20`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`), B-10 and B-30 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43 (also E44), E50 (also E53, E50R and E53R), ECi2, the P04, P14, P34 and P44, and the P06, P36 and P46 M-BUS meters (`socomec_countis_*`)
+> **Supported Models:** DIRIS A-10 (`socomec_diris`), A-20 (`socomec_diris_a20`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`, and `socomec_diris_a100_sunspec` for the same meter with its SunSpec models), B-10 and B-30 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43 (also E44), E50 (also E53, E50R and E53R), ECi2, the P04, P14, P34 and P44, and the P06, P36 and P46 M-BUS meters (`socomec_countis_*`)
 > **Protocol:** Modbus RTU over RS485 (Modbus TCP on the Ethernet models E18 and E43/E44), and M-Bus for the Countis P M-BUS
 > **Status:** All protocols are available in MPG and are built from Socomec's own communication tables. None has been confirmed on hardware. Not covered: the Socomec devices that are not energy meters (Digiware R-60 RCM and U-32DC modules, ISOM insulation monitors and fault locating, the RESYS B40 and the ATyS aM transfer switch controller), and the DIRIS A-40 firmware before 1.7
 
@@ -11,6 +11,7 @@
 1. [Overview](#1-overview)
    - [DIRIS A-40, A-100, B-10 and Digiware S-135](#diris-a-40-a-100-b-10-and-digiware-s-135)
    - [Countis E-series and ECi2](#countis-e-series-and-eci2)
+   - [A-100 SunSpec](#a-100-sunspec)
 2. [Connection Settings (Modbus TCP)](#2-connection-settings-modbus-tcp)
 3. [What the Map Publishes](#3-what-the-map-publishes)
 4. [Scaling and Word Order](#4-scaling-and-word-order)
@@ -39,6 +40,7 @@ Socomec's newer meters share one layout, unlike the older A-10 block above. The 
 | `socomec_diris_b10` | DIRIS B-10 and B-30 (the B-30 table maps to the same 226 rows) | 4 | `load_1_` to `load_4_` prefixes, the network voltages and four temperature probe inputs |
 | `socomec_diris_digiware_s135` | DIRIS Digiware S-135 | 3 | `load_1_` to `load_3_` prefixes and the meter clock |
 | `socomec_diris_a100` | DIRIS A-100, RJ12 and 333 mV versions (identical registers) | 4 | Loads at 13520, 13644, 13768 and 13892; energies at 18128 and every 124 registers; the network voltages at 22416 |
+| `socomec_diris_a100_sunspec` | DIRIS A-100, RJ12 and 333 mV versions | 4 | The `socomec_diris_a100` map plus the SunSpec rows, with SunSpec discovery. See [A-100 SunSpec](#a-100-sunspec) |
 
 For each load the maps publish the system and phase voltages, the line voltages, the currents and neutral current, the frequency, the total and per-phase active, reactive and apparent power and power factor (with the leading or lagging type), and the total and partial-free energy meters: active import and export, reactive import and export, apparent, and the lagging and leading reactive energies. Registers are scaled from the table's unit column: V 10^-2 is hundredths of a volt, "m A" milliamps, "m Hz" millihertz, "- / 1000" thousandths, and "k Wh" and "varh 10^3" are whole kWh and kvarh. The energy residuals (below one kWh), the min, max and average tables, harmonics, quality events, waveforms, logs, alarms, inputs and outputs, setup and command registers are not mapped.
 
@@ -102,6 +104,24 @@ device_model = Countis E24
 The Countis P M-BUS meters speak M-Bus (EN 13757) instead of Modbus, so they use the `serial_mbus` transport (RS485 or an M-Bus level converter at 2400 baud, 8E1) or `serial_network_mbus` (TCP) with the `socomec_countis_p_mbus` protocol. The meter answers each request with the next of seven telegrams of data records: telegram 1 holds the system energies, the power and the voltages and currents; 3 the energies per phase and the partial and balance counters; 4 the voltage and current averages and the frequency; 5 the power factors and the power per phase; 6 the angles and the demand values; 7 the meter's information and setup.
 
 The map publishes the system and per-phase energies (import, export, reactive and apparent), the partial and balance counters, the power, voltages, currents, frequency and power factors, and, read once per connection from telegram 7, the model, firmware, serial number, wiring mode and the CT and PT ratios. The demand and angle rows of telegram 6 ship read-disabled, because they cost a sixth telegram. The energies per tariff (telegram 2) are not mapped: the meter writes them with the same bytes as the system energies, so the map could only tell them apart by position. The meter's settings are written with SND_UD commands, which MPG does not send. See [Serial M-Bus](../usage/transports.md#serial-m-bus) for the transport and its settings.
+
+### A-100 SunSpec
+
+`socomec_diris_a100_sunspec` is the `socomec_diris_a100` map (rows copied unchanged) plus the SunSpec sections of the same communication table (addresses 40000 to 40323). Use it when the gateway should read the A-100 as a SunSpec meter as well; the native rows remain the more complete set.
+
+| Part | Registers | Rows |
+| --- | --- | --- |
+| Common block | 40004 to 40068 | `sunspec_manufacturer`, `sunspec_model`, `sunspec_options`, `sunspec_version` and `sunspec_serial_number` (ASCII, read at startup) and `sunspec_device_address` |
+| Integer meter model 203 | header at 40070 | `meter_1_` rows: int16 values, acc32 energies, each with a Context adjustment that reads its scale factor (`meter_1_current_sf`, `_voltage_sf`, `_frequency_sf`, `_power_sf`, `_apparent_power_sf`, `_reactive_power_sf`, `_power_factor_sf`, `_energy_sf`, `_apparent_energy_sf`, `_reactive_energy_sf`) and the events |
+| Float meter model 213 | header at 40177 | `meter_float_1_` rows, float32 big-endian, shipped read disabled (`RD`) because they repeat model 203; enable them in the protocol editor if you prefer them |
+| Socomec vendor model | 40305 to 40322 | `vendor_ct1_rated_current` to `vendor_ct4_on_load`: CT rated current, CT way, integration time, network type, CT connected and CT on load, published raw |
+
+The meter rows are template rows: the SunSpec discovery (`discovery: sunspec`, base address 40000) finds the 203 and 213 models in the model chain and falls back to the table's own addresses (`meter_1_base` 40070 and `meter_float_1_base` 40177) when it cannot. Notes from the table:
+
+- The table gives no unit ('-') for any SunSpec point; the units are the SunSpec definitions (A, V, Hz, W, VA, var, % for power factor, Wh, VAh, varh).
+- The float model lists the third voltage point as `IV1AvgInst` at 40191, which is a label error in the table. The position is `PhVphB` in SunSpec model 213 and the row is named `meter_float_1_voltage_bn`.
+- The table does not give the vendor model ID or any code list for the vendor registers, so they are not decoded further.
+- `unreadable_registers` no longer covers 40000 to 40323; the ranges around it are unchanged.
 
 ---
 
@@ -198,7 +218,7 @@ The rows are built from Socomec's own communication tables, and the generators c
 
 - The second measurement block at 768 (0x0300) of the A-10, which holds values not affected by the transformer ratios
 - Other DIRIS families (A-20, A-30, I31, U and D series, Digiware M and D modules read directly), earlier A-40 firmware (the older 0xC550 block) and the Countis E44, E50 and E53, whose tables were not available
-- The SunSpec models and multi-fluid feeders of the A-100. The SunSpec models (the common model at 40000, the integer meter model 203 at 40070, the float meter model 213 at 40177 and a Socomec vendor model at 40303) can be read with the SunSpec discovery (`discovery: sunspec`, with the `meter` and `meter_float` anchors; see the dynamic register discovery guide); the native map above is more complete
+- The multi-fluid feeders of the A-100. The SunSpec models are mapped by `socomec_diris_a100_sunspec` (see [A-100 SunSpec](#a-100-sunspec))
 - Alarms, logical inputs and outputs (except the A-10's states), tariffs, setup parameters other than those listed, and the min, max and average tables
 - Writing the meter's settings
 
@@ -219,6 +239,6 @@ The rows are built from Socomec's own communication tables, and the generators c
 - Socomec "MODBUS tables of Countis E03, E04, E13, E14, E24 and ECi2"
 - `protocols/socomec/socomec_countis_e03.json`, `_e04`, `_e13`, `_e24` and `_eci2`, each with a `.holding_registry_map.csv`
 - Socomec "MODBUS tables of" DIRIS A-10, A-20, A14, B-30 (checked against the B-10 map), Countis E44 (identical to the E43) and E50 / E53 / E50R / E53R, DIRIS A14, DIRIS A-100 RJ12 and 333 mV (2025-02 and 2026-09, which are identical), Countis E18, E23, E28, E43, P04, P14, P34, P44-2QCT and P44-4QCT
-- `protocols/socomec/socomec_diris_a14.json`, `_a100.json`, `socomec_countis_e18.json`, `_e43.json`, `_p04.json`, `_p14.json`, `_p34.json`, `_p44_2qct.json` and `_p44_4qct.json`, each with a `.holding_registry_map.csv`
+- `protocols/socomec/socomec_diris_a14.json`, `_a100.json`, `socomec_diris_a100_sunspec.json`, `socomec_countis_e18.json`, `_e43.json`, `_p04.json`, `_p14.json`, `_p34.json`, `_p44_2qct.json` and `_p44_4qct.json`, each with a `.holding_registry_map.csv`
 - Socomec "COUNTIS P - M-BUS Communication Tables" (2025-10), `protocols/socomec/socomec_countis_p_mbus.json` and `.holding_registry_map.csv`, and `classes/transports/serial_mbus.py`, `serial_network_mbus.py` and `serial_mbus_base.py`
 - `protocols/socomec/socomec_diris_a20.json`, `socomec_countis_e50.json`, each with a `.holding_registry_map.csv`

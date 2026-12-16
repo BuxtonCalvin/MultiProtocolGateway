@@ -62,6 +62,8 @@ REPO: Path = Path(__file__).resolve().parent.parent
 WEBSERVER_DIR: Path = REPO / "classes" / "WebServer"
 TRANSPORTS_DIR: Path = REPO / "classes" / "transports"
 
+pytestmark: pytest.MarkDecorator = pytest.mark.timeout(60)
+
 
 def raw_defaults() -> dict[str, Any]:
     data: dict[str, Any] = json.loads(

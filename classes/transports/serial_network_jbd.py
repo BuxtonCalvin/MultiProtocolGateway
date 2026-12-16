@@ -17,6 +17,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 # JBD smart BMS through a Wi-Fi or Ethernet serial server wired to the BMS's UART, RS232 or RS485 port. The server
 # is transparent, so the frames are the ones serial_jbd reads from the port, and the protocol map is the same one
 # (jbd_bms):
@@ -49,6 +51,14 @@ class serial_network_jbd(serial_network):
     END : int = 0x77
     READ : int = 0xA5
     ''' the second byte of a read request '''
+    WRITE : int = 0x5A
+    ''' the second byte of a write request '''
+
+    CMD_ENTER_FACTORY : int = 0x00
+    CMD_EXIT_FACTORY : int = 0x01
+    FACTORY_KEY : bytes = b"\x56\x78"
+    FACTORY_EXIT_DATA : bytes = b"\x00\x00"
+
     STATUS_OK : int = 0x00
     STATUS_ERROR : int = 0x80
     MIN_FRAME : int = 7
@@ -95,8 +105,61 @@ class serial_network_jbd(serial_network):
             return frame
 
     def build_frame(self, command : int, info : bytes = b"") -> bytes:
+        mode: int = self.WRITE if command in (self.CMD_ENTER_FACTORY, self.CMD_EXIT_FACTORY) else self.READ
         body: bytes = bytes([command, len(info)]) + info
-        return bytes([self.START, self.READ]) + body + self.calculate_checksum(body).to_bytes(2, "big") + bytes([self.END])
+        return bytes([self.START, mode]) + body + self.calculate_checksum(body).to_bytes(2, "big") + bytes([self.END])
+
+    def _forget_startup(self) -> None:
+        super()._forget_startup()
+        self._eeprom_attempted = False
+        self._in_factory = False
+
+    def _read_command(self, command : int) -> bytes | None:
+        if command >= 0x10 and (not getattr(self, "_in_factory", False) or not self.connected):
+            self._in_factory = False
+            return None
+
+        # a pack can push a frame of its own, so only the reply that echoes this command is taken
+        frame: bytes | None = self._exchange_until(command, lambda candidate: len(candidate) > 1 and candidate[1] == command)
+        if frame is None:
+            if command >= 0x10 and not self.connected:
+                self._in_factory = False
+            return None
+
+        decoded: SimpleNamespace | None = self.decode_frame(frame)
+        return bytes(decoded.payload) if decoded is not None else None
+
+    def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
+        if not self.connected and not self.connect():
+            for command in self._poll_commands():
+                yield command, None
+            return
+
+        pending_eeprom: bool = not getattr(self, "_eeprom_attempted", False) and any(
+            cmd >= 0x10 and cmd not in self._startup_payloads
+            for cmd in self._startup_commands()
+        )
+        self._in_factory: bool = False
+        if pending_eeprom:
+            self._eeprom_attempted = True
+            reply: bytes | None = self._exchange_until(
+                self.CMD_ENTER_FACTORY,
+                lambda candidate: len(candidate) > 1 and candidate[1] == self.CMD_ENTER_FACTORY,
+                self.FACTORY_KEY,
+            )
+            self._in_factory = reply is not None and self.decode_frame(reply) is not None
+
+        try:
+            yield from super()._poll_commands_iter()
+        finally:
+            if self._in_factory:
+                self._in_factory = False
+                if self.connected:
+                    self._exchange_until(
+                        self.CMD_EXIT_FACTORY,
+                        lambda candidate: len(candidate) > 1 and candidate[1] == self.CMD_EXIT_FACTORY,
+                        self.FACTORY_EXIT_DATA,
+                    )
 
     def decode_frame(self, raw_frame : bytes) -> SimpleNamespace | None:
         frame: bytes = bytes(raw_frame)
@@ -123,11 +186,3 @@ class serial_network_jbd(serial_network):
 
         return SimpleNamespace(command=frame[1], status=status, payload=frame[4:4 + length])
 
-    def _read_command(self, command : int) -> bytes | None:
-        # a pack can push a frame of its own, so only the reply that echoes this command is taken
-        frame: bytes | None = self._exchange_until(command, lambda candidate: len(candidate) > 1 and candidate[1] == command)
-        if frame is None:
-            return None
-
-        decoded: SimpleNamespace | None = self.decode_frame(frame)
-        return bytes(decoded.payload) if decoded is not None else None

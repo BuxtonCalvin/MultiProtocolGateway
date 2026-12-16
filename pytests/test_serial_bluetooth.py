@@ -27,15 +27,18 @@ transport is used as the concrete protocol because its frames come from the manu
 from __future__ import annotations
 
 import threading
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
+from bleak.exc import BleakError
 from bluetooth_support import (
     ADDRESS,
     FakeDevice,
     StubLink,
     install_bluetooth_layer,
     make_transport,
+    serial_bluetooth_module,
 )
 from conftest import DummySettings
 
@@ -54,13 +57,34 @@ NARRATIVE_04: bytes = bytes.fromhex("DD0400220EC80EC80ECB0ECF0ECA0EC70ECA0ECD0EC
 RESPONSE_05: bytes = bytes.fromhex("DD05000A30313233343536373839FDE977")
 REPLIES: dict[bytes, bytes] = {REQUEST_03: NARRATIVE_03, REQUEST_04: NARRATIVE_04, REQUEST_05: RESPONSE_05}
 
+ENTER_FACTORY_FRAME: bytes = bytes.fromhex("DD5A00025678FF3077")
+EXIT_FACTORY_FRAME: bytes = bytes.fromhex("DD5A01020000FFFD77")
+EEPROM_COMMANDS: list[int] = [*range(0x10, 0x46), 0xA0, 0xA1, 0xA2]
+
+def _jbd_frame(command: int, data: bytes, status: int = 0) -> bytes:
+    body: bytes = bytes([status, len(data)]) + data
+    return bytes([0xDD, command]) + body + ((0x10000 - sum(body)) & 0xFFFF).to_bytes(2, "big") + b"\x77"
+
 
 def jbd(monkeypatch: pytest.MonkeyPatch, device: FakeDevice | None = None, **values: Any) -> Any:
     return make_transport(serial_bluetooth_jbd, monkeypatch, device, protocol_version="jbd_bms", **values)
 
+def _pack_reply(request: bytes) -> bytes | None:
+    if request == ENTER_FACTORY_FRAME:
+        return _jbd_frame(0x00, b"")
+    if request == EXIT_FACTORY_FRAME:
+        return _jbd_frame(0x01, b"")
+    if request in REPLIES:
+        return REPLIES[request]
+    cmd: int = request[2]
+    if cmd in EEPROM_COMMANDS:
+        if cmd in (0xA0, 0xA1, 0xA2):
+            return _jbd_frame(cmd, b"JBD48200000")
+        return _jbd_frame(cmd, (0).to_bytes(2, "big"))
+    return None
 
 def pack(**options: Any) -> FakeDevice:
-    return FakeDevice(responder=REPLIES.get, **options)
+    return FakeDevice(responder=_pack_reply, **options)
 
 
 def line_finder(buffer: bytearray) -> bytes | None:
@@ -194,13 +218,18 @@ def test_a_frame_the_pack_pushed_unasked_is_ignored(monkeypatch: pytest.MonkeyPa
 
 
 def test_noise_before_a_frame_is_skipped(monkeypatch: pytest.MonkeyPatch) -> None:
-    device: FakeDevice = FakeDevice(responder=lambda request: b"\x00AT\r\n" + REPLIES[request])
+    def noisy_reply(request: bytes) -> bytes | None:
+        reply: bytes | None = _pack_reply(request)
+        return b"\x00AT\r\n" + reply if reply is not None else None
+
+    device: FakeDevice = FakeDevice(responder=noisy_reply)
     transport: Any = jbd(monkeypatch, device)
     try:
         transport.connect()
         assert transport.read_data()["cell_count"] == 17
     finally:
         transport.cleanup()
+
 
 
 def test_a_device_that_is_not_found_does_not_connect_and_does_not_raise(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -242,7 +271,7 @@ def test_a_lost_link_marks_the_transport_disconnected_and_is_recovered(monkeypat
 
 
 def test_an_unanswered_request_is_a_timeout_not_a_crash(monkeypatch: pytest.MonkeyPatch) -> None:
-    transport: Any = jbd(monkeypatch, FakeDevice(responder=lambda request: None))
+    transport: Any = jbd(monkeypatch, FakeDevice(responder=lambda request: None), timeout="0.02")
     try:
         transport.connect()
         assert transport.read_data() == {}
@@ -339,6 +368,113 @@ def test_two_sections_for_one_device_share_one_client(monkeypatch: pytest.Monkey
 def test_a_different_protocol_cannot_share_a_device(monkeypatch: pytest.MonkeyPatch) -> None:
     first: Any = jbd(monkeypatch, pack())
     clash: Any = serial_bluetooth_eg4(DummySettings(bluetooth_address=ADDRESS, protocol_version="eg4_ll_s", address="1", timeout="0.3"))  # type: ignore[arg-type]
+    try:
+        assert first.connect()
+        assert not clash.connect()
+    finally:
+        first.cleanup()
+def test_direct_mac_connect_skips_scanner(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Connecting by MAC address goes straight to BleakClient without invoking BleakScanner."""
+    monkeypatch.setattr(serial_bluetooth, "clients", {})
+    monkeypatch.setattr(serial_bluetooth, "_port_locks", {})
+
+    calls: list[str] = []
+
+    class FakeBleakClient:
+        def __init__(self, target: Any, **kwargs: Any) -> None:
+            calls.append(f"init:{target}")
+            self.is_connected: bool = False
+            self.services = SimpleNamespace(
+                get_characteristic=lambda uuid: SimpleNamespace(uuid=uuid, properties=["write-without-response", "notify"]) # type: ignore
+            )
+
+        async def connect(self) -> None:
+            calls.append("connect")
+            self.is_connected = True
+
+        async def start_notify(self, char: Any, cb: Any) -> None:
+            calls.append("start_notify")
+
+        async def disconnect(self) -> None:
+            self.is_connected = False
+
+    async def fail_scan(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("BleakScanner should not be called when direct connect succeeds")
+
+    monkeypatch.setattr(serial_bluetooth_module, "BleakClient", FakeBleakClient)
+    monkeypatch.setattr(serial_bluetooth_module.BleakScanner, "find_device_by_address", fail_scan)
+
+    client = serial_bluetooth_client(ADDRESS, "ff00", "ff01", "ff02", line_finder)
+    try:
+        assert client.connect()
+        assert calls == [f"init:{ADDRESS}", "connect", "start_notify"]
+        assert client._write_response is False
+    finally:
+        client.close()
+
+
+def test_direct_mac_connect_falls_back_to_scanner_on_cold_cache(monkeypatch: pytest.MonkeyPatch) -> None:
+    """When direct BleakClient(address) fails, _connect falls back to BleakScanner and connects."""
+    monkeypatch.setattr(serial_bluetooth, "clients", {})
+    monkeypatch.setattr(serial_bluetooth, "_port_locks", {})
+
+    fake_ble_device = object()
+    targets_tried: list[Any] = []
+
+    class FakeBleakClient:
+        def __init__(self, target: Any, **kwargs: Any) -> None:
+            self._target = target
+            targets_tried.append(target)
+            self.is_connected: bool = False
+            self.services = SimpleNamespace(
+                get_characteristic=lambda uuid: SimpleNamespace(uuid=uuid, properties=["write", "notify"]) # type: ignore
+            )
+
+        async def connect(self) -> None:
+            if isinstance(self._target, str):
+                raise BleakError("Device not in BlueZ cache")
+            self.is_connected = True
+
+        async def start_notify(self, char: Any, cb: Any) -> None:
+            pass
+
+        async def disconnect(self) -> None:
+            self.is_connected = False
+
+    async def fake_scan(identifier: str, **kwargs: Any) -> Any:
+        assert identifier == ADDRESS
+        return fake_ble_device
+
+    monkeypatch.setattr(serial_bluetooth_module, "BleakClient", FakeBleakClient)
+    monkeypatch.setattr(serial_bluetooth_module.BleakScanner, "find_device_by_address", fake_scan)
+
+    client = serial_bluetooth_client(ADDRESS, "ff00", "ff01", "ff02", line_finder)
+    try:
+        assert client.connect()
+        assert targets_tried == [ADDRESS, fake_ble_device]
+    finally:
+        client.close()
+
+
+def test_different_adapters_use_separate_clients(monkeypatch: pytest.MonkeyPatch) -> None:
+    device: FakeDevice = pack()
+    first: Any = jbd(monkeypatch, device, adapter="hci0")
+    second: Any = serial_bluetooth_jbd(DummySettings(bluetooth_address=ADDRESS, adapter="hci1", protocol_version="jbd_bms", timeout="0.3"))  # type: ignore[arg-type]
+    try:
+        assert first.connect()
+        assert second.connect()
+        assert second.client is not first.client
+    finally:
+        first.cleanup()
+        second.cleanup()
+
+
+def test_different_extra_services_cannot_share_a_client(monkeypatch: pytest.MonkeyPatch) -> None:
+    class SplitServiceJbd(serial_bluetooth_jbd):
+        EXTRA_SERVICE_UUIDS = ("180a",)
+
+    first: Any = jbd(monkeypatch, pack())
+    clash: Any = SplitServiceJbd(DummySettings(bluetooth_address=ADDRESS, protocol_version="jbd_bms", timeout="0.3"))  # type: ignore[arg-type]
     try:
         assert first.connect()
         assert not clash.connect()

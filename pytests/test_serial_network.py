@@ -58,6 +58,27 @@ NARRATIVE_04: bytes = bytes.fromhex("DD0400220EC80EC80ECB0ECF0ECA0EC70ECA0ECD0EC
 RESPONSE_05: bytes = bytes.fromhex("DD05000A30313233343536373839FDE977")
 REPLIES: dict[bytes, bytes] = {REQUEST_03: NARRATIVE_03, REQUEST_04: NARRATIVE_04, REQUEST_05: RESPONSE_05}
 
+ENTER_FACTORY_FRAME: bytes = bytes.fromhex("DD5A00025678FF3077")
+EXIT_FACTORY_FRAME: bytes = bytes.fromhex("DD5A01020000FFFD77")
+EEPROM_COMMANDS: list[int] = [*range(0x10, 0x46), 0xA0, 0xA1, 0xA2]
+
+def _jbd_frame(command: int, data: bytes, status: int = 0) -> bytes:
+    body: bytes = bytes([status, len(data)]) + data
+    return bytes([0xDD, command]) + body + ((0x10000 - sum(body)) & 0xFFFF).to_bytes(2, "big") + b"\x77"
+
+def _pack_reply(request: bytes) -> bytes | None:
+    if request == ENTER_FACTORY_FRAME:
+        return _jbd_frame(0x00, b"")
+    if request == EXIT_FACTORY_FRAME:
+        return _jbd_frame(0x01, b"")
+    if request in REPLIES:
+        return REPLIES[request]
+    cmd: int = request[2]
+    if cmd in EEPROM_COMMANDS:
+        return _jbd_frame(cmd, b"JBD48200000" if cmd in (0xA0, 0xA1, 0xA2) else (0).to_bytes(2, "big"))
+    return None
+
+
 
 def jbd(monkeypatch: pytest.MonkeyPatch, server: FakeSerialServer, **values: Any) -> Any:
     return make_transport(serial_network_jbd, monkeypatch, server, protocol_version="jbd_bms", **values)
@@ -360,7 +381,7 @@ def test_replies_are_reassembled_whatever_the_slice_size(monkeypatch: pytest.Mon
 
 
 def test_a_frame_the_pack_pushed_unasked_is_ignored(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    transport: Any = jbd(monkeypatch, serial_server(responder=REPLIES.get, pushed=RESPONSE_05))
+    transport: Any = jbd(monkeypatch, serial_server(responder=_pack_reply, pushed=RESPONSE_05))
     try:
         transport.connect()
         assert transport.read_data()["state_of_charge"] == 87
@@ -369,7 +390,11 @@ def test_a_frame_the_pack_pushed_unasked_is_ignored(monkeypatch: pytest.MonkeyPa
 
 
 def test_noise_before_a_frame_is_skipped(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    transport: Any = jbd(monkeypatch, serial_server(responder=lambda request: b"\x00AT\r\n" + REPLIES[request]))
+    def noisy_reply(request: bytes) -> bytes | None:
+        reply: bytes | None = REPLIES.get(request)
+        return b"\x00AT\r\n" + reply if reply is not None else None
+
+    transport: Any = jbd(monkeypatch, serial_server(responder=noisy_reply))
     try:
         transport.connect()
         assert transport.read_data()["cell_count"] == 17

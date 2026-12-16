@@ -993,6 +993,8 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sma_sunspec` | SMA Sunny Boy / Tripower / Highpower SunSpec inverters | Modbus TCP |
 | `sma_tripower_storage_hybrid` | SMA Tripower Storage Hybrid | Modbus RTU |
 | `socomec_diris` | Socomec DIRIS A-10 and A-20 multifunction meters | Modbus RTU |
+| `socomec_diris_a100` | Socomec DIRIS A-100 multifunction meter (RJ12 and 333 mV) | Modbus RTU |
+| `socomec_diris_a100_sunspec` | Socomec DIRIS A-100 with its SunSpec models (203, 213 and vendor model) | Modbus RTU |
 | `sok_sk48v100_pace_bms` | SOK SK48V100 / PACE BMS | Modbus RTU |
 | `solaredge_sunspec` | SolarEdge SunSpec inverters | Modbus TCP |
 | `solarmax` | SolarMax SMT string inverters and SP series | Modbus TCP |

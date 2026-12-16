@@ -51,10 +51,11 @@ from __future__ import annotations
 import asyncio
 import concurrent.futures
 import contextlib
+import logging
 import re
 import threading
 import time
-from collections.abc import Callable, Coroutine
+from collections.abc import Callable, Coroutine, Iterator
 from types import SimpleNamespace
 from typing import Any, TypeVar
 
@@ -105,7 +106,17 @@ class serial_bluetooth_client():
     DISCONNECT_TIMEOUT : float = 5.0
     ''' seconds close() waits for the link to come down '''
 
-    def __init__(self, address : str, service_uuid : str, notify_uuid : str, write_uuid : str, find_frame : FrameFinder, adapter : str = "", extra_services : tuple[str, ...] = ()) -> None:
+    def __init__(
+        self,
+        address : str,
+        service_uuid : str,
+        notify_uuid : str,
+        write_uuid : str,
+        find_frame : FrameFinder,
+        adapter : str = "",
+        extra_services : tuple[str, ...] = (),
+        logger: logging.Logger | None = None,
+        ) -> None:
         self.address: str = address
         self.service_uuid: str = service_uuid
         self.notify_uuid: str = notify_uuid
@@ -128,13 +139,24 @@ class serial_bluetooth_client():
 
         self._ble: BleakClient | None = None
         self._write_char: BleakGATTCharacteristic | None = None
-        self._write_response: bool = True
+        self._write_response: bool | None = None
         ''' write with response (True) or without (False); flipped once if the device refuses the advertised mode '''
+        self._log: logging.Logger = logger or logging.getLogger(__name__)
+        self.authenticated: bool = False
 
     @property
-    def signature(self) -> tuple[str, str, str, FrameFinder]:
-        ''' what makes two transports able to share this client: the characteristics it uses and how it finds a frame '''
-        return (self.service_uuid, self.notify_uuid, self.write_uuid, self._find_frame)
+    def signature(self) -> tuple[str, str, str, tuple[str, ...], str, FrameFinder]:
+        ''' what makes two transports able to share this client: the characteristics, extra services, adapter, and frame finder '''
+        normalized_extra: tuple[str, ...] = tuple(sorted(normalize_uuid_str(uuid) for uuid in self.extra_services))
+        return (
+            normalize_uuid_str(self.service_uuid),
+            normalize_uuid_str(self.notify_uuid),
+            normalize_uuid_str(self.write_uuid),
+            normalized_extra,
+            self.adapter,
+            self._find_frame,
+        )
+
 
     @property
     def is_connected(self) -> bool:
@@ -198,25 +220,58 @@ class serial_bluetooth_client():
         if self.is_connected:
             return True
         self._start_loop()
-        self._run(self._connect(), self.scan_timeout + self.connect_timeout + self.CONNECT_MARGIN)
+        self._run(self._connect(), self.scan_timeout + self.connect_timeout * 2 + self.CONNECT_MARGIN)
         return True
 
     def close(self) -> None:
         ''' drops the link and stops the loop thread; safe to call more than once '''
-        loop: asyncio.AbstractEventLoop | None = self._loop
-        thread: threading.Thread | None = self._thread
-        if loop is None:
-            return
-
-        with contextlib.suppress(OSError):
-            self._run(self._disconnect(), self.DISCONNECT_TIMEOUT)
-
         with self._loop_lock:
+            loop: asyncio.AbstractEventLoop | None = self._loop
+            thread: threading.Thread | None = self._thread
             self._loop = None
             self._thread = None
-        loop.call_soon_threadsafe(loop.stop)
+
+        if loop is None or loop.is_closed():
+            return
+
+        # Wake any thread blocked inside read() immediately so it doesn't wait for timeout
+        with self._condition:
+            self._lost = True
+            self._condition.notify_all()
+
+        # Run disconnect AND loop.stop() together on the loop thread so D-Bus cleanup finishes first
+        future: concurrent.futures.Future[None] = asyncio.run_coroutine_threadsafe(
+            self._shutdown_loop(), loop
+        )
+        with contextlib.suppress(TimeoutError, concurrent.futures.CancelledError, Exception):
+            future.result(self.DISCONNECT_TIMEOUT + 1.0)
+
+        # Fallback: if _shutdown_loop timed out, force-stop the loop so the daemon thread can exit
+        if loop.is_running():
+            loop.call_soon_threadsafe(loop.stop)
+
         if thread is not None and thread is not threading.current_thread():
             thread.join(self.DISCONNECT_TIMEOUT)
+
+    async def _shutdown_loop(self) -> None:
+        ''' disconnects bleak with a bounded timeout, then stops the running event loop '''
+        try:
+            await asyncio.wait_for(self._disconnect(), timeout=self.DISCONNECT_TIMEOUT)
+        except (TimeoutError, asyncio.CancelledError, Exception):
+            self._log.debug("BLE disconnect during shutdown failed", exc_info=True)
+        finally:
+            asyncio.get_running_loop().stop()
+
+    async def _disconnect(self) -> None:
+        client: BleakClient | None = self._ble
+        self._ble = None
+        self._write_char = None
+        self.authenticated = False
+        if client is None:
+            return
+        with contextlib.suppress(BleakError, TimeoutError, EOFError):
+            await client.disconnect()
+
 
     def write(self, data : bytes) -> None:
         '''
@@ -267,8 +322,32 @@ class serial_bluetooth_client():
                 self._condition.wait(remaining)
 
     # ------------------------------------------------------------------ #
-    # bleak, on the loop thread                                            #
+    # bleak, on the loop thread                                          #
     # ------------------------------------------------------------------ #
+
+    def _characteristic(self, client : BleakClient, uuid : str) -> BleakGATTCharacteristic:
+        characteristic: BleakGATTCharacteristic | None = client.services.get_characteristic(normalize_uuid_str(uuid))
+        if characteristic is None:
+            msg: str = f"Bluetooth device {self.address} has no characteristic {uuid}; is it the device this transport is for?"
+            raise OSError(msg)
+        return characteristic
+
+    def _build_bleak_client(self, target : BLEDevice | str) -> BleakClient:
+        service: list[str] = [normalize_uuid_str(uuid) for uuid in (self.service_uuid, *self.extra_services)]
+        if self.adapter:
+            return BleakClient(
+                target,
+                disconnected_callback=self._on_disconnect,
+                services=service,
+                timeout=self.connect_timeout,
+                bluez={"adapter": self.adapter},
+            )
+        return BleakClient(
+            target,
+            disconnected_callback=self._on_disconnect,
+            services=service,
+            timeout=self.connect_timeout,
+        )
 
     async def _find_device(self) -> BLEDevice | None:
         ''' scans for the device by address (a UUID on macOS) or, for "name:<local name>", by name '''
@@ -284,29 +363,39 @@ class serial_bluetooth_client():
             return await BleakScanner.find_device_by_address(identifier, timeout=self.scan_timeout, bluez={"adapter": self.adapter})
         return await BleakScanner.find_device_by_address(identifier, timeout=self.scan_timeout)
 
-    def _characteristic(self, client : BleakClient, uuid : str) -> BleakGATTCharacteristic:
-        characteristic: BleakGATTCharacteristic | None = client.services.get_characteristic(normalize_uuid_str(uuid))
-        if characteristic is None:
-            msg: str = f"Bluetooth device {self.address} has no characteristic {uuid}; is it the device this transport is for?"
-            raise OSError(msg)
-        return characteristic
-
     async def _connect(self) -> None:
         await self._disconnect()  # a half-open link from an earlier attempt would block a new one
 
-        device: BLEDevice | None = await self._find_device()
-        if device is None:
-            msg: str = f"Bluetooth device {self.address} was not found; is it powered, in range and not connected to another app?"
-            raise OSError(msg)
+        by_name: bool = self.address.lower().startswith("name:")
+        client: BleakClient | None = None
 
-        service: list[str] = [normalize_uuid_str(uuid) for uuid in (self.service_uuid, *self.extra_services)]
-        if self.adapter:
-            client: BleakClient = BleakClient(device, disconnected_callback=self._on_disconnect, services=service, timeout=self.connect_timeout, bluez={"adapter": self.adapter})
-        else:
-            client = BleakClient(device, disconnected_callback=self._on_disconnect, services=service, timeout=self.connect_timeout)
+        # 1. Try direct connection by MAC/UUID first (skips BleakScanner if BlueZ already cached the device)
+        if not by_name:
+            direct_client: BleakClient = self._build_bleak_client(self.address)
+            try:
+                await direct_client.connect()
+                client = direct_client
+            except (BleakError, TimeoutError):
+                with contextlib.suppress(Exception):
+                    await direct_client.disconnect()
 
+        # 2. Fall back to scanning if direct connect failed or if addressing by "name:<local name>"
+        if client is None:
+            device: BLEDevice | None = await self._find_device()
+            if device is None:
+                msg: str = f"Bluetooth device {self.address} was not found; is it powered, in range and not connected to another app?"
+                raise OSError(msg)
+
+            client = self._build_bleak_client(device)
+            try:
+                await client.connect()
+            except BaseException:
+                with contextlib.suppress(Exception):
+                    await client.disconnect()
+                raise
+
+        # 3. Discover characteristics and subscribe to notifications
         try:
-            await client.connect()
             notify_char: BleakGATTCharacteristic = self._characteristic(client, self.notify_uuid)
             write_char: BleakGATTCharacteristic = self._characteristic(client, self.write_uuid)
             await client.start_notify(notify_char, self._on_notification)
@@ -319,34 +408,32 @@ class serial_bluetooth_client():
             self._buffer.clear()
             self._request_pending = False
             self._lost = False
+        self.authenticated = False
         self._write_char = write_char
-        self._write_response = "write" in write_char.properties
+        if self._write_response is None:
+            self._write_response = "write" in write_char.properties
         self._ble = client
 
-    async def _disconnect(self) -> None:
-        client: BleakClient | None = self._ble
-        self._ble = None
-        self._write_char = None
-        if client is None:
-            return
-        with contextlib.suppress(BleakError, TimeoutError, EOFError):
-            await client.disconnect()
-
-    async def _write(self, data : bytes) -> None:
+    async def _write(self, data: bytes) -> None:
         client: BleakClient | None = self._ble
         characteristic: BleakGATTCharacteristic | None = self._write_char
         if client is None or characteristic is None or not client.is_connected:
             msg: str = f"Bluetooth device {self.address} is not connected"
             raise OSError(msg)
 
+        use_response: bool = self._write_response if self._write_response is not None else ("write" in characteristic.properties)
+        self._write_response = use_response
+
         for start in range(0, len(data), self.WRITE_CHUNK):
             chunk: bytes = data[start:start + self.WRITE_CHUNK]
             try:
-                await client.write_gatt_char(characteristic, chunk, response=self._write_response)
+                await client.write_gatt_char(characteristic, chunk, response=use_response)
             except BleakError:
                 # some devices advertise one write mode and accept the other: try it once, and keep it only if it works
-                await client.write_gatt_char(characteristic, chunk, response=not self._write_response)
-                self._write_response = not self._write_response
+                use_response = not use_response
+                await client.write_gatt_char(characteristic, chunk, response=use_response)
+                self._write_response = use_response
+
 
     def _on_notification(self, sender : BleakGATTCharacteristic, data : bytearray) -> None:
         ''' a slice of a frame arrived: keep it and wake the reader '''
@@ -360,6 +447,7 @@ class serial_bluetooth_client():
         with self._condition:
             self._lost = True
             self._condition.notify_all()
+        self.authenticated = False
 
 
 class serial_bluetooth(serial_base):
@@ -424,10 +512,20 @@ class serial_bluetooth(serial_base):
     def _resolve_port(self) -> None:
         ''' there is no port to look for: the "port" is the device's radio address, and finding it is the client's job '''
         self.port = self._device
-        self._client_key = f"{self.port}(bluetooth)"
+        adapter_suffix: str = f"@{self._adapter}" if self._adapter else ""
+        self._client_key = f"{self.port}{adapter_suffix}(bluetooth)"
 
     def _create_client(self) -> serial_bluetooth_client:
-        return serial_bluetooth_client(self._device, self._service_uuid, self._notify_uuid, self._write_uuid, type(self).extract_frame, self._adapter, self.EXTRA_SERVICE_UUIDS)
+        return serial_bluetooth_client(
+            self._device,
+            self._service_uuid,
+            self._notify_uuid,
+            self._write_uuid,
+            type(self).extract_frame,
+            self._adapter,
+            self.EXTRA_SERVICE_UUIDS,
+            logger=self._log,
+            )
 
     def _check_shared_client(self, shared : SerialClient) -> None:
         if not isinstance(shared, serial_bluetooth_client):
@@ -435,9 +533,20 @@ class serial_bluetooth(serial_base):
             msg: str = f"{type(self).__name__} on {self.port} cannot share a client that is not a Bluetooth client"
             raise ValueError(msg)  # noqa: TRY004
 
-        if shared.signature != (self._service_uuid, self._notify_uuid, self._write_uuid, type(self).extract_frame):
-            msg = f"{type(self).__name__} on {self.port} uses different characteristics or frames than the section that connected to the device"
+        expected_extra: tuple[str, ...] = tuple(sorted(normalize_uuid_str(uuid) for uuid in self.EXTRA_SERVICE_UUIDS))
+        expected_signature: tuple[str, str, str, tuple[str, ...], str, FrameFinder] = (
+            normalize_uuid_str(self._service_uuid),
+            normalize_uuid_str(self._notify_uuid),
+            normalize_uuid_str(self._write_uuid),
+            expected_extra,
+            self._adapter,
+            type(self).extract_frame,
+        )
+
+        if shared.signature != expected_signature:
+            msg = f"{type(self).__name__} on {self.port} uses different characteristics, services, adapter, or frames than the section that connected to the device"
             raise ValueError(msg)
+
 
     def _prepare_client(self, client : SerialClient) -> None:
         if not isinstance(client, serial_bluetooth_client):
@@ -478,13 +587,21 @@ class serial_bluetooth(serial_base):
         is taken down again. Otherwise the next cycle would find the link up and read the device without the
         handshake that decides whether this transport understands it.
         '''
-        connected: bool = super().connect()
-        if not connected and self._link_up():
-            self.connected = False
-            client: SerialClient | None = self._client
-            if client is not None:
-                client.close()
-        return connected
+        with self._get_port_lock():
+            connected: bool = super().connect()
+            if not connected and self._link_up():
+                self.connected = False
+                client: SerialClient | None = self._client
+                if client is not None:
+                    client.close()
+            return connected
+
+    def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
+        if not self._link_up() and not self.connect():
+            for command in self._poll_commands():
+                yield command, None
+            return
+        yield from super()._poll_commands_iter()
 
     def _link_up(self) -> bool:
         '''
