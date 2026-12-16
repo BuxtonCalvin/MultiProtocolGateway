@@ -82,9 +82,28 @@ SMA,Sunny Island,sma_sunny_island,ModBus,https://github.com/BuxtonCalvin/MultiPr
 SMA,Sunny Island external-BMS CAN,sma_sunny_island_canbus,CanBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
 SMA,Sunny Boy / Tripower,sma_sunnyboy_tripower,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
 SMA,Tripower Storage Hybrid,sma_tripower_storage_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
+Socomec,Countis E03 single-phase active energy meter,socomec_countis_e03,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Countis E04 single-phase active energy meter,socomec_countis_e04,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Countis E13 and E14 single-phase active energy meters,socomec_countis_e13,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Countis E18 single-phase active energy meter,socomec_countis_e18,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"Countis E23, E24 and E28 three-phase active energy meters",socomec_countis_e24,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Countis E43 and E44 three-phase active energy meters,socomec_countis_e43,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"Countis E50, E53, E50R and E53R three-phase active energy meters",socomec_countis_e50,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Countis ECi2 pulse and logical input counter,socomec_countis_eci2,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Countis P04 single-phase energy meter,socomec_countis_p04,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Countis P14 single-phase energy meter,socomec_countis_p14,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Countis P34 three-phase energy meter,socomec_countis_p34,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"Countis P44 energy meter, two measurement channels",socomec_countis_p44_2qct,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"Countis P44 energy meter, four measurement channels",socomec_countis_p44_4qct,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"Countis P06, P36 and P46 M-BUS energy meters",socomec_countis_p_mbus,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,DIRIS A-10 / A-20 multifunction meters,socomec_diris,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,DIRIS A-100 multifunction meter (RJ12 and 333 mV),socomec_diris_a100,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,DIRIS A-100 multifunction meter with SunSpec (RJ12 and 333 mV),socomec_diris_a100_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,DIRIS A14 (MID) multifunction meter,socomec_diris_a14,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,DIRIS A-20 multifunction meter,socomec_diris_a20,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"DIRIS A-40 and A-41 multifunction meters, firmware 1.7 and later",socomec_diris_a40,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,DIRIS B-10 and B-30 multifunction meters,socomec_diris_b10,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,DIRIS Digiware S-135 multifunction meter,socomec_diris_digiware_s135,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 SOK,SK48V100 / PACE BMS,sok_sk48v100_pace_bms,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SOK.md
 SolarEdge,SunSpec inverter,solaredge_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SolarEdge.md
 SolarMax,SMT string inverters and SP series,solarmax,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Solarmax.md

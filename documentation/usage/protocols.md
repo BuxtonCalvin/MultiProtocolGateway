@@ -992,9 +992,28 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sma_sunnyboy_tripower` | SMA Sunny Boy / Tripower | Modbus RTU |
 | `sma_sunspec` | SMA Sunny Boy / Tripower / Highpower SunSpec inverters | Modbus TCP |
 | `sma_tripower_storage_hybrid` | SMA Tripower Storage Hybrid | Modbus RTU |
+| `socomec_countis_e03` | Socomec Countis E03 single-phase active energy meter | Modbus RTU |
+| `socomec_countis_e04` | Socomec Countis E04 single-phase active energy meter | Modbus RTU |
+| `socomec_countis_e13` | Socomec Countis E13 and E14 single-phase active energy meters | Modbus RTU |
+| `socomec_countis_e18` | Socomec Countis E18 single-phase active energy meter | Modbus TCP |
+| `socomec_countis_e24` | Socomec Countis E23, E24 and E28 three-phase active energy meters | Modbus RTU |
+| `socomec_countis_e43` | Socomec Countis E43 and E44 three-phase active energy meters | Modbus TCP |
+| `socomec_countis_e50` | Socomec Countis E50, E53, E50R and E53R three-phase active energy meters | Modbus RTU |
+| `socomec_countis_eci2` | Socomec Countis ECi2 pulse and logical input counter | Modbus RTU |
+| `socomec_countis_p04` | Socomec Countis P04 single-phase energy meter | Modbus RTU |
+| `socomec_countis_p14` | Socomec Countis P14 single-phase energy meter | Modbus RTU |
+| `socomec_countis_p34` | Socomec Countis P34 three-phase energy meter | Modbus RTU |
+| `socomec_countis_p44_2qct` | Socomec Countis P44 energy meter, two measurement channels | Modbus RTU |
+| `socomec_countis_p44_4qct` | Socomec Countis P44 energy meter, four measurement channels | Modbus RTU |
+| `socomec_countis_p_mbus` | Socomec Countis P06, P36 and P46 M-BUS energy meters | M-Bus serial |
 | `socomec_diris` | Socomec DIRIS A-10 and A-20 multifunction meters | Modbus RTU |
 | `socomec_diris_a100` | Socomec DIRIS A-100 multifunction meter (RJ12 and 333 mV) | Modbus RTU |
 | `socomec_diris_a100_sunspec` | Socomec DIRIS A-100 with its SunSpec models (203, 213 and vendor model) | Modbus RTU |
+| `socomec_diris_a14` | Socomec DIRIS A14 (MID) multifunction meter | Modbus RTU |
+| `socomec_diris_a20` | Socomec DIRIS A-20 multifunction meter | Modbus RTU |
+| `socomec_diris_a40` | Socomec DIRIS A-40 and A-41 multifunction meters, firmware 1.7 and later | Modbus RTU |
+| `socomec_diris_b10` | Socomec DIRIS B-10 and B-30 multifunction meters | Modbus RTU |
+| `socomec_diris_digiware_s135` | Socomec DIRIS Digiware S-135 multifunction meter | Modbus RTU |
 | `sok_sk48v100_pace_bms` | SOK SK48V100 / PACE BMS | Modbus RTU |
 | `solaredge_sunspec` | SolarEdge SunSpec inverters | Modbus TCP |
 | `solarmax` | SolarMax SMT string inverters and SP series | Modbus TCP |
