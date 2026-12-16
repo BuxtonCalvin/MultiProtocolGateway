@@ -1,0 +1,242 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Socomec 'MODBUS tables of ATyS aM0 v1.2.0 (2026-02)' (the manufacturer's HTML communication table, file MODBUS-TABLES-ATyS-aM_COMMUNICATION-TABLE_2026-02-12-09-45-14_v120).",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, FC03. Address, speed and parity are set on the product (the slave address, baud rate, stop bits and parity registers are read here). 32-bit values (U32, F32) use two registers with the high word first, as the table's decoding pseudo-code gives. A U8 register carries its value in the low byte, so it is read as a USHORT. The unit column is written 'factor unit' ('0.01V' is hundredths of a volt, '0.001Hz' millihertz, '0.1s' tenths of a second, '0.1°' tenths of a degree). The table's DATETIME type is seconds since 2000-01-01 and is published as that count.",,,,,,,,,,,,
+"# SCOPE: ATyS aM0 automatic transfer switch. The ATS status (operating mode, switch position, source states, faults, last switch-over cause), the timer states, the instantaneous and fundamental voltages of source 1 and source 2, the operating hours and switch counters, the network diagnostics, the Modbus counters, the four current alarm entries, the settings (network, thresholds, timers, application, communication) and the meter clock. The command registers (operating mode, position, priority, commands, system actions, locking, USB, resets), the blinking LED action, the product build date (DATETIME_3), the 'SOCO' marker (50000), the serial reserve (50011), the code table (50013), the Net ID, the Modbus diagnostic reset and the source defect bit lists are not mapped: the table lists no bit meanings, and the commands move a transfer switch.",,,,,,,,,,,,
+"# STATIC: the product identification and the settings are read once per connection (startup); the status, timers, measurements, counters, diagnostics and alarms are polled. Undocumented gaps between mapped registers, and the unmapped command registers, are declared unreadable_registers in the JSON so a request never spans one.",,,,,,,,,,,,
+50004,product_order_id,"Product order ID (Countis:100, Protection:200, Atys:300, Diris:400)",,USHORT,,startup,R,,"Countis 100, protection 200, Atys 300, DIRIS 400.",,,diagnostic
+50005,product_id,Product ID (EX: 1000 ATS3),,USHORT,,startup,R,,,,,diagnostic
+50006,modbus_table_version,MODBUS Table Version,,USHORT,,startup,R,,,,,diagnostic
+50007,software_version,Product software version (EX: 100 Version 1.00),,USHORT,,startup,R,,For example 100 is version 1.00.,,,diagnostic
+50008,serial_aa_ss,Serial_AA_SS,,HEX,,startup,R,,Part 1 of the serial number (hexadecimal).,,,diagnostic
+50009,serial_sst_l,Serial_SST_L,,HEX,,startup,R,,Part 2 of the serial number (hexadecimal).,,,diagnostic
+50010,serial_order,Serial_order,,USHORT,,startup,R,,Part 3 of the serial number.,,,diagnostic
+50017,customization_loaded,Customization data loaded (True/False),,USHORT,@yes_no_codes,startup,R,,U8 in the table: the low byte of the register.,,,diagnostic
+50018,version_major,Product version (Major),,USHORT,,startup,R,,,,,diagnostic
+50019,version_minor,Product version (Minor),,USHORT,,startup,R,,,,,diagnostic
+50020,version_revision,Product version (Revision),,USHORT,,startup,R,,,,,diagnostic
+50021,version_build,Product version (Build),,USHORT,,startup,R,,,,,diagnostic
+50025,base_version_major,Software technical base version (Major),,USHORT,,startup,R,,,,,diagnostic
+50026,base_version_minor,Software technical base version (Minor),,USHORT,,startup,R,,,,,diagnostic
+50027,base_version_revision,Software technical base version (Revision),,USHORT,,startup,R,,,,,diagnostic
+50028,customization_version_major,Customization version (Major),,USHORT,,startup,R,,,,,diagnostic
+50029,customization_version_minor,Customization version (Minor),,USHORT,,startup,R,,,,,diagnostic
+50030~50033,product_vlo,"Product VLO (EX : ""880100"")",,ASCII,,startup,R,,,,,diagnostic
+50034~50037,customization_vlo,"Customization VLO (EX : ""880700"")",,ASCII,,startup,R,,,,,diagnostic
+50038~50041,software_base_vlo,"Software technical base VLO (EX : ""880600"")",,ASCII,,startup,R,,,,,diagnostic
+50042~50049,vendor_name,"Vendor name (EX : ""SOCOMEC"")",,ASCII,,startup,R,,,,,diagnostic
+50050~50057,product_name,"Product name (EX : ""PMD EE"")",,ASCII,,startup,R,,,,,diagnostic
+50058~50065,extended_name,Extended name,,ASCII,,startup,R,,,,,diagnostic
+50066,resource_version_build_2,Resource version (Build 2),,USHORT,,startup,R,,,,,diagnostic
+20480_20481,status_datetime,Date & Time Current,s,UINT,,,R,,Seconds since 2000-01-01 00:00:00 (the table's DATETIME type); not converted to a calendar time.,,,diagnostic
+20482,operating_mode,Operating Mode 0x0000 : Manual Mode 0x0010 : Auto Mode 0x0020 : Control Mode 0x0040 : Inhibit Mode,,USHORT,@operating_mode_codes,,R,,U16_HEX in the table; the codes are the hexadecimal values written in decimal.,,,
+20483,switch_position,Switch Position 0 : Unknown 1 : Position 0 2 : Position 1 3 : Position 2,,USHORT,@switch_position_codes,,R,,,,,
+20484,source_2_start_generator_relay,Source 2 Start Generator relay State 0 : Not Active 1 : Active,,USHORT,@relay_state_codes,,R,,,,,
+20485,priority,Priority 1 : Source 1 2 : Source 2,,USHORT,@priority_codes,,R,,,,,
+20486,source_1_state,Source1 State 0 : Under Threshold BusBar 1 : Present 2 : Available,,USHORT,@source_state_codes,,R,,,,,
+20487,source_2_state,Source2 State 0 : Under Threshold BusBar 1 : Present 2 : Available,,USHORT,@source_state_codes,,R,,,,,
+20488,test_in_progress,Test in progress 0x0000 : None 0x0001 : TOF 0x0004 : TON,,USHORT,@test_codes,,R,,TOF is the test off load and TON the test on load.,,,
+20489,alarm_fault_summary,Alarm / Fault summary 0 : None 1 : Alarm (Inhibit or phase rotation) 2 : Fault (ATS) 3 : Alarm + Fault,,USHORT,@alarm_summary_codes,,R,,,,,
+20490,active_fault,Active Fault (with highest priority) 0 : None 2 : Failed to Transfer 3 : Operating Factor Fault 5 : Genset Failed to Start 7 : Unknown Position,,USHORT,@fault_codes,,R,,,,,
+20491,last_switch_over_cause,Last Switch over cause,,USHORT,@switch_over_cause_codes,,R,,,,,
+20492,product_available,Product is available 0 : Not available 1 : Available,,USHORT,@available_codes,,R,,,,,
+20493,source_1_defect,Source1 Defect (bitfield),,USHORT,,,R,,The table does not list the bits; published as the raw value.,,,
+20494,source_2_defect,Source2 Defect (bitfield),,USHORT,,,R,,The table does not list the bits; published as the raw value.,,,
+21248_21249,timer_state_datetime,Date & Time Current,s,UINT,,,R,,Seconds since 2000-01-01 00:00:00 (the table's DATETIME type); not converted to a calendar time.,,,diagnostic
+21250,timer_state_1ft_source_1_failure,1FT Source1 Failure Timer,0.1s,USHORT,,,R,,,duration,measurement,
+21251,timer_state_1rt_source_1_return,1RT Source1 Available/Return Timer,s,USHORT,,,R,,,duration,measurement,
+21252,timer_state_2ft_source_2_failure,2FT Source2 Failure Timer,0.1s,USHORT,,,R,,,duration,measurement,
+21253,timer_state_2rt_source_2_return,2RT Source2 Available/Return Timer,s,USHORT,,,R,,,duration,measurement,
+21254,timer_state_2ct_source_2_genset_cooldown,2CT Source2 Genset Cooldown timer,s,USHORT,,,R,,,duration,measurement,
+21255,timer_state_2st_source_2_start_timeout,2ST Source2 Start TimeOut timer,s,USHORT,,,R,,,duration,measurement,
+21256,timer_state_0dt_zero_dead,0DT Zero Dead Timer,0.1s,USHORT,,,R,,,duration,measurement,
+21257,timer_state_test_on_load_limited,Limit_TOT Test on load is limited 0 : unlimited 1 : limited,,USHORT,@limit_codes,,R,,,,,
+21258,timer_state_tot_test_on_load_duration,TOT Test on load duration timer,s,USHORT,,,R,,,duration,measurement,
+21259,timer_state_t3t_test_on_load_end,T3T Test on load end timer,s,USHORT,,,R,,,duration,measurement,
+21260,timer_state_test_off_load_limited,Limit_TFT Test off load is limited 0 : unlimited 1 : limited,,USHORT,@limit_codes,,R,,,,,
+21261,timer_state_tft_test_off_load_duration,TFT Test off load duration timer,s,USHORT,,,R,,,duration,measurement,
+36864_36865,source_1_measure_datetime,Date of last instance,s,UINT,,,R,,Seconds since 2000-01-01 00:00:00 (the table's DATETIME type); not converted to a calendar time.,,,diagnostic
+36866,source_1_integration_time,Integration time,0.2s,USHORT,,,R,,,,,diagnostic
+36867_36868,source_1_system_phase_voltage,System Ph-N Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+36869_36870,source_1_system_line_voltage,System Ph-Ph Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+36871_36872,source_1_frequency,Frequency,0.001Hz,UINT,,,R,,,frequency,measurement,
+36873_36874,source_1_phase_1_n_voltage,Ph-N Voltage : V1,0.01V,UINT,,,R,,,voltage,measurement,
+36875_36876,source_1_phase_2_n_voltage,Ph-N Voltage : V2,0.01V,UINT,,,R,,,voltage,measurement,
+36877_36878,source_1_phase_3_n_voltage,Ph-N Voltage : V3,0.01V,UINT,,,R,,,voltage,measurement,
+36879_36880,source_1_neutral_voltage,Ph-N Voltage : Vn,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+36881_36882,source_1_line_12_voltage,Ph-Ph Voltage : U12,0.01V,UINT,,,R,,,voltage,measurement,
+36883_36884,source_1_line_23_voltage,Ph-Ph Voltage : U23,0.01V,UINT,,,R,,,voltage,measurement,
+36885_36886,source_1_line_31_voltage,Ph-Ph Voltage : U31,0.01V,UINT,,,R,,,voltage,measurement,
+36908_36909,source_2_measure_datetime,Date of last instance,s,UINT,,,R,,Seconds since 2000-01-01 00:00:00 (the table's DATETIME type); not converted to a calendar time.,,,diagnostic
+36910,source_2_integration_time,Integration time,0.2s,USHORT,,,R,,,,,diagnostic
+36911_36912,source_2_system_phase_voltage,System Ph-N Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+36913_36914,source_2_system_line_voltage,System Ph-Ph Voltage,0.01V,UINT,,,R,,,voltage,measurement,
+36915_36916,source_2_frequency,Frequency,0.001Hz,UINT,,,R,,,frequency,measurement,
+36917_36918,source_2_phase_1_n_voltage,Ph-N Voltage : V1,0.01V,UINT,,,R,,,voltage,measurement,
+36919_36920,source_2_phase_2_n_voltage,Ph-N Voltage : V2,0.01V,UINT,,,R,,,voltage,measurement,
+36921_36922,source_2_phase_3_n_voltage,Ph-N Voltage : V3,0.01V,UINT,,,R,,,voltage,measurement,
+36923_36924,source_2_neutral_voltage,Ph-N Voltage : Vn,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+36925_36926,source_2_line_12_voltage,Ph-Ph Voltage : U12,0.01V,UINT,,,R,,,voltage,measurement,
+36927_36928,source_2_line_23_voltage,Ph-Ph Voltage : U23,0.01V,UINT,,,R,,,voltage,measurement,
+36929_36930,source_2_line_31_voltage,Ph-Ph Voltage : U31,0.01V,UINT,,,R,,,voltage,measurement,
+37120_37121,source_1_fundamental_datetime,Date of last instance,s,UINT,,,R,,Seconds since 2000-01-01 00:00:00 (the table's DATETIME type); not converted to a calendar time.,,,diagnostic
+37122,source_1_fundamental_integration_time,Integration time,0.2s,USHORT,,,R,,,,,diagnostic
+37123_37124,source_1_fundamental_phase_1_n_voltage,Ph-N voltage: V1h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37125_37126,source_1_fundamental_phase_2_n_voltage,Ph-N voltage: V2h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37127_37128,source_1_fundamental_phase_3_n_voltage,Ph-N voltage: V3h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37129_37130,source_1_fundamental_phase_n_n_voltage,Ph-N voltage: Vnh1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37131,source_1_fundamental_phase_1_n_voltage_angle,Ph-N voltage phase: phV1h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37132,source_1_fundamental_phase_2_n_voltage_angle,Ph-N voltage phase: phV2h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37133,source_1_fundamental_phase_3_n_voltage_angle,Ph-N voltage phase: phV3h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37134,source_1_fundamental_phase_n_n_voltage_angle,Ph-N voltage phase: phVnh1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37135_37136,source_1_fundamental_line_12_voltage,Ph-Ph voltage: U12h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37137_37138,source_1_fundamental_line_23_voltage,Ph-Ph voltage: U23h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37139_37140,source_1_fundamental_line_31_voltage,Ph-Ph voltage: U31h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37141,source_1_fundamental_line_12_voltage_angle,Ph-Ph voltage phase: phU12h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37142,source_1_fundamental_line_23_voltage_angle,Ph-Ph voltage phase: phU23h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37143,source_1_fundamental_line_31_voltage_angle,Ph-Ph voltage phase: phU31h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37296_37297,source_2_fundamental_datetime,Date of last instance,s,UINT,,,R,,Seconds since 2000-01-01 00:00:00 (the table's DATETIME type); not converted to a calendar time.,,,diagnostic
+37298,source_2_fundamental_integration_time,Integration time,0.2s,USHORT,,,R,,,,,diagnostic
+37299_37300,source_2_fundamental_phase_1_n_voltage,Ph-N voltage: V1h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37301_37302,source_2_fundamental_phase_2_n_voltage,Ph-N voltage: V2h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37303_37304,source_2_fundamental_phase_3_n_voltage,Ph-N voltage: V3h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37305_37306,source_2_fundamental_phase_n_n_voltage,Ph-N voltage: Vnh1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37307,source_2_fundamental_phase_1_n_voltage_angle,Ph-N voltage phase: phV1h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37308,source_2_fundamental_phase_2_n_voltage_angle,Ph-N voltage phase: phV2h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37309,source_2_fundamental_phase_3_n_voltage_angle,Ph-N voltage phase: phV3h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37310,source_2_fundamental_phase_n_n_voltage_angle,Ph-N voltage phase: phVnh1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37311_37312,source_2_fundamental_line_12_voltage,Ph-Ph voltage: U12h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37313_37314,source_2_fundamental_line_23_voltage,Ph-Ph voltage: U23h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37315_37316,source_2_fundamental_line_31_voltage,Ph-Ph voltage: U31h1,0.01V,UINT,,,R,,,voltage,measurement,diagnostic
+37317,source_2_fundamental_line_12_voltage_angle,Ph-Ph voltage phase: phU12h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37318,source_2_fundamental_line_23_voltage_angle,Ph-Ph voltage phase: phU23h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+37319,source_2_fundamental_line_31_voltage_angle,Ph-Ph voltage phase: phU31h1,0.1°,SHORT,,,R,,,,measurement,diagnostic
+512_513,operating_time_total,Total operating hours counter,s,UINT,,,R,,,duration,total_increasing,diagnostic
+514_515,operating_time_partial,Partial operating hours counter,s,UINT,,,R,,,duration,total_increasing,diagnostic
+23296_23297,time_position_1_total,Total time in position 1,s,UINT,,,R,,,duration,total_increasing,diagnostic
+23298_23299,time_position_1_partial,User partial time in position 1,s,UINT,,,R,,,duration,total_increasing,diagnostic
+23300_23301,time_position_1_since_switch,Time in position 1 since last commutation,s,UINT,,,R,,,duration,measurement,diagnostic
+23302_23303,time_load_supplied_source_1,Total time load supplied by source 1,s,UINT,,,R,,,duration,total_increasing,diagnostic
+23304_23305,time_position_2_total,Total time in position 2,s,UINT,,,R,,,duration,total_increasing,diagnostic
+23306_23307,time_position_2_partial,User partial time in position 2,s,UINT,,,R,,,duration,total_increasing,diagnostic
+23308_23309,time_position_2_since_switch,Time in position 2 since last commutation,s,UINT,,,R,,,duration,measurement,diagnostic
+23310_23311,time_load_supplied_source_2,Total time load supplied by source 2,s,UINT,,,R,,,duration,total_increasing,diagnostic
+23312_23313,genset_start_order_duration,Start order active duration Genset source 2,s,UINT,,,R,,,duration,total_increasing,diagnostic
+23314,genset_start_order_count,Start order activation counter Genset source 2,,USHORT,,,R,,,,total_increasing,diagnostic
+23315_23316,engine_run_time,Engine Run Time Source 2,h,UINT,,,R,,,duration,total_increasing,diagnostic
+23317_23318,engine_run_time_on_load,Engine Run Time - On Load - Source 2,h,UINT,,,R,,,duration,total_increasing,diagnostic
+23552_23553,switch_operating_time,Switch Operating hours counter,s,UINT,,,R,,,duration,total_increasing,diagnostic
+23554,counter_cycles_total,Total Cycles counter,,USHORT,,,R,,,,total_increasing,diagnostic
+23555,counter_cycles_auto,Cycles in auto mode,,USHORT,,,R,,,,total_increasing,diagnostic
+23556,counter_cycles_remote,Cycles in remote control mode,,USHORT,,,R,,,,total_increasing,diagnostic
+23557,counter_switches_total,Total switches counter,,USHORT,,,R,,,,total_increasing,diagnostic
+23558,counter_switches_position_0,Total Position 0 switches counter,,USHORT,,,R,,,,total_increasing,diagnostic
+23559,counter_switches_position_1,Total Position 1 switches counter,,USHORT,,,R,,,,total_increasing,diagnostic
+23560,counter_switches_position_2,Total Position 2 switches counter,,USHORT,,,R,,,,total_increasing,diagnostic
+23561,counter_switches_auto_position_0,Position 0 switches in auto mode counter,,USHORT,,,R,,,,total_increasing,diagnostic
+23562,counter_switches_auto_position_1,Position 1 switches in auto mode counter,,USHORT,,,R,,,,total_increasing,diagnostic
+23563,counter_switches_auto_position_2,Position 2 switches in auto mode counter,,USHORT,,,R,,,,total_increasing,diagnostic
+23564,counter_switches_control_position_0,Position 0 switches in control mode counter,,USHORT,,,R,,,,total_increasing,diagnostic
+23565,counter_switches_control_position_1,Position 1 switches in control mode counter,,USHORT,,,R,,,,total_increasing,diagnostic
+23566,counter_switches_control_position_2,Position 2 switches in control mode counter,,USHORT,,,R,,,,total_increasing,diagnostic
+12320,source_1_computed_connection_type,Computed : Network connection type,,USHORT,@computed_connection_codes,,R,,,,,diagnostic
+12321_12322,source_1_computed_nominal_voltage,Computed : Nominal Voltage,V,UINT,,,R,,,voltage,measurement,diagnostic
+12323,source_1_computed_nominal_frequency,Computed : Nominal Frequency,,USHORT,@computed_frequency_codes,,R,,,,,diagnostic
+12324,source_1_computed_phase_rotation,Computed : Phase rotation,,USHORT,@computed_rotation_codes,,R,,,,,diagnostic
+12325,source_1_diagnosis_connection_type,Diagnosticated : Network connection type,,USHORT,@diagnosis_codes,,R,,,,,diagnostic
+12326,source_1_diagnosis_nominal_voltage,Diagnosticated : Nominal Voltage,,USHORT,@diagnosis_codes,,R,,,,,diagnostic
+12327,source_1_diagnosis_nominal_frequency,Diagnosticated : Nominal Frequency,,USHORT,@diagnosis_codes,,R,,,,,diagnostic
+12328,source_1_diagnosis_phase_rotation,Diagnosticated : Phase rotation,,USHORT,@diagnosis_codes,,R,,,,,diagnostic
+12330,source_2_computed_connection_type,Computed : Network connection type,,USHORT,@computed_connection_codes,,R,,,,,diagnostic
+12331_12332,source_2_computed_nominal_voltage,Computed : Nominal Voltage,V,UINT,,,R,,,voltage,measurement,diagnostic
+12333,source_2_computed_nominal_frequency,Computed : Nominal Frequency,,USHORT,@computed_frequency_codes,,R,,,,,diagnostic
+12334,source_2_computed_phase_rotation,Computed : Phase rotation,,USHORT,@computed_rotation_codes,,R,,,,,diagnostic
+12335,source_2_diagnosis_connection_type,Diagnosticated : Network connection type,,USHORT,@diagnosis_codes,,R,,,,,diagnostic
+12336,source_2_diagnosis_nominal_voltage,Diagnosticated : Nominal Voltage,,USHORT,@diagnosis_codes,,R,,,,,diagnostic
+12337,source_2_diagnosis_nominal_frequency,Diagnosticated : Nominal Frequency,,USHORT,@diagnosis_codes,,R,,,,,diagnostic
+12338,source_2_diagnosis_phase_rotation,Diagnosticated : Phase rotation,,USHORT,@diagnosis_codes,,R,,,,,diagnostic
+880_881,modbus_rx_requests,RS SlaveRxRequestCnt,,UINT,,,R,,,,total_increasing,diagnostic
+882_883,modbus_tx_requests,RS SlaveTxRequestCnt,,UINT,,,R,,,,total_increasing,diagnostic
+884_885,modbus_errors,RS SlaveErrorCnt,,UINT,,,R,,,,total_increasing,diagnostic
+560,alarm_log_max_items,Max. Item Number : Alarm,,USHORT,,,R,,,,,diagnostic
+561,alarm_log_available_items,Available Items : Alarm,,USHORT,,,R,,,,,diagnostic
+562_563,alarm_log_size,Log size (byte) : Alarm,B,UINT,,,R,,,,,diagnostic
+564,event_log_max_items,Max. Item Number : Events,,USHORT,,,R,,,,,diagnostic
+565,event_log_available_items,Available Items : Events,,USHORT,,,R,,,,,diagnostic
+566_567,event_log_size,Log size (byte) : Events,B,UINT,,,R,,,,,diagnostic
+1328,retry_counter,Retry counter,,USHORT,,,R,,,,,diagnostic
+1329_1330,product_temperature,Product Temperature (internal),°C,FLOAT32,,,R,,"F32 in the table; high word first is assumed, as for the U32 values.",temperature,measurement,diagnostic
+5952,alarm_1_ack_id,Ack ID,,USHORT,,,R,,,,,diagnostic
+5953,alarm_1_status,Status : 0 : Inactive 1 : Active 2 : Finished 3 : FinishedAndAck,,USHORT,@alarm_status_codes,,R,,,,,diagnostic
+5954,alarm_1_type,Alarm Type,,USHORT,@fault_codes,,R,,,,,diagnostic
+5955,alarm_1_cause,Alarm cause : 0 : Cause Unknown 20 : Fault Active,,USHORT,@alarm_cause_codes,,R,,,,,diagnostic
+5956,alarm_1_criticality,Criticality : 0 : Information 1 : Warning 2 : Critical,,USHORT,@criticality_codes,,R,,,,,diagnostic
+5957_5958,alarm_1_start_date,Start date,s,UINT,,,R,,Seconds since 2000-01-01 00:00:00 (the table's DATETIME type); not converted to a calendar time.,,,diagnostic
+5959_5960,alarm_1_duration,Duration,s,UINT,,,R,,,duration,measurement,diagnostic
+5975,alarm_2_ack_id,Ack ID,,USHORT,,,R,,,,,diagnostic
+5976,alarm_2_status,Status : 0 : Inactive 1 : Active 2 : Finished 3 : FinishedAndAck,,USHORT,@alarm_status_codes,,R,,,,,diagnostic
+5977,alarm_2_type,Alarm Type,,USHORT,@fault_codes,,R,,,,,diagnostic
+5978,alarm_2_cause,Alarm cause : 0 : Cause Unknown 20 : Fault Active,,USHORT,@alarm_cause_codes,,R,,,,,diagnostic
+5979,alarm_2_criticality,Criticality : 0 : Information 1 : Warning 2 : Critical,,USHORT,@criticality_codes,,R,,,,,diagnostic
+5980_5981,alarm_2_start_date,Start date,s,UINT,,,R,,Seconds since 2000-01-01 00:00:00 (the table's DATETIME type); not converted to a calendar time.,,,diagnostic
+5982_5983,alarm_2_duration,Duration,s,UINT,,,R,,,duration,measurement,diagnostic
+5998,alarm_3_ack_id,Ack ID,,USHORT,,,R,,,,,diagnostic
+5999,alarm_3_status,Status : 0 : Inactive 1 : Active 2 : Finished 3 : FinishedAndAck,,USHORT,@alarm_status_codes,,R,,,,,diagnostic
+6000,alarm_3_type,Alarm Type,,USHORT,@fault_codes,,R,,,,,diagnostic
+6001,alarm_3_cause,Alarm cause : 0 : Cause Unknown 20 : Fault Active,,USHORT,@alarm_cause_codes,,R,,,,,diagnostic
+6002,alarm_3_criticality,Criticality : 0 : Information 1 : Warning 2 : Critical,,USHORT,@criticality_codes,,R,,,,,diagnostic
+6003_6004,alarm_3_start_date,Start date,s,UINT,,,R,,Seconds since 2000-01-01 00:00:00 (the table's DATETIME type); not converted to a calendar time.,,,diagnostic
+6005_6006,alarm_3_duration,Duration,s,UINT,,,R,,,duration,measurement,diagnostic
+6021,alarm_4_ack_id,Ack ID,,USHORT,,,R,,,,,diagnostic
+6022,alarm_4_status,Status : 0 : Inactive 1 : Active 2 : Finished 3 : FinishedAndAck,,USHORT,@alarm_status_codes,,R,,,,,diagnostic
+6023,alarm_4_type,Alarm Type,,USHORT,@fault_codes,,R,,,,,diagnostic
+6024,alarm_4_cause,Alarm cause : 0 : Cause Unknown 20 : Fault Active,,USHORT,@alarm_cause_codes,,R,,,,,diagnostic
+6025,alarm_4_criticality,Criticality : 0 : Information 1 : Warning 2 : Critical,,USHORT,@criticality_codes,,R,,,,,diagnostic
+6026_6027,alarm_4_start_date,Start date,s,UINT,,,R,,Seconds since 2000-01-01 00:00:00 (the table's DATETIME type); not converted to a calendar time.,,,diagnostic
+6028_6029,alarm_4_duration,Duration,s,UINT,,,R,,,duration,measurement,diagnostic
+12288,setting_connection_type,Network connection type,,USHORT,@connection_codes,startup,R,,,,,config
+12289_12290,setting_nominal_voltage,Nominal Voltage,V,UINT,,startup,R,,,voltage,,config
+12291,setting_nominal_frequency,Nominal Frequency,,USHORT,@frequency_codes,startup,R,,,,,config
+12292,setting_phase_rotation,Phase Rotation,,USHORT,@rotation_codes,startup,R,,,,,config
+12293,setting_phase_rotation_auto,Phase Rotation automatic detection,,USHORT,@enabled_codes,startup,R,,,,,config
+22272,setting_source_1_overvoltage,Source 1 : Overvoltage threshold,%,USHORT,,startup,R,,,,,config
+22273,setting_source_1_overvoltage_hysteresis,Source 1 : Overvoltage hysteresis threshold,%,USHORT,,startup,R,,,,,config
+22274,setting_source_1_undervoltage,Source 1 : Undervoltage threshold,%,USHORT,,startup,R,,,,,config
+22275,setting_source_1_undervoltage_hysteresis,Source 1 : Undervoltage hysteresis threshold,%,USHORT,,startup,R,,,,,config
+22276,setting_source_2_overvoltage,Source 2 : Overvoltage threshold,%,USHORT,,startup,R,,,,,config
+22277,setting_source_2_overvoltage_hysteresis,Source 2 : Overvoltage hysteresis threshold,%,USHORT,,startup,R,,,,,config
+22278,setting_source_2_undervoltage,Source 2 : Undervoltage threshold,%,USHORT,,startup,R,,,,,config
+22279,setting_source_2_undervoltage_hysteresis,Source 2 : Undervoltage hysteresis threshold,%,USHORT,,startup,R,,,,,config
+22280,setting_source_1_overfrequency,Source 1 : Overfrequency threshold,0.1%,USHORT,,startup,R,,,,,config
+22281,setting_source_1_overfrequency_hysteresis,Source 1 : Overfrequency hysteresis threshold,0.1%,USHORT,,startup,R,,,,,config
+22282,setting_source_1_underfrequency,Source 1 : Underfrequency threshold,0.1%,USHORT,,startup,R,,,,,config
+22283,setting_source_1_underfrequency_hysteresis,Source 1 : Underfrequency hysteresis threshold,0.1%,USHORT,,startup,R,,,,,config
+22284,setting_source_2_overfrequency,Source 2 : Overfrequency threshold,0.1%,USHORT,,startup,R,,,,,config
+22285,setting_source_2_overfrequency_hysteresis,Source 2 : Overfrequency hysteresis threshold,0.1%,USHORT,,startup,R,,,,,config
+22286,setting_source_2_underfrequency,Source 2 : Underfrequency threshold,0.1%,USHORT,,startup,R,,,,,config
+22287,setting_source_2_underfrequency_hysteresis,Source 2 : Underfrequency hysteresis threshold,0.1%,USHORT,,startup,R,,,,,config
+22064,setting_application_type,Type of Application (read only) 0 : M-M 1 : M-G,,USHORT,@application_codes,startup,R,,,,,config
+22065,setting_priority_power_supply,Priority - Power supply 1 : Source 1 2 : Source 2,,USHORT,@priority_codes,startup,R,,,,,config
+22066,setting_priority_test_on_load,Priority - Test On Load 0 : NO 1 : YES,,USHORT,@yes_no_codes,startup,R,,,,,config
+22016,setting_timer_1ft_source_1_failure,1FT Source1 Failure Timer,0.1s,USHORT,,startup,R,,,,,config
+22017,setting_timer_1rt_source_1_return,1RT Source1 Available/Return Timer,s,USHORT,,startup,R,,,,,config
+22018,setting_timer_2ft_source_2_failure,2FT Source2 Failure Timer,0.1s,USHORT,,startup,R,,,,,config
+22019,setting_timer_2rt_source_2_return,2RT Source2 Available/Return Timer,s,USHORT,,startup,R,,,,,config
+22020,setting_timer_2ct_source_2_genset_cooldown,2CT Source2 Genset Cooldown timer,s,USHORT,,startup,R,,,,,config
+22021,setting_timer_2st_source_2_start_timeout,2ST Source2 Start TimeOut timer,s,USHORT,,startup,R,,,,,config
+22022,setting_timer_0dt_zero_dead,0DT Zero Dead Timer,0.1s,USHORT,,startup,R,,,,,config
+22023,setting_timer_test_on_load_limited,Limit_TOT Test on load is limited 0 : unlimited 1 : limited,,USHORT,@limit_codes,startup,R,,,,,config
+22024,setting_timer_tot_test_on_load_duration,TOT Test on load duration timer,s,USHORT,,startup,R,,,,,config
+22025,setting_timer_t3t_test_on_load_end,T3T Test on load end timer,s,USHORT,,startup,R,,,,,config
+22026,setting_timer_test_off_load_limited,Limit_TFT Test off load is limited 0 : unlimited 1 : limited,,USHORT,@limit_codes,startup,R,,,,,config
+22027,setting_timer_tft_test_off_load_duration,TFT Test off load duration timer,s,USHORT,,startup,R,,,,,config
+22028,setting_timer_drt_dynamic_return,DRT: Dynamic return timer,s,USHORT,,startup,R,,,,,config
+57344,slave_address,Slave Address,,USHORT,,startup,R,,U8 in the table: the low byte of the register.,,,config
+57345,baud_rate,Baudrate,,USHORT,@baud_rate_codes,startup,R,,,,,config
+57346,stop_bits,Stop bit,,USHORT,@stop_bit_codes,startup,R,,,,,config
+57347,parity,Parity,,USHORT,@parity_codes,startup,R,,,,,config
+57600,clock_day,Day,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic
+57601,clock_month,Month,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic
+57602,clock_year,Year,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic
+57603,clock_hour,Hour,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic
+57604,clock_minute,Minute,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic
+57605,clock_second,Second,,USHORT,,,R,,Meter clock; read-only here.,,,diagnostic

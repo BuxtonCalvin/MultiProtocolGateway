@@ -104,6 +104,7 @@ Socomec,DIRIS A-20 multifunction meter,socomec_diris_a20,ModBus,https://github.c
 Socomec,"DIRIS A-40 and A-41 multifunction meters, firmware 1.7 and later",socomec_diris_a40,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,DIRIS B-10 and B-30 multifunction meters,socomec_diris_b10,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,DIRIS Digiware S-135 multifunction meter,socomec_diris_digiware_s135,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,ATyS aM0 automatic transfer switch controller,socomec_atys_am,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 SOK,SK48V100 / PACE BMS,sok_sk48v100_pace_bms,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SOK.md
 SolarEdge,SunSpec inverter,solaredge_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SolarEdge.md
 SolarMax,SMT string inverters and SP series,solarmax,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Solarmax.md

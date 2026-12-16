@@ -1,8 +1,8 @@
-# Socomec DIRIS and Countis Meters - MQTT Integration Guide
+# Socomec DIRIS, Countis and ATyS aM - MQTT Integration Guide
 
-> **Supported Models:** DIRIS A-10 (`socomec_diris`), A-20 (`socomec_diris_a20`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`, and `socomec_diris_a100_sunspec` for the same meter with its SunSpec models), B-10 and B-30 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43 (also E44), E50 (also E53, E50R and E53R), ECi2, the P04, P14, P34 and P44, and the P06, P36 and P46 M-BUS meters (`socomec_countis_*`)
+> **Supported Models:** DIRIS A-10 (`socomec_diris`), A-20 (`socomec_diris_a20`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`, and `socomec_diris_a100_sunspec` for the same meter with its SunSpec models), B-10 and B-30 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`), and the ATyS aM transfer switch controller (`socomec_atys_am`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43 (also E44), E50 (also E53, E50R and E53R), ECi2, the P04, P14, P34 and P44, and the P06, P36 and P46 M-BUS meters (`socomec_countis_*`)
 > **Protocol:** Modbus RTU over RS485 (Modbus TCP on the Ethernet models E18 and E43/E44), and M-Bus for the Countis P M-BUS
-> **Status:** All protocols are available in MPG and are built from Socomec's own communication tables. None has been confirmed on hardware. Not covered: the Socomec devices that are not energy meters (Digiware R-60 RCM and U-32DC modules, ISOM insulation monitors and fault locating, the RESYS B40 and the ATyS aM transfer switch controller), and the DIRIS A-40 firmware before 1.7
+> **Status:** All protocols are available in MPG and are built from Socomec's own communication tables. None has been confirmed on hardware. Not covered: the Socomec devices that are not energy meters (Digiware R-60 RCM and U-32DC modules, ISOM insulation monitors and fault locating, and the RESYS B40), and the DIRIS A-40 firmware before 1.7
 
 ---
 
@@ -12,6 +12,7 @@
    - [DIRIS A-40, A-100, B-10 and Digiware S-135](#diris-a-40-a-100-b-10-and-digiware-s-135)
    - [Countis E-series and ECi2](#countis-e-series-and-eci2)
    - [A-100 SunSpec](#a-100-sunspec)
+   - [ATyS aM](#atys-am)
 2. [Connection Settings (Modbus TCP)](#2-connection-settings-modbus-tcp)
 3. [What the Map Publishes](#3-what-the-map-publishes)
 4. [Scaling and Word Order](#4-scaling-and-word-order)
@@ -41,6 +42,7 @@ Socomec's newer meters share one layout, unlike the older A-10 block above. The 
 | `socomec_diris_digiware_s135` | DIRIS Digiware S-135 | 3 | `load_1_` to `load_3_` prefixes and the meter clock |
 | `socomec_diris_a100` | DIRIS A-100, RJ12 and 333 mV versions (identical registers) | 4 | Loads at 13520, 13644, 13768 and 13892; energies at 18128 and every 124 registers; the network voltages at 22416 |
 | `socomec_diris_a100_sunspec` | DIRIS A-100, RJ12 and 333 mV versions | 4 | The `socomec_diris_a100` map plus the SunSpec rows, with SunSpec discovery. See [A-100 SunSpec](#a-100-sunspec) |
+| `socomec_atys_am` | ATyS aM0 automatic transfer switch controller | 1 | ATS status, timers, source 1 and 2 voltages, counters, alarms and settings. See [ATyS aM](#atys-am) |
 
 For each load the maps publish the system and phase voltages, the line voltages, the currents and neutral current, the frequency, the total and per-phase active, reactive and apparent power and power factor (with the leading or lagging type), and the total and partial-free energy meters: active import and export, reactive import and export, apparent, and the lagging and leading reactive energies. Registers are scaled from the table's unit column: V 10^-2 is hundredths of a volt, "m A" milliamps, "m Hz" millihertz, "- / 1000" thousandths, and "k Wh" and "varh 10^3" are whole kWh and kvarh. The energy residuals (below one kWh), the min, max and average tables, harmonics, quality events, waveforms, logs, alarms, inputs and outputs, setup and command registers are not mapped.
 
@@ -122,6 +124,32 @@ The meter rows are template rows: the SunSpec discovery (`discovery: sunspec`, b
 - The float model lists the third voltage point as `IV1AvgInst` at 40191, which is a label error in the table. The position is `PhVphB` in SunSpec model 213 and the row is named `meter_float_1_voltage_bn`.
 - The table does not give the vendor model ID or any code list for the vendor registers, so they are not decoded further.
 - `unreadable_registers` no longer covers 40000 to 40323; the ranges around it are unchanged.
+
+---
+
+### ATyS aM
+
+`socomec_atys_am` maps the ATyS aM0 transfer switch controller from Socomec's table v1.2.0 (2026-02). It is read only: the product identification and the settings are read once per connection, and everything else is polled.
+
+| Part | Registers | Rows |
+| --- | --- | --- |
+| Identification | 50004 to 50066 | Product order and product ID, table and software versions, serial parts, version numbers, the VLO strings, vendor, product and extended names |
+| ATS status | 20480 to 20494 | `operating_mode`, `switch_position`, `priority`, `source_1_state`, `source_2_state`, `test_in_progress`, `alarm_fault_summary`, `active_fault`, `last_switch_over_cause`, `product_available`, the generator start relay and the raw source defect bitfields; coded values also publish a `_desc` text |
+| Timers | 21248 to 21261 | The running timers (`timer_state_` prefix): 1FT, 1RT, 2FT, 2RT, 2CT, 2ST, 0DT and the test on load and off load timers |
+| Source voltages | 36864 and 36908 | `source_1_` and `source_2_`: system and phase voltages, line voltages, neutral voltage, frequency and integration time |
+| Fundamental voltages | 37120 and 37296 | `source_1_fundamental_` and `source_2_fundamental_`: first-harmonic voltages and their phase angles |
+| Counters | 512, 23296 to 23318, 23552 to 23566 | Operating hours, time in each switch position, time each source supplied the load, generator start and run time, cycle and switch counters |
+| Diagnostics | 12320 to 12338, 880 to 885, 560 to 567, 1328 to 1330 | Computed and diagnosed network type, voltage, frequency and rotation per source, the Modbus request counters, the log sizes, the retry counter and the internal temperature |
+| Alarms | 5952, 5975, 5998 and 6021 | `alarm_1_` to `alarm_4_`: acknowledge ID, status, type, cause, criticality, start date and duration |
+| Settings | 12288, 22016 to 22066, 22272 to 22287, 57344 to 57347 | Network type, nominal voltage and frequency, phase rotation, voltage and frequency thresholds, timers, application type, priorities, slave address, baud rate, stop bits and parity (`setting_` prefix where they could clash with a status row) |
+| Meter clock | 57600 to 57605 | `clock_day` to `clock_second` |
+
+Notes from the table:
+
+- The table's DATETIME values are seconds since 2000-01-01 and are published as that count, not converted to a calendar time. A U8 register holds its value in the low byte, so it is read as a 16-bit value.
+- 32-bit values (U32 and the F32 temperature) are two registers with the high word first; the table's decoding pseudo-code states it.
+- The table lists no bit meanings for the two source defect bitfields, so they are published raw.
+- Nothing that writes is mapped. The command registers (operating mode, position, priority, remote commands, system actions, locking, USB, resets and the blinking LED) move or reconfigure a transfer switch and stay out of the map; `unreadable_registers` keeps requests clear of them.
 
 ---
 
@@ -221,6 +249,7 @@ The rows are built from Socomec's own communication tables, and the generators c
 - The multi-fluid feeders of the A-100. The SunSpec models are mapped by `socomec_diris_a100_sunspec` (see [A-100 SunSpec](#a-100-sunspec))
 - Alarms, logical inputs and outputs (except the A-10's states), tariffs, setup parameters other than those listed, and the min, max and average tables
 - Writing the meter's settings
+- The ATyS aM command, system, lock, USB and reset registers, the product build date (DATETIME_3), the Net ID, the code table at 50013 and the bit lists of the source defect registers
 
 ---
 
@@ -242,3 +271,4 @@ The rows are built from Socomec's own communication tables, and the generators c
 - `protocols/socomec/socomec_diris_a14.json`, `_a100.json`, `socomec_diris_a100_sunspec.json`, `socomec_countis_e18.json`, `_e43.json`, `_p04.json`, `_p14.json`, `_p34.json`, `_p44_2qct.json` and `_p44_4qct.json`, each with a `.holding_registry_map.csv`
 - Socomec "COUNTIS P - M-BUS Communication Tables" (2025-10), `protocols/socomec/socomec_countis_p_mbus.json` and `.holding_registry_map.csv`, and `classes/transports/serial_mbus.py`, `serial_network_mbus.py` and `serial_mbus_base.py`
 - `protocols/socomec/socomec_diris_a20.json`, `socomec_countis_e50.json`, each with a `.holding_registry_map.csv`
+- Socomec "MODBUS tables of ATyS aM0" (v1.2.0, 2026-02) and `protocols/socomec/socomec_atys_am.json` with its `.holding_registry_map.csv`

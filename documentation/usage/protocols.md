@@ -1014,6 +1014,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `socomec_diris_a40` | Socomec DIRIS A-40 and A-41 multifunction meters, firmware 1.7 and later | Modbus RTU |
 | `socomec_diris_b10` | Socomec DIRIS B-10 and B-30 multifunction meters | Modbus RTU |
 | `socomec_diris_digiware_s135` | Socomec DIRIS Digiware S-135 multifunction meter | Modbus RTU |
+| `socomec_atys_am` | Socomec ATyS aM0 automatic transfer switch controller | Modbus RTU |
 | `sok_sk48v100_pace_bms` | SOK SK48V100 / PACE BMS | Modbus RTU |
 | `solaredge_sunspec` | SolarEdge SunSpec inverters | Modbus TCP |
 | `solarmax` | SolarMax SMT string inverters and SP series | Modbus TCP |
