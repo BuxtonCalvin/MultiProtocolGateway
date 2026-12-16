@@ -160,6 +160,21 @@ class serial_bluetooth_jbd(serial_bluetooth):
         self._eeprom_attempted = False
         self._in_factory = False
 
+    def _read_command(self, command : int) -> bytes | None:
+        if command >= 0x10 and (not getattr(self, "_in_factory", False) or not self._link_up()):
+            self._in_factory = False
+            return None
+
+        # a pack can push a frame of its own, so only the reply that echoes this command is taken
+        frame: bytes | None = self._exchange_until(command, lambda candidate: len(candidate) > 1 and candidate[1] == command)
+        if frame is None:
+            if command >= 0x10 and not self._link_up():
+                self._in_factory = False
+            return None
+
+        decoded: SimpleNamespace | None = self.decode_frame(frame)
+        return bytes(decoded.payload) if decoded is not None else None
+
     def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
         if not self._link_up() and not self.connect():
             for command in self._poll_commands():
@@ -170,10 +185,14 @@ class serial_bluetooth_jbd(serial_bluetooth):
             cmd >= 0x10 and cmd not in self._startup_payloads
             for cmd in self._startup_commands()
         )
-        self._in_factory = False
+        self._in_factory: bool = False
         if pending_eeprom:
             self._eeprom_attempted = True
-            reply: bytes | None = self._exchange(self.CMD_ENTER_FACTORY, self.FACTORY_KEY)
+            reply: bytes | None = self._exchange_until(
+                self.CMD_ENTER_FACTORY,
+                lambda candidate: len(candidate) > 1 and candidate[1] == self.CMD_ENTER_FACTORY,
+                self.FACTORY_KEY,
+            )
             self._in_factory = reply is not None and self.decode_frame(reply) is not None
 
         try:
@@ -181,7 +200,12 @@ class serial_bluetooth_jbd(serial_bluetooth):
         finally:
             if self._in_factory:
                 self._in_factory = False
-                self._exchange(self.CMD_EXIT_FACTORY, self.FACTORY_EXIT_DATA)
+                if self._link_up():
+                    self._exchange_until(
+                        self.CMD_EXIT_FACTORY,
+                        lambda candidate: len(candidate) > 1 and candidate[1] == self.CMD_EXIT_FACTORY,
+                        self.FACTORY_EXIT_DATA,
+                    )
 
 
     def decode_frame(self, raw_frame : bytes) -> SimpleNamespace | None:
@@ -208,19 +232,6 @@ class serial_bluetooth_jbd(serial_bluetooth):
             return None
 
         return SimpleNamespace(command=frame[1], status=status, payload=frame[4:4 + length])
-
-    def _read_command(self, command : int) -> bytes | None:
-        if command >= 0x10 and not getattr(self, "_in_factory", False):
-            return None
-
-        # a pack can push a frame of its own, so only the reply that echoes this command is taken
-        frame: bytes | None = self._exchange_until(command, lambda candidate: len(candidate) > 1 and candidate[1] == command)
-        if frame is None:
-            return None
-
-        decoded: SimpleNamespace | None = self.decode_frame(frame)
-        return bytes(decoded.payload) if decoded is not None else None
-
 
     def _handshake(self) -> bool:
         ''' sends the password, if one is set, and checks that the pack accepted it '''
