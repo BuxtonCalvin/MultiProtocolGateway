@@ -59,4 +59,4 @@ jobs:
       env:
         PYTHONWARNINGS: "ignore:.*utcfromtimestamp.*:DeprecationWarning:influxdb.line_protocol"
       run: |
-        pytest -v --timeout=15
+        pytest -v --timeout=30

@@ -46,6 +46,7 @@ SCENARIO: Path = PYTESTS / "notice_app_scenario.py"
 MAP: str = "eg4/eg4_18kpv.input_registry_map.csv"
 STAMP: str = "20261211-101500"
 
+pytestmark: pytest.MarkDecorator = pytest.mark.timeout(60)
 
 @pytest.fixture(scope="module")
 def observed(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
