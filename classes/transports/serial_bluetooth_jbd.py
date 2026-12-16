@@ -161,6 +161,11 @@ class serial_bluetooth_jbd(serial_bluetooth):
         self._in_factory = False
 
     def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
+        if not self._link_up() and not self.connect():
+            for command in self._poll_commands():
+                yield command, None
+            return
+
         pending_eeprom: bool = not getattr(self, "_eeprom_attempted", False) and any(
             cmd >= 0x10 and cmd not in self._startup_payloads
             for cmd in self._startup_commands()
@@ -177,6 +182,7 @@ class serial_bluetooth_jbd(serial_bluetooth):
             if self._in_factory:
                 self._in_factory = False
                 self._exchange(self.CMD_EXIT_FACTORY, self.FACTORY_EXIT_DATA)
+
 
     def decode_frame(self, raw_frame : bytes) -> SimpleNamespace | None:
         frame: bytes = bytes(raw_frame)
