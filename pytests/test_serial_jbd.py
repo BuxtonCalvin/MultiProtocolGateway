@@ -382,7 +382,11 @@ def test_the_protocol_files_are_consistent() -> None:
     meta: dict[str, Any] = json.loads((REPO / "protocols/jbd/jbd_bms.json").read_text(encoding="utf-8"))
     assert meta["transport"] == "serial_jbd"
     rows: list[dict[str, str]] = list(csv.DictReader((REPO / "protocols/jbd/jbd_bms.registry_map.csv").open(newline="", encoding="utf-8")))
-    registers: set[str] = {row["register"].split(".")[0] for row in rows}
+    registers: set[str] = {
+        row["register"].split(".")[0]
+        for row in rows
+        if row["register"] and not row["register"].lstrip().startswith("#")
+    }
     expected_registers: set[str] = {str(cmd) for cmd in ALL_COMMANDS}
     assert registers == expected_registers, "the map covers live commands (3-5) and EEPROM commands (16-69, 160-162)"
     for name in (
