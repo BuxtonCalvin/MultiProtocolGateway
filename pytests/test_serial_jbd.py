@@ -396,3 +396,69 @@ def test_the_protocol_files_are_consistent() -> None:
         "temperature_sensor_mask",
     ):
         assert f"{name}_codes" in meta
+
+def test_jbd_packed_dates_and_delays_decode_to_synthetic_fields(monkeypatch: pytest.MonkeyPatch) -> None:
+    transport: Any = make(monkeypatch)
+
+    # Snapshot date: 2026-09-22 -> ((26 << 9) | (9 << 5) | 22) = 13622
+    packed_date: int = (26 << 9) | (9 << 5) | 22
+
+    # Snapshot raw delay registers (high byte = trigger delay s, low byte = release delay s):
+    # 0x3A: 259  (0x0103 -> 1s, 3s)
+    # 0x3B: 257  (0x0101 -> 1s, 1s)
+    # 0x3C: 771  (0x0303 -> 3s, 3s)
+    # 0x3D: 771  (0x0303 -> 3s, 3s)
+    # 0x3E: 1112 (0x0458 -> 4s, 88s)
+    # 0x3F: 572  (0x023C -> 2s, 60s)
+    raw_info: dict[str, int | float | str] = {
+        "production_date_raw": packed_date,
+        "manufacture_date_raw": packed_date,
+        "charge_temperature_delays_raw": 259,
+        "discharge_temperature_delays_raw": 257,
+        "pack_voltage_delays_raw": 771,
+        "cell_voltage_delays_raw": 771,
+        "charge_over_current_delays_raw": 1112,
+        "discharge_over_current_delays_raw": 572,
+    }
+
+    processed: dict[str, int | float | str] = transport.post_process_data(dict(raw_info))
+
+    assert processed["production_date"] == "2026-09-22"
+    assert processed["manufacture_date"] == "2026-09-22"
+
+    assert processed["charge_temperature_trigger_delay"] == 1
+    assert processed["charge_temperature_release_delay"] == 3
+    assert processed["discharge_temperature_trigger_delay"] == 1
+    assert processed["discharge_temperature_release_delay"] == 1
+    assert processed["pack_voltage_trigger_delay"] == 3
+    assert processed["pack_voltage_release_delay"] == 3
+    assert processed["cell_voltage_trigger_delay"] == 3
+    assert processed["cell_voltage_release_delay"] == 3
+    assert processed["charge_over_current_trigger_delay"] == 4
+    assert processed["charge_over_current_release_delay"] == 88
+    assert processed["discharge_over_current_trigger_delay"] == 2
+    assert processed["discharge_over_current_release_delay"] == 60
+
+    # Invalid month/day (e.g. unprogrammed 0) should be skipped cleanly without raising
+    invalid: dict[str, int | float | str] = transport.post_process_data({"production_date_raw": 0})
+    assert "production_date" not in invalid
+
+    # Every synthetic field produced is declared in synthetic_fields_metadata
+    declared_names: set[str] = {entry[0] for entry in transport.synthetic_fields_metadata}
+    expected_synthetic: set[str] = {
+        "production_date",
+        "manufacture_date",
+        "charge_temperature_trigger_delay",
+        "charge_temperature_release_delay",
+        "discharge_temperature_trigger_delay",
+        "discharge_temperature_release_delay",
+        "pack_voltage_trigger_delay",
+        "pack_voltage_release_delay",
+        "cell_voltage_trigger_delay",
+        "cell_voltage_release_delay",
+        "charge_over_current_trigger_delay",
+        "charge_over_current_release_delay",
+        "discharge_over_current_trigger_delay",
+        "discharge_over_current_release_delay",
+    }
+    assert expected_synthetic <= declared_names
