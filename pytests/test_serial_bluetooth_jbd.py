@@ -53,6 +53,32 @@ def jbd_frame(command: int, data: bytes, status: int = 0) -> bytes:
     body: bytes = bytes([status, len(data)]) + data
     return bytes([0xDD, command]) + body + ((0x10000 - sum(body)) & 0xFFFF).to_bytes(2, "big") + b"\x77"
 
+def _jbd_responder(factory_state: dict[str, bool] | None = None) -> Any:
+    """Responder that answers live commands (0x03-0x05) and EEPROM commands (0x10-0xA2)."""
+    state: dict[str, bool] = factory_state if factory_state is not None else {"factory": False}
+    replies: dict[bytes, bytes] = {REQUEST_03: NARRATIVE_03, REQUEST_04: NARRATIVE_04, REQUEST_05: RESPONSE_05_VERSION}
+
+    def respond(request: bytes) -> bytes | None:
+        if request == ENTER_FACTORY_FRAME:
+            state["factory"] = True
+            return jbd_frame(0x00, b"")
+        if request == EXIT_FACTORY_FRAME:
+            state["factory"] = False
+            return jbd_frame(0x01, b"")
+        if request in replies:
+            return replies[request]
+        cmd: int = request[2]
+        if cmd in EEPROM_COMMANDS:
+            if not state["factory"]:
+                return jbd_frame(cmd, b"", status=0x80)
+            if cmd == 0x10:
+                return jbd_frame(cmd, (10000).to_bytes(2, "big"))
+            if cmd in (0xA0, 0xA1, 0xA2):
+                return jbd_frame(cmd, b"JBD48200000")
+            return jbd_frame(cmd, (0).to_bytes(2, "big"))
+        return None
+
+    return respond
 
 def ble_jbd_pack(password: str | None = None, slice_size: int = 20) -> FakeDevice:
     """A BLE JBD pack supporting optional FF AA 15 auth and factory-mode EEPROM reads."""
@@ -177,7 +203,7 @@ def test_a_start_byte_with_an_absurd_length_is_not_waited_for() -> None:
 # --------------------------------------------------------------------------- #
 
 def test_it_reads_a_pack_over_bluetooth_and_decodes_the_documents_numbers(monkeypatch: pytest.MonkeyPatch) -> None:
-    device: FakeDevice = ble_jbd_pack(slice_size=20)
+    device: FakeDevice = FakeDevice(responder=_jbd_responder(), slice_size=20)
     transport: Any = make(monkeypatch, device)
     try:
         transport.connect()
@@ -197,6 +223,7 @@ def test_it_reads_a_pack_over_bluetooth_and_decodes_the_documents_numbers(monkey
     assert "cell_18_voltage" not in out
     assert out["hardware_version"] == "0123456789"
     assert out["design_capacity"] == approx(100.0)
+
 
 
 def test_the_jbd_protocol_is_reused_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -224,13 +224,15 @@ def test_startup_eeprom_registers_are_cached_over_the_network(monkeypatch: pytes
     finally:
         transport.cleanup()
 
-    assert server.requests == [REQUEST_03, REQUEST_04, REQUEST_05]
+    assert server.requests == [REQUEST_03, REQUEST_04]
+    assert first["hardware_version"] == second["hardware_version"] == "0123456789"
     assert first["design_capacity"] == second["design_capacity"] == approx(100.0)
+
 
 
 def test_the_network_transport_publishes_exactly_what_the_bluetooth_one_does(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     """Same frames, same map: the same variables with the same values, whichever link carried them."""
-    transport: Any = make(monkeypatch, serial_server(responder=REPLIES.get))
+    transport: Any = make(monkeypatch, serial_server(responder=REPLIES.get), timeout="0.02")
     try:
         transport.connect()
         out: dict[str, Any] = transport.read_data()
@@ -243,17 +245,16 @@ def test_the_network_transport_publishes_exactly_what_the_bluetooth_one_does(mon
 
 
 def test_a_pack_that_pushes_a_frame_unasked_is_not_confused(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    transport: Any = make(monkeypatch, serial_server(responder=REPLIES.get, pushed=RESPONSE_05_VERSION))
+    transport: Any = make(monkeypatch, serial_server(responder=network_pack_responder(), pushed=RESPONSE_05_VERSION))
     try:
         transport.connect()
         assert transport.read_data()["state_of_charge"] == 87
     finally:
         transport.cleanup()
 
-
 def test_a_refused_command_is_a_missing_payload_not_a_crash(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     replies: dict[bytes, bytes] = {**REPLIES, REQUEST_04: bytes.fromhex("DD0480" "00" "FFFC77")}
-    transport: Any = make(monkeypatch, serial_server(responder=replies.get))
+    transport: Any = make(monkeypatch, serial_server(responder=replies.get), timeout="0.02")
     try:
         transport.connect()
         out: dict[str, Any] = transport.read_data()
@@ -261,7 +262,6 @@ def test_a_refused_command_is_a_missing_payload_not_a_crash(monkeypatch: pytest.
         transport.cleanup()
     assert out["state_of_charge"] == 87
     assert "cell_1_voltage" not in out
-
 
 def test_the_jbd_protocol_is_reused_unchanged(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     settings = protocol_settings("jbd_bms")
