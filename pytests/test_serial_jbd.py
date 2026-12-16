@@ -38,7 +38,7 @@ import pytest
 from conftest import DummySettings, approx
 from serial_support import FakePort, install_serial_layer, unplug
 
-from classes.protocol_settings import protocol_settings
+from classes.protocol_settings import Registry_Type, protocol_settings
 from classes.transports.serial_jbd import serial_jbd
 from classes.transports.serial_length_transport import serial_length_transport
 
@@ -202,7 +202,7 @@ def test_the_protocol_loads_and_names_its_transport() -> None:
     settings = protocol_settings("jbd_bms")
     assert settings.settings["transport"] == "serial_jbd"
     assert int(settings.settings["baud"]) == serial_jbd.DEFAULT_BAUDRATE
-    registry_type = next(iter(settings.registry_map))
+    registry_type: Registry_Type = next(iter(settings.registry_map))
     names: list[str] = [entry.variable_name for entry in settings.get_registry_map(registry_type)]
     assert len(names) == len(set(names)), "variable names must be unique"
 

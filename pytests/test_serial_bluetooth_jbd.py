@@ -397,3 +397,43 @@ def test_reconnect_reauthenticates_after_link_drop(monkeypatch: pytest.MonkeyPat
         assert len(auth_writes) == 2
     finally:
         transport.cleanup()
+
+def test_refused_factory_unlock_skips_eeprom_registers(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse_factory(request: bytes) -> bytes | None:
+        if request == ENTER_FACTORY_FRAME:
+            return jbd_frame(0x00, b"", status=0x80)
+        return {REQUEST_03: NARRATIVE_03, REQUEST_04: NARRATIVE_04, REQUEST_05: RESPONSE_05_VERSION}.get(request)
+
+    device: FakeDevice = FakeDevice(responder=refuse_factory)
+    transport: Any = make(monkeypatch, device)
+    try:
+        transport.connect()
+        out: dict[str, Any] = transport.read_data()
+    finally:
+        transport.cleanup()
+
+    assert out["state_of_charge"] == 87
+    assert EXIT_FACTORY_FRAME not in device.written
+    assert not any(req[:2] == b"\xdd\xa5" and req[2] >= 0x10 for req in device.written)
+
+def test_mid_cycle_disconnect_aborts_remaining_eeprom_reads(monkeypatch: pytest.MonkeyPatch) -> None:
+    base_respond = _jbd_responder()
+
+    def drop_on_register_18(request: bytes) -> bytes | None:
+        if request[:2] == b"\xdd\xa5" and request[2] == 0x12:
+            device.drop(transport.client)
+            return None
+        return base_respond(request)
+
+    device: FakeDevice = FakeDevice(responder=drop_on_register_18)
+    transport: Any = make(monkeypatch, device)
+    try:
+        transport.connect()
+        _ = transport.read_data()
+    finally:
+        transport.cleanup()
+
+    sent_cmds: list[int] = [req[2] for req in device.written if req[:2] == b"\xdd\xa5"]
+    assert 0x12 in sent_cmds
+    assert 0x13 not in sent_cmds
+    assert EXIT_FACTORY_FRAME not in device.written

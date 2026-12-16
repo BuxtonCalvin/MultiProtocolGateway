@@ -118,7 +118,8 @@ class serial_jbd(serial_length_transport):
         if pending_eeprom:
             self._eeprom_attempted = True
             reply: bytes | None = self._exchange(self.CMD_ENTER_FACTORY, self.FACTORY_KEY)
-            self._in_factory = reply is not None and self.decode_frame(reply) is not None
+            decoded: SimpleNamespace | None = self.decode_frame(reply) if reply is not None else None
+            self._in_factory = decoded is not None and getattr(decoded, "command", None) == self.CMD_ENTER_FACTORY
 
         try:
             yield from super()._poll_commands_iter()
@@ -127,6 +128,7 @@ class serial_jbd(serial_length_transport):
                 self._in_factory = False
                 if self.connected:
                     self._exchange(self.CMD_EXIT_FACTORY, self.FACTORY_EXIT_DATA)
+
 
     def decode_frame(self, raw_frame : bytes) -> SimpleNamespace | None:
         frame: bytes = bytes(raw_frame)
