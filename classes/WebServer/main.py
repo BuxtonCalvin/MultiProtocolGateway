@@ -175,7 +175,8 @@ def _install_webserver_logging() -> None:
     # Redirect 3rd party libraries to use the same non-blocking queue
     intercept_loggers = (
         "uvicorn", "uvicorn.access", "uvicorn.error",
-        "fastapi", "alembic", "sqlalchemy.engine"
+        "fastapi", "alembic", "sqlalchemy.engine",
+        "bleak"
     )
 
     for name in intercept_loggers:
