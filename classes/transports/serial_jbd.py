@@ -92,28 +92,30 @@ class serial_jbd(serial_length_transport):
     def _forget_startup(self) -> None:
         super()._forget_startup()
         self._eeprom_attempted = False
+        self._in_factory = False
+
+    def _read_command(self, command : int) -> bytes | None:
+        if command >= 0x10 and not getattr(self, "_in_factory", False):
+            return None
+        return super()._read_command(command)
 
     def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
         pending_eeprom: bool = not getattr(self, "_eeprom_attempted", False) and any(
             cmd >= 0x10 and cmd not in self._startup_payloads
             for cmd in self._startup_commands()
         )
-        in_factory: bool = False
+        self._in_factory = False
         if pending_eeprom:
             self._eeprom_attempted = True
             reply: bytes | None = self._exchange(self.CMD_ENTER_FACTORY, self.FACTORY_KEY)
-            in_factory = reply is not None and self.decode_frame(reply) is not None
+            self._in_factory = reply is not None and self.decode_frame(reply) is not None
 
         try:
-            for command in self._poll_commands():
-                if command >= 0x10 and command not in self._startup_payloads and not in_factory:
-                    yield command, None
-                    continue
-                yield command, self._read_command_cached(command)
+            yield from super()._poll_commands_iter()
         finally:
-            if in_factory:
+            if self._in_factory:
+                self._in_factory = False
                 self._exchange(self.CMD_EXIT_FACTORY, self.FACTORY_EXIT_DATA)
-
 
     def decode_frame(self, raw_frame : bytes) -> SimpleNamespace | None:
         frame: bytes = bytes(raw_frame)

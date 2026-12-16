@@ -112,28 +112,25 @@ class serial_network_jbd(serial_network):
     def _forget_startup(self) -> None:
         super()._forget_startup()
         self._eeprom_attempted = False
+        self._in_factory = False
 
     def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
         pending_eeprom: bool = not getattr(self, "_eeprom_attempted", False) and any(
             cmd >= 0x10 and cmd not in self._startup_payloads
             for cmd in self._startup_commands()
         )
-        in_factory: bool = False
+        self._in_factory = False
         if pending_eeprom:
             self._eeprom_attempted = True
             reply: bytes | None = self._exchange(self.CMD_ENTER_FACTORY, self.FACTORY_KEY)
-            in_factory = reply is not None and self.decode_frame(reply) is not None
+            self._in_factory = reply is not None and self.decode_frame(reply) is not None
 
         try:
-            for command in self._poll_commands():
-                if command >= 0x10 and command not in self._startup_payloads and not in_factory:
-                    yield command, None
-                    continue
-                yield command, self._read_command_cached(command)
+            yield from super()._poll_commands_iter()
         finally:
-            if in_factory:
+            if self._in_factory:
+                self._in_factory = False
                 self._exchange(self.CMD_EXIT_FACTORY, self.FACTORY_EXIT_DATA)
-
 
     def decode_frame(self, raw_frame : bytes) -> SimpleNamespace | None:
         frame: bytes = bytes(raw_frame)
@@ -161,6 +158,9 @@ class serial_network_jbd(serial_network):
         return SimpleNamespace(command=frame[1], status=status, payload=frame[4:4 + length])
 
     def _read_command(self, command : int) -> bytes | None:
+        if command >= 0x10 and not getattr(self, "_in_factory", False):
+            return None
+
         # a pack can push a frame of its own, so only the reply that echoes this command is taken
         frame: bytes | None = self._exchange_until(command, lambda candidate: len(candidate) > 1 and candidate[1] == command)
         if frame is None:
@@ -168,3 +168,4 @@ class serial_network_jbd(serial_network):
 
         decoded: SimpleNamespace | None = self.decode_frame(frame)
         return bytes(decoded.payload) if decoded is not None else None
+

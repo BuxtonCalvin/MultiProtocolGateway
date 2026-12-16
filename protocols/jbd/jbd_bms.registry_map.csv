@@ -58,7 +58,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 18.0,cell_full_voltage,Cell Full Voltage,0.001V,USHORT,,startup,,,register 0x12; millivolts,voltage,,diagnostic
 19.0,cell_empty_voltage,Cell Empty Voltage,0.001V,USHORT,,startup,,,register 0x13; millivolts,voltage,,diagnostic
 20.0,cell_self_discharge_rate,Cell Self Discharge Rate,0.1%,USHORT,,startup,,,register 0x14; units of 0.1%,,,diagnostic
-21.0,manufacture_date_raw,Manufacture Date,,USHORT,,startup,,,"register 0x15; packed: bits 15-9 year since 2000, bits 8-5 month, bits 4-0 day",,,diagnostic
+21.0,manufacture_date_raw,Configured Manufacture Date,,USHORT,,startup,,,"register 0x15; packed: bits 15-9 year since 2000, bits 8-5 month, bits 4-0 day",,,diagnostic
 22.0,serial_number,Serial Number,,USHORT,,startup,,,register 0x16,,,diagnostic
 23.0,configured_cycle_count,Configured Cycle Count,,USHORT,,startup,,,register 0x17,,,diagnostic
 24.0,charge_over_temperature,Charge Over Temperature,C,USHORT,,startup,,"{""High_Low"": ""x?(0,65535]->(x-2731)/10""}",register 0x18; raw is tenths of a kelvin,temperature,,diagnostic
