@@ -17,6 +17,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 # JBD smart BMS over Bluetooth Low Energy. The Bluetooth module on a JBD board is a UART bridge, so the
 # frames are the ones serial_jbd reads from the UART, and the protocol map is the same one (jbd_bms):
 #
@@ -61,6 +63,8 @@ class serial_bluetooth_jbd(serial_bluetooth):
     END : int = 0x77
     READ : int = 0xA5
     ''' the second byte of a read request '''
+    WRITE : int = 0x5A
+    ''' the second byte of a write request '''
     STATUS_OK : int = 0x00
     STATUS_ERROR : int = 0x80
     MIN_FRAME : int = 7
@@ -75,6 +79,12 @@ class serial_bluetooth_jbd(serial_bluetooth):
 
     PRUNE_SHORT_PAYLOADS : bool = True
     ''' a pack with fewer cells or temperature sensors than the map has rows for simply has no such variables '''
+
+    # EEPROM startup commands (>= 0x10) are only sent once, so if they are not cached, the pack must be unlocked to read them.
+    CMD_ENTER_FACTORY : int = 0x00
+    FACTORY_KEY : bytes = b"\x56\x78"
+    CMD_EXIT_FACTORY : int = 0x01
+    FACTORY_EXIT_DATA : bytes = b"\x00\x00"
 
     def __init__(self, settings : TransportSettings) -> None:
         password: str = settings.get(["password", "secret"], fallback="")
@@ -132,12 +142,36 @@ class serial_bluetooth_jbd(serial_bluetooth):
             return frame
 
     def build_frame(self, command : int, info : bytes = b"") -> bytes:
-        if command == self.COMMAND_AUTH:
+        ''' builds a frame to send to the pack; the command is the first byte of the data, and info is the rest of the data
+            Bluetooth password authentication (FF AA 15 ...) COMMAND_AUTH is handled exclusively by the JBD Bluetooth module itself,
+            not by the BMS mainboard over UART/RS485.
+        '''
+        if command == self.COMMAND_AUTH:  # (in serial_bluetooth_jbd only)
             auth: bytes = bytes([command, len(info)]) + info
             return self.AUTH_HEAD + auth + bytes([sum(auth) & 0xFF])
 
+        mode: int = self.WRITE if command in (self.CMD_ENTER_FACTORY, self.CMD_EXIT_FACTORY) else self.READ
         body: bytes = bytes([command, len(info)]) + info
-        return bytes([self.START, self.READ]) + body + self.calculate_checksum(body).to_bytes(2, "big") + bytes([self.END])
+        return bytes([self.START, mode]) + body + self.calculate_checksum(body).to_bytes(2, "big") + bytes([self.END])
+
+    def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
+        # Unlock factory mode only if there are uncached EEPROM startup commands (>= 0x10) pending
+        pending_eeprom: bool = any(
+            cmd >= 0x10 and cmd not in self._startup_payloads
+            for cmd in self._startup_commands()
+        )
+        in_factory: bool = False
+        if pending_eeprom:
+            reply: bytes | None = self._exchange(self.CMD_ENTER_FACTORY, self.FACTORY_KEY)
+            in_factory = reply is not None and self.decode_frame(reply) is not None
+
+        try:
+            yield from super()._poll_commands_iter()
+        finally:
+            if in_factory:
+                self._exchange(self.CMD_EXIT_FACTORY, self.FACTORY_EXIT_DATA)
+
+
 
     def decode_frame(self, raw_frame : bytes) -> SimpleNamespace | None:
         frame: bytes = bytes(raw_frame)

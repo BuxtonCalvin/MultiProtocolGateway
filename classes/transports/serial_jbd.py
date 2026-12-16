@@ -17,6 +17,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 # JBD frames are binary and carry their own length:
 #
 #   request    DD  A5  <command>  <length>  <data...>  <checksum:2>  77
@@ -55,13 +57,24 @@ class serial_jbd(serial_length_transport):
     ''' the protocol has no address field '''
     DEFAULT_BAUDRATE : int = 9600
 
+    PRUNE_SHORT_PAYLOADS : bool = True
+    ''' a pack with fewer cells or temperature sensors than the map has rows for simply has no such variables '''
+
     READ : int = 0xA5
     ''' the second byte of a read request '''
+    WRITE : int = 0x5A
+    ''' the second byte of a write request '''
     STATUS_OK : int = 0x00
     ''' a response whose status is anything else (0x80 is "error") carries no data '''
 
     MIN_FRAME : int = 7
     ''' DD, command, status, length, 2 checksum bytes and the end marker, with no data '''
+
+    # EEPROM startup commands (>= 0x10) are only sent once, so if they are not cached, the pack must be unlocked to read them.
+    CMD_ENTER_FACTORY : int = 0x00
+    FACTORY_KEY : bytes = b"\x56\x78"
+    CMD_EXIT_FACTORY : int = 0x01
+    FACTORY_EXIT_DATA : bytes = b"\x00\x00"
 
     def __init__(self, settings : TransportSettings) -> None:
         super().__init__(settings)
@@ -72,8 +85,26 @@ class serial_jbd(serial_length_transport):
         return (0x10000 - sum(data)) & 0xFFFF
 
     def build_frame(self, command : int, info : bytes = b"") -> bytes:
+        mode: int = self.WRITE if command in (self.CMD_ENTER_FACTORY, self.CMD_EXIT_FACTORY) else self.READ
         body: bytes = bytes([command, len(info)]) + info
-        return bytes([self.START[0], self.READ]) + body + self.calculate_checksum(body).to_bytes(2, "big") + bytes([self.END])
+        return bytes([self.START[0], mode]) + body + self.calculate_checksum(body).to_bytes(2, "big") + bytes([self.END])
+
+    def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
+        pending_eeprom: bool = any(
+            cmd >= 0x10 and cmd not in self._startup_payloads
+            for cmd in self._startup_commands()
+        )
+        in_factory: bool = False
+        if pending_eeprom:
+            reply: bytes | None = self._exchange(self.CMD_ENTER_FACTORY, self.FACTORY_KEY)
+            in_factory = reply is not None and self.decode_frame(reply) is not None
+
+        try:
+            yield from super()._poll_commands_iter()
+        finally:
+            if in_factory:
+                self._exchange(self.CMD_EXIT_FACTORY, self.FACTORY_EXIT_DATA)
+
 
     def decode_frame(self, raw_frame : bytes) -> SimpleNamespace | None:
         frame: bytes = bytes(raw_frame)

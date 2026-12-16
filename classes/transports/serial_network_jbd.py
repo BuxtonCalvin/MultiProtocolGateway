@@ -17,6 +17,8 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
+
 # JBD smart BMS through a Wi-Fi or Ethernet serial server wired to the BMS's UART, RS232 or RS485 port. The server
 # is transparent, so the frames are the ones serial_jbd reads from the port, and the protocol map is the same one
 # (jbd_bms):
@@ -49,6 +51,14 @@ class serial_network_jbd(serial_network):
     END : int = 0x77
     READ : int = 0xA5
     ''' the second byte of a read request '''
+    WRITE : int = 0x5A
+    ''' the second byte of a write request '''
+
+    CMD_ENTER_FACTORY : int = 0x00
+    CMD_EXIT_FACTORY : int = 0x01
+    FACTORY_KEY : bytes = b"\x56\x78"
+    FACTORY_EXIT_DATA : bytes = b"\x00\x00"
+
     STATUS_OK : int = 0x00
     STATUS_ERROR : int = 0x80
     MIN_FRAME : int = 7
@@ -95,8 +105,26 @@ class serial_network_jbd(serial_network):
             return frame
 
     def build_frame(self, command : int, info : bytes = b"") -> bytes:
+        mode: int = self.WRITE if command in (self.CMD_ENTER_FACTORY, self.CMD_EXIT_FACTORY) else self.READ
         body: bytes = bytes([command, len(info)]) + info
-        return bytes([self.START, self.READ]) + body + self.calculate_checksum(body).to_bytes(2, "big") + bytes([self.END])
+        return bytes([self.START, mode]) + body + self.calculate_checksum(body).to_bytes(2, "big") + bytes([self.END])
+
+    def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
+        pending_eeprom: bool = any(
+            cmd >= 0x10 and cmd not in self._startup_payloads
+            for cmd in self._startup_commands()
+        )
+        in_factory: bool = False
+        if pending_eeprom:
+            reply: bytes | None = self._exchange(self.CMD_ENTER_FACTORY, self.FACTORY_KEY)
+            in_factory = reply is not None and self.decode_frame(reply) is not None
+
+        try:
+            yield from super()._poll_commands_iter()
+        finally:
+            if in_factory:
+                self._exchange(self.CMD_EXIT_FACTORY, self.FACTORY_EXIT_DATA)
+
 
     def decode_frame(self, raw_frame : bytes) -> SimpleNamespace | None:
         frame: bytes = bytes(raw_frame)

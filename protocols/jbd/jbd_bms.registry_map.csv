@@ -51,4 +51,62 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 4.58,cell_30_voltage,Cell 30 Voltage,0.001V,USHORT,,,,,,voltage,measurement,
 4.60,cell_31_voltage,Cell 31 Voltage,0.001V,USHORT,,,,,,voltage,measurement,
 4.62,cell_32_voltage,Cell 32 Voltage,0.001V,USHORT,,,,,,voltage,measurement,
-5.0,hardware_version,Hardware Version,,ASCII.31,,,,,"command 0x05, text",,,diagnostic
+# start of the EEPROM configuration and calibration registers (0x10 - 0xA2),,,,,,,,,,,,
+5.0,hardware_version,Hardware Version,,ASCII.31,,startup,,,"command 0x05, text",,,diagnostic
+16.0,design_capacity,Design Capacity,0.01Ah,USHORT,,startup,,,register 0x10; units of 10 mAh,,,diagnostic
+17.0,cycle_capacity,Cycle Capacity,0.01Ah,USHORT,,startup,,,register 0x11; units of 10 mAh,,,diagnostic
+18.0,cell_full_voltage,Cell Full Voltage,0.001V,USHORT,,startup,,,register 0x12; millivolts,voltage,,diagnostic
+19.0,cell_empty_voltage,Cell Empty Voltage,0.001V,USHORT,,startup,,,register 0x13; millivolts,voltage,,diagnostic
+20.0,cell_self_discharge_rate,Cell Self Discharge Rate,0.1%,USHORT,,startup,,,register 0x14; units of 0.1%,,,diagnostic
+21.0,manufacture_date_raw,Manufacture Date,,USHORT,,startup,,,"register 0x15; packed: bits 15-9 year since 2000, bits 8-5 month, bits 4-0 day",,,diagnostic
+22.0,serial_number,Serial Number,,USHORT,,startup,,,register 0x16,,,diagnostic
+23.0,configured_cycle_count,Configured Cycle Count,,USHORT,,startup,,,register 0x17,,,diagnostic
+24.0,charge_over_temperature,Charge Over Temperature,C,USHORT,,startup,,"{""High_Low"": ""x?(0,65535]->(x-2731)/10""}",register 0x18; raw is tenths of a kelvin,temperature,,diagnostic
+25.0,charge_over_temperature_recovery,Charge Over Temperature Recovery,C,USHORT,,startup,,"{""High_Low"": ""x?(0,65535]->(x-2731)/10""}",register 0x19; raw is tenths of a kelvin,temperature,,diagnostic
+26.0,charge_under_temperature,Charge Under Temperature,C,USHORT,,startup,,"{""High_Low"": ""x?(0,65535]->(x-2731)/10""}",register 0x1A; raw is tenths of a kelvin,temperature,,diagnostic
+27.0,charge_under_temperature_recovery,Charge Under Temperature Recovery,C,USHORT,,startup,,"{""High_Low"": ""x?(0,65535]->(x-2731)/10""}",register 0x1B; raw is tenths of a kelvin,temperature,,diagnostic
+28.0,discharge_over_temperature,Discharge Over Temperature,C,USHORT,,startup,,"{""High_Low"": ""x?(0,65535]->(x-2731)/10""}",register 0x1C; raw is tenths of a kelvin,temperature,,diagnostic
+29.0,discharge_over_temperature_recovery,Discharge Over Temperature Recovery,C,USHORT,,startup,,"{""High_Low"": ""x?(0,65535]->(x-2731)/10""}",register 0x1D; raw is tenths of a kelvin,temperature,,diagnostic
+30.0,discharge_under_temperature,Discharge Under Temperature,C,USHORT,,startup,,"{""High_Low"": ""x?(0,65535]->(x-2731)/10""}",register 0x1E; raw is tenths of a kelvin,temperature,,diagnostic
+31.0,discharge_under_temperature_recovery,Discharge Under Temperature Recovery,C,USHORT,,startup,,"{""High_Low"": ""x?(0,65535]->(x-2731)/10""}",register 0x1F; raw is tenths of a kelvin,temperature,,diagnostic
+32.0,pack_over_voltage,Pack Over Voltage,0.01V,USHORT,,startup,,,register 0x20; units of 10 mV,voltage,,diagnostic
+33.0,pack_over_voltage_recovery,Pack Over Voltage Recovery,0.01V,USHORT,,startup,,,register 0x21; units of 10 mV,voltage,,diagnostic
+34.0,pack_under_voltage,Pack Under Voltage,0.01V,USHORT,,startup,,,register 0x22; units of 10 mV,voltage,,diagnostic
+35.0,pack_under_voltage_recovery,Pack Under Voltage Recovery,0.01V,USHORT,,startup,,,register 0x23; units of 10 mV,voltage,,diagnostic
+36.0,cell_over_voltage,Cell Over Voltage,0.001V,USHORT,,startup,,,register 0x24; millivolts,voltage,,diagnostic
+37.0,cell_over_voltage_recovery,Cell Over Voltage Recovery,0.001V,USHORT,,startup,,,register 0x25; millivolts,voltage,,diagnostic
+38.0,cell_under_voltage,Cell Under Voltage,0.001V,USHORT,,startup,,,register 0x26; millivolts,voltage,,diagnostic
+39.0,cell_under_voltage_recovery,Cell Under Voltage Recovery,0.001V,USHORT,,startup,,,register 0x27; millivolts,voltage,,diagnostic
+40.0,charge_over_current,Charge Over Current,0.01A,USHORT,,startup,,,register 0x28; units of 10 mA,current,,diagnostic
+41.0,discharge_over_current,Discharge Over Current,0.01A,USHORT,,startup,,,register 0x29; units of 10 mA,current,,diagnostic
+42.0,balance_start_voltage,Balance Start Voltage,0.001V,USHORT,,startup,,,register 0x2A; millivolts,voltage,,diagnostic
+43.0,balance_start_delta,Balance Start Delta,0.001V,USHORT,,startup,,,register 0x2B; millivolts,voltage,,diagnostic
+44.0,shunt_resistance,Shunt Resistance,0.1mOhm,USHORT,,startup,,,register 0x2C; units of 0.1 mOhm,,,diagnostic
+45.0,function_config_raw,Function Config,,_16BIT_FLAGS,,startup,,,register 0x2D; bit flags for switch/balance/LED/NTC config,,,diagnostic
+46.0,temperature_sensor_mask,Temperature Sensor Mask,,_16BIT_FLAGS,,startup,,,register 0x2E; bitmask of enabled NTC sensors,,,diagnostic
+47.0,configured_cell_count,Configured Cell Count,,USHORT,,startup,,,register 0x2F; configured series cell count,,,diagnostic
+48.0,fet_control_time,FET Control Time,s,USHORT,,startup,,,register 0x30; seconds,duration,,diagnostic
+49.0,led_display_time,LED Display Time,s,USHORT,,startup,,,register 0x31; seconds,duration,,diagnostic
+50.0,cell_80_percent_voltage,Cell 80% OCV Voltage,0.001V,USHORT,,startup,,,register 0x32; millivolts,voltage,,diagnostic
+51.0,cell_60_percent_voltage,Cell 60% OCV Voltage,0.001V,USHORT,,startup,,,register 0x33; millivolts,voltage,,diagnostic
+52.0,cell_40_percent_voltage,Cell 40% OCV Voltage,0.001V,USHORT,,startup,,,register 0x34; millivolts,voltage,,diagnostic
+53.0,cell_20_percent_voltage,Cell 20% OCV Voltage,0.001V,USHORT,,startup,,,register 0x35; millivolts,voltage,,diagnostic
+54.0,hardware_cell_over_voltage,Hardware Cell Over Voltage,0.001V,USHORT,,startup,,,register 0x36; secondary AFE protection in millivolts,voltage,,diagnostic
+55.0,hardware_cell_under_voltage,Hardware Cell Under Voltage,0.001V,USHORT,,startup,,,register 0x37; secondary AFE protection in millivolts,voltage,,diagnostic
+56.0,hardware_over_current_config_raw,Hardware Over Current Config,,USHORT,,startup,,,register 0x38; packed AFE hardware OCD/SCD threshold bits,,,diagnostic
+57.0,hardware_delay_config_raw,Hardware Delay Config,,USHORT,,startup,,,register 0x39; packed AFE hardware delay bits,,,diagnostic
+58.0,charge_temperature_delays_raw,Charge Temperature Delays,,USHORT,,startup,,,"register 0x3A; high byte = trigger delay (s), low byte = release delay (s)",,,diagnostic
+59.0,discharge_temperature_delays_raw,Discharge Temperature Delays,,USHORT,,startup,,,"register 0x3B; high byte = trigger delay (s), low byte = release delay (s)",,,diagnostic
+60.0,pack_voltage_delays_raw,Pack Voltage Delays,,USHORT,,startup,,,"register 0x3C; high byte = trigger delay (s), low byte = release delay (s)",,,diagnostic
+61.0,cell_voltage_delays_raw,Cell Voltage Delays,,USHORT,,startup,,,"register 0x3D; high byte = trigger delay (s), low byte = release delay (s)",,,diagnostic
+62.0,charge_over_current_delays_raw,Charge Over Current Delays,,USHORT,,startup,,,"register 0x3E; high byte = trigger delay (s), low byte = release delay (s)",,,diagnostic
+63.0,discharge_over_current_delays_raw,Discharge Over Current Delays,,USHORT,,startup,,,"register 0x3F; high byte = trigger delay (s), low byte = release delay (s)",,,diagnostic
+64.0,cell_90_percent_voltage,Cell 90% OCV Voltage,0.001V,USHORT,,startup,,,register 0x40; millivolts,voltage,,diagnostic
+65.0,cell_70_percent_voltage,Cell 70% OCV Voltage,0.001V,USHORT,,startup,,,register 0x41; millivolts,voltage,,diagnostic
+66.0,cell_50_percent_voltage,Cell 50% OCV Voltage,0.001V,USHORT,,startup,,,register 0x42; millivolts,voltage,,diagnostic
+67.0,cell_30_percent_voltage,Cell 30% OCV Voltage,0.001V,USHORT,,startup,,,register 0x43; millivolts,voltage,,diagnostic
+68.0,cell_10_percent_voltage,Cell 10% OCV Voltage,0.001V,USHORT,,startup,,,register 0x44; millivolts,voltage,,diagnostic
+69.0,cell_100_percent_voltage,Cell 100% OCV Voltage,0.001V,USHORT,,startup,,,register 0x45; millivolts,voltage,,diagnostic
+160.0,manufacturer_name,Manufacturer Name,,ASCII.31,,startup,,,register 0xA0; ASCII text,,,diagnostic
+161.0,model_name,Model Name,,ASCII.31,,startup,,,register 0xA1; ASCII text,,,diagnostic
+162.0,barcode,Barcode,,ASCII.31,,startup,,,register 0xA2; ASCII text,,,diagnostic

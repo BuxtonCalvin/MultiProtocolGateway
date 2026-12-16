@@ -49,10 +49,46 @@ NARRATIVE_03: bytes = bytes.fromhex("DD03001F19DFF8240DA50FA00002249100000000000
 NARRATIVE_04: bytes = bytes.fromhex("DD0400220EC80EC80ECB0ECF0ECA0EC70ECA0ECD0EC90ECA0ECB0ECB0EC80ECC0EC80EC90EC9F18777")
 REPLIES: dict[bytes, bytes] = {REQUEST_03: NARRATIVE_03, REQUEST_04: NARRATIVE_04, REQUEST_05: RESPONSE_05_VERSION}
 
+ENTER_FACTORY_FRAME: bytes = bytes.fromhex("DD5A00025678FF3077")
+EXIT_FACTORY_FRAME: bytes = bytes.fromhex("DD5A01020000FFFD77")
+EEPROM_COMMANDS: list[int] = [*range(0x10, 0x46), 0xA0, 0xA1, 0xA2]
+ALL_COMMANDS: list[int] = [3, 4, 5, *EEPROM_COMMANDS]
+
 
 def make(monkeypatch: pytest.MonkeyPatch, server: FakeSerialServer, **values: Any) -> Any:
     return make_transport(serial_network_jbd, monkeypatch, server, protocol_version="jbd_bms", **values)
 
+def jbd_frame(command: int, data: bytes, status: int = 0) -> bytes:
+    """A JBD response built independently of the transport."""
+    body: bytes = bytes([status, len(data)]) + data
+    return bytes([0xDD, command]) + body + ((0x10000 - sum(body)) & 0xFFFF).to_bytes(2, "big") + b"\x77"
+
+
+def network_pack_responder() -> Any:
+    """Responder that answers live commands (0x03-0x05) and EEPROM commands (0x10-0xA2) when unlocked."""
+    state: dict[str, bool] = {"factory": False}
+
+    def respond(request: bytes) -> bytes | None:
+        if request == ENTER_FACTORY_FRAME:
+            state["factory"] = True
+            return jbd_frame(0x00, b"")
+        if request == EXIT_FACTORY_FRAME:
+            state["factory"] = False
+            return jbd_frame(0x01, b"")
+        if request in REPLIES:
+            return REPLIES[request]
+        cmd: int = request[2]
+        if cmd in EEPROM_COMMANDS:
+            if not state["factory"]:
+                return jbd_frame(cmd, b"", status=0x80)
+            if cmd == 0x10:
+                return jbd_frame(cmd, (10000).to_bytes(2, "big"))
+            if cmd in (0xA0, 0xA1, 0xA2):
+                return jbd_frame(cmd, b"JBD48200000")
+            return jbd_frame(cmd, (0).to_bytes(2, "big"))
+        return None
+
+    return respond
 
 def payload_of(frame: bytes) -> bytes:
     return frame[4:4 + frame[3]]
@@ -155,7 +191,7 @@ def test_the_finder_agrees_with_the_bluetooth_one_on_every_stream_without_a_pass
 
 @pytest.mark.parametrize("size", [0, 1, 20, 512])
 def test_it_reads_a_pack_over_the_network_and_decodes_the_documents_numbers(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory, size: int) -> None:
-    server: FakeSerialServer = serial_server(responder=REPLIES.get, slice_size=size)
+    server: FakeSerialServer = serial_server(responder=network_pack_responder(), slice_size=size)
     transport: Any = make(monkeypatch, server)
     try:
         transport.connect()
@@ -163,7 +199,9 @@ def test_it_reads_a_pack_over_the_network_and_decodes_the_documents_numbers(monk
     finally:
         transport.cleanup()
 
-    assert sorted(request[2] for request in server.requests) == [3, 4, 5]
+    assert server.requests[0] == ENTER_FACTORY_FRAME
+    assert server.requests[-1] == EXIT_FACTORY_FRAME
+    assert sorted(req[2] for req in server.requests if req[:2] == b"\xdd\xa5") == ALL_COMMANDS
     assert out["total_voltage"] == approx(66.23)
     assert out["current"] == approx(-20.12)
     assert out["residual_capacity"] == approx(34.93)
@@ -172,6 +210,22 @@ def test_it_reads_a_pack_over_the_network_and_decodes_the_documents_numbers(monk
     assert out["cell_17_voltage"] == approx(3.785)
     assert "cell_18_voltage" not in out
     assert out["hardware_version"] == "0123456789"
+    assert out["design_capacity"] == approx(100.0)
+
+
+def test_startup_eeprom_registers_are_cached_over_the_network(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
+    server: FakeSerialServer = serial_server(responder=network_pack_responder())
+    transport: Any = make(monkeypatch, server)
+    try:
+        transport.connect()
+        first: dict[str, Any] = transport.read_data()
+        server.requests.clear()
+        second: dict[str, Any] = transport.read_data()
+    finally:
+        transport.cleanup()
+
+    assert server.requests == [REQUEST_03, REQUEST_04, REQUEST_05]
+    assert first["design_capacity"] == second["design_capacity"] == approx(100.0)
 
 
 def test_the_network_transport_publishes_exactly_what_the_bluetooth_one_does(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
@@ -212,7 +266,7 @@ def test_a_refused_command_is_a_missing_payload_not_a_crash(monkeypatch: pytest.
 def test_the_jbd_protocol_is_reused_unchanged(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     settings = protocol_settings("jbd_bms")
     assert settings.settings["transport"] == "serial_jbd", "the UART protocol file is shared, so a config names this transport itself"
-    assert make(monkeypatch, serial_server())._poll_commands() == [3, 4, 5]
+    assert make(monkeypatch, serial_server())._poll_commands() == ALL_COMMANDS
 
 
 def test_the_transport_declares_itself_a_scraper() -> None:

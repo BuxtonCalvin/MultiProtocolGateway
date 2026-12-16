@@ -44,6 +44,51 @@ RESPONSE_05_VERSION: bytes = bytes.fromhex("DD05000A30313233343536373839FDE977")
 NARRATIVE_03: bytes = bytes.fromhex("DD03001F19DFF8240DA50FA00002249100000000000012570311040B980BA90B960B97F89A77")
 NARRATIVE_04: bytes = bytes.fromhex("DD0400220EC80EC80ECB0ECF0ECA0EC70ECA0ECD0EC90ECA0ECB0ECB0EC80ECC0EC80EC90EC9F18777")
 
+ENTER_FACTORY_FRAME: bytes = bytes.fromhex("DD5A00025678FF3077")
+EXIT_FACTORY_FRAME: bytes = bytes.fromhex("DD5A01020000FFFD77")
+EEPROM_COMMANDS: list[int] = [*range(0x10, 0x46), 0xA0, 0xA1, 0xA2]
+ALL_COMMANDS: list[int] = [3, 4, 5, *EEPROM_COMMANDS]
+
+def jbd_frame(command: int, data: bytes, status: int = 0) -> bytes:
+    body: bytes = bytes([status, len(data)]) + data
+    return bytes([0xDD, command]) + body + ((0x10000 - sum(body)) & 0xFFFF).to_bytes(2, "big") + b"\x77"
+
+
+def ble_jbd_pack(password: str | None = None, slice_size: int = 20) -> FakeDevice:
+    """A BLE JBD pack supporting optional FF AA 15 auth and factory-mode EEPROM reads."""
+    state: dict[str, bool] = {"unlocked": password is None, "factory": False}
+    live_replies: dict[bytes, bytes] = {
+        REQUEST_03: NARRATIVE_03,
+        REQUEST_04: NARRATIVE_04,
+        REQUEST_05: RESPONSE_05_VERSION,
+    }
+
+    def respond(request: bytes) -> bytes | None:
+        if request[:3] == b"\xff\xaa\x15":
+            state["unlocked"] = password is not None and request[4:4 + request[3]] == password.encode()
+            return auth_reply(0 if state["unlocked"] else 1)
+        if not state["unlocked"]:
+            return None
+        if request == ENTER_FACTORY_FRAME:
+            state["factory"] = True
+            return jbd_frame(0x00, b"")
+        if request == EXIT_FACTORY_FRAME:
+            state["factory"] = False
+            return jbd_frame(0x01, b"")
+        if request in live_replies:
+            return live_replies[request]
+        cmd: int = request[2]
+        if cmd in EEPROM_COMMANDS:
+            if not state["factory"]:
+                return jbd_frame(cmd, b"", status=0x80)
+            if cmd == 0x10:
+                return jbd_frame(cmd, (10000).to_bytes(2, "big"))
+            if cmd in (0xA0, 0xA1, 0xA2):
+                return jbd_frame(cmd, b"JBD48200000")
+            return jbd_frame(cmd, (0).to_bytes(2, "big"))
+        return None
+
+    return FakeDevice(responder=respond, slice_size=slice_size)
 
 def make(monkeypatch: pytest.MonkeyPatch, device: FakeDevice | None = None, **values: Any) -> Any:
     return make_transport(serial_bluetooth_jbd, monkeypatch, device, protocol_version="jbd_bms", **values)
@@ -132,8 +177,7 @@ def test_a_start_byte_with_an_absurd_length_is_not_waited_for() -> None:
 # --------------------------------------------------------------------------- #
 
 def test_it_reads_a_pack_over_bluetooth_and_decodes_the_documents_numbers(monkeypatch: pytest.MonkeyPatch) -> None:
-    replies: dict[bytes, bytes] = {REQUEST_03: NARRATIVE_03, REQUEST_04: NARRATIVE_04, REQUEST_05: RESPONSE_05_VERSION}
-    device: FakeDevice = FakeDevice(responder=replies.get, slice_size=20)
+    device: FakeDevice = ble_jbd_pack(slice_size=20)
     transport: Any = make(monkeypatch, device)
     try:
         transport.connect()
@@ -141,7 +185,9 @@ def test_it_reads_a_pack_over_bluetooth_and_decodes_the_documents_numbers(monkey
     finally:
         transport.cleanup()
 
-    assert [request[2] for request in device.written] == [5, 3, 4] or sorted(request[2] for request in device.written) == [3, 4, 5]
+    assert device.written[0] == ENTER_FACTORY_FRAME
+    assert device.written[-1] == EXIT_FACTORY_FRAME
+    assert sorted(req[2] for req in device.written if req[:2] == b"\xdd\xa5") == ALL_COMMANDS
     assert out["total_voltage"] == approx(66.23)
     assert out["current"] == approx(-20.12)
     assert out["residual_capacity"] == approx(34.93)
@@ -150,12 +196,13 @@ def test_it_reads_a_pack_over_bluetooth_and_decodes_the_documents_numbers(monkey
     assert out["cell_17_voltage"] == approx(3.785)
     assert "cell_18_voltage" not in out
     assert out["hardware_version"] == "0123456789"
+    assert out["design_capacity"] == approx(100.0)
 
 
 def test_the_jbd_protocol_is_reused_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
     settings = protocol_settings("jbd_bms")
     assert settings.settings["transport"] == "serial_jbd", "the UART protocol file is shared, so a config names this transport itself"
-    assert make(monkeypatch)._poll_commands() == [3, 4, 5]
+    assert make(monkeypatch)._poll_commands() == ALL_COMMANDS
 
 
 def test_the_transport_declares_itself_a_scraper() -> None:
@@ -174,14 +221,33 @@ def auth_reply(status: int) -> bytes:
 
 def locked_pack(password: str, slice_size: int = 20) -> FakeDevice:
     """A pack that answers nothing until it has been given its password."""
-    state: dict[str, bool] = {"unlocked": False}
+    state: dict[str, bool] = {"unlocked": False, "factory": False}
     replies: dict[bytes, bytes] = {REQUEST_03: NARRATIVE_03, REQUEST_04: NARRATIVE_04, REQUEST_05: RESPONSE_05_VERSION}
 
     def respond(request: bytes) -> bytes | None:
         if request[:3] == b"\xff\xaa\x15":
             state["unlocked"] = request[4:4 + request[3]] == password.encode()
             return auth_reply(0 if state["unlocked"] else 1)
-        return replies.get(request) if state["unlocked"] else None
+        if not state["unlocked"]:
+            return None
+        if request == ENTER_FACTORY_FRAME:
+            state["factory"] = True
+            return jbd_frame(0x00, b"")
+        if request == EXIT_FACTORY_FRAME:
+            state["factory"] = False
+            return jbd_frame(0x01, b"")
+        if request in replies:
+            return replies[request]
+        cmd: int = request[2]
+        if cmd in EEPROM_COMMANDS:
+            if not state["factory"]:
+                return jbd_frame(cmd, b"", status=0x80)
+            if cmd == 0x10:
+                return jbd_frame(cmd, (10000).to_bytes(2, "big"))
+            if cmd in (0xA0, 0xA1, 0xA2):
+                return jbd_frame(cmd, b"JBD48200000")
+            return jbd_frame(cmd, (0).to_bytes(2, "big"))
+        return None
 
     return FakeDevice(responder=respond, slice_size=slice_size)
 
@@ -211,14 +277,15 @@ def test_the_secret_setting_is_an_alias(monkeypatch: pytest.MonkeyPatch) -> None
 
 
 def test_a_pack_that_does_not_ask_for_one_is_not_sent_one(monkeypatch: pytest.MonkeyPatch) -> None:
-    device: FakeDevice = FakeDevice(responder={REQUEST_03: NARRATIVE_03, REQUEST_04: NARRATIVE_04, REQUEST_05: RESPONSE_05_VERSION}.get)
+    device: FakeDevice = ble_jbd_pack()
     transport: Any = make(monkeypatch, device)
     try:
         transport.connect()
         transport.read_data()
     finally:
         transport.cleanup()
-    assert all(request[:2] == b"\xdd\xa5" for request in device.written)
+    assert not any(request[:2] == b"\xff\xaa" for request in device.written)
+    assert all(request[0] == 0xDD for request in device.written)
 
 
 def test_a_wrong_password_is_refused_and_the_link_is_dropped(monkeypatch: pytest.MonkeyPatch) -> None:
