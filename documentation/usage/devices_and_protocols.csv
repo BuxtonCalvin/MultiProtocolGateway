@@ -83,6 +83,8 @@ SMA,Sunny Island external-BMS CAN,sma_sunny_island_canbus,CanBus,https://github.
 SMA,Sunny Boy / Tripower,sma_sunnyboy_tripower,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
 SMA,Tripower Storage Hybrid,sma_tripower_storage_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
 Socomec,DIRIS A-10 / A-20 multifunction meters,socomec_diris,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,DIRIS A-100 multifunction meter (RJ12 and 333 mV),socomec_diris_a100,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,DIRIS A-100 multifunction meter with SunSpec (RJ12 and 333 mV),socomec_diris_a100_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 SOK,SK48V100 / PACE BMS,sok_sk48v100_pace_bms,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SOK.md
 SolarEdge,SunSpec inverter,solaredge_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SolarEdge.md
 SolarMax,SMT string inverters and SP series,solarmax,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Solarmax.md
