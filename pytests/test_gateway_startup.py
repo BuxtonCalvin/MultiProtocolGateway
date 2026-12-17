@@ -184,3 +184,24 @@ def test_a_connect_failure_at_startup_is_reported_as_fatal(stub_environment: Stu
     assert manager.status.ok is False
     assert manager.status.fatal is True
     assert "transport.broken" in manager.status.message or "refused to connect" in manager.status.message
+
+
+def test_bridges_connect_before_scrapers_regardless_of_config_order(stub_environment: StubState, tmp_path: Path) -> None:
+    """A slow scraper listed first must not keep a bridge (read_interval 0) waiting behind it."""
+    config: Path = tmp_path / "config.cfg"
+    config.write_text(
+        "\n".join([
+            "[general]", "read_mode = sequential", "",
+            "[transport.scraper_one]", "transport = stub_startup_transport", "read_interval = 15", "",
+            "[transport.bridge_one]", "transport = stub_startup_transport", "read_interval = 0", "",
+            "[transport.scraper_two]", "transport = stub_startup_transport", "read_interval = 15", "",
+            "[transport.bridge_two]", "transport = stub_startup_transport", "read_interval = 0", "",
+        ]),
+        encoding="utf-8",
+    )
+
+    Protocol_Gateway(str(config))
+
+    assert stub_environment.connect_order == [
+        "transport.bridge_one", "transport.bridge_two", "transport.scraper_one", "transport.scraper_two",
+    ]
