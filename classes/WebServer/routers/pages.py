@@ -41,7 +41,6 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING, List, Sequence
 
-from defs.app_version import app_version, base_version, is_development_build
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import (
     HTMLResponse,
@@ -58,6 +57,7 @@ from typing_extensions import TypedDict
 from classes.messaging.message_handler import is_active
 from classes.messaging.message_handler import send_message as _send_message
 from classes.WebServer.services.device_service import TransportLibraryRow
+from defs.app_version import app_version, base_version, is_development_build
 
 from ...ha_metadata import (
     HA_COLUMN_LABELS,

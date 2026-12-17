@@ -648,10 +648,11 @@ class Protocol_Gateway:
     __log : logging.Logger
     config_file : Path
 
-    def __init__(self, config_file : str, is_reload: bool = False) -> None:
+    def __init__(self, config_file : str, is_reload: bool = False, connect: bool = True) -> None:
         """Scheduling path: N/A — setup, runs once regardless of read_mode (this is what decides read_mode).
 
-        Initialise the gateway: load config, set up logging and messaging, instantiate and connect all transports.
+        Initialise the gateway: load config, set up logging and messaging, instantiate all transports and,
+        unless ``connect`` is False, connect them.
 
         Resolves ``config_file`` relative to ``config/`` inside the project
         root, falling back to ``config/config.cfg`` if the requested file does
@@ -678,6 +679,17 @@ class Protocol_Gateway:
         transport_base-direct scrapers (e.g. serial_frame_transport), and
         bridges uniformly, without each transport family needing its own
         copy of this logic.
+
+        ``connect`` — when True (the default, used by every reload path) the
+        constructor finishes by calling connect_transports(), so a returned
+        gateway is ready for run(). When False the constructor stops after
+        building the transport objects, which does no device I/O beyond what a
+        transport's own constructor needs (for example the TimescaleDB
+        bridge's bounded start-up preflight). The caller must then call
+        connect_transports() itself. GatewayManager.start() uses this so the
+        process can bring the web UI up *before* connecting: connecting a
+        scraper that is unreachable can take minutes (see connect_transports()),
+        and the web UI must not wait for that.
         """
         self.__log: logging.Logger = logging.getLogger(__name__)
 
@@ -792,12 +804,62 @@ class Protocol_Gateway:
                 transport.on_message = self.on_message
                 self.__transports.append(transport)
 
+        self.__is_reload: bool = is_reload
+
+        self.__stop_requested: threading.Event = threading.Event()
+        ''' set by stop(). connect_transports() stops connecting further transports and run() refuses to start
+        once it is set, so a stop that arrives while the gateway is still connecting is honored. '''
+
+        # Run-time scheduling state. Created empty here, and filled in by connect_transports(), so the gateway object
+        # is safe to hand to the web UI (and to stop()) before any transport has connected.
+        # Interleaved cycle guard — keyed by frozenset of transport names.
+        # Value is a threading.Event that is set when the FULL cycle
+        # (both IL_Read pool threads and IL_Route thread) has completed.
+        # An unset Event means a cycle is still in progress.
+        self.__il_active_cycles: dict[frozenset[str], InterleavedCycleState] = {}
+        self.__il_cycles_lock: threading.Lock = threading.Lock()
+        self.__interleaved_executor: ThreadPoolExecutor | None = None
+        self.__scrape_groups: list[ScrapeGroup] = []
+        self.__concurrent_executor: ThreadPoolExecutor | None = None
+        self.__concurrent_futures: dict[str, Future[None]] = {}
+        self.__concurrent_futures_lock: threading.Lock = threading.Lock()
+
+        if connect:
+            self.connect_transports()
+
+    def connect_transports(self) -> None:
+        """Scheduling path: N/A — setup, runs once regardless of read_mode.
+
+        Connect every transport, wire bridges to their sources, then build the scrape groups and executors that
+        run() schedules against.
+
+        Transports connect one after another, in config order, and each connect() runs to completion first.
+        That is deliberate (scrapers can share a physical bus or a cached Modbus client) but it means a scraper
+        whose device does not answer can occupy this method for minutes: its connect() reads the device's serial
+        number and holding registers with several retries per range. Callers that must stay responsive (the web
+        UI) therefore must not call this on their own thread. GatewayManager.start() runs it on the gateway
+        thread, ahead of run().
+
+        If stop() is called while this is running, the remaining transports are skipped and the method returns
+        without wiring anything; run() then refuses to start.
+        """
+        self.__stopped_event.clear()
+        try:
+            self._connect_transports_locked()
+        finally:
+            self.__stopped_event.set()
+
+    def _connect_transports_locked(self) -> None:
+        """Body of connect_transports(); split out so the stopped-event bookkeeping wraps every exit path."""
         #connect first
-        if is_reload:
+        if self.__is_reload:
             for transport in self.__transports:
                 transport.prepare_for_reload()
 
         for transport in self.__transports:
+            if self.__stop_requested.is_set():
+                self.__log.info("Stop requested during startup; skipping remaining transport connections.")
+                return
             self.__log.info("Connecting to "+str(transport.type)+":" +str(transport.transport_name)+"...")
             transport.connect()
 
@@ -813,17 +875,9 @@ class Protocol_Gateway:
 
         self._wire_reconnect_hooks()
 
-        # Interleaved cycle guard — keyed by frozenset of transport names.
-        # Value is a threading.Event that is set when the FULL cycle
-        # (both IL_Read pool threads and IL_Route thread) has completed.
-        # An unset Event means a cycle is still in progress.
-        self.__il_active_cycles: dict[frozenset[str], InterleavedCycleState] = {}
-        self.__il_cycles_lock: threading.Lock = threading.Lock()
-        self.__interleaved_executor: ThreadPoolExecutor | None = None
-
         # Build scrape groups — transports sharing the same physical endpoint
         # are consolidated so the device is only scraped once per cycle.
-        self.__scrape_groups: list[ScrapeGroup] = self._build_scrape_groups()
+        self.__scrape_groups = self._build_scrape_groups()
         # Inform all transports how many scrapers are active. Bridges use this
         # to size any resources that scale with concurrent data sources.
         _scraper_count: int = sum(
@@ -832,9 +886,6 @@ class Protocol_Gateway:
         for _t in self.__transports:
             _t.scraper_count = _scraper_count
 
-        self.__concurrent_executor: ThreadPoolExecutor | None = None
-        self.__concurrent_futures: dict[str, Future[None]] = {}
-        self.__concurrent_futures_lock: threading.Lock = threading.Lock()
         if self.__read_mode == "concurrent" and self.__scrape_groups:
             self.__concurrent_executor = ThreadPoolExecutor(
                 max_workers=len(self.__scrape_groups),
@@ -1849,7 +1900,15 @@ class Protocol_Gateway:
         failing transport does not kill the process.  On exit (normal or
         exception), both thread-pool executors are shut down without waiting for
         pending futures.
+
+        Returns at once, without polling, if stop() was already requested (for example while connect_transports()
+        was still running on this thread).
         """
+        if self.__stop_requested.is_set():
+            self.__log.info("Stop requested before the polling loop started; not starting it.")
+            self.__stopped_event.set()
+            return
+
         self.__running = True
         self.__stopped_event.clear()
 
@@ -1932,6 +1991,7 @@ class Protocol_Gateway:
         old connections are still live and unaccounted for.
         """
         self.__log.info(f"Stopping gateway '{self.config_file.name}'...")
+        self.__stop_requested.set()
         self.__running = False
 
         if not self.__stopped_event.wait(timeout=timeout):
@@ -2029,24 +2089,57 @@ class GatewayManager:
         — see base.html's pollGatewayStatus()."""
         return self._reloading
 
-    def _start_thread(self, gateway: "Protocol_Gateway") -> threading.Thread:
-        thread = threading.Thread(target=gateway.run, name="MPGGatewayRun", daemon=True)
+    def _start_thread(self, gateway: "Protocol_Gateway", connect_first: bool = False) -> threading.Thread:
+        """Run ``gateway`` on its own daemon thread.
+
+        ``connect_first`` — the gateway was built with connect=False, so connect its transports on this same
+        thread before polling. Reload paths pass False: their gateways are already connected.
+        """
+        target: Callable[[], None] = (
+            (lambda: self._connect_then_run(gateway)) if connect_first else gateway.run
+        )
+        thread = threading.Thread(target=target, name="MPGGatewayRun", daemon=True)
         thread.start()
         return thread
+
+    def _connect_then_run(self, gateway: "Protocol_Gateway") -> None:
+        """Thread body for the initial boot: connect every transport, then poll until stopped.
+
+        An exception while connecting is logged and surfaced through ``status`` as fatal instead of
+        disappearing with the thread, because by now the web UI is up and is where the operator will look.
+        """
+        try:
+            gateway.connect_transports()
+        except Exception as exc:
+            self._log.exception("Gateway failed while connecting transports at startup")
+            self._status = ReloadStatus(
+                ok=False, fatal=True, using_fallback=False, trigger="startup",
+                when=datetime.now().astimezone(),
+                message=f"Gateway startup failed while connecting transports ({exc}). Gateway is OFFLINE.",
+            )
+            return
+        gateway.run()
 
     def start(self) -> "Protocol_Gateway":
         """Initial boot — no previous gateway to stop. Not thread-safe against
         concurrent reload() calls by design: this should only ever be called
         once, from main(), before the web server (and therefore any reload
-        trigger) exists."""
-        gateway = Protocol_Gateway(self._config_file)
-        self._thread = self._start_thread(gateway)
+        trigger) exists.
+
+        Builds the gateway (config, logging, transport objects) on the calling thread, then returns while the
+        gateway thread connects the transports and starts polling. Returning before the connections finish is
+        what lets main() start the web UI immediately: a scraper that is down can keep its connect() busy for
+        minutes, and nothing about the web UI depends on it."""
+        gateway = Protocol_Gateway(self._config_file, connect=False)
+        # Publish the gateway and its status BEFORE the thread starts: the thread can fail (and record a fatal
+        # status) at once, and that must not be overwritten by this method's "started" status afterwards.
         self._current = gateway
         self._loaded_config_hash = self._hash_file(self._config_path)
         self._status = ReloadStatus(
-            ok=True, message="Gateway started.", when=datetime.now().astimezone(),
+            ok=True, message="Gateway started; transports are connecting.", when=datetime.now().astimezone(),
             trigger="startup", using_fallback=False,
         )
+        self._thread = self._start_thread(gateway, connect_first=True)
         return gateway
 
     def _dynamic_reload_enabled(self) -> bool:
@@ -2279,8 +2372,10 @@ def main(args: list[str] | None = None) -> None:
     ``protocol_gateway.py``), then passes the running ``Protocol_Gateway``
     instance's already-resolved ``log_path`` (set once by
     ``Protocol_Gateway._setup_logging()``) straight to ``start_webserver``.
-    The web server is started before ``mpg.run()`` so the HTTP interface is
-    available immediately, even during the initial transport connection phase.
+    ``manager.start()`` only builds the gateway on this thread; the transports are
+    connected afterwards on the gateway's own thread (see GatewayManager.start()).
+    The web server is therefore started while transports are still connecting, so
+    the HTTP interface is available immediately even when a scraper is unreachable.
     """
     # Create ArgumentParser object
     parser = argparse.ArgumentParser(description="Multi Protocol Gateway")

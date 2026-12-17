@@ -23,11 +23,12 @@ import pickle
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 from unittest.mock import MagicMock
 
 import pytest
 from conftest import DummySettings
+from influxdb.exceptions import InfluxDBClientError  # type: ignore[import-untyped]
 
 from classes.transports.influxdb3_out import influxdb3_out
 from classes.transports.influxdb_out import influxdb_out
@@ -266,3 +267,207 @@ def test_cleanup_writes_pending_batch_when_connected_and_is_idempotent(
     assert write_call.call_count == 1
     assert bridge.backlog_points == []
     assert client.close.call_count == 1
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# influxdb_out write failures: type conflicts, refused data and oversized requests must not look like a lost connection
+# ----------------------------------------------------------------------------------------------------------------------
+
+# The exact error text InfluxDB 1.x produced in the field: a JSON body whose quotes are backslash-escaped once str()'d.
+_CONFLICT_BODY: str = (
+    '{"error":"partial write: field type conflict: input field \\"{field}\\" on measurement \\"device_data\\" '
+    'is type string, already exists as type float dropped=1"}'
+)
+
+
+def _conflict_error(field: str) -> InfluxDBClientError:
+    """Build the 400 error InfluxDB returns for a field whose type disagrees with the stored schema."""
+    return InfluxDBClientError(_CONFLICT_BODY.replace("{field}", field), 400)
+
+
+class _ScriptedClient:
+    """InfluxDB client double: raises queued errors in order, then accepts every write, recording what it was sent."""
+
+    def __init__(self, errors: list[Exception] | None = None, max_points: int | None = None) -> None:
+        self.errors: list[Exception] = errors or []
+        self.max_points: int | None = max_points
+        self.requests: list[list[dict[str, object]]] = []
+
+    def write_points(self, points: list[dict[str, object]]) -> bool:
+        if self.errors:
+            raise self.errors.pop(0)
+        if self.max_points is not None and len(points) > self.max_points:
+            raise InfluxDBClientError('{"error":"Request Entity Too Large"}', 413)
+        self.requests.append(points)
+        return True
+
+
+def _online_bridge(
+    settings_cls: type[DummySettings],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    client: _ScriptedClient,
+) -> influxdb_out:
+    """An influxdb_out that believes it is connected to ``client``, with reconnect attempts recorded on the bridge."""
+    bridge: influxdb_out = cast(influxdb_out, _make_bridge(influxdb_out, settings_cls, tmp_path / "b.pkl"))
+    bridge.client = cast(Any, client)
+    bridge.connected = True
+    _set_online(bridge, monkeypatch, True)  # noqa: FBT003
+    return bridge
+
+
+def _wide_point(transport: str = "transport.src", **fields: object) -> dict[str, object]:
+    return {"measurement": "device_data", "tags": {"transport": transport}, "fields": dict(fields)}
+
+
+def test_conflict_pattern_matches_the_escaped_error_body() -> None:
+    """The learned conflict comes out of the real (escaped) error text, which the old pattern never matched."""
+    bridge_error: InfluxDBClientError = _conflict_error("serial_number")
+    from classes.transports.influxdb_out import _FIELD_CONFLICT_RE  # pyright: ignore[reportPrivateUsage]
+
+    assert _FIELD_CONFLICT_RE.findall(str(bridge_error)) == [("serial_number", "device_data", "float")]
+    plain: str = 'field type conflict: input field "a" on measurement "m" is type string, already exists as type integer'
+    assert _FIELD_CONFLICT_RE.findall(plain) == [("a", "m", "integer")]
+
+
+def test_field_conflict_is_renamed_without_reconnecting(
+    dummy_settings: type[DummySettings],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A type conflict is learned from the 400, the field renamed and the batch rewritten; the link stays up."""
+    client: _ScriptedClient = _ScriptedClient(errors=[_conflict_error("serial_number")])
+    bridge: influxdb_out = _online_bridge(dummy_settings, tmp_path, monkeypatch, client)
+    reconnect: MagicMock = MagicMock(return_value=True)
+    monkeypatch.setattr(bridge, "_attempt_reconnect", reconnect)
+    bridge.batch_points = [_wide_point(serial_number="ABC123", voltage=1.0)]
+
+    bridge._flush_batch()  # pyright: ignore[reportPrivateUsage]
+
+    assert reconnect.call_count == 0
+    assert bridge.connected is True
+    assert bridge.backlog_points == []
+    assert len(client.requests) == 1
+    fields: object = client.requests[0][0]["fields"]
+    assert isinstance(fields, dict)
+    assert "serial_number_src" in fields
+    assert "serial_number" not in fields
+
+
+def test_several_conflicting_fields_are_learned_one_round_at_a_time(
+    dummy_settings: type[DummySettings],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """InfluxDB names one field per rejection, so two conflicting fields take two rename rounds, all in one flush."""
+    client: _ScriptedClient = _ScriptedClient(errors=[_conflict_error("serial_number"), _conflict_error("model")])
+    bridge: influxdb_out = _online_bridge(dummy_settings, tmp_path, monkeypatch, client)
+    bridge.batch_points = [_wide_point(serial_number="ABC", model="X", voltage=1.0)]
+
+    bridge._flush_batch()  # pyright: ignore[reportPrivateUsage]
+
+    assert bridge.connected is True
+    fields: object = client.requests[0][0]["fields"]
+    assert isinstance(fields, dict)
+    assert {"serial_number_src", "model_src", "voltage"} <= set(cast(dict[str, object], fields))
+
+
+def test_refused_data_is_discarded_and_does_not_drop_the_connection(
+    dummy_settings: type[DummySettings],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A 400 that is not a type conflict cannot be fixed by resending: drop it, keep the connection, do not backlog."""
+    client: _ScriptedClient = _ScriptedClient(errors=[InfluxDBClientError('{"error":"unable to parse"}', 400)])
+    bridge: influxdb_out = _online_bridge(dummy_settings, tmp_path, monkeypatch, client)
+    reconnect: MagicMock = MagicMock(return_value=True)
+    monkeypatch.setattr(bridge, "_attempt_reconnect", reconnect)
+    bridge.batch_points = [_wide_point(a=1.0)]
+
+    bridge._flush_batch()  # pyright: ignore[reportPrivateUsage]
+
+    assert reconnect.call_count == 0
+    assert bridge.connected is True
+    assert bridge.backlog_points == []
+    assert bridge.batch_points == []
+
+
+def test_unreachable_server_still_reconnects_and_backlogs(
+    dummy_settings: type[DummySettings],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A network failure keeps the old behavior: try to reconnect, and on failure queue the points and go offline."""
+    client: _ScriptedClient = _ScriptedClient(errors=[ConnectionError("refused")])
+    bridge: influxdb_out = _online_bridge(dummy_settings, tmp_path, monkeypatch, client)
+    reconnect: MagicMock = MagicMock(return_value=False)
+    monkeypatch.setattr(bridge, "_attempt_reconnect", reconnect)
+    bridge.batch_points = [_wide_point(a=1.0)]
+
+    bridge._flush_batch()  # pyright: ignore[reportPrivateUsage]
+
+    assert reconnect.call_count == 1
+    assert bridge.connected is False
+    assert _field_values(bridge.backlog_points, "a") == [1.0]
+
+
+def test_backlog_is_flushed_in_chunks_below_the_request_limit(
+    dummy_settings: type[DummySettings],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A large backlog is sent in several requests (not one 413-sized body) and is empty and saved afterwards."""
+    client: _ScriptedClient = _ScriptedClient(max_points=100)
+    bridge: influxdb_out = _online_bridge(dummy_settings, tmp_path, monkeypatch, client)
+    bridge.backlog_points = [{**_wide_point(a=float(i)), "_backlog_time": time.time()} for i in range(250)]
+
+    bridge._flush_backlog()  # pyright: ignore[reportPrivateUsage]
+
+    assert [len(request) for request in client.requests] == [100, 100, 50]
+    assert bridge.backlog_points == []
+    assert _saved_backlog(tmp_path / "b.pkl") == []
+    assert all("_backlog_time" not in point for request in client.requests for point in request)
+
+
+def test_oversized_chunk_is_split_until_the_server_accepts_it(
+    dummy_settings: type[DummySettings],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """If the server's limit is below the chunk size, the 413 halves the request instead of failing the flush."""
+    client: _ScriptedClient = _ScriptedClient(max_points=30)
+    bridge: influxdb_out = _online_bridge(dummy_settings, tmp_path, monkeypatch, client)
+    bridge.backlog_points = [{**_wide_point(a=float(i)), "_backlog_time": time.time()} for i in range(100)]
+
+    bridge._flush_backlog()  # pyright: ignore[reportPrivateUsage]
+
+    assert bridge.backlog_points == []
+    assert sum(len(request) for request in client.requests) == 100
+    assert max(len(request) for request in client.requests) <= 30
+
+
+def test_backlog_flush_keeps_undelivered_chunks_when_the_server_goes_away(
+    dummy_settings: type[DummySettings],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Chunks already delivered leave the backlog; the failed chunk and everything after it stay queued."""
+    client: _ScriptedClient = _ScriptedClient()
+    bridge: influxdb_out = _online_bridge(dummy_settings, tmp_path, monkeypatch, client)
+    bridge.backlog_points = [{**_wide_point(a=float(i)), "_backlog_time": time.time()} for i in range(250)]
+    original_write: Any = client.write_points
+    calls: list[int] = []
+
+    def flaky_write(points: list[dict[str, object]]) -> bool:
+        calls.append(len(points))
+        if len(calls) == 2:
+            raise ConnectionError("link dropped")
+        return cast(bool, original_write(points))
+
+    monkeypatch.setattr(client, "write_points", flaky_write)
+
+    bridge._flush_backlog()  # pyright: ignore[reportPrivateUsage]
+
+    assert len(bridge.backlog_points) == 150
+    assert _field_values(bridge.backlog_points, "a")[0] == 100.0
+    assert bridge.connected is True
