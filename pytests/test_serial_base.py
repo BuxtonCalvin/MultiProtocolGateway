@@ -720,6 +720,8 @@ def test_gateway_stop_cleans_up_serial_transports_so_a_reload_reopens_the_port()
     gateway._Protocol_Gateway__transports = [first, second]  # type: ignore[attr-defined]
     gateway._Protocol_Gateway__stopped_event = stopped  # type: ignore[attr-defined]
     gateway._Protocol_Gateway__running = True  # type: ignore[attr-defined]
+    gateway._Protocol_Gateway__stop_requested = threading.Event()  # type: ignore[attr-defined]
+    gateway._Protocol_Gateway__connect_threads = []  # type: ignore[attr-defined]
     gateway._Protocol_Gateway__log = MagicMock()  # type: ignore[attr-defined]
     gateway.config_file = Path("config.cfg")
 

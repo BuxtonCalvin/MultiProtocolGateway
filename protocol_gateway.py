@@ -824,69 +824,128 @@ class Protocol_Gateway:
         self.__concurrent_futures: dict[str, Future[None]] = {}
         self.__concurrent_futures_lock: threading.Lock = threading.Lock()
 
+        self.__pending_connects: set[str] = set()
+        ''' names of scrapers whose startup connect() has not finished yet; run() leaves their groups unread. '''
+        self.__pending_connects_lock: threading.Lock = threading.Lock()
+        self.__connect_threads: list[threading.Thread] = []
+        ''' one thread per physical bus, started by connect_transports(wait=False); stop() joins them. '''
+        self.__wiring_lock: threading.Lock = threading.Lock()
+        ''' init_bridge() calls mutate shared bridge state, so scrapers that finish connecting at the same time
+        wire themselves one at a time. '''
+
         if connect:
             self.connect_transports()
 
-    def connect_transports(self) -> None:
+    def connect_transports(self, wait: bool = True) -> None:
         """Scheduling path: N/A — setup, runs once regardless of read_mode.
 
         Connect every transport, wire bridges to their sources, then build the scrape groups and executors that
         run() schedules against.
 
-        Transports connect one after another, bridges first and then scrapers (config order within each group, see
-        _connect_order()), and each connect() runs to completion first.
-        That is deliberate (scrapers can share a physical bus or a cached Modbus client) but it means a scraper
-        whose device does not answer can occupy this method for minutes: its connect() reads the device's serial
-        number and holding registers with several retries per range. Callers that must stay responsive (the web
-        UI) therefore must not call this on their own thread. GatewayManager.start() runs it on the gateway
-        thread, ahead of run().
+        Bridges (transports with no scrape target) connect first, one after another in config order; their
+        connects are quick and nothing about them depends on a scraper. Scrapers then connect according to
+        ``wait``:
 
-        If stop() is called while this is running, the remaining transports are skipped and the method returns
-        without wiring anything; run() then refuses to start.
+        - ``wait=True`` (the constructor's default, used by every reload path): one after another in config order,
+          each connect() running to completion, so a returned gateway is fully connected before it replaces the
+          old one.
+        - ``wait=False`` (the initial boot, see GatewayManager.start()): this method returns as soon as the
+          scrapers' connect threads are started. Scrapers that share a physical bus (same host and port, serial
+          port or CAN channel; see _bus_key()) connect one after another on one thread, because they can share one
+          cached client or one RS485 line. Scrapers on different buses each connect on their own thread, so a
+          device that does not answer, whose connect() can take minutes (it reads the serial number and holding
+          registers with several retries per range), cannot delay another device's connection or first read.
+          Each scraper is wired to its bridges as soon as its own connect() returns, because init_bridge() uses
+          what connect() discovers (device identifier, dynamic register maps). run() leaves a scrape group alone
+          until every member has finished its startup connect; after that the normal reconnect-on-read logic takes
+          over for any scraper that did not connect.
+
+        If stop() is called while this is running, the remaining connects are skipped; run() then refuses to start.
         """
         self.__stopped_event.clear()
         try:
-            self._connect_transports_locked()
+            self._connect_transports_locked(wait)
         finally:
             self.__stopped_event.set()
 
-    def _connect_order(self) -> list[transport_base]:
-        """Return the transports in the order connect_transports() connects them: bridges first, then scrapers.
+    def _bus_key(self, transport: transport_base) -> str:
+        """Return the physical bus a scraper talks over: its scrape_target without the protocol and address tail.
 
-        A scraper is a transport with ``read_interval > 0``; everything else (InfluxDB, MQTT, TimescaleDB, ...) only
-        receives data. Scrapers can spend minutes in connect() when their device does not answer, and a bridge
-        listed after such a scraper in config.cfg would otherwise stay disconnected for that whole time, with its
-        backlog undelivered. Bridge connects are quick and do not depend on any scraper being connected (the links
-        are wired after every connect). Config order is kept inside each group.
+        scrape_target looks like ``host:port:protocol:slave``, ``serial_port:protocol:address`` or
+        ``interface:channel:protocol:address``. Everything before the protocol is the bus. Scrapers whose targets
+        share a bus must not connect at the same time; scrapers on different buses may.
         """
-        bridges: list[transport_base] = [t for t in self.__transports if t.read_interval <= 0]
-        scrapers: list[transport_base] = [t for t in self.__transports if t.read_interval > 0]
-        return bridges + scrapers
+        target: str = transport.scrape_target
+        protocol: str = str(getattr(transport, "protocol_version", "") or "")
+        marker: str = f":{protocol}"
+        if protocol and marker in target:
+            return target.split(marker, 1)[0]
+        return target
 
-    def _connect_transports_locked(self) -> None:
-        """Body of connect_transports(); split out so the stopped-event bookkeeping wraps every exit path."""
-        #connect first
-        if self.__is_reload:
-            for transport in self.__transports:
-                transport.prepare_for_reload()
+    def _wire_transport(self, to_transport: transport_base) -> None:
+        """Link ``to_transport`` with every bridge it names, in both directions (one init_bridge call each way).
 
-        for transport in self._connect_order():
-            if self.__stop_requested.is_set():
-                self.__log.info("Stop requested during startup; skipping remaining transport connections.")
-                return
-            self.__log.info("Connecting to "+str(transport.type)+":" +str(transport.transport_name)+"...")
-            transport.connect()
-
-        time.sleep(0.7)
-        #apply links  updated to support multiple bridges per transport, and multiple transports per bridge.
-        # The loop checks all combinations of transports for matching bridge/transport_name to establish links in both directions.
-        for to_transport in self.__transports:
+        Bridges can be listed by several transports, and a transport can list several bridges, so each pair is
+        wired separately. Serialized by the wiring lock because scrapers finish connecting on different threads.
+        """
+        with self.__wiring_lock:
             for bridge_name in to_transport.bridges:
                 for from_transport in self.__transports:
                     if bridge_name == from_transport.transport_name:
                         to_transport.init_bridge(from_transport)
                         from_transport.init_bridge(to_transport)
 
+    def _group_connect_pending(self, group: ScrapeGroup) -> bool:
+        """True while any member of ``group`` is still inside its startup connect (see connect_transports())."""
+        with self.__pending_connects_lock:
+            return any(member.transport_name in self.__pending_connects for member in group.members)
+
+    def _connect_one(self, transport: transport_base, wire: bool = True) -> None:
+        """Connect one transport, logging the attempt, and then (unless ``wire`` is False) wire it to its bridges."""
+        self.__log.info("Connecting to "+str(transport.type)+":" +str(transport.transport_name)+"...")
+        transport.connect()
+        if wire:
+            self._wire_transport(transport)
+
+    def _connect_bus_thread(self, transports: list[transport_base]) -> None:
+        """Thread body: connect the scrapers of one bus in order, never letting one failure strand the rest.
+
+        Every transport leaves the pending set when it is done, whether it connected, failed or was skipped for a
+        stop request, so run() is never left waiting on a thread that has gone.
+        """
+        for transport in transports:
+            try:
+                if self.__stop_requested.is_set():
+                    self.__log.info(f"Stop requested during startup; not connecting '{transport.transport_name}'.")
+                    continue
+                try:
+                    self._connect_one(transport)
+                except Exception:
+                    self.__log.exception(f"Startup connect of '{transport.transport_name}' failed")
+            finally:
+                with self.__pending_connects_lock:
+                    self.__pending_connects.discard(transport.transport_name)
+
+    def _connect_transports_locked(self, wait: bool) -> None:
+        """Body of connect_transports(); split out so the stopped-event bookkeeping wraps every exit path."""
+        #connect first
+        if self.__is_reload:
+            for transport in self.__transports:
+                transport.prepare_for_reload()
+
+        bridges: list[transport_base] = [t for t in self.__transports if not t.scrape_target]
+        scrapers: list[transport_base] = [t for t in self.__transports if t.scrape_target]
+
+        for transport in bridges:
+            if self.__stop_requested.is_set():
+                self.__log.info("Stop requested during startup; skipping remaining transport connections.")
+                return
+            self._connect_one(transport, wire=False)
+
+        time.sleep(0.7)
+        # Bridges that name other bridges are wired once every bridge is connected, as before.
+        for transport in bridges:
+            self._wire_transport(transport)
         self._wire_reconnect_hooks()
 
         # Build scrape groups — transports sharing the same physical endpoint
@@ -927,6 +986,29 @@ class Protocol_Gateway:
                     f"members={[m.transport_name for m in group.members]}, "
                     f"scrape_interval={group.scrape_interval}s"
                 )
+
+        if wait:
+            for transport in scrapers:
+                if self.__stop_requested.is_set():
+                    self.__log.info("Stop requested during startup; skipping remaining transport connections.")
+                    return
+                self._connect_one(transport)
+            return
+
+        buses: dict[str, list[transport_base]] = {}
+        for transport in scrapers:
+            buses.setdefault(self._bus_key(transport), []).append(transport)
+        with self.__pending_connects_lock:
+            self.__pending_connects.update(t.transport_name for t in scrapers)
+        for bus, members in buses.items():
+            thread: threading.Thread = threading.Thread(
+                target=self._connect_bus_thread,
+                args=(members,),
+                name=f"MPGConnect-{bus}",
+                daemon=True,
+            )
+            self.__connect_threads.append(thread)
+            thread.start()
 
     def on_message( self, from_transport: transport_base, entry: registry_map_entry, data: int | float | str) -> None:
         """Scheduling path: All (Sequential, Concurrent, Interleaved) — called from within any transport's decode path regardless of read_mode.
@@ -1936,6 +2018,8 @@ class Protocol_Gateway:
                             for group in self.__scrape_groups:
                                 if (group.scrape_interval > 0
                                         and now - group.primary.last_read_time >= group.scrape_interval):
+                                    if self._group_connect_pending(group):
+                                        continue  # startup connect still running: no interval used, ask again next tick
                                     group.primary.last_read_time = now
                                     ready_groups.append(group)
 
@@ -2013,6 +2097,17 @@ class Protocol_Gateway:
                 f"Gateway did not stop within {timeout}s — a read may still "
                 f"be in flight on the run() thread. Skipping transport "
                 f"cleanup rather than closing a socket out from under it."
+            )
+            return False
+
+        # Startup connect threads cannot be interrupted, only waited for; do not close sockets under them.
+        join_deadline: float = time.monotonic() + timeout
+        for connect_thread in self.__connect_threads:
+            connect_thread.join(timeout=max(0.0, join_deadline - time.monotonic()))
+        if any(thread.is_alive() for thread in self.__connect_threads):
+            self.__log.error(
+                f"A transport was still connecting after {timeout}s. Skipping transport "
+                f"cleanup rather than closing a connection out from under it."
             )
             return False
 
@@ -2123,7 +2218,7 @@ class GatewayManager:
         disappearing with the thread, because by now the web UI is up and is where the operator will look.
         """
         try:
-            gateway.connect_transports()
+            gateway.connect_transports(wait=False)
         except Exception as exc:
             self._log.exception("Gateway failed while connecting transports at startup")
             self._status = ReloadStatus(

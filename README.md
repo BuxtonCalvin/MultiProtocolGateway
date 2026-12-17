@@ -99,7 +99,7 @@ python3 -u protocol_gateway.py
 # or the short alias: python3 mpg.py
 ```
 
-The web UI is available at **`http://localhost:1717`** as soon as the gateway starts. It does not wait for devices: the transports connect one after another on the gateway's own thread, bridges first, then scrapers, so a device that is switched off or unreachable only delays the other scrapers' first read, never the web UI or the bridges.
+The web UI is available at **`http://localhost:1717`** as soon as the gateway starts. It does not wait for devices: the transports connect one after another on the gateway's own thread, bridges first, then each scraper on its own thread (scrapers that share one physical bus connect one after another on a shared thread), so a device that is switched off or unreachable never delays the web UI, the bridges or the first read of a device on another bus.
 
 [Docker Hub Repository](https://hub.docker.com/r/buxtoncalvin/multiprotocolgateway)
 

@@ -35,6 +35,7 @@ from pathlib import Path
 import pytest
 
 from classes.transports.transport_base import transport_base
+from defs.common import TransportSettings
 from protocol_gateway import GatewayManager, Protocol_Gateway
 
 WAIT_SECONDS: float = 5.0
@@ -49,13 +50,40 @@ class StubState:
     started: dict[str, threading.Event] = field(default_factory=lambda: {})
     gates: dict[str, threading.Event] = field(default_factory=lambda: {})
     failing: set[str] = field(default_factory=lambda: set())
+    first_read: dict[str, threading.Event] = field(default_factory=lambda: {})
+    wired: list[tuple[str, str, bool]] = field(default_factory=lambda: [])
+    """(transport whose init_bridge ran, the transport it was given, whether that transport had connected yet)"""
 
 
 STATE: StubState = StubState()
 
 
 class stub_startup_transport(transport_base):  # noqa: N801 - the gateway looks the class up by module name
-    """A transport whose connect() can be held open by the test, or made to fail."""
+    """A transport whose connect() can be held open by the test, or made to fail.
+
+    A section with an ``endpoint`` key is a scraper on that bus (its scrape_target is ``<endpoint>:stub:<name>``);
+    a section without one is a bridge.
+    """
+
+    def __init__(self, settings: TransportSettings) -> None:
+        super().__init__(settings)
+        self._endpoint: str = settings.get("endpoint", "")
+        self.protocol_version = "stub"
+
+    @property
+    def scrape_target(self) -> str:
+        return f"{self._endpoint}:stub:{self.transport_name}" if self._endpoint else ""
+
+    def read_group_data(self, members: list[transport_base]) -> dict[str, int | float | str]:
+        STATE.first_read.setdefault(self.transport_name, threading.Event()).set()
+        return {}
+
+    def read_data(self) -> dict[str, int | float | str]:
+        STATE.first_read.setdefault(self.transport_name, threading.Event()).set()
+        return {}
+
+    def init_bridge(self, from_transport: transport_base) -> None:
+        STATE.wired.append((self.transport_name, from_transport.transport_name, from_transport.connected))
 
     def connect(self) -> bool | None:
         name: str = self.transport_name
@@ -87,6 +115,8 @@ def stub_environment(monkeypatch: pytest.MonkeyPatch) -> Iterator[StubState]:
     STATE.started.clear()
     STATE.gates.clear()
     STATE.failing.clear()
+    STATE.first_read.clear()
+    STATE.wired.clear()
     module: types.ModuleType = types.ModuleType(STUB_MODULE)
     setattr(module, "stub_startup_transport", stub_startup_transport)
     monkeypatch.setitem(sys.modules, STUB_MODULE, module)
@@ -102,6 +132,18 @@ def _write_config(tmp_path: Path, transport_names: list[str]) -> Path:
     lines: list[str] = ["[general]", "read_mode = sequential", ""]
     for name in transport_names:
         lines += [f"[transport.{name}]", "transport = stub_startup_transport", "read_interval = 0", ""]
+    config: Path = tmp_path / "config.cfg"
+    config.write_text("\n".join(lines), encoding="utf-8")
+    return config
+
+
+def _write_sections(tmp_path: Path, read_mode: str, sections: dict[str, dict[str, str]]) -> Path:
+    """A config with one stub section per name; ``sections`` maps a name to its extra keys (endpoint, bridges, ...)."""
+    lines: list[str] = ["[general]", f"read_mode = {read_mode}", ""]
+    for name, keys in sections.items():
+        lines += [f"[transport.{name}]", "transport = stub_startup_transport"]
+        lines += [f"{key} = {value}" for key, value in keys.items()]
+        lines.append("")
     config: Path = tmp_path / "config.cfg"
     config.write_text("\n".join(lines), encoding="utf-8")
     return config
@@ -141,7 +183,7 @@ def test_manager_start_returns_while_a_transport_is_still_connecting(stub_enviro
 
     try:
         assert not caller.is_alive(), "GatewayManager.start() blocked on a transport that is still connecting"
-        assert stub_environment.started["transport.slow"].wait(timeout=WAIT_SECONDS)
+        assert stub_environment.started.setdefault("transport.slow", threading.Event()).wait(timeout=WAIT_SECONDS)
         assert manager.current is started[0]
         assert manager.status is not None
         assert manager.status.ok is True
@@ -157,7 +199,7 @@ def test_stop_during_startup_skips_remaining_connects_and_polling(stub_environme
     stub_environment.gates["transport.first"] = gate
     manager: GatewayManager = GatewayManager(str(config), config)
     gateway: Protocol_Gateway = manager.start()
-    assert stub_environment.started["transport.first"].wait(timeout=WAIT_SECONDS)
+    assert stub_environment.started.setdefault("transport.first", threading.Event()).wait(timeout=WAIT_SECONDS)
 
     assert gateway.stop(timeout=0.2) is False  # still busy connecting; stop reports that honestly
     gate.set()
@@ -173,7 +215,7 @@ def test_a_connect_failure_at_startup_is_reported_as_fatal(stub_environment: Stu
     manager: GatewayManager = GatewayManager(str(config), config)
 
     manager.start()
-    assert stub_environment.started["transport.broken"].wait(timeout=WAIT_SECONDS)
+    assert stub_environment.started.setdefault("transport.broken", threading.Event()).wait(timeout=WAIT_SECONDS)
     deadline: threading.Event = threading.Event()
     for _ in range(100):
         if manager.status is not None and not manager.status.ok:
@@ -187,21 +229,93 @@ def test_a_connect_failure_at_startup_is_reported_as_fatal(stub_environment: Stu
 
 
 def test_bridges_connect_before_scrapers_regardless_of_config_order(stub_environment: StubState, tmp_path: Path) -> None:
-    """A slow scraper listed first must not keep a bridge (read_interval 0) waiting behind it."""
-    config: Path = tmp_path / "config.cfg"
-    config.write_text(
-        "\n".join([
-            "[general]", "read_mode = sequential", "",
-            "[transport.scraper_one]", "transport = stub_startup_transport", "read_interval = 15", "",
-            "[transport.bridge_one]", "transport = stub_startup_transport", "read_interval = 0", "",
-            "[transport.scraper_two]", "transport = stub_startup_transport", "read_interval = 15", "",
-            "[transport.bridge_two]", "transport = stub_startup_transport", "read_interval = 0", "",
-        ]),
-        encoding="utf-8",
-    )
+    """A slow scraper listed first must not keep a bridge (a section with no endpoint) waiting behind it."""
+    config: Path = _write_sections(tmp_path, "sequential", {
+        "scraper_one": {"endpoint": "bus1", "read_interval": "15"},
+        "bridge_one": {"read_interval": "0"},
+        "scraper_two": {"endpoint": "bus2", "read_interval": "15"},
+        "bridge_two": {"read_interval": "0"},
+    })
 
     Protocol_Gateway(str(config))
 
     assert stub_environment.connect_order == [
         "transport.bridge_one", "transport.bridge_two", "transport.scraper_one", "transport.scraper_two",
     ]
+
+
+@pytest.mark.parametrize("read_mode", ["concurrent", "interleaved", "sequential"])
+def test_blocked_scraper_does_not_delay_another_scrapers_first_read(
+    stub_environment: StubState, tmp_path: Path, read_mode: str,
+) -> None:
+    """In every read mode, a scraper stuck in connect() leaves a scraper on another bus free to connect and read."""
+    config: Path = _write_sections(tmp_path, read_mode, {
+        "slow": {"endpoint": "busA", "read_interval": "1"},
+        "fast": {"endpoint": "busB", "read_interval": "1"},
+    })
+    gate: threading.Event = threading.Event()
+    stub_environment.gates["transport.slow"] = gate
+    manager: GatewayManager = GatewayManager(str(config), config)
+    manager.start()
+
+    try:
+        assert stub_environment.first_read.setdefault("transport.fast", threading.Event()).wait(timeout=WAIT_SECONDS)
+        assert stub_environment.started.setdefault("transport.slow", threading.Event()).is_set()
+        assert not stub_environment.first_read.get("transport.slow", threading.Event()).is_set()
+
+        gate.set()  # the stuck device finally answers: it is then read like any other
+        assert stub_environment.first_read.setdefault("transport.slow", threading.Event()).wait(timeout=WAIT_SECONDS)
+    finally:
+        gate.set()
+        manager.stop()
+
+
+def test_scrapers_on_one_bus_connect_one_after_another(stub_environment: StubState, tmp_path: Path) -> None:
+    """Two sections that share a bus (one cached client, one RS485 line) never connect at the same moment."""
+    config: Path = _write_sections(tmp_path, "concurrent", {
+        "first": {"endpoint": "shared", "read_interval": "1"},
+        "second": {"endpoint": "shared", "read_interval": "1"},
+    })
+    gate: threading.Event = threading.Event()
+    stub_environment.gates["transport.first"] = gate
+    manager: GatewayManager = GatewayManager(str(config), config)
+    manager.start()
+
+    try:
+        assert stub_environment.started.setdefault("transport.first", threading.Event()).wait(timeout=WAIT_SECONDS)
+        threading.Event().wait(timeout=0.3)
+        assert "transport.second" not in stub_environment.started or not stub_environment.started.setdefault("transport.second", threading.Event()).is_set()
+
+        gate.set()
+        assert stub_environment.started.setdefault("transport.second", threading.Event()).wait(timeout=WAIT_SECONDS)
+    finally:
+        gate.set()
+        manager.stop()
+
+
+def test_each_scraper_is_wired_to_its_bridge_after_its_own_connect(stub_environment: StubState, tmp_path: Path) -> None:
+    """init_bridge() uses what connect() discovers, so it must run only once that scraper has finished connecting."""
+    config: Path = _write_sections(tmp_path, "concurrent", {
+        "scraper": {"endpoint": "bus", "read_interval": "1", "bridge": "transport.sink"},
+        "sink": {"read_interval": "0"},
+    })
+
+    Protocol_Gateway(str(config))
+
+    assert ("transport.sink", "transport.scraper", True) in stub_environment.wired
+    assert ("transport.scraper", "transport.sink", True) in stub_environment.wired
+
+
+def test_stop_waits_for_a_scraper_that_is_still_connecting(stub_environment: StubState, tmp_path: Path) -> None:
+    """stop() reports failure, and closes nothing, while a startup connect thread is still running."""
+    config: Path = _write_sections(tmp_path, "concurrent", {"slow": {"endpoint": "bus", "read_interval": "1"}})
+    gate: threading.Event = threading.Event()
+    stub_environment.gates["transport.slow"] = gate
+    manager: GatewayManager = GatewayManager(str(config), config)
+    gateway: Protocol_Gateway = manager.start()
+    assert stub_environment.started.setdefault("transport.slow", threading.Event()).wait(timeout=WAIT_SECONDS)
+
+    assert gateway.stop(timeout=0.3) is False
+    gate.set()
+
+    assert gateway.stop(timeout=WAIT_SECONDS) is True
