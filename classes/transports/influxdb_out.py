@@ -1084,41 +1084,18 @@ class influxdb_out(transport_base):
             return "float"
         return "string"
 
-    def _refresh_measurement_field_types(self, measurement: str) -> None:
-        """Load existing field types for `measurement` from SHOW FIELD KEYS.
-
-        Proactive Schema Caching (_refresh_measurement_field_types & _resolve_field_conflicts)
-
-            • Before writing any batch or backlog: _resolve_field_conflicts() queries
-            SHOW FIELD KEYS once per measurement to cache existing field types in self._measurement_field_types
-            (e.g., {"device_data": {"serial_number": "float"}}).
-            • Automatic renaming: As it inspects each point's fields, if a field's Python type
-            disagrees with the cached InfluxDB type for that measurement, it renames the key to
-            <field_name>_<transport_short_name> (for example, serial_number_eg4_ll_s_2).
-            The original field (serial_number as float) continues writing normally for transports that match the existing type.
-        """
-        if self.client is None:
-            return
-        try:
-            res: Any = self.client.query(f"SHOW FIELD KEYS FROM {quote_ident(measurement)}", database=self.database)  # type: ignore[reportUnknownMemberType]
-            type_map: dict[str, str] = {}
-            for row in res.get_points():  # type: ignore[reportUnknownMemberType]
-                fkey: object = row.get("fieldKey")
-                ftype: object = row.get("fieldType")
-                if isinstance(fkey, str) and isinstance(ftype, str):
-                    type_map[fkey] = ftype.lower()
-            self._measurement_field_types[measurement] = type_map
-        except Exception as exc:
-            self._log.debug(f"Could not refresh SHOW FIELD KEYS for '{measurement}': {exc}")
-
     def _resolve_field_conflicts(self, points: list[InfluxPoint]) -> list[InfluxPoint]:
-        """Suffix any field whose type conflicts with the measurement's schema with `_<transport_name>`."""
+        """Suffix any field previously rejected by InfluxDB for a type conflict with `_<transport_name>`."""
+        if not self._measurement_field_types:
+            return points
+
         resolved: list[InfluxPoint] = []
         for point in points:
             meas: str = str(point.get("measurement") or self.measurement)
-            if meas not in self._measurement_field_types and self.connected:
-                self._refresh_measurement_field_types(meas)
-            known_types: dict[str, str] = self._measurement_field_types.setdefault(meas, {})
+            known_types: dict[str, str] | None = self._measurement_field_types.get(meas)
+            if not known_types:
+                resolved.append(point)
+                continue
 
             raw_tags: object = point.get("tags", {})
             tags: dict[str, str] = cast(dict[str, str], raw_tags) if isinstance(raw_tags, dict) else {}
@@ -1138,15 +1115,14 @@ class influxdb_out(transport_base):
                         f"renaming to '{suffixed_key}'"
                     )
                     new_fields[suffixed_key] = val
-                    known_types.setdefault(suffixed_key, val_type)
                 else:
                     new_fields[key] = val
-                    known_types.setdefault(key, val_type)
 
             updated_point: InfluxPoint = dict(point)
             updated_point["fields"] = new_fields
             resolved.append(updated_point)
         return resolved
+
 
     def _learn_conflict_from_error(self, err: Exception) -> bool:
         """Parse InfluxDB HTTP 400 field type conflict error and update _measurement_field_types.
