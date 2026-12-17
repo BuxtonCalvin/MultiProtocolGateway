@@ -23,6 +23,7 @@ import importlib.metadata
 import logging
 import math
 import pickle
+import re
 import threading
 import time
 from collections.abc import Callable
@@ -35,6 +36,7 @@ from zoneinfo import ZoneInfo
 #  influx db methods are not recognized by type checker
 from influxdb import InfluxDBClient  # type: ignore
 from influxdb.client import quote_ident  # type: ignore
+from influxdb.exceptions import InfluxDBClientError  # type: ignore
 from influxdb.resultset import ResultSet  # type: ignore
 from tzlocal import get_localzone_name
 
@@ -55,6 +57,9 @@ from .transport_base import (
 # internal '_backlog_time' sentinel used for age-based eviction)
 InfluxPoint = dict[str, object]
 
+_FIELD_CONFLICT_RE: re.Pattern[str] = re.compile(
+    r'field type conflict:\s*input field "([^"]+)" on measurement "([^"]+)" is type \w+, already exists as type (\w+)'
+)
 
 class InfluxDBLogAliaser(logging.Filter):
     def filter(self, record: logging.LogRecord) -> Literal[True]:
@@ -206,6 +211,8 @@ class influxdb_out(transport_base):
         self.backlog_points: list[InfluxPoint] = []
         self._batch_lock: threading.Lock = threading.Lock()
 
+        self._measurement_field_types: dict[str, dict[str, str]] = {}
+
         if self.enable_persistent_storage:
             self._init_persistent_storage()
 
@@ -320,28 +327,50 @@ class influxdb_out(transport_base):
             self.batch_points = []
         self._add_points_to_backlog(pending)
 
+
     def _flush_backlog(self) -> None:
-        """Write all backlog points to InfluxDB."""
+        """Write all backlog points to InfluxDB.
+        • Clearing existing poisoned points: On startup or reconnect, _flush_backlog()
+        runs the stored backlog points through _resolve_field_conflicts() (and retries via _learn_conflict_from_error()
+        if needed), allowing previously stuck points to flush cleanly into InfluxDB.
+        • If the backlog is empty or the connection is down, this method does nothing.
+        """
         if not self.backlog_points or not self.connected:
             return
 
         self._log.info(f"Flushing {len(self.backlog_points)} backlog points to InfluxDB")
 
-        try:
-            points_to_send: list[InfluxPoint] = [
-                {k: v for k, v in point.items() if k != "_backlog_time"}
-                for point in self.backlog_points
-            ]
+        points_to_send: list[InfluxPoint] = self._resolve_field_conflicts([
+            {k: v for k, v in point.items() if k != "_backlog_time"}
+            for point in self.backlog_points
+        ])
 
+        try:
             if self.client is not None:
-                self.client.write_points(points_to_send) # type: ignore[reportUnknownMemberType]
+                self.client.write_points(points_to_send)  # type: ignore[reportUnknownMemberType]
+        except InfluxDBClientError as e:
+            if getattr(e, "code", None) == 400 and self._learn_conflict_from_error(e):
+                retried_points: list[InfluxPoint] = self._resolve_field_conflicts(points_to_send)
+                try:
+                    if self.client is not None:
+                        self.client.write_points(retried_points)  # type: ignore[reportUnknownMemberType]
+                except Exception as retry_e:
+                    self._log.error(f"Failed to flush backlog after conflict rename: {retry_e}")
+                else:
+                    self._log.info(f"Successfully wrote {len(retried_points)} backlog points to InfluxDB after suffixing conflicting fields")
+                    self.backlog_points = []
+                    self._save_backlog()
+                return
+
+            self._log.error(f"Failed to flush backlog to InfluxDB: {e}")
+        except Exception as e:
+            self._log.error(f"Failed to flush backlog to InfluxDB: {e}")
+        else:
+            if self.client is not None:
                 self._log.info(f"Successfully wrote {len(points_to_send)} backlog points to InfluxDB")
                 self.backlog_points = []
                 self._save_backlog()
 
-        except Exception as e:
-            self._log.error(f"Failed to flush backlog to InfluxDB: {e}")
-            # Don't clear backlog on failure — will retry later
 
     def _now_ts(self) -> datetime:
         """
@@ -1045,6 +1074,102 @@ class influxdb_out(transport_base):
         if should_flush:
             self._flush_batch()
 
+    @staticmethod
+    def _influx_type_of(value: object) -> str:
+        if isinstance(value, bool):
+            return "boolean"
+        if isinstance(value, int):
+            return "integer"
+        if isinstance(value, float):
+            return "float"
+        return "string"
+
+    def _refresh_measurement_field_types(self, measurement: str) -> None:
+        """Load existing field types for `measurement` from SHOW FIELD KEYS.
+
+        Proactive Schema Caching (_refresh_measurement_field_types & _resolve_field_conflicts)
+
+            • Before writing any batch or backlog: _resolve_field_conflicts() queries
+            SHOW FIELD KEYS once per measurement to cache existing field types in self._measurement_field_types
+            (e.g., {"device_data": {"serial_number": "float"}}).
+            • Automatic renaming: As it inspects each point's fields, if a field's Python type
+            disagrees with the cached InfluxDB type for that measurement, it renames the key to
+            <field_name>_<transport_short_name> (for example, serial_number_eg4_ll_s_2).
+            The original field (serial_number as float) continues writing normally for transports that match the existing type.
+        """
+        if self.client is None:
+            return
+        try:
+            res: Any = self.client.query(f"SHOW FIELD KEYS FROM {quote_ident(measurement)}", database=self.database)  # type: ignore[reportUnknownMemberType]
+            type_map: dict[str, str] = {}
+            for row in res.get_points():  # type: ignore[reportUnknownMemberType]
+                fkey: object = row.get("fieldKey")
+                ftype: object = row.get("fieldType")
+                if isinstance(fkey, str) and isinstance(ftype, str):
+                    type_map[fkey] = ftype.lower()
+            self._measurement_field_types[measurement] = type_map
+        except Exception as exc:
+            self._log.debug(f"Could not refresh SHOW FIELD KEYS for '{measurement}': {exc}")
+
+    def _resolve_field_conflicts(self, points: list[InfluxPoint]) -> list[InfluxPoint]:
+        """Suffix any field whose type conflicts with the measurement's schema with `_<transport_name>`."""
+        resolved: list[InfluxPoint] = []
+        for point in points:
+            meas: str = str(point.get("measurement") or self.measurement)
+            if meas not in self._measurement_field_types and self.connected:
+                self._refresh_measurement_field_types(meas)
+            known_types: dict[str, str] = self._measurement_field_types.setdefault(meas, {})
+
+            raw_tags: object = point.get("tags", {})
+            tags: dict[str, str] = cast(dict[str, str], raw_tags) if isinstance(raw_tags, dict) else {}
+            suffix: str = tags.get("transport", "").removeprefix("transport.").strip()
+
+            raw_fields: object = point.get("fields", {})
+            fields: dict[str, object] = cast(dict[str, object], raw_fields) if isinstance(raw_fields, dict) else {}
+
+            new_fields: dict[str, object] = {}
+            for key, val in fields.items():
+                val_type: str = self._influx_type_of(val)
+                existing_type: str | None = known_types.get(key)
+                if existing_type is not None and existing_type != val_type and suffix:
+                    suffixed_key: str = f"{key}_{suffix}"
+                    self._log.debug(
+                        f"InfluxDB field type conflict on '{meas}.{key}' ({val_type} != {existing_type}); "
+                        f"renaming to '{suffixed_key}'"
+                    )
+                    new_fields[suffixed_key] = val
+                    known_types.setdefault(suffixed_key, val_type)
+                else:
+                    new_fields[key] = val
+                    known_types.setdefault(key, val_type)
+
+            updated_point: InfluxPoint = dict(point)
+            updated_point["fields"] = new_fields
+            resolved.append(updated_point)
+        return resolved
+
+    def _learn_conflict_from_error(self, err: Exception) -> bool:
+        """Parse InfluxDB HTTP 400 field type conflict error and update _measurement_field_types.
+        • First-time conflict handling: If two scrapers send conflicting types in the very same batch before
+        SHOW FIELD KEYS knows about the field, InfluxDB returns HTTP 400 naming the conflicting field, measurement,
+        and existing type.
+        • Immediate retry without disconnecting: _learn_conflict_from_error() parses that error message, records the
+        winning type in self._measurement_field_types, re-runs _resolve_field_conflicts() to suffix the conflicting
+        point's field, and retries write_points() right away—leaving self.connected = True and keeping the backlog clear.
+        """
+        learned: bool = False
+        matches: list[tuple[str, str, str]] = _FIELD_CONFLICT_RE.findall(str(err))
+        for field_name, meas_name, existing_type in matches:
+            self._measurement_field_types.setdefault(meas_name, {})[field_name] = existing_type.lower()
+            self._log.warning(
+                f"InfluxDB schema conflict detected on '{meas_name}.{field_name}' "
+                f"(already exists as {existing_type}); will suffix future conflicting points with transport name."
+            )
+            learned = True
+        return learned
+
+
+
     def _flush_batch(self) -> None:
         """Flush the current batch of points to InfluxDB."""
         with self._batch_lock:
@@ -1058,38 +1183,59 @@ class influxdb_out(transport_base):
             self._add_points_to_backlog(points_to_write)
             return
 
+        points_to_write = self._resolve_field_conflicts(points_to_write)
+
         try:
             if self.client is not None:
-                self.client.write_points(points_to_write) # type: ignore[reportUnknownMemberType]
+                self.client.write_points(points_to_write)  # type: ignore[reportUnknownMemberType]
+        except InfluxDBClientError as e:
+            if getattr(e, "code", None) == 400 and self._learn_conflict_from_error(e):
+                retried_points: list[InfluxPoint] = self._resolve_field_conflicts(points_to_write)
+                try:
+                    if self.client is not None:
+                        self.client.write_points(retried_points)  # type: ignore[reportUnknownMemberType]
+                except Exception as retry_400_e:
+                    self._log.error(f"Failed to write batch after conflict rename: {retry_400_e}")
+                else:
+                    if self._log.isEnabledFor(logging.DEBUG):
+                        self._log_batch_debug(retried_points, "Wrote (after conflict rename)")
+                    else:
+                        self._log.info(f"Wrote {len(retried_points)} points to InfluxDB after suffixing conflicting fields")
+                    self.last_batch_time = time.time()
+                return
 
+            self._log.error(f"Failed to write batch to InfluxDB: {e}")
+            self._retry_batch_after_reconnect(points_to_write)
+        except Exception as e:
+            self._log.error(f"Failed to write batch to InfluxDB: {e}")
+            self._retry_batch_after_reconnect(points_to_write)
+        else:
             if self._log.isEnabledFor(logging.DEBUG):
                 self._log_batch_debug(points_to_write, "Wrote")
             else:
                 self._log.info(f"Wrote {len(points_to_write)} points to InfluxDB")
-
             self.last_batch_time = time.time()
 
-        except Exception as e:
-            self._log.error(f"Failed to write batch to InfluxDB: {e}")
-            if self._attempt_reconnect():
-                try:
-                    if self.client is not None:
-                        self.client.write_points(points_to_write)  # type: ignore[reportUnknownMemberType]
-
-                    if self._log.isEnabledFor(logging.DEBUG):
-                        self._log_batch_debug(points_to_write, "Successfully wrote (after reconnect)")
-                    else:
-                        self._log.info(f"Successfully wrote {len(points_to_write)} points to InfluxDB after reconnection")
-
-                    self.last_batch_time = time.time()
-
-                except Exception as retry_e:
-                    self._log.error(f"Failed to write batch after reconnection: {retry_e}")
-                    self._add_points_to_backlog(points_to_write)
-                    self.connected = False
-            else:
+    def _retry_batch_after_reconnect(self, points_to_write: list[InfluxPoint]) -> None:
+        """Attempt to reconnect and rewrite a failed batch, falling back to the persistent backlog."""
+        if self._attempt_reconnect():
+            try:
+                if self.client is not None:
+                    self.client.write_points(points_to_write)  # type: ignore[reportUnknownMemberType]
+            except Exception as retry_e:
+                self._log.error(f"Failed to write batch after reconnection: {retry_e}")
                 self._add_points_to_backlog(points_to_write)
                 self.connected = False
+            else:
+                if self._log.isEnabledFor(logging.DEBUG):
+                    self._log_batch_debug(points_to_write, "Successfully wrote (after reconnect)")
+                else:
+                    self._log.info(f"Successfully wrote {len(points_to_write)} points to InfluxDB after reconnection")
+                self.last_batch_time = time.time()
+        else:
+            self._add_points_to_backlog(points_to_write)
+            self.connected = False
+
 
     # ------------------------------------------------------------------
     # Lifecycle
