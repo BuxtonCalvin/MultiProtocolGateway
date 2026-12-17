@@ -27,7 +27,7 @@ MPG's `config.cfg` is made of sections. Every section that has a `transport =` k
 - A **bridge** section (`transport = influxdb_out` or `transport = influxdb3_out`) receives data from scrapers. A bridge has no `read_interval` of its own.
 - A scraper is linked to one or more bridges by naming the bridge section(s) in its `bridge =` setting (comma separated for more than one). The value must match the bridge section's name exactly, for example `bridge = transport.influxdb`.
 
-At startup the gateway constructs every transport, calls `connect()` on each, and then wires the bridge links. For an InfluxDB bridge, `connect()` creates the client, verifies the server is reachable, and (if a backlog file from a previous run exists) immediately tries to flush it. If the server is unreachable at startup the bridge simply starts in the "not connected" state and buffers data until a later reconnect succeeds.
+At startup the gateway constructs every transport and starts the web UI. It then calls `connect()` on each transport on its own thread: bridges such as this one first, then the scrapers in `config.cfg` order (a device that does not answer therefore never delays the web UI or the bridges, although it does delay the scrapers after it and the first read) and wires the bridge links. For an InfluxDB bridge, `connect()` creates the client, verifies the server is reachable, and (if a backlog file from a previous run exists) immediately tries to flush it. If the server is unreachable at startup the bridge simply starts in the "not connected" state and buffers data until a later reconnect succeeds.
 
 You can edit `config.cfg` by hand or use the admin UI. The admin UI stages changes and applies them with **Commit All Changes**, which writes `config.cfg` and then reloads the running gateway (see [Admin UI and configuration changes](#admin-ui-and-configuration-changes) below).
 
@@ -241,7 +241,7 @@ Each bridge checks its connection from inside `write_data()` and when it flushes
 
 - Routine checks are throttled to **once every 300 seconds**. Between checks the bridge trusts its last known state.
 - **v1** checks with the client's `ping()`. **v3** runs `SELECT 1 FROM information_schema.tables LIMIT 1` against the configured database, which validates network, credentials and database access together.
-- A failed check triggers a reconnect (see below). A failed *write* also triggers a reconnect and one retry of the batch.
+- A failed check triggers a reconnect (see below). A write that failed because the server could not take it (network error, timeout, HTTP 5xx, or an authentication, missing-database or throttling answer) also triggers a reconnect and one retry of the batch. A write the server *refused because of the data* does not; see [Writes the server refuses](#writes-the-server-refuses).
 
 #### Reconnection logic
 
@@ -252,6 +252,19 @@ Each bridge checks its connection from inside `write_data()` and when it flushes
 - **Reconnection blocks the caller.** The waits are ordinary sleeps performed on the thread that delivered the data. In `sequential` read mode that thread is the main polling loop, so all devices stop being read while a reconnect cycle runs (with the defaults, roughly 75 seconds of waiting, plus up to `connection_timeout` per attempt against an unreachable host). In `concurrent` and `interleaved` modes only the affected worker waits. If your InfluxDB server is often unreachable, use a smaller `reconnect_attempts`/`reconnect_delay`.
 
 Connection state changes also trigger MPG's normal connection-lost / connection-restored notifications when messaging (Pushover/Telegram) is configured.
+
+#### Writes the server refuses
+
+(v1 only.) An HTTP 4xx answer to a write usually describes the points, not the connection, so it never marks the bridge disconnected and never starts a reconnect cycle:
+
+- **Field type conflict (HTTP 400, `field type conflict`).** InfluxDB fixes a field's type the first time it is written, and rejects a later point that sends another type. The bridge reads the field and measurement out of the error, remembers the stored type, and rewrites the conflicting field as `<field>_<transport name>` (for example `serial_number_Inverter_read`), then retries at once. The server names one field per rejection, so a point with several conflicting fields is retried once per field (up to 25 rounds). The original field keeps receiving the points whose type matches. The learned types live in memory, so after a restart the first rejected write teaches them again.
+- **Any other 4xx answer about the data** (for example a line-protocol parse error) cannot succeed on a second try, so the points are logged at `ERROR` and discarded. They are not written to the backlog, because they would be rejected again when it is flushed.
+- **HTTP 413 (request too large).** The request is split in half and each half is written; a single point the server still calls too large is discarded.
+- **401, 403, 404, 408 and 429** describe the server or the credentials, so the points are kept and retried.
+
+#### Backlog flush
+
+The backlog is replayed in chunks of up to 100 points, not in one request, so a large backlog (thousands of points from a long outage) stays under the server's request size limit (`max-body-size`, 25 MB by default). Each chunk leaves the backlog and the backlog file is saved once the flush ends. A flush that cannot deliver a chunk stops there and the rest stays queued for the next reconnect; the log line `InfluxDB backlog flush stopped early` reports how many points were written, discarded and left.
 
 ### Data Structure
 

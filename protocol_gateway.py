@@ -833,7 +833,8 @@ class Protocol_Gateway:
         Connect every transport, wire bridges to their sources, then build the scrape groups and executors that
         run() schedules against.
 
-        Transports connect one after another, in config order, and each connect() runs to completion first.
+        Transports connect one after another, bridges first and then scrapers (config order within each group, see
+        _connect_order()), and each connect() runs to completion first.
         That is deliberate (scrapers can share a physical bus or a cached Modbus client) but it means a scraper
         whose device does not answer can occupy this method for minutes: its connect() reads the device's serial
         number and holding registers with several retries per range. Callers that must stay responsive (the web
@@ -849,6 +850,19 @@ class Protocol_Gateway:
         finally:
             self.__stopped_event.set()
 
+    def _connect_order(self) -> list[transport_base]:
+        """Return the transports in the order connect_transports() connects them: bridges first, then scrapers.
+
+        A scraper is a transport with ``read_interval > 0``; everything else (InfluxDB, MQTT, TimescaleDB, ...) only
+        receives data. Scrapers can spend minutes in connect() when their device does not answer, and a bridge
+        listed after such a scraper in config.cfg would otherwise stay disconnected for that whole time, with its
+        backlog undelivered. Bridge connects are quick and do not depend on any scraper being connected (the links
+        are wired after every connect). Config order is kept inside each group.
+        """
+        bridges: list[transport_base] = [t for t in self.__transports if t.read_interval <= 0]
+        scrapers: list[transport_base] = [t for t in self.__transports if t.read_interval > 0]
+        return bridges + scrapers
+
     def _connect_transports_locked(self) -> None:
         """Body of connect_transports(); split out so the stopped-event bookkeeping wraps every exit path."""
         #connect first
@@ -856,7 +870,7 @@ class Protocol_Gateway:
             for transport in self.__transports:
                 transport.prepare_for_reload()
 
-        for transport in self.__transports:
+        for transport in self._connect_order():
             if self.__stop_requested.is_set():
                 self.__log.info("Stop requested during startup; skipping remaining transport connections.")
                 return
