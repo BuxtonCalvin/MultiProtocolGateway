@@ -23,7 +23,7 @@ flowchart TD
     subgraph Gateway["Protocol_Gateway"]
         START([Start gateway])
         LOAD["Load config.cfg<br/>Instantiate transports"]
-        CONN["Connect transports<br/>(gateway thread, after the web UI is up)"]
+        CONN["Connect bridges, then one thread per scraper bus<br/>(after the web UI is up)"]
         WIRE["Wire scrapers → bridges<br/>via bridge= setting"]
         MODE{{"read_mode?"}}
         SEQ["Sequential<br/>(shared RS-485 bus)"]
