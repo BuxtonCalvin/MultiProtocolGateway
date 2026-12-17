@@ -29,6 +29,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
+from enum import Enum
 from pathlib import Path
 from typing import Any, Literal, Optional, cast
 from zoneinfo import ZoneInfo
@@ -57,9 +58,32 @@ from .transport_base import (
 # internal '_backlog_time' sentinel used for age-based eviction)
 InfluxPoint = dict[str, object]
 
+# InfluxDB reports the conflict inside a JSON error body, and str(InfluxDBClientError) is that raw body, so the quotes
+# around the field and measurement names arrive backslash-escaped (input field \"serial_number\" ...). The optional
+# backslashes let this match both the escaped form seen on the wire and the plain form.
 _FIELD_CONFLICT_RE: re.Pattern[str] = re.compile(
-    r'field type conflict:\s*input field "([^"]+)" on measurement "([^"]+)" is type \w+, already exists as type (\w+)'
+    r'field type conflict:\s*input field \\?"([^"\\]+)\\?" on measurement \\?"([^"\\]+)\\?" '
+    r'is type \w+, already exists as type (\w+)'
 )
+
+# Most points sent in one write request when draining the backlog. A backlog can hold thousands of wide points, and
+# InfluxDB answers a request body over its max-body-size limit (25 MB by default) with HTTP 413.
+_BACKLOG_FLUSH_CHUNK_SIZE: int = 100
+
+# Upper bound on learn-and-retry rounds for one write. InfluxDB names only one conflicting field per rejected request,
+# so a point with several conflicting fields needs one round per field.
+_MAX_CONFLICT_RETRIES: int = 25
+
+# HTTP 4xx codes that describe the server or the credentials rather than the data, so the points are kept and retried.
+_RETRYABLE_CLIENT_ERROR_CODES: frozenset[int] = frozenset({401, 403, 404, 408, 429})
+
+
+class _WriteOutcome(Enum):
+    """What happened to one group of points handed to InfluxDB."""
+
+    WRITTEN = "written"          # the server accepted the points
+    REJECTED = "rejected"        # the server refused the points for a data reason; retrying cannot help
+    UNAVAILABLE = "unavailable"  # the server could not be reached or could not take the write right now; keep the points
 
 class InfluxDBLogAliaser(logging.Filter):
     def filter(self, record: logging.LogRecord) -> Literal[True]:
@@ -329,47 +353,54 @@ class influxdb_out(transport_base):
 
 
     def _flush_backlog(self) -> None:
-        """Write all backlog points to InfluxDB.
-        • Clearing existing poisoned points: On startup or reconnect, _flush_backlog()
-        runs the stored backlog points through _resolve_field_conflicts() (and retries via _learn_conflict_from_error()
-        if needed), allowing previously stuck points to flush cleanly into InfluxDB.
-        • If the backlog is empty or the connection is down, this method does nothing.
+        """Write the backlog to InfluxDB in chunks, removing each chunk once the server has dealt with it.
+
+        • Chunking: a backlog can hold thousands of wide points. Sending them in one request exceeds InfluxDB's
+        maximum request size and the server answers HTTP 413, so the backlog is sent _BACKLOG_FLUSH_CHUNK_SIZE
+        points at a time. A chunk the server still reports as too large is split further by _write_points().
+        • Clearing existing poisoned points: each chunk runs through _resolve_field_conflicts() and, when InfluxDB
+        names a type conflict, _learn_conflict_from_error(), so previously stuck points flush cleanly.
+        • Partial progress is kept: chunks that were written (or refused for a data reason that retrying cannot fix)
+        leave the backlog; the first chunk that cannot be delivered stops the flush and stays queued for next time.
+        • If the backlog is empty or the connection is down, this method does nothing. It never changes
+        self.connected: a refused write is a data problem, not a lost connection.
         """
         if not self.backlog_points or not self.connected:
             return
 
-        self._log.info(f"Flushing {len(self.backlog_points)} backlog points to InfluxDB")
+        total: int = len(self.backlog_points)
+        start_msg: str = f"Flushing {total} backlog points to InfluxDB in chunks of up to {_BACKLOG_FLUSH_CHUNK_SIZE}"
+        self._log.info(start_msg)
 
-        points_to_send: list[InfluxPoint] = self._resolve_field_conflicts([
-            {k: v for k, v in point.items() if k != "_backlog_time"}
-            for point in self.backlog_points
-        ])
+        written: int = 0
+        rejected: int = 0
+        while self.backlog_points:
+            chunk: list[InfluxPoint] = [
+                {k: v for k, v in point.items() if k != "_backlog_time"}
+                for point in self.backlog_points[:_BACKLOG_FLUSH_CHUNK_SIZE]
+            ]
+            outcome: _WriteOutcome = self._write_points(chunk)
+            if outcome is _WriteOutcome.UNAVAILABLE:
+                break
+            del self.backlog_points[:len(chunk)]
+            if outcome is _WriteOutcome.WRITTEN:
+                written += len(chunk)
+            else:
+                rejected += len(chunk)
 
-        try:
-            if self.client is not None:
-                self.client.write_points(points_to_send)  # type: ignore[reportUnknownMemberType]
-        except InfluxDBClientError as e:
-            if getattr(e, "code", None) == 400 and self._learn_conflict_from_error(e):
-                retried_points: list[InfluxPoint] = self._resolve_field_conflicts(points_to_send)
-                try:
-                    if self.client is not None:
-                        self.client.write_points(retried_points)  # type: ignore[reportUnknownMemberType]
-                except Exception as retry_e:
-                    self._log.error(f"Failed to flush backlog after conflict rename: {retry_e}")
-                else:
-                    self._log.info(f"Successfully wrote {len(retried_points)} backlog points to InfluxDB after suffixing conflicting fields")
-                    self.backlog_points = []
-                    self._save_backlog()
-                return
+        if written or rejected:
+            self._save_backlog()
 
-            self._log.error(f"Failed to flush backlog to InfluxDB: {e}")
-        except Exception as e:
-            self._log.error(f"Failed to flush backlog to InfluxDB: {e}")
+        remaining: int = len(self.backlog_points)
+        if remaining:
+            stop_msg: str = (
+                f"InfluxDB backlog flush stopped early: wrote {written}, discarded {rejected}, "
+                f"{remaining} point(s) remain queued for the next attempt"
+            )
+            self._log.warning(stop_msg)
         else:
-            if self.client is not None:
-                self._log.info(f"Successfully wrote {len(points_to_send)} backlog points to InfluxDB")
-                self.backlog_points = []
-                self._save_backlog()
+            done_msg: str = f"Backlog flush complete: wrote {written} point(s), discarded {rejected} rejected point(s)"
+            self._log.info(done_msg)
 
 
     def _now_ts(self) -> datetime:
@@ -1136,18 +1167,85 @@ class influxdb_out(transport_base):
         learned: bool = False
         matches: list[tuple[str, str, str]] = _FIELD_CONFLICT_RE.findall(str(err))
         for field_name, meas_name, existing_type in matches:
+            known: dict[str, str] = self._measurement_field_types.get(meas_name, {})
+            if known.get(field_name) == existing_type.lower():
+                # Already learned. Reporting it again would make the caller retry a write that renaming cannot fix.
+                continue
             self._measurement_field_types.setdefault(meas_name, {})[field_name] = existing_type.lower()
-            self._log.warning(
+            msg: str = (
                 f"InfluxDB schema conflict detected on '{meas_name}.{field_name}' "
                 f"(already exists as {existing_type}); will suffix future conflicting points with transport name."
             )
+            self._log.warning(msg)
             learned = True
         return learned
+
+    def _write_points(self, points: list[InfluxPoint]) -> _WriteOutcome:
+        """Send ``points`` to InfluxDB and say what became of them, without touching the connection state.
+
+        • Type conflicts: points are first renamed by _resolve_field_conflicts(). When InfluxDB still answers HTTP 400
+        with a conflict it has not been seen before, it is learned and the write retried, up to
+        _MAX_CONFLICT_RETRIES times (the server names one field per rejection).
+        • Oversized requests: HTTP 413 splits the points in half and writes each half; a single point that is still
+        too large is rejected.
+        • Any other 4xx answer that describes the data (for example a line-protocol parse failure) is a rejection:
+        the points are logged and dropped, because resending them can never succeed.
+        • Authentication, missing-database, throttling and timeout answers, 5xx answers and network errors mean
+        the server cannot take the write now: UNAVAILABLE, so the caller keeps the points.
+        """
+        client: Any = self.client  # influxdb client methods are untyped
+        if client is None:
+            return _WriteOutcome.UNAVAILABLE
+        if not points:
+            return _WriteOutcome.WRITTEN
+
+        for _ in range(_MAX_CONFLICT_RETRIES + 1):
+            candidate: list[InfluxPoint] = self._resolve_field_conflicts(points)
+            try:
+                client.write_points(candidate)
+            except InfluxDBClientError as e:
+                code: int | None = getattr(e, "code", None)
+                if code == 400 and self._learn_conflict_from_error(e):
+                    continue
+                if code == 413 and len(points) > 1:
+                    middle: int = len(points) // 2
+                    halves: list[_WriteOutcome] = [
+                        self._write_points(points[:middle]),
+                        self._write_points(points[middle:]),
+                    ]
+                    if _WriteOutcome.UNAVAILABLE in halves:
+                        return _WriteOutcome.UNAVAILABLE
+                    return _WriteOutcome.WRITTEN if _WriteOutcome.WRITTEN in halves else _WriteOutcome.REJECTED
+                if code is not None and 400 <= code < 500 and code not in _RETRYABLE_CLIENT_ERROR_CODES:
+                    reject_msg: str = f"InfluxDB rejected {len(points)} point(s): {e}. Discarding them, as resending cannot succeed."
+                    self._log.error(reject_msg)
+                    return _WriteOutcome.REJECTED
+                unavailable_msg: str = f"InfluxDB could not accept {len(points)} point(s) right now: {e}"
+                self._log.error(unavailable_msg)
+                return _WriteOutcome.UNAVAILABLE
+            except Exception as e:
+                network_msg: str = f"Failed to write {len(points)} point(s) to InfluxDB: {e}"
+                self._log.error(network_msg)
+                return _WriteOutcome.UNAVAILABLE
+            else:
+                return _WriteOutcome.WRITTEN
+
+        give_up_msg: str = (
+            f"InfluxDB still reported field type conflicts after {_MAX_CONFLICT_RETRIES} rename rounds; "
+            f"discarding {len(points)} point(s)."
+        )
+        self._log.error(give_up_msg)
+        return _WriteOutcome.REJECTED
 
 
 
     def _flush_batch(self) -> None:
-        """Flush the current batch of points to InfluxDB."""
+        """Flush the current batch of points to InfluxDB.
+
+        Only a write the server could not take (see _write_points) is treated as a connection problem and sent
+        through reconnect-and-retry. Points the server refuses for a data reason are discarded with an error log
+        and never change self.connected.
+        """
         with self._batch_lock:
             if not self.batch_points:
                 return
@@ -1159,55 +1257,31 @@ class influxdb_out(transport_base):
             self._add_points_to_backlog(points_to_write)
             return
 
-        points_to_write = self._resolve_field_conflicts(points_to_write)
-
-        try:
-            if self.client is not None:
-                self.client.write_points(points_to_write)  # type: ignore[reportUnknownMemberType]
-        except InfluxDBClientError as e:
-            if getattr(e, "code", None) == 400 and self._learn_conflict_from_error(e):
-                retried_points: list[InfluxPoint] = self._resolve_field_conflicts(points_to_write)
-                try:
-                    if self.client is not None:
-                        self.client.write_points(retried_points)  # type: ignore[reportUnknownMemberType]
-                except Exception as retry_400_e:
-                    self._log.error(f"Failed to write batch after conflict rename: {retry_400_e}")
-                else:
-                    if self._log.isEnabledFor(logging.DEBUG):
-                        self._log_batch_debug(retried_points, "Wrote (after conflict rename)")
-                    else:
-                        self._log.info(f"Wrote {len(retried_points)} points to InfluxDB after suffixing conflicting fields")
-                    self.last_batch_time = time.time()
-                return
-
-            self._log.error(f"Failed to write batch to InfluxDB: {e}")
+        outcome: _WriteOutcome = self._write_points(points_to_write)
+        if outcome is _WriteOutcome.WRITTEN:
+            self._log_batch_written(points_to_write, "Wrote")
+        elif outcome is _WriteOutcome.UNAVAILABLE:
             self._retry_batch_after_reconnect(points_to_write)
-        except Exception as e:
-            self._log.error(f"Failed to write batch to InfluxDB: {e}")
-            self._retry_batch_after_reconnect(points_to_write)
+
+    def _log_batch_written(self, points: list[InfluxPoint], verb: str) -> None:
+        """Log a delivered batch (detail at DEBUG, a one-line count otherwise) and stamp the last-write time."""
+        if self._log.isEnabledFor(logging.DEBUG):
+            self._log_batch_debug(points, verb)
         else:
-            if self._log.isEnabledFor(logging.DEBUG):
-                self._log_batch_debug(points_to_write, "Wrote")
-            else:
-                self._log.info(f"Wrote {len(points_to_write)} points to InfluxDB")
-            self.last_batch_time = time.time()
+            msg: str = f"{verb} {len(points)} points to InfluxDB"
+            self._log.info(msg)
+        self.last_batch_time = time.time()
 
     def _retry_batch_after_reconnect(self, points_to_write: list[InfluxPoint]) -> None:
-        """Attempt to reconnect and rewrite a failed batch, falling back to the persistent backlog."""
+        """Attempt to reconnect and rewrite a batch the server could not take, falling back to the persistent backlog."""
         if self._attempt_reconnect():
-            try:
-                if self.client is not None:
-                    self.client.write_points(points_to_write)  # type: ignore[reportUnknownMemberType]
-            except Exception as retry_e:
-                self._log.error(f"Failed to write batch after reconnection: {retry_e}")
+            outcome: _WriteOutcome = self._write_points(points_to_write)
+            if outcome is _WriteOutcome.WRITTEN:
+                self._log_batch_written(points_to_write, "Successfully wrote (after reconnect)")
+            elif outcome is _WriteOutcome.UNAVAILABLE:
+                self._log.error("Failed to write batch after reconnection; keeping it in the backlog")
                 self._add_points_to_backlog(points_to_write)
                 self.connected = False
-            else:
-                if self._log.isEnabledFor(logging.DEBUG):
-                    self._log_batch_debug(points_to_write, "Successfully wrote (after reconnect)")
-                else:
-                    self._log.info(f"Successfully wrote {len(points_to_write)} points to InfluxDB after reconnection")
-                self.last_batch_time = time.time()
         else:
             self._add_points_to_backlog(points_to_write)
             self.connected = False

@@ -23,6 +23,7 @@ flowchart TD
     subgraph Gateway["Protocol_Gateway"]
         START([Start gateway])
         LOAD["Load config.cfg<br/>Instantiate transports"]
+        CONN["Connect transports<br/>(gateway thread, after the web UI is up)"]
         WIRE["Wire scrapers → bridges<br/>via bridge= setting"]
         MODE{{"read_mode?"}}
         SEQ["Sequential<br/>(shared RS-485 bus)"]
@@ -76,7 +77,7 @@ flowchart TD
     UI -->|"preview diff"| STAGE
 
     %% Startup
-    START --> LOAD --> WIRE --> MODE
+    START --> LOAD --> CONN --> WIRE --> MODE
     MODE --> SEQ & CONC & INTER
     SEQ & CONC & INTER --> SCHED
 
