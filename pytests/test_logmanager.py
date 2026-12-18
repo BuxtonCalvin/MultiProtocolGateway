@@ -6,6 +6,7 @@ import configparser
 import logging
 import logging.handlers
 import queue
+import re
 from collections.abc import Iterator
 from importlib.machinery import ModuleSpec
 from io import StringIO
@@ -260,11 +261,11 @@ def _record(message: str, *args: object, name: str = "bleak.backends.bluezdbus.m
 
 
 def test_rssi_only_signal_is_dropped() -> None:
-    assert lr.BluezRssiFilter().filter(_record(RSSI_ONLY_SIGNAL)) is False
+    assert lr.NoiseFilter().filter(_record(RSSI_ONLY_SIGNAL)) is False
 
 
 def test_rssi_signal_is_dropped_when_it_arrives_as_a_lazy_argument() -> None:
-    assert lr.BluezRssiFilter().filter(_record("received D-Bus signal: %s", RSSI_ONLY_SIGNAL[len("received D-Bus signal: "):])) is False
+    assert lr.NoiseFilter().filter(_record("received D-Bus signal: %s", RSSI_ONLY_SIGNAL[len("received D-Bus signal: "):])) is False
 
 
 @pytest.mark.parametrize(
@@ -277,11 +278,11 @@ def test_rssi_signal_is_dropped_when_it_arrives_as_a_lazy_argument() -> None:
     ],
 )
 def test_other_signals_and_ordinary_lines_are_kept(message: str) -> None:
-    assert lr.BluezRssiFilter().filter(_record(message)) is True
+    assert lr.NoiseFilter().filter(_record(message)) is True
 
 
 def test_malformed_log_call_is_kept_not_raised() -> None:
-    assert lr.BluezRssiFilter().filter(_record("too few args: %s %s", "only-one")) is True
+    assert lr.NoiseFilter().filter(_record("too few args: %s %s", "only-one")) is True
 
 
 def test_noise_filter_keeps_rssi_lines_out_of_the_written_log(tmp_path: Path) -> None:
@@ -305,14 +306,14 @@ def test_noise_filter_runs_before_redaction() -> None:
     logger: logging.Logger = _logger_with_handler("noise.test.order", handler)
     lr.install_redaction(logger)
     lr.install_noise_filters(logger)
-    assert isinstance(handler.filters[0], lr.BluezRssiFilter)
+    assert isinstance(handler.filters[0], lr.NoiseFilter)
 
 
 def test_rssi_lines_are_dropped_for_records_that_pass_through_a_queue_listener(tmp_path: Path) -> None:
     path: Path = tmp_path / "nq.log"
     sink = logging.FileHandler(path, encoding="utf-8")
     sink.setFormatter(logging.Formatter("%(message)s"))
-    sink.addFilter(lr.BluezRssiFilter())
+    sink.addFilter(lr.NoiseFilter())
     q: queue.SimpleQueue[logging.LogRecord] = queue.SimpleQueue()
     listener = logging.handlers.QueueListener(q, sink)
     logger: logging.Logger = _logger_with_handler("noise.test.queue", logging.handlers.QueueHandler(q))
@@ -481,3 +482,34 @@ def test_webserver_logging_without_central_handlers_just_propagates(clean_loggin
     finally:
         ws_logger.handlers[:] = saved[0]
         ws_logger.propagate = saved[1]
+
+
+# --------------------------------------------------------------------------- NoiseRule / NoiseFilter rule table
+_TEST_RULE: lr.NoiseRule = lr.NoiseRule(
+    description="test rule",
+    needle="Polling",
+    pattern=re.compile(r"^Polling \d+ registers"),
+    logger_prefix="mpg.transport",
+)
+
+
+def test_noise_rule_requires_prefix_needle_and_pattern_to_all_match() -> None:
+    assert _TEST_RULE.matches("mpg.transport.modbus", "Polling 12 registers from 0x10") is True
+    assert _TEST_RULE.matches("other.logger", "Polling 12 registers from 0x10") is False  # wrong logger
+    assert _TEST_RULE.matches("mpg.transport.modbus", "Polling stopped") is False  # needle only
+    assert _TEST_RULE.matches("mpg.transport.modbus", "12 registers, no Polling prefix") is False  # needle, no pattern
+
+
+def test_noise_rule_without_a_prefix_matches_every_logger() -> None:
+    rule: lr.NoiseRule = lr.NoiseRule(description="any", needle="spam", pattern=re.compile(r"spam$"))
+    assert rule.matches("a.b.c", "just spam") is True
+
+
+def test_noise_filter_uses_the_rules_it_is_given() -> None:
+    noise: lr.NoiseFilter = lr.NoiseFilter((_TEST_RULE,))
+    assert noise.filter(_record("Polling 3 registers from 0x01", name="mpg.transport.modbus")) is False
+    assert noise.filter(_record(RSSI_ONLY_SIGNAL)) is True  # not one of this filter's rules
+
+
+def test_default_rules_are_documented() -> None:
+    assert lr._NOISE_RULES and all(rule.description for rule in lr._NOISE_RULES)  # pyright: ignore[reportPrivateUsage]

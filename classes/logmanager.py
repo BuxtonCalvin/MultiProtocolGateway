@@ -29,9 +29,9 @@ and one place to change:
   from child loggers) so they see every record that is written, whichever library produced it, including
   records that arrive through the WebServer's queue:
 
-  * ``BluezRssiFilter`` drops the D-Bus ``PropertiesChanged`` signals that report nothing but a Bluetooth
-    signal strength (``RSSI``).  ``bleak`` logs one for every advertisement at DEBUG, which buries
-    everything else in the log.
+  * ``NoiseFilter`` drops the log lines listed in ``_NOISE_RULES``.  The first rule removes the D-Bus
+    ``PropertiesChanged`` signals that report nothing but a Bluetooth signal strength (``RSSI``): ``bleak``
+    logs one for every advertisement at DEBUG, which buries everything else in the log.
   * ``SecretRedactionFilter`` keeps credentials out of the log (see below).
 
 * **Logger filters and levels** -- ``UvicornInfoRenameFilter`` and ``InfluxDBLogAliaser`` rename the logger
@@ -70,6 +70,7 @@ import queue
 import re
 import threading
 from configparser import ConfigParser
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TextIO
 
@@ -202,24 +203,57 @@ class SecretRedactionFilter(logging.Filter):
         return True
 
 
-# A D-Bus signal that changed nothing but the signal strength, as logged by bleak's BlueZ backend, e.g.
-#   received D-Bus signal: org.freedesktop.DBus.Properties.PropertiesChanged (/org/bluez/hci0/dev_80_65_99_6F_7F_3A):
-#   ['org.bluez.Device1', {'RSSI': <dbus_fast.signature.Variant ('n', -82)>}, []]
-# The changed-properties dictionary must hold RSSI and nothing else, so a signal that also carries a
-# connection or service-data change is still logged.
-_RSSI_ONLY_SIGNAL_RE: re.Pattern[str] = re.compile(r"PropertiesChanged\b.*\{\s*'RSSI'\s*:\s*<[^>]*>\s*\}")
+@dataclass(frozen=True)
+class NoiseRule:
+    """
+    One kind of log line that is not wanted in any log.
+
+    A record is dropped when all of these hold: its logger name starts with ``logger_prefix`` (empty matches
+    every logger), its message contains ``needle`` (a cheap substring test that runs first, because rules are
+    evaluated for every record and DEBUG logging is high volume), and its message matches ``pattern``.
+    """
+
+    description: str
+    needle: str
+    pattern: re.Pattern[str]
+    logger_prefix: str = ""
+
+    def matches(self, record_name: str, message: str) -> bool:
+        if self.logger_prefix and not record_name.startswith(self.logger_prefix):
+            return False
+        return self.needle in message and self.pattern.search(message) is not None
 
 
-class BluezRssiFilter(logging.Filter):
-    """Handler filter that drops BlueZ ``PropertiesChanged`` signals that report only a new RSSI value."""
+# Every log line to screen out of ALL logs (file, console and the WebServer queue).  To add one: append a
+# NoiseRule here and a test in pytests/test_logmanager.py.  To silence a whole third-party logger instead of
+# a message pattern, add its name to _QUIET_LOGGERS.
+_NOISE_RULES: tuple[NoiseRule, ...] = (
+    # A D-Bus signal that changed nothing but the signal strength, as logged by bleak's BlueZ backend, e.g.
+    #   received D-Bus signal: org.freedesktop.DBus.Properties.PropertiesChanged (/org/bluez/hci0/dev_80_65_99_6F_7F_3A):
+    #   ['org.bluez.Device1', {'RSSI': <dbus_fast.signature.Variant ('n', -82)>}, []]
+    # The changed-properties dictionary must hold RSSI and nothing else, so a signal that also carries a
+    # connection or service-data change is still logged.
+    NoiseRule(
+        description="BlueZ RSSI-only PropertiesChanged signal",
+        needle="RSSI",
+        pattern=re.compile(r"PropertiesChanged\b.*\{\s*'RSSI'\s*:\s*<[^>]*>\s*\}"),
+    ),
+)
+
+
+class NoiseFilter(logging.Filter):
+    """Handler filter that drops every record matched by one of the ``NoiseRule`` entries."""
+
+    def __init__(self, rules: tuple[NoiseRule, ...] = _NOISE_RULES) -> None:
+        super().__init__()
+        self._rules: tuple[NoiseRule, ...] = rules
 
     def filter(self, record: logging.LogRecord) -> bool:
         try:
             message: str = record.getMessage()
         except Exception:  # noqa: BLE001 - a malformed log call must not become a logging failure
             return True
-        # Cheap substring test first: this runs for every record, and DEBUG logging is high volume.
-        return not ("RSSI" in message and _RSSI_ONLY_SIGNAL_RE.search(message) is not None)
+        return not any(rule.matches(record.name, message) for rule in self._rules)
 
 
 class UvicornInfoRenameFilter(logging.Filter):
@@ -261,7 +295,7 @@ def install_redaction(logger: logging.Logger | None = None) -> int:
 
 def install_noise_filters(logger: logging.Logger | None = None) -> int:
     """
-    Attach BluezRssiFilter to every handler of ``logger`` (default: the root logger) that does not already
+    Attach NoiseFilter to every handler of ``logger`` (default: the root logger) that does not already
     have one. Returns how many handlers were newly covered.
 
     The filter is inserted ahead of any other filter so a record that is going to be dropped is never
@@ -270,8 +304,8 @@ def install_noise_filters(logger: logging.Logger | None = None) -> int:
     target: logging.Logger = logger if logger is not None else logging.getLogger()
     added: int = 0
     for handler in target.handlers:
-        if not any(isinstance(f, BluezRssiFilter) for f in handler.filters):
-            handler.filters.insert(0, BluezRssiFilter())
+        if not any(isinstance(f, NoiseFilter) for f in handler.filters):
+            handler.filters.insert(0, NoiseFilter())
             added += 1
     return added
 
@@ -324,7 +358,7 @@ class LogManager:
         a plain ``StreamHandler``.  Optionally adds a second console handler when
         ``[logging].console = true``.
 
-        After the handlers exist, the handler filters are attached (``BluezRssiFilter`` and
+        After the handlers exist, the handler filters are attached (``NoiseFilter`` and
         ``SecretRedactionFilter``), the ``_QUIET_LOGGERS`` are capped at WARNING and every secret in
         ``cfg`` is registered for redaction.
 
@@ -488,7 +522,7 @@ class LogManager:
         # Attach the filters to the queue_handler here
         # This guarantees they process records from ALL intercepted loggers. Signal-strength noise is dropped
         # before it is queued at all.
-        queue_handler.addFilter(BluezRssiFilter())
+        queue_handler.addFilter(NoiseFilter())
         queue_handler.addFilter(UvicornInfoRenameFilter())
 
         # The listener picks up items from the queue and feeds them
