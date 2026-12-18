@@ -23,7 +23,9 @@ Carlo Gavazzi,EM24-DIN PFA / PFB / X (RS-485),carlo_em24_din,ModBus,https://gith
 Chint,DDSU666 and DDSU666-CT single-phase meters,chint_ddsu666,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Chint.md
 Daly,"Smart BMS, older boards (Bluetooth)",daly_bms_d2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Daly,"Smart BMS, newer boards (Bluetooth)",daly_bms_x81,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
-Danfoss,"TripleLynx TLX, TLX Pro and TLX Pro+ inverters",danfoss_tlx,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Danfoss.md
+Danfoss,SLX inverters,danfoss_slx,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Danfoss.md
+Danfoss,"TripleLynx TLX, TLX Pro and TLX Pro+ inverters (also FLX)",danfoss_tlx,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Danfoss.md
+Danfoss,UniLynx ULX inverters,danfoss_ulx,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Danfoss.md
 Delta,RPI M6 to M30 solar inverters (variants 200-206),delta_rpi_m_series,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
 Delta,"RPI H3 to H5A solar inverters (variants 207-211, 85, 88)",delta_rpi_h_series,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
 Delta,RPI H3A to M50A solar inverters (variants 212-222),delta_rpi_gen2,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md

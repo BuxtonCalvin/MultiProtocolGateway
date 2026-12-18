@@ -53,7 +53,7 @@ import requests
 import urllib3
 from requests.auth import HTTPDigestAuth
 
-from classes.log_redaction import register_secret
+from classes.logmanager import register_secret
 from classes.protocol_settings import (
     Data_Type,
     Registry_Type,

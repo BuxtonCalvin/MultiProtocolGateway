@@ -47,14 +47,13 @@ if sys.version_info < (3, 11):
 import argparse
 import hashlib
 import logging
-import logging.handlers
 from configparser import ConfigParser, NoOptionError, NoSectionError
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
-from typing import Callable, ParamSpec, TextIO, TypeVar, cast
+from typing import Callable, ParamSpec, TypeVar, cast
 
-from classes.log_redaction import install_redaction, register_config_secrets
+from classes.logmanager import LogManager
 from classes.messaging.message_handler import MessageHandler
 from classes.protocol_settings import (
     protocol_settings,
@@ -398,156 +397,21 @@ class Protocol_Gateway:
     """
     Main class, implementing the Inverters to MQTT/Database functionality
     """
-    _logging_initialized = False
     _messaging_initialized: bool = False
-    # Set once, the first time _setup_logging() actually runs -- the single
-    # resolved, absolute path of the log file it configured. main() reads
-    # this back (via the Protocol_Gateway instance's own .log_path, set
-    # from this in __init__) instead of independently re-parsing
-    # [logging].log_dir/log_file from config.cfg a second time, which
-    # previously risked disagreeing with this method's own resolution.
-    _log_path: Path | None = None
 
     @classmethod
     def _setup_logging(cls, cfg: ConfigParser, base_dir: Path) -> Path:
         """Scheduling path: N/A — setup, runs once regardless of read_mode.
 
-        Configure the root logger from the ``[logging]`` section of ``cfg``. Class-level no-op after first call.
+        Configure logging from the ``[logging]`` section of ``cfg``. Thin wrapper over ``LogManager.setup``
+        (classes/logmanager.py), which owns all log start-up: handlers, rotation, handler filters, secret
+        redaction and quiet third-party loggers.  Kept as a classmethod so callers and tests have one
+        stable seam to replace.
 
-        Reads ``level``, ``log_dir``, ``log_file``, ``rotation``, ``backup_count``,
-        ``when``, ``interval``, and ``max_bytes`` from ``[logging]``, falling back
-        to ``[general].log_level`` and sensible defaults where keys are absent.
-        Supports three rotation strategies: ``weekly`` (``TimedRotatingFileHandler``
-        on a configurable weekday), ``daily`` (every 24 hours), and ``size``
-        (``RotatingFileHandler`` with a byte cap).  Any other value falls back to
-        a plain ``StreamHandler``.  Optionally adds a second console handler when
-        ``[logging].console = true``.
-
-        ``base_dir`` — the directory containing protocol_gateway.py (what
-        ``__init__`` already computes as its own ``base_dir``), used to
-        resolve a relative ``log_dir`` deterministically instead of against
-        the process's current working directory (which varies by how MPG
-        is launched -- CLI from an arbitrary shell location, Docker with
-        its own WORKDIR, a systemd unit with its own WorkingDirectory --
-        and previously made the actual on-disk log location unpredictable).
-
-        A relative ``log_dir`` (the default, "logs") is resolved as a
-        *sister* folder to the project root -- ``base_dir.parent /
-        log_dir`` -- not a child of it: this keeps logs out of both the
-        application folder and the git repository by default, for both the
-        CLI and Docker entry points. An absolute ``log_dir`` in config.cfg
-        is honored exactly as given, opting fully out of this.
-
-        Returns the resolved, absolute Path of the log file. Idempotent per
-        ``_logging_initialized`` — a second call returns the same Path
-        without redoing any setup, so callers never need to guess or
-        re-derive it themselves from a second, independent config read.
+        Returns the resolved, absolute Path of the log file. Idempotent -- a second call returns the same
+        Path without redoing any setup.
         """
-        if cls._logging_initialized:
-            assert cls._log_path is not None, (
-                "_logging_initialized is True but _log_path was never set -- "
-                "this should be unreachable."
-            )
-            return cls._log_path
-
-        # Read logging config
-        # Single source of truth for runtime logger threshold:
-        level_name: str = cfg.get(
-            "logging",
-            "level",
-            fallback=cfg.get("general", "log_level", fallback="INFO"),
-        ).strip().upper()
-        level: int = getattr(logging, level_name, logging.INFO)
-
-        log_dir_cfg: str = cfg.get("logging", "log_dir", fallback="logs")
-        log_dir: Path = Path(log_dir_cfg)
-        if not log_dir.is_absolute():
-            # Sister folder to the project root, not a child of it -- see
-            # docstring above. base_dir.parent is the folder containing
-            # MultiProtocolGateway itself.
-            log_dir = base_dir.parent / log_dir
-        log_file: str = cfg.get("logging", "log_file", fallback="MPG.log")
-
-        rotation: str = cfg.get("logging", "rotation", fallback="weekly").lower()
-        backup_count: int = cfg.getint("logging", "backup_count", fallback=4)
-        # fallback specific weekday rotation on a Monday
-        when: str = cfg.get("logging", "when", fallback="W0")
-        interval: int = cfg.getint("logging", "interval", fallback=1)
-        max_bytes: int = cfg.getint("logging", "max_bytes", fallback=100 * 1024 * 1024)
-
-        log_dir.mkdir(parents=True, exist_ok=True)
-        log_path: Path = log_dir / log_file
-
-
-        # ---- Choose handler ----
-        # Declared once as the common base class: the branches below assign
-        # sibling subclasses of logging.Handler (StreamHandler,
-        # RotatingFileHandler, TimedRotatingFileHandler), not subclasses of
-        # each other, so `handler` can't be pinned to any single one of them.
-        # Handler is all this variable actually needs — only
-        # .setFormatter() (below) and root.addHandler() (further down) are
-        # called on it, and both are declared on Handler itself.
-        handler: logging.Handler
-        if rotation == "weekly":
-            handler = logging.handlers.TimedRotatingFileHandler(
-                filename=log_path,
-                when=when,
-                interval=interval,
-                backupCount=backup_count,
-                utc=True,
-                encoding="utf-8",
-            )
-
-        elif rotation == "daily":
-            handler = logging.handlers.TimedRotatingFileHandler(
-                filename=log_path,
-                when="D",
-                interval=1,
-                backupCount=backup_count,
-                utc=True,
-                encoding="utf-8",
-            )
-
-        elif rotation == "size":
-            handler = logging.handlers.RotatingFileHandler(
-                filename=log_path,
-                maxBytes=max_bytes,
-                backupCount=backup_count,
-                encoding="utf-8",
-            )
-
-        else:
-            # Fallback: console only
-            handler = logging.StreamHandler()
-
-        formatter = logging.Formatter(
-            "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
-        )
-        handler.setFormatter(formatter)
-
-        # ---- Root logger wiring ----
-        root: logging.Logger = logging.getLogger()
-        root.setLevel(level)
-        root.handlers.clear()
-        root.addHandler(handler)
-
-        # Optional console logging
-        if cfg.getboolean("logging", "console", fallback=False):
-            console: logging.StreamHandler[TextIO] = logging.StreamHandler()
-            console.setFormatter(formatter)
-            root.addHandler(console)
-
-        # Keep credentials out of the log. Attached to the handlers (not the loggers) so it also covers
-        # third-party libraries and queued WebServer records; see log_redaction.py. httpx logs every
-        # request URL at INFO, and a Telegram URL contains the bot token, so its per-request lines
-        # are not wanted in the log at all (MPG logs its own send/failure messages).
-        logging.getLogger("httpx").setLevel(logging.WARNING)
-        install_redaction(root)
-        register_config_secrets(cfg)
-
-        cls._logging_initialized = True
-        cls._log_path = log_path
-        return log_path
+        return LogManager.setup(cfg, base_dir)
 
     @classmethod
     def _setup_messaging(cls, cfg: ConfigParser) -> None:

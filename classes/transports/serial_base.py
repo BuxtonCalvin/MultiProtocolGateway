@@ -55,6 +55,7 @@ import serial
 from classes.protocol_settings import (
     Data_Type,
     Registry_Type,
+    WriteMode,
     registry_map_entry,
 )
 from defs.common import (
@@ -444,15 +445,18 @@ class serial_base(transport_base):
         return self.protocolSettings.get_registry_map(Registry_Type.CUSTOM_BUS) or self.protocolSettings.get_registry_map(Registry_Type.HOLDING)
 
     def _poll_commands(self) -> list[int]:
-        ''' the distinct commands to send each cycle: the registry map's register numbers, in order '''
+        ''' the distinct commands to send each cycle: the registry map's register numbers, in order, without those whose rows are all read disabled (RD) '''
         if self.protocolSettings is None:
             return []
 
+        entries: list[registry_map_entry] = self._registry_map()
+        # a command is only skipped when every row on it is read disabled (RD); a _desc row shares its source row's command
+        enabled: set[int] = {entry.register for entry in entries if entry.write_mode != WriteMode.READDISABLED}
         commands: list[int] = []
         seen: set[int] = set()
         entry: registry_map_entry
-        for entry in self._registry_map():
-            if entry.register not in seen:
+        for entry in entries:
+            if entry.register not in seen and (entry.register in enabled or entry.write_mode != WriteMode.READDISABLED):
                 seen.add(entry.register)
                 commands.append(entry.register)
         return commands

@@ -41,6 +41,7 @@ from influxdb.exceptions import InfluxDBClientError  # type: ignore
 from influxdb.resultset import ResultSet  # type: ignore
 from tzlocal import get_localzone_name
 
+from classes.logmanager import LogManager
 from classes.protocol_settings import registry_map_entry
 from defs.common import TransportSettings, strtobool
 
@@ -85,19 +86,8 @@ class _WriteOutcome(Enum):
     REJECTED = "rejected"        # the server refused the points for a data reason; retrying cannot help
     UNAVAILABLE = "unavailable"  # the server could not be reached or could not take the write right now; keep the points
 
-class InfluxDBLogAliaser(logging.Filter):
-    def filter(self, record: logging.LogRecord) -> Literal[True]:
-        # Check if a log comes from urllib3: not used for anything else in this class.
-        # Change the urllib3 name to make log entries legible to users.
-        if record.name == "urllib3.connectionpool" or "urllib3.connectionpool" in record.getMessage():
-            record.name = "influxdb.connectionpool"
-        return True  # let the log pass through
-
-# Get the existing urllib3 logger
-urllib_logger: logging.Logger = logging.getLogger("urllib3.connectionpool")
-
-# Attach the filter to it
-urllib_logger.addFilter(InfluxDBLogAliaser())
+# Rename urllib3.connectionpool records to influxdb.connectionpool (the filter lives in classes/logmanager.py)
+LogManager.install_influxdb_alias()
 
 
 class influxdb_out(transport_base):
@@ -901,9 +891,8 @@ class influxdb_out(transport_base):
                 continue
 
             try:
-                # If it's already a string and contains alpha characters ie synthetic labels or special characters or spaces,
-                # we don't want to convert it to a number, so we just keep it as a string and don't log it as a failure
-
+                # If it's already a string and contains alpha characters ie synthetic labels or special characters or numbers,
+                # don't log it as a failure
                 if isinstance(value, str) and (
                     not value
                     or any(c.isalpha() for c in value)

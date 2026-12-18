@@ -175,7 +175,7 @@ transport_base
             └─ serial_jk           JK BMS
             └─ serial_delta        Delta Solivia / RPI solar inverters
        └─ serial_hdlc_transport    HDLC framing: 0x7E flags, 0x7D byte stuffing, PPP FCS-16, command/response (own wire layer, `serial_hdlc_client`)
-            └─ serial_comlynx      Danfoss ComLynx solar inverters, one parameter per request
+            └─ serial_comlynx      Danfoss ComLynx solar inverters (TLX, FLX, SLX, UniLynx), one parameter per request
        └─ serial_network           Wi-Fi / Ethernet serial servers: TCP or UDP client, frame reassembly, reconnection (own wire layer, `serial_network_client`)
             └─ serial_network_modbus   Modbus RTU over a serial server (EG4, Daly, Renogy)
             └─ serial_network_maxcomm  SolarMax MaxComm text protocol over TCP (shares `serial_maxcomm_base`)
@@ -553,7 +553,7 @@ The port is opened when the transport first connects, so a device that is not th
 
 ### Serial ComLynx
 
-Reads a Danfoss solar inverter (TripleLynx TLX, TLX Pro and TLX Pro+) over its RS485 ComLynx port. The transport works with any ComLynx node; only the TLX registry map is provided. **ComLynx is not Modbus**: the gateway asks the inverter for one parameter at a time and the inverter answers with that parameter, so each registry row is one request. Built on [Serial HDLC](#serial-hdlc). Read-only. See [Danfoss TLX Inverters](../devices/Danfoss.md).
+Reads a Danfoss solar inverter over its RS485 ComLynx port. The transport works with any ComLynx node; three protocols cover the four families: `danfoss_tlx` (TripleLynx TLX, TLX Pro and TLX Pro+, and FLX, which has no map of its own), `danfoss_slx` (SLX) and `danfoss_ulx` (UniLynx ULX). **ComLynx is not Modbus**: the gateway asks the inverter for one parameter at a time and the inverter answers with that parameter, so each registry row is one request. Built on [Serial HDLC](#serial-hdlc). Read-only. See [Danfoss Inverters](../devices/Danfoss.md). Rows marked `RD` in the registry map are not requested.
 
 ```ini
 [transport.danfoss_tlx]
@@ -576,13 +576,13 @@ bridge = transport.mqtt
 | `network` | `1` | Network number of the inverter, 1-14. Decimal. |
 | `subnet` | `0` | Subnet number of the inverter, 0-14. Decimal. |
 | `master_address` | `2` | Node address MPG uses for itself, 0-254. The master is always network 0, subnet 0. |
-| `timeout` | `1.0` | Seconds to wait for each reply. Inverters answer within 60 ms. |
+| `timeout` | `1.0` | Seconds to wait for each reply. Inverters answer within 60 ms (UniLynx within 100 ms). |
 
 A ComLynx node is addressed by its network, subnet and node address. Tools such as evcc print it in hex (`c-6-b1`); in MPG each part is decimal (`network = 12`, `subnet = 6`, `address = 177`). Several inverters on one RS485 bus share a `port` and `baudrate`; add one section per inverter.
 
-The registry map's `register` column is `0xMMIISS.N`: the destination module `MM` (8 is the TLX communication board), the parameter index `II`, the sub-index `SS`, and `N` the byte offset within the four value bytes of the reply. The value bytes arrive least significant byte first, so the protocol file sets `byteorder` to `little_endian_byte_swap-DCBA`. The register `0x13` is the Get Node Information message, whose reply holds the product number (offset 0) and the serial number (offset 12).
+The registry map's `register` column is `0xMMIISS.N`: the destination module `MM` (8 is the TLX, FLX and SLX communication board; UniLynx uses 1-3 DC, 4 AC, 13 RS485 bridge and 14 display), the parameter index `II`, the sub-index `SS`, and `N` the byte offset within the four value bytes of the reply. The value bytes arrive least significant byte first, so the protocol file sets `byteorder` to `little_endian_byte_swap-DCBA`. The register `0x13` is the Get Node Information message, whose reply holds the product number (offset 0) and the serial number (offset 12).
 
-On connect MPG pings the inverter and logs its product and serial number. **Inverters sleep at night and do not answer**; that is not an error, and MPG stays disconnected without warnings and tries again every cycle. A parameter the inverter does not support is skipped quietly.
+On connect MPG pings the inverter and logs its product and serial number. **Inverters sleep at night and do not answer** (a UniLynx powers down completely); that is not an error, and MPG stays disconnected without warnings and tries again every cycle. A parameter the inverter does not support is skipped quietly.
 
 ---
 
