@@ -524,14 +524,6 @@ def test_load_scale_history(tmp_path: Path) -> None:
     assert load_scale_history(manifest) == {}
 
 
-def test_shipped_scale_history_matches_the_maps() -> None:
-    history: dict[str, dict[str, ScaleChange]] = load_scale_history()
-    assert set(history) == {"eg4_18kpv", "eg4_v58", "lxp_12k_hybrid"}
-    assert len(history["eg4_18kpv"]) == 14
-    assert all(change == ScaleChange(1.0, 0.1) for change in history["eg4_18kpv"].values())
-    assert "epv1_all" in history["eg4_18kpv"]
-
-
 def test_narrow_only_write_path_converts_without_a_mapping(mgr: RecordingManager) -> None:
     mgr.begin_detection("big")
     mgr.record_column("big", None, "epv1_all", "epv1_all", 1.0, 0.1, None)

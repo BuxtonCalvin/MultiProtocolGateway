@@ -19,7 +19,7 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 16,pinv,Pinv,W,,0-65535,,,R,On-gird inverter power (For three phase: R phase),power,measurement
 17,prec,Prec,W,,0-65535,,,R,AC charging rectification power (For three phase: R phase),power,measurement
 18,iinvrms,IinvRMS,0.01A,,0-65535,,,R,Inverter rms current output (For three phase: R phase),current,measurement
-19,pf,PF,,,0-2000,"{""High_Low"":""x?(0,1000]->x/1000 x?(1000,2000)->(1000-x)/1000""}",,R,Power factor for single phase or R phase of three phase,power_factor,measurement
+19,pf,PF,0.001,,0-2000,"{""High_Low"":""x?(0,1000]->x/1000 x?(1000,2000)->(1000-x)/1000""}",,R,Power factor for single phase or R phase of three phase,power_factor,measurement
 20,vepsr,VepsR,0.1V,,0-65535,,,R,R phase off-grid three phase output voltage,voltage,measurement
 21,vepss,VepsS,0.1V,,0-65535,,,R,S phase off-grid three phase output voltage,voltage,measurement
 22,vepst,VepsT,0.1V,,0-65535,,,R,T phase off-grid three phase output voltage,voltage,measurement
@@ -240,8 +240,8 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 189,genpower_t,GenPower_T,W,,0-65535,,,R,Power of generator for three phase: T phase,power,measurement
 190,iinvrms_s,IinvRMS_S,0.01,,0-65535,,,R,Effective value of three phase inverter current: S phase,,measurement,
 191,iinvrms_t,IinvRMS_T,0.01,,0-65535,,,R,Effective value of three phase inverter current: T phase,,measurement,
-192,pf_s,PF_S,,,0-2000,"{""High_Low"":""x?(0,1000]->x/1000 x?(1000,2000)->(1000-x)/1000""}",,R,Power factor of three phase: S phase,power_factor,measurement
-193,pf_t,PF_T,,,0-2000,"{""High_Low"":""x?(0,1000]->x/1000 x?(1000,2000)->(1000-x)/1000""}",,R,Power factor of three phase: T phase,power_factor,measurement
+192,pf_s,PF_S,0.001,,0-2000,"{""High_Low"":""x?(0,1000]->x/1000 x?(1000,2000)->(1000-x)/1000""}",,R,Power factor of three phase: S phase,power_factor,measurement
+193,pf_t,PF_T,0.001,,0-2000,"{""High_Low"":""x?(0,1000]->x/1000 x?(1000,2000)->(1000-x)/1000""}",,R,Power factor of three phase: T phase,power_factor,measurement
 210,quick_charge_remaining,quick_charge_remaining,sec,,0-65535,,,R,The remaining time of a quick charge action in seconds,,measurement,
 233,register_233,Register 233,,USHORT,0-65535,,,R,Unknown
 236,register_236,Register 236,,USHORT,0-65535,,,R,Unknown
