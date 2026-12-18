@@ -33,7 +33,7 @@ import pytest
 import serial
 from conftest import DummySettings
 
-from classes.protocol_settings import Data_Type, Registry_Type
+from classes.protocol_settings import Data_Type, Registry_Type, WriteMode
 from classes.transports import serial_base as serial_base_module
 from classes.transports.serial_base import SerialClient, serial_base
 from protocol_gateway import Protocol_Gateway, ScrapeGroup
@@ -138,7 +138,7 @@ def make(cls: type[serial_base] = FakeSerial, **values: Any) -> Any:
 
 def fake_protocol(registers: list[int]) -> MagicMock:
     protocol = MagicMock()
-    protocol.get_registry_map.return_value = [SimpleNamespace(register=r, variable_name=f"v{r}", read_at_startup=False) for r in registers]
+    protocol.get_registry_map.return_value = [SimpleNamespace(register=r, variable_name=f"v{r}", read_at_startup=False, write_mode=WriteMode.READ) for r in registers]
     protocol.process_registery.side_effect = _process_registery
     return protocol
 
@@ -750,7 +750,7 @@ def mapped_protocol(custom: list[Any], holding: list[Any]) -> MagicMock:
 
 
 def row(register: int, byte: int = 0, data_type: Data_Type = Data_Type.USHORT) -> Any:
-    return SimpleNamespace(register=register, register_byte=byte, data_type=data_type, variable_name=f"v{register}_{byte}", read_at_startup=False)
+    return SimpleNamespace(register=register, register_byte=byte, data_type=data_type, variable_name=f"v{register}_{byte}", read_at_startup=False, write_mode=WriteMode.READ)
 
 
 def test_a_custom_bus_map_wins_over_a_holding_map() -> None:
@@ -951,7 +951,7 @@ def test_an_exchange_with_the_adapter_unplugged_returns_nothing_instead_of_raisi
 def startup_protocol(rows: list[tuple[int, str, bool]]) -> MagicMock:
     """A protocol whose rows are (register, variable name, read once at startup)."""
     protocol = MagicMock()
-    protocol.get_registry_map.return_value = [SimpleNamespace(register=r, variable_name=n, read_at_startup=s) for r, n, s in rows]
+    protocol.get_registry_map.return_value = [SimpleNamespace(register=r, variable_name=n, read_at_startup=s, write_mode=WriteMode.READ) for r, n, s in rows]
     protocol.process_registery.side_effect = _process_registery
     return protocol
 
@@ -1032,3 +1032,18 @@ def test_a_startup_payload_can_be_invalidated_after_the_value_changed() -> None:
     transport._invalidate_startup()
     transport.read_data()
     assert transport.sent == [1, 2, 1, 1, 2]
+
+
+def test_poll_commands_skip_commands_whose_rows_are_all_read_disabled() -> None:
+    transport = make()
+    protocol = MagicMock()
+    protocol.get_registry_map.return_value = [
+        SimpleNamespace(register=1, variable_name="a", read_at_startup=False, write_mode=WriteMode.READ),
+        SimpleNamespace(register=2, variable_name="b", read_at_startup=False, write_mode=WriteMode.READDISABLED),
+        SimpleNamespace(register=3, variable_name="c", read_at_startup=False, write_mode=WriteMode.READ),
+        SimpleNamespace(register=3, variable_name="c_desc", read_at_startup=False, write_mode=WriteMode.READDISABLED),
+        SimpleNamespace(register=4, variable_name="d", read_at_startup=False, write_mode=WriteMode.READDISABLED),
+        SimpleNamespace(register=4, variable_name="e", read_at_startup=False, write_mode=WriteMode.READ),
+    ]
+    transport.protocolSettings = protocol
+    assert transport._poll_commands() == [1, 3, 4]

@@ -36,7 +36,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from conftest import DummySettings
 
-from classes.protocol_settings import Data_Type
+from classes.protocol_settings import Data_Type, WriteMode
 from classes.transports.serial_base import serial_base
 from classes.transports.serial_frame_transport import (
     serial_frame_client,
@@ -214,7 +214,7 @@ def fake_protocol(registers: list[int]) -> MagicMock:
     protocol = MagicMock()
     # data_type ASCII: payload pruning only needs such a row to start inside the payload
     protocol.get_registry_map.return_value = [
-        SimpleNamespace(register=r, variable_name=f"v{r}", data_type=Data_Type.ASCII, register_byte=0, read_at_startup=False) for r in registers
+        SimpleNamespace(register=r, variable_name=f"v{r}", data_type=Data_Type.ASCII, register_byte=0, read_at_startup=False, write_mode=WriteMode.READ) for r in registers
     ]
     protocol.process_registery.side_effect = _process_registery
     return protocol
