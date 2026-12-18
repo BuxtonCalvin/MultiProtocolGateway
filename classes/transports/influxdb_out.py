@@ -901,10 +901,17 @@ class influxdb_out(transport_base):
                 continue
 
             try:
-                # If it's already a string and contains alpha characters ie synthetic labels, don't log it as a failure
-                if isinstance(value, str) and any(c.isalpha() for c in value):
+                # If it's already a string and contains alpha characters ie synthetic labels or special characters or numbers,
+                # don't log it as a failure
+                if isinstance(value, str) and (
+                    not value
+                    or any(c.isalpha() for c in value)
+                    or any(c in value for c in (" ", "_", "-", "."))
+                    or any(c.isdigit() for c in value)
+                ):
                     fields[key] = value
                     continue
+
 
                 float_val: float = float(value)
                 if self.force_float or should_force_float:
