@@ -59,7 +59,7 @@ WARNING: Register range INPUT 994-999 disabled for 12 hours after 5 failures
 ### Skipping Disabled Ranges
 
 ``` log
-INFO: Skipping disabled register range INPUT 994-999 (disabled for 11.5h)
+INFO: Skipping disabled {transport_name} register range INPUT 994-999 (disabled for 11.5h)
 ```
 
 ### Recovery
@@ -71,7 +71,7 @@ INFO: Register range INPUT 994-999 is working again after previous failures
 ### Periodic Status
 
 ``` log
-INFO: Currently disabled register ranges: 2
+INFO: Currently disabled {transport_name} register ranges: 2
 INFO:   - INPUT 994-999 (disabled for 8.2h, 5 failures)
 INFO:   - HOLDING 1000-1011 (disabled for 3.1h, 5 failures)
 ```

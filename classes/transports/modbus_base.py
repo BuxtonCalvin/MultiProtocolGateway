@@ -1780,7 +1780,7 @@ class modbus_base(transport_base):
             if self.enable_register_failure_tracking and time.time() - self._last_disabled_status_log > 600:
                 disabled_ranges: list[str] = self._get_disabled_ranges_info()
                 if disabled_ranges:
-                    self._log.info(f"Currently disabled register ranges: {len(disabled_ranges)}")
+                    self._log.info(f"Currently disabled {self.transport_name} register ranges: {len(disabled_ranges)}")
                     for range_info in disabled_ranges:
                         self._log.info(f"  - {range_info}")
                 self._last_disabled_status_log = time.time()
@@ -3104,7 +3104,7 @@ class modbus_base(transport_base):
             if is_disabled:
                 remaining_hours: float = self._get_or_create_failure_tracker(register_range, registry_type).get_remaining_disable_time() / 3600
                 covered_metrics: list[str] = self._describe_range_metrics(register_range, registry_type, entries=entries)
-                self._log.info(f"Skipping disabled register range {registry_type.name} {register_range[0]}-{register_range[0]+register_range[1]-1} (disabled for {remaining_hours:.1f}h)")
+                self._log.info(f"Skipping disabled {self.transport_name} register range {registry_type.name} {register_range[0]}-{register_range[0]+register_range[1]-1} (disabled for {remaining_hours:.1f}h)")
                 self._log.debug(
                     f"Register range {registry_type.name} "
                     f"{register_range[0]}-{register_range[0]+register_range[1]-1} "
@@ -3244,7 +3244,7 @@ class modbus_base(transport_base):
             if is_disabled:
                 remaining_hours: float = self._get_or_create_failure_tracker(register_range, registry_type).get_remaining_disable_time() / 3600
                 covered_metrics: list[str] = self._describe_range_metrics(register_range, registry_type, entries=entries)
-                self._log.info(f"Skipping disabled register range {registry_type.name} {register_range[0]}-{register_range[0]+register_range[1]-1} (disabled for {remaining_hours:.1f}h)")
+                self._log.info(f"Skipping disabled {self.transport_name} register range {registry_type.name} {register_range[0]}-{register_range[0]+register_range[1]-1} (disabled for {remaining_hours:.1f}h)")
                 self._log.debug(
                     f"Register range {registry_type.name} "
                     f"{register_range[0]}-{register_range[0]+register_range[1]-1} "
