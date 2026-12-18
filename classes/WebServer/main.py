@@ -37,15 +37,13 @@ from __future__ import annotations
 import asyncio
 import hashlib as _hashlib
 import logging
-import logging.handlers
-import queue as _queue
 import socket
 import threading
 from collections.abc import AsyncGenerator
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import List, Protocol
+from typing import Protocol
 
 import uvicorn
 from fastapi import FastAPI, Request
@@ -53,6 +51,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.engine import Engine
 
+from classes.logmanager import LogManager
 from classes.WebServer.models import ConfigBackup
 from defs.app_version import app_version
 
@@ -100,94 +99,6 @@ class ReloadStatusLike(Protocol):
 
 class GatewayInstanceLike(Protocol):
     web_server: "NoSignalServer | None"
-
-
-# ---------------------------------------------------------------------------
-# Logging — attach a dedicated rotating file handler to the "classes.WebServer"
-# logger subtree only.  We never touch the root logger or the gateway's
-# handlers.  All webserver loggers inherit from "classes.WebServer.*" so they
-# naturally pick up this handler without taking anything from the gateway.
-#
-# A QueueHandler + QueueListener pair is still used so the uvicorn event-loop
-# thread never blocks on file I/O (the listener drains on its own thread).
-# ---------------------------------------------------------------------------
-
-_queue_listener: logging.handlers.QueueListener | None = None
-
-
-# Define custom filter class
-class UvicornInfoRenameFilter(logging.Filter):
-    """
-    Interceptors and renames the logger from 'uvicorn.error' to
-    'uvicorn.info' ONLY when the log level is strictly INFO.
-    """
-    def filter(self, record: logging.LogRecord) -> bool:
-        if record.levelname == "INFO" and record.name == "uvicorn.error":
-            record.name = "uvicorn.info"
-        return True
-
-
-def _install_webserver_logging() -> None:
-    """
-    Reroutes WebServer and Uvicorn logs into the central Gateway _log.
-    Uses a QueueListener to prevent Windows file-locking (IO) contention.
-    """
-    global _queue_listener
-
-    ws_logger: logging.Logger = logging.getLogger("classes.WebServer")
-
-    # Idempotency check: don't re-install if QueueHandler is present
-    if any(isinstance(h, logging.handlers.QueueHandler) for h in ws_logger.handlers):
-        return
-
-    # ── Identify Central Handlers ──────────────────────────────────────────
-    root_handlers: List[logging.Handler] = logging.getLogger().handlers
-
-    if not root_handlers:
-        ws_logger.propagate = True
-        return
-
-    # ── Non-Blocking Queue Setup ───────────────────────────────────────────
-    log_queue: _queue.SimpleQueue[logging.LogRecord] = _queue.SimpleQueue()
-    queue_handler = logging.handlers.QueueHandler(log_queue)
-
-    # Attach the filter to the queue_handler here
-    # This guarantees it processes records from ALL intercepted loggers
-    queue_handler.addFilter(UvicornInfoRenameFilter())
-
-    # The listener picks up items from the queue and feeds them
-    # into the existing root handlers (File, Console, etc.)
-    listener = logging.handlers.QueueListener(
-        log_queue,
-        *root_handlers,
-        respect_handler_level=True
-    )
-    listener.start()
-    _queue_listener = listener
-
-    # ── Configuration ──────────────────────────────────────────────────────
-    ws_logger.addHandler(queue_handler)
-    ws_logger.setLevel(logging.DEBUG)
-
-    # Important: False prevents double-logging (Queue -> Root -> File)
-    ws_logger.propagate = False
-
-    # Redirect 3rd party libraries to use the same non-blocking queue
-    intercept_loggers = (
-        "uvicorn", "uvicorn.access", "uvicorn.error",
-        "fastapi", "alembic", "sqlalchemy.engine",
-        "bleak"
-    )
-
-    for name in intercept_loggers:
-        logs: logging.Logger = logging.getLogger(name)
-        # Remove any default handlers to ensure they only use our queue
-        for hands in logs.handlers[:]:
-            logs.removeHandler(hands)
-        logs.addHandler(queue_handler)
-        logs.propagate = False
-
-    ws_logger.info("WebServer logging merged into central log via QueueListener.")
 
 
 # ---------------------------------------------------------------------------
@@ -265,7 +176,7 @@ def create_app(
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         # ---- Startup ----
-        _install_webserver_logging()
+        LogManager.install_webserver_logging()
         _log.info("MPG WebServer starting up...")
 
 
@@ -378,8 +289,7 @@ def create_app(
         _log.info("MPG WebServer shutting down...")
         if hasattr(app.state, "file_watcher"):
             app.state.file_watcher.stop()
-        if _queue_listener is not None:
-            _queue_listener.stop()
+        LogManager.stop_webserver_logging()
 
     app = FastAPI(
         title="MPG Web Management UI",
