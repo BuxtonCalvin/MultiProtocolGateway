@@ -1026,7 +1026,8 @@ timestamp: 1703123456789000000
 | Setting | Default | Description |
 | --- | --- | --- |
 | `enable_persistent_storage` | `true` | Buffer data points to disk when InfluxDB is unreachable. |
-| `persistent_storage_path` | `influxdb_backlog` | Directory for backlog files. |
+| `backlog_storage_path` | `backlogs` | Directory for backlog files, relative to the MPG install directory (the older name `persistent_storage_path` is still read). |
+| `backlog_file_name` | *(blank)* | Backlog file name without extension; blank keeps `influxdb_backlog_<transport name>`. |
 | `max_backlog_size` | `10000` | Maximum buffered data points. |
 | `max_backlog_age` | `86400` | Maximum backlog age in seconds before points are discarded (default: 24 hours). |
 

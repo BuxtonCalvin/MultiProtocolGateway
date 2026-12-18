@@ -72,7 +72,7 @@ periodic_reconnect_interval = 14400.0   # 0 disables
 # (/app in Docker; mount a volume there to keep the backlog across container recreation).
 # Each point is stored once, so max_backlog_size is the real capacity.
 enable_persistent_storage = true
-persistent_storage_path = backlogs
+backlog_storage_path = backlogs
 max_backlog_size = 10000
 max_backlog_age = 86400                 # applied when the backlog file is loaded
 
@@ -121,7 +121,7 @@ log_level = INFO
 # check_latest_release = false
 #
 # enable_persistent_storage = true
-# persistent_storage_path = backlogs
+# backlog_storage_path = backlogs
 # max_backlog_size = 10000
 # max_backlog_age = 86400
 #

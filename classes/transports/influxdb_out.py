@@ -138,7 +138,9 @@ class influxdb_out(transport_base):
 
     # Persistent storage settings
     enable_persistent_storage: bool = True
-    persistent_storage_path: str = "backlogs"
+    backlog_storage_path: str = "backlogs"  # directory, relative to the project root; same key name as the TimescaleDB bridge
+    backlog_file_name: str = ""  # backlog file name without extension; blank keeps the historical influxdb_backlog_<transport>
+    persistent_storage_path: str = "backlogs"  # deprecated name of backlog_storage_path, still read when that key is absent
     max_backlog_size: int = 10000  # Maximum number of points to store
     max_backlog_age: int = 86400  # 24 hours in seconds
 
@@ -203,7 +205,9 @@ class influxdb_out(transport_base):
         # Stale data runtime state — keyed by transport_name, tracks last seen data and timestamps for stale detection logic
         self._stale_registry: dict[str, StaleRegistryState] = {}
 
-        # Timestamp timezone setting — mirrors timescaledb.use_utc_timestamp
+        # Timestamp timezone setting — mirrors timescaledb.use_utc_timestamp. This never changes what InfluxDB stores (points
+        # are written as epoch nanoseconds, which carry no timezone); it only picks the zone this bridge uses to show and to
+        # accept times in the web UI's metric editor.
         self.use_utc_timestamp: bool = strtobool(settings.get("use_utc_timestamp", fallback=str(self.use_utc_timestamp)))
         self.machine_timezone: str = "UTC" if self.use_utc_timestamp else get_localzone_name()
         self._log.info(f"InfluxDB timestamp timezone: {self.machine_timezone}")
@@ -217,7 +221,11 @@ class influxdb_out(transport_base):
 
         # Persistent storage settings
         self.enable_persistent_storage = strtobool(settings.get("enable_persistent_storage", fallback=self.enable_persistent_storage))
+        # backlog_storage_path is the current name (shared with the TimescaleDB bridge); persistent_storage_path is the
+        # older one and is still honored so existing config files keep working.
         self.persistent_storage_path = settings.get("persistent_storage_path", fallback=self.persistent_storage_path)
+        self.backlog_storage_path = settings.get("backlog_storage_path", fallback=self.persistent_storage_path)
+        self.backlog_file_name = settings.get("backlog_file_name", fallback=self.backlog_file_name)
         self.max_backlog_size = settings.getint("max_backlog_size", fallback=self.max_backlog_size)
         self.max_backlog_age = settings.getint("max_backlog_age", fallback=self.max_backlog_age)
 
@@ -249,12 +257,12 @@ class influxdb_out(transport_base):
         try:
             project_root: Path = Path(__file__).resolve().parents[2]
             # Force path to look relative by stripping leading slashes/drives
-            clean_setting: str = self.persistent_storage_path.lstrip("\\/")
+            clean_setting: str = self.backlog_storage_path.lstrip("\\/")
             storage_dir: Path = (project_root / clean_setting).resolve()
 
             storage_dir.mkdir(parents=True, exist_ok=True)
 
-            self.backlog_file = storage_dir / f"influxdb_backlog_{self.transport_name}.pkl"
+            self.backlog_file = self._resolve_backlog_file(storage_dir)
 
             self._load_backlog()
 
@@ -269,6 +277,27 @@ class influxdb_out(transport_base):
                 title="MPG InfluxDB Backlog Initialization Error",
                 priority=1
             )
+
+    def _resolve_backlog_file(self, storage_dir: Path) -> Path:
+        """Return the backlog file path inside ``storage_dir``, honoring ``backlog_file_name``.
+
+        With no ``backlog_file_name`` the historical ``influxdb_backlog_<transport name>.pkl`` is used. With one, the file is
+        ``<backlog_file_name>.pkl`` (only the final path component of the setting is used, so it cannot leave ``storage_dir``).
+        When the configured file does not exist yet but the historical one does, the historical file is renamed so that
+        points already waiting in it are not abandoned by the new name.
+        """
+        legacy_file: Path = storage_dir / f"influxdb_backlog_{self.transport_name}.pkl"
+        configured: str = Path(self.backlog_file_name.strip()).name
+        if not configured:
+            return legacy_file
+        if configured.endswith(".pkl"):
+            configured = configured[: -len(".pkl")]
+        backlog_file: Path = storage_dir / f"{configured}.pkl"
+        if not backlog_file.exists() and legacy_file.exists() and legacy_file != backlog_file:
+            legacy_file.rename(backlog_file)
+            msg: str = f"Renamed existing backlog file {legacy_file.name} to {backlog_file.name} to match backlog_file_name"
+            self._log.info(msg)
+        return backlog_file
 
     def _load_backlog(self) -> None:
         """Load backlog points from persistent storage."""

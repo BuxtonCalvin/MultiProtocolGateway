@@ -167,7 +167,7 @@ check_latest_release = false
 
 # Persistent backlog
 enable_persistent_storage = true
-persistent_storage_path = backlogs
+backlog_storage_path = backlogs
 max_backlog_size = 10000
 max_backlog_age = 86400
 
@@ -194,7 +194,7 @@ Options marked **v1** or **v3** apply to only that transport; all others apply t
 | `include_timestamp` | `true` | Attach the bridge's receive time to each point. If `false`, the server assigns its own write time. |
 | `include_device_info` | `true` | Write device metadata as tags. If `false`, points carry no tags. |
 | `force_float` | `true` | Store every numeric field as a float (see [Fields](#fields)). |
-| `use_utc_timestamp` | `false` | Choose whether the bridge treats "now" as UTC or machine-local time and reports that zone (`machine_timezone`) to the admin screens. The stored epoch timestamp is the same either way. |
+| `use_utc_timestamp` | `false` | Choose whether the bridge treats "now" as UTC or machine-local time and reports that zone (`machine_timezone`) to the admin screens. The stored epoch timestamp is the same either way, because InfluxDB stores UTC; the setting only decides the zone the web UI's metric editor shows and accepts. |
 | `batch_size` | `100` | Number of points that triggers a flush. |
 | `batch_timeout` | `10.0` | Seconds since the last successful write after which the next arriving point triggers a flush. |
 | `connection_timeout` | `10` | Timeout in seconds. **v1:** the client timeout for all requests. **v3:** applies to the HTTP side calls only (heap-profile probe, edition check capped at 5 s, Metrics Edit delete requests); writes and queries use the InfluxDB 3 client's own timeouts. |
@@ -205,7 +205,8 @@ Options marked **v1** or **v3** apply to only that transport; all others apply t
 | `periodic_reconnect_interval` | `14400.0` | Seconds between proactive connection checks; `0` disables. |
 | `check_latest_release` | `false` | Let the Bridge Health panel compare the InfluxDB server with the newest release published on GitHub. When on, MPG contacts `api.github.com` once a day; when off, MPG makes no outside network calls. |
 | `enable_persistent_storage` | `true` | Save undeliverable points to a backlog file. |
-| `persistent_storage_path` | `backlogs` | Backlog folder, relative to the MPG install directory. |
+| `backlog_storage_path` | `backlogs` | Backlog folder, relative to the MPG install directory. Same key name as the TimescaleDB bridge. The older name `persistent_storage_path` is still read when this key is absent. |
+| `backlog_file_name` | *(blank)* | Backlog file name without extension (`.pkl` is added). Blank keeps the historical `influxdb_backlog_<transport name>.pkl`. If the historical file exists when a name is first configured, it is renamed so queued points are kept. Only the last path component is used. |
 | `max_backlog_size` | `10000` | Maximum points held in the backlog. |
 | `max_backlog_age` | `86400` | Maximum backlog point age in seconds (applied when the backlog file is loaded). |
 | `stale_data_timeout` | `300` | Seconds of unchanged data before a device is treated as stale. |
@@ -546,12 +547,13 @@ Limits and housekeeping:
 ```ini
 [transport.influxdb]
 enable_persistent_storage = true
-persistent_storage_path = backlogs      # relative to the MPG install directory
+backlog_storage_path = backlogs         # relative to the MPG install directory
+backlog_file_name = influxdb_out_backlog # optional; file is <name>.pkl
 max_backlog_size = 10000
 max_backlog_age = 86400
 ```
 
-`persistent_storage_path` is always resolved **relative to the MPG install directory**: leading slashes are stripped, so `/data/backlogs` becomes `<install dir>/data/backlogs`.
+`backlog_storage_path` (formerly `persistent_storage_path`, which is still accepted) is always resolved **relative to the MPG install directory**: leading slashes are stripped, so `/data/backlogs` becomes `<install dir>/data/backlogs`.
 
 #### Storage structure
 
@@ -676,7 +678,7 @@ measurement = device_data
 auto_create_database = true
 
 enable_persistent_storage = true
-persistent_storage_path = backlogs
+backlog_storage_path = backlogs
 ```
 
 ### Monitoring and Maintenance
@@ -1333,7 +1335,7 @@ Replayed points keep their original time only when `include_timestamp = true`. W
 **Solutions:**
 
 - Reduce `max_backlog_size`
-- Move `persistent_storage_path` to a larger disk (the path is relative to the MPG install directory; in Docker, mount a volume at `/app/backlogs`)
+- Move `backlog_storage_path` to a larger disk (the path is relative to the MPG install directory; in Docker, mount a volume at `/app/backlogs`)
 - Remove backlog files of bridges you no longer use (with MPG stopped)
 
 #### Reconnection too aggressive

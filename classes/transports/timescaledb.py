@@ -2308,13 +2308,18 @@ class timescaledb(transport_base):
                                         # reality (not the aspirational new type) so the rollup
                                         # filter keeps excluding/handling it safely (e.g. as TEXT)
                                         effective_d_type = physical_type.upper()
-                                        self._log.error(
-                                            f"Could not migrate column '{clean_value}' on "
-                                            f"{table_name} from {physical_type.upper()} to "
-                                            f"{d_type}: {migrate_exc}. Leaving "
-                                            f"metric_catalog.data_type as {effective_d_type} until "
-                                            f"this is resolved manually."
+                                        reason: str = (
+                                            "the table has compressed chunks"
+                                            if "compressed chunks" in str(migrate_exc)
+                                            else type(migrate_exc).__name__
                                         )
+                                        msg: str = (
+                                            f"Column '{clean_value}' on {table_name} is {physical_type.upper()} but should be "
+                                            f"{d_type}, and could not be converted ({reason}). Data is still stored as "
+                                            f"{effective_d_type}. To fix it, delete this column with Timescale DB > Delete "
+                                            f"Columns; MPG recreates it with the correct type on the next start."
+                                        )
+                                        self._log.error(msg)
 
                                 # Update the data_type, unit_mod and notes fields in metric_catalog for a matching metric
                                 # from the csv files.  All corrections/updates should take place in the CSV or the UI in the webserver.

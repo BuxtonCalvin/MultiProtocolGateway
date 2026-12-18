@@ -471,3 +471,65 @@ def test_backlog_flush_keeps_undelivered_chunks_when_the_server_goes_away(
     assert len(bridge.backlog_points) == 150
     assert _field_values(bridge.backlog_points, "a")[0] == 100.0
     assert bridge.connected is True
+
+
+# ----------------------------------------------------------------------------------------------------------------------
+# influxdb_out settings: backlog_storage_path / backlog_file_name, and the use_utc_timestamp setting
+# ----------------------------------------------------------------------------------------------------------------------
+
+
+def test_backlog_storage_path_and_file_name_are_read(dummy_settings: type[DummySettings], tmp_path: Path) -> None:
+    """The TimescaleDB-style key names configure the Influx bridge's backlog."""
+    bridge: influxdb_out = cast(influxdb_out, _make_bridge(
+        influxdb_out, dummy_settings, tmp_path / "b.pkl",
+        backlog_storage_path="my_backlogs", backlog_file_name="influxdb_out_backlog",
+    ))
+
+    assert bridge.backlog_storage_path == "my_backlogs"
+    assert bridge.backlog_file_name == "influxdb_out_backlog"
+    assert bridge._resolve_backlog_file(tmp_path) == tmp_path / "influxdb_out_backlog.pkl"  # pyright: ignore[reportPrivateUsage]
+
+
+def test_legacy_persistent_storage_path_is_still_honored(dummy_settings: type[DummySettings], tmp_path: Path) -> None:
+    """A config that only has the older persistent_storage_path key keeps its directory and the old file name."""
+    bridge: influxdb_out = cast(influxdb_out, _make_bridge(
+        influxdb_out, dummy_settings, tmp_path / "b.pkl", persistent_storage_path="old_dir",
+    ))
+
+    assert bridge.backlog_storage_path == "old_dir"
+    expected: Path = tmp_path / f"influxdb_backlog_{bridge.transport_name}.pkl"
+    assert bridge._resolve_backlog_file(tmp_path) == expected  # pyright: ignore[reportPrivateUsage]
+
+
+def test_existing_backlog_file_is_renamed_to_the_configured_name(dummy_settings: type[DummySettings], tmp_path: Path) -> None:
+    """Points already queued under the historical file name follow the new backlog_file_name."""
+    bridge: influxdb_out = cast(influxdb_out, _make_bridge(
+        influxdb_out, dummy_settings, tmp_path / "b.pkl", backlog_file_name="renamed.pkl",
+    ))
+    legacy: Path = tmp_path / f"influxdb_backlog_{bridge.transport_name}.pkl"
+    legacy.write_bytes(b"queued")
+
+    resolved: Path = bridge._resolve_backlog_file(tmp_path)  # pyright: ignore[reportPrivateUsage]
+
+    assert resolved == tmp_path / "renamed.pkl"
+    assert resolved.read_bytes() == b"queued"
+    assert not legacy.exists()
+
+
+def test_backlog_file_name_cannot_leave_the_storage_directory(dummy_settings: type[DummySettings], tmp_path: Path) -> None:
+    """Only the last path component of backlog_file_name is used."""
+    bridge: influxdb_out = cast(influxdb_out, _make_bridge(
+        influxdb_out, dummy_settings, tmp_path / "b.pkl", backlog_file_name="../../escape",
+    ))
+
+    assert bridge._resolve_backlog_file(tmp_path).parent == tmp_path  # pyright: ignore[reportPrivateUsage]
+
+
+@pytest.mark.parametrize(("value", "expected_zone_is_utc"), [("true", True), ("false", False)])
+def test_use_utc_timestamp_selects_the_bridge_timezone(
+    dummy_settings: type[DummySettings], tmp_path: Path, value: str, expected_zone_is_utc: bool,
+) -> None:
+    """use_utc_timestamp picks the zone the bridge reports (it never changes the stored epoch time)."""
+    bridge: influxdb_out = cast(influxdb_out, _make_bridge(influxdb_out, dummy_settings, tmp_path / "b.pkl", use_utc_timestamp=value))
+
+    assert (bridge.machine_timezone == "UTC") is expected_zone_is_utc
