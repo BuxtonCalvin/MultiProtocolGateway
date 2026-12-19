@@ -26,10 +26,14 @@ permissions:
 on:
   push:
     branches: [ "TSDB*" ]
+    paths:
+      - '**.py'
   pull_request:
     branches: [ "TSDB*" ]
-
+    paths:
+      - '**.py'
   workflow_dispatch:
+
 jobs:
   build:
 
