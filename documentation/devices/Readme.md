@@ -82,7 +82,7 @@
 | [BMR](BMR.md) | PLA33RX, PLA33RX E DL network analyzers | RS485 / Ethernet | Modbus RTU | [BMR.md](BMR.md) |
 | [Carlo Gavazzi](CarloGavazzi.md) | EM330 / EM340 / ET330 / ET340, EM24-DIN (maps); EM530 / EM540, EM111 / ET112, EM24 E1 (stubs) | RS485 / Ethernet | Modbus RTU | [CarloGavazzi.md](CarloGavazzi.md) |
 | [Chint](Chint.md) | DDSU666, DDSU666-CT single-phase meters | RS485 | Modbus RTU | [Chint.md](Chint.md) |
-| [Danfoss](Danfoss.md) | TripleLynx TLX, TLX Pro, TLX Pro+, FLX (uses the TLX map), SLX, UniLynx ULX | RS485 | ComLynx (serial_comlynx) | [Danfoss.md](Danfoss.md) |
+| [Danfoss](Danfoss.md) | TripleLynx TLX, TLX Pro, TLX Pro+, FLX (uses the TLX map), SLX, UniLynx ULX (RS485 or, for TLX Pro, FLX and SLX, Ethernet) | RS485 | ComLynx (serial_comlynx) | [Danfoss.md](Danfoss.md) |
 | [Eastron](Eastron.md) | SDM120M single-phase energy meter | RS485 terminal | Modbus RTU | [Eastron.md](Eastron.md) |
 | [EASUN / ISolar](Easun.md) | SMG II inverters and compatible white-label units | RS-232 RJ45 port | Modbus RTU | [Easun.md](Easun.md) |
 

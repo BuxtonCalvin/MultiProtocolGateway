@@ -313,6 +313,8 @@ class serial_network(serial_base):
 
     DEFAULT_PORT : int = 8899
     ''' the TCP or UDP port used when the config does not set port: the factory default of several common serial-to-Wi-Fi modules (Elfin EW11, USR-WIFI232); a module has no standard port, so check the one you configured '''
+    DEFAULT_NETWORK_PROTOCOL : str = "tcp"
+    ''' the socket kind used when the config does not set network_protocol; a protocol that is carried by UDP datagrams declares "udp" '''
     DEFAULT_TIMEOUT : float = 5.0
     ''' seconds a response may take '''
     DEFAULT_CONNECT_TIMEOUT : float = 10.0
@@ -344,7 +346,7 @@ class serial_network(serial_base):
             raise ValueError(msg)
         self._network_port: int = int(port)
 
-        network_protocol: str = settings.get("network_protocol", fallback="tcp").strip().lower()
+        network_protocol: str = settings.get("network_protocol", fallback=self.DEFAULT_NETWORK_PROTOCOL).strip().lower()
         if network_protocol not in NETWORK_PROTOCOLS:
             msg = f"{type(self).__name__} network_protocol must be tcp or udp, got '{network_protocol}'"
             raise ValueError(msg)

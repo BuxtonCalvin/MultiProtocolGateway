@@ -51,12 +51,23 @@ from __future__ import annotations
 #
 # The inverters sleep at night: there is no reply, which is not an error. A failed ping leaves the
 # transport disconnected and it is tried again on the next cycle.
+#
+# Finding a node: with scan = true the transport scans the RS485 network the way the guide's chapter 4.3.2.1
+# and appendix D.1 do, before it first pings the configured node. A broadcast ping goes to each network (1-14);
+# for a network that answers, to each of its subnets (0-14); for a subnet that answers, a ping to each of its
+# 255 addresses, and a Get Node Information to every node that answers. Nodes that answer a broadcast do so at
+# the same time, so what the master sees is unreadable and is only taken as "somebody answered"; an individual
+# ping is answered by one node and is read. Every node found is logged. If the configured network, subnet and
+# address are not among them and exactly one node answered, that node is used.
 import re
+import threading
+import time
+from dataclasses import dataclass
 from types import SimpleNamespace
 
 from defs.common import TransportSettings
 
-from .serial_hdlc_transport import serial_hdlc_transport
+from .serial_hdlc_transport import serial_hdlc_client, serial_hdlc_transport
 
 HEADER: bytes = b"\xff\x03"
 ''' ComLynx address and control bytes that start every message '''
@@ -101,6 +112,30 @@ ERROR_NAMES: dict[int, str] = {
 
 MODULE_MAX: int = 0xF
 
+ADDRESS_BROADCAST: int = 0xFF
+SUBNET_BROADCAST: int = 0xF
+''' wildcard address and subnet numbers (guide chapter 4.2.1.1) '''
+NETWORKS: range = range(1, 15)
+SUBNETS: range = range(0, 15)
+ADDRESSES: range = range(0, 255)
+''' what a scan visits: networks 1-14, subnets 0-14 and addresses 0-254 '''
+SCAN_RETRY_SECONDS: float = 600.0
+''' a scan that finds nothing (the inverters sleep at night) is not repeated sooner than this '''
+
+
+@dataclass(frozen=True)
+class comlynx_node:
+    ''' a node found by a network scan '''
+
+    network: int
+    subnet: int
+    address: int
+    product: str
+    serial: str
+
+    def __str__(self) -> str:
+        return f"{self.network}.{self.subnet}.{self.address} (product {self.product or '?'}, serial {self.serial or '?'})"
+
 
 def parameter_command(module: int, index: int, sub_index: int) -> int:
     ''' packs a parameter into its registry command: 0xMMIISS '''
@@ -139,10 +174,23 @@ class serial_comlynx(serial_hdlc_transport):
             msg = f"{type(self).__name__} master_address must be {self.MIN_ADDRESS}-{self.MAX_ADDRESS}, got {master_address}"
             raise ValueError(msg)
 
+        scan_timeout: float = float(settings.get("scan_timeout", fallback="0.2"))
+        if scan_timeout <= 0:
+            msg = f"{type(self).__name__} scan_timeout must be greater than 0, got {scan_timeout}"
+            raise ValueError(msg)
+
         self.network: int = network
         self.subnet: int = subnet
         self._master: bytes = bytes([0x00, master_address])
         ''' the master is node (0, 0, master_address) '''
+        self._scan: bool = settings.getboolean("scan", fallback=False)
+        ''' scan the RS485 network for nodes when connecting '''
+        self._scan_timeout: float = scan_timeout
+        ''' seconds each scan ping waits for a reply; UniLynx answers a ping within 70 ms '''
+        self._scanned: bool = False
+        self._next_scan: float = 0.0
+        self.nodes: list[comlynx_node] = []
+        ''' the nodes the last scan found '''
         super().__init__(settings)
 
     # ------------------------------------------------------------------ #
@@ -160,7 +208,11 @@ class serial_comlynx(serial_hdlc_transport):
 
     def _message(self, message_type: int, data: bytes) -> bytes:
         ''' header, addresses, size, type and data '''
-        return HEADER + self._master + self._node + bytes([len(data), message_type]) + data
+        return self._message_to(self._node, message_type, data)
+
+    def _message_to(self, destination: bytes, message_type: int, data: bytes) -> bytes:
+        ''' a message from the master to any destination address, which may be a broadcast '''
+        return HEADER + self._master + destination + bytes([len(data), message_type]) + data
 
     def build_frame(self, command: int, info: bytes = b"") -> bytes:
         ''' the request for a registry command: a parameter read, Get Node Information or Ping '''
@@ -290,6 +342,8 @@ class serial_comlynx(serial_hdlc_transport):
 
     def _handshake(self) -> bool:
         ''' pings the inverter; True when it answers, and its identity is logged. An inverter that is asleep does not answer. '''
+        if self._scan and not self._scanned and time.monotonic() >= self._next_scan:
+            self._scan_and_choose()
         frame: bytes | None = self._exchange(COMMAND_PING)
         decoded: SimpleNamespace | None = self.decode_frame(frame) if frame else None
         if decoded is None or decoded.command != COMMAND_PING:
@@ -302,3 +356,123 @@ class serial_comlynx(serial_hdlc_transport):
             serial: str = re.sub(r"[^\x20-\x7e]", "", information[12:23].decode("ascii", errors="replace")).strip()
             self._log.info(f"ComLynx node {self.network}.{self.subnet}.{self.address} on {self.port}: product {product}, serial {serial}")
         return True
+
+    # ------------------------------------------------------------------ #
+    # scanning the network                                                 #
+    # ------------------------------------------------------------------ #
+
+    def _probe(self, destination: bytes, message_type: int, data: bytes) -> tuple[bytes | None, bool]:
+        '''
+        Sends one message to any destination and waits scan_timeout for the reply. Returns the reply's message content
+        (None when no valid frame came) and whether anything was heard at all: several nodes that answer a broadcast
+        at once produce bytes that are not a valid frame, and those still mean that somebody is there.
+        '''
+        if self._client is None:
+            try:  # a scan can be asked for before connect(): open the port the way connect() does, without its handshake
+                opened: object = self._acquire_client()
+                self._prepare_client(self._hdlc_client_of(opened))
+                self._hdlc_client_of(opened).connect()
+            except (OSError, ValueError) as err:
+                self._log.warning(f"{type(self).__name__} cannot scan: failed to open serial port {self.port}: {err}")
+                return None, False
+        client: serial_hdlc_client = self._hdlc_client_of(self._client)
+        request: bytes = self._message_to(destination, message_type, data)
+
+        bus_lock: threading.Lock | None = self.bus_lock
+        if bus_lock is not None:
+            bus_lock.acquire()
+        try:
+            with self._get_port_lock():
+                saved: float = client.timeout
+                errors: int = client.fcs_errors
+                client.timeout = self._scan_timeout
+                try:
+                    client.write(request)
+                    frame: bytes | None = client.read()
+                finally:
+                    client.timeout = saved
+                heard: bool = frame is not None or client.fcs_errors > errors
+        finally:
+            if bus_lock is not None:
+                bus_lock.release()
+        return frame, heard
+
+    def _hdlc_client_of(self, client: object) -> serial_hdlc_client:
+        if not isinstance(client, serial_hdlc_client):
+            msg: str = f"{type(self).__name__} needs a serial_hdlc_client, got {type(client).__name__}"
+            raise TypeError(msg)
+        return client
+
+    def _reply_data(self, frame: bytes | None, source: bytes, kind: int) -> bytes | None:
+        ''' the data of a reply of this kind that came from `source` and is addressed to the master, else None '''
+        if frame is None or len(frame) < 8 or frame[:2] != HEADER:
+            return None
+        if frame[2:4] != source or frame[4:6] != self._master or frame[7] & 0x1F != kind or frame[7] & (ERROR_TRANSMISSION | ERROR_APPLICATION):
+            return None
+        data: bytes = frame[8:]
+        return data if len(data) == frame[6] else None
+
+    def _pings_back(self, network: int, subnet: int, address: int) -> bool:
+        ''' whether somebody answers a ping to this address; a wildcard address (see ADDRESS_BROADCAST) is answered by any node there '''
+        destination: bytes = bytes([(network << 4) | subnet, address])
+        frame, heard = self._probe(destination, COMMAND_PING, b"")
+        if address == ADDRESS_BROADCAST or subnet == SUBNET_BROADCAST:
+            return heard
+        return self._reply_data(frame, destination, COMMAND_PING) is not None
+
+    def _identify(self, network: int, subnet: int, address: int) -> comlynx_node:
+        ''' asks a node that answered a ping for its Get Node Information; a node that does not answer it is still reported, with no names '''
+        destination: bytes = bytes([(network << 4) | subnet, address])
+        frame, _ = self._probe(destination, COMMAND_NODE_INFORMATION, b"\xff" * NODE_INFORMATION_LENGTH)
+        data: bytes | None = self._reply_data(frame, destination, COMMAND_NODE_INFORMATION)
+        if data is None or len(data) != NODE_INFORMATION_LENGTH:
+            return comlynx_node(network, subnet, address, "", "")
+        product: str = re.sub(r"[^\x20-\x7e]", "", data[0:11].decode("ascii", errors="replace")).strip()
+        serial: str = re.sub(r"[^\x20-\x7e]", "", data[12:23].decode("ascii", errors="replace")).strip()
+        return comlynx_node(network, subnet, address, product, serial)
+
+    def scan_network(self) -> list[comlynx_node]:
+        '''
+        Finds the nodes on the RS485 network the way the guide does (chapter 4.3.2.1): a broadcast ping to each
+        network, then to each subnet of a network that answered, then a ping to every address of a subnet that
+        answered, and Get Node Information from each node that answered. Takes about scan_timeout seconds for
+        every ping nobody answers, so a subnet with a node on it costs about a minute at the default.
+        '''
+        found: list[comlynx_node] = []
+        for network in NETWORKS:
+            if not self._pings_back(network, SUBNET_BROADCAST, ADDRESS_BROADCAST):
+                continue
+            for subnet in SUBNETS:
+                if not self._pings_back(network, subnet, ADDRESS_BROADCAST):
+                    continue
+                for address in ADDRESSES:
+                    if self._pings_back(network, subnet, address):
+                        found.append(self._identify(network, subnet, address))
+        return found
+
+    def _scan_and_choose(self) -> None:
+        '''
+        Runs the scan, logs what it found and, if the configured node is not there but exactly one node is,
+        uses that one. A scan that finds nothing (the inverters sleep at night) is tried again after SCAN_RETRY_SECONDS.
+        '''
+        self._log.info(f"{type(self).__name__} is scanning the ComLynx network on {self.port}; this takes a while")
+        self.nodes = self.scan_network()
+        if not self.nodes:
+            self._next_scan = time.monotonic() + SCAN_RETRY_SECONDS
+            self._log.info(f"{type(self).__name__} found no node on {self.port}; the inverters may be asleep")
+            return
+
+        self._scanned = True
+        for node in self.nodes:
+            self._log.info(f"ComLynx node found on {self.port}: {node}")
+
+        configured: tuple[int, int, int] = (self.network, self.subnet, self.address)
+        if configured in {(node.network, node.subnet, node.address) for node in self.nodes}:
+            return
+        if len(self.nodes) == 1:
+            only: comlynx_node = self.nodes[0]
+            self._log.warning(f"ComLynx node {self.network}.{self.subnet}.{self.address} did not answer; using the only node found, {only.network}.{only.subnet}.{only.address}")
+            self.network, self.subnet, self.address = only.network, only.subnet, only.address
+            self.addresses = [only.address]
+        else:
+            self._log.warning(f"ComLynx node {self.network}.{self.subnet}.{self.address} did not answer and {len(self.nodes)} other nodes did; set network, subnet and address to one of them")

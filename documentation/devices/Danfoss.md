@@ -1,8 +1,8 @@
 # Danfoss Inverters (ComLynx) - MQTT Integration Guide
 
 > **Supported Models:** Danfoss TripleLynx TLX, TLX Pro and TLX Pro+ (`danfoss_tlx`), FLX (also `danfoss_tlx`), SLX (`danfoss_slx`) and UniLynx ULX (`danfoss_ulx`) solar inverters
-> **Protocol:** Danfoss ComLynx over RS485. **This is not Modbus.**
-> **Transport:** `serial_comlynx`
+> **Protocol:** Danfoss ComLynx over RS485, or EtherLynx over the inverter's Ethernet port. **Neither is Modbus.**
+> **Transport:** `serial_comlynx` (RS485) or `serial_network_etherlynx` (Ethernet, UDP port 48004)
 > **Status:** Transport and protocol available in MPG. Tested against Danfoss's published frames and a simulated inverter; **not yet run against a real inverter**
 
 ---
@@ -16,11 +16,12 @@
 5. [MPG Configuration](#5-mpg-configuration)
 6. [What the TLX and SLX Maps Publish](#6-what-the-tlx-and-slx-maps-publish)
 7. [UniLynx (ULX)](#7-unilynx-ulx)
-8. [How It Works](#8-how-it-works)
-9. [Troubleshooting](#9-troubleshooting)
-10. [Verification Status](#10-verification-status)
-11. [Not Mapped](#11-not-mapped)
-12. [Source Documents](#12-source-documents)
+8. [Finding the Node, and EtherLynx](#8-finding-the-node-and-etherlynx)
+9. [How It Works](#9-how-it-works)
+10. [Troubleshooting](#10-troubleshooting)
+11. [Verification Status](#11-verification-status)
+12. [Not Mapped](#12-not-mapped)
+13. [Source Documents](#13-source-documents)
 
 ---
 
@@ -63,7 +64,7 @@ Every ComLynx node has a three part address: **network** (1-14), **subnet** (0-1
 
 **Hex versus decimal.** evcc prints a node as hex `network-subnet-node`, for example `c-6-b1`. In MPG that is `network = 12`, `subnet = 6`, `address = 177`.
 
-MPG does not scan the bus. If you do not know the inverter's node address, the guide's appendix D describes the network scan (a broadcast ping to subnet `0xF`, node `0xFF`); evcc runs it at startup and prints the address it finds. If you run evcc against the same RS485 bus, read the address from its log.
+If you do not know the inverter's node address, set `scan = true` and MPG finds it with the guide's network scan; see [Finding the node on the RS485 bus](#81-finding-the-node-on-the-rs485-bus). If you run evcc against the same RS485 bus, read the address from its log.
 
 ---
 
@@ -187,19 +188,83 @@ UniLynx has **no PV power parameter**, so there is no `pv1_power`; multiply the 
 
 ---
 
-## 8. How It Works
+## 8. Finding the Node, and EtherLynx
+
+### 8.1 Finding the node on the RS485 bus
+
+A ComLynx node is addressed by its network, subnet and address, and the number is not printed on most inverters. With `scan = true` MPG scans the bus the way the guide describes (chapter 4.3.2.1 and appendix D.1) the first time it connects, logs every node it finds with its product and serial number, and, if the `network`, `subnet` and `address` you configured are not among them but exactly one node answered, uses that node (and logs a warning saying so).
+
+``` ini
+[transport.danfoss_tlx]
+transport = serial_comlynx
+protocol_version = danfoss_tlx
+port = /dev/ttyUSB0
+scan = true
+read_interval = 10
+bridge = transport.mqtt
+```
+
+The scan sends a broadcast ping to each of the 14 networks; to each of the 15 subnets of a network that answered; and a ping to each of the 255 addresses of a subnet that answered, followed by Get Node Information from every node that replied. Nodes that answer a broadcast do so at the same time, so what MPG sees is unreadable; it is only taken to mean that somebody is there. A ping to one address is answered by one node and is read.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `scan` | `false` | Scan the bus on the first connection and log the nodes found. |
+| `scan_timeout` | `0.2` | Seconds each scan ping waits for a reply. A UniLynx answers a ping within 70 ms. |
+
+The scan waits `scan_timeout` for every ping nobody answers, so a subnet with a node on it takes about a minute at the default, and the first read waits for it. A scan that finds nothing (the inverters sleep at night) is repeated after ten minutes; one that finds a node is not repeated. Once you have the numbers from the log, set them and remove `scan`. Only one master may be on the bus, so stop any other tool that is polling it before you scan.
+
+### 8.2 EtherLynx: the Ethernet port
+
+TLX Pro, TLX Pro+, FLX and SLX inverters also answer on their Ethernet port. The Ethernet version of the protocol is **EtherLynx**: the same parameters, in UDP datagrams to port 48004. A UniLynx has no Ethernet port. EtherLynx needs no RS485 adapter and no node address, only the inverter's IP address, which the inverter takes from DHCP or you set on its display or web page.
+
+``` ini
+[transport.danfoss_tlx]
+transport = serial_network_etherlynx
+protocol_version = danfoss_tlx
+host = 192.168.1.60
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = Danfoss
+device_model = TLX Pro
+```
+
+Use `protocol_version = danfoss_slx` for an SLX. **The registry maps are the same ones the RS485 transport reads**, so the values and their names are the same over either wire.
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `host` | none (required) | IP address of the inverter. |
+| `port` | `48004` | UDP port. |
+| `timeout` | `3.0` | Seconds to wait for a reply. The inverter answers within milliseconds; this only matters when a datagram is lost. |
+| `scan` | `false` | On the first connection, broadcast one ping on the local network and log every inverter that answers, with its IP address and serial number. |
+| `scan_address` | `255.255.255.255` | Where the scan ping goes. Use the network's directed broadcast address (for example `192.168.1.255`) if the gateway has several network interfaces. |
+| `scan_timeout` | `2.0` | Seconds the scan waits for inverters to answer. |
+
+How it differs from the RS485 transport:
+
+- **The inverter is addressed by its serial number.** On connecting, MPG pings the inverter and takes its serial number from the reply, and every request carries it. There is nothing to configure.
+- **There is no product number.** EtherLynx has no Get Node Information message, so the `product_number` row is not published; `serial_number` is published from the ping.
+- **Each parameter is one datagram and one reply.** If no reply comes the request is sent once more with the same transaction number, and a reply that belongs to another request is ignored.
+- **Values arrive most significant byte first** and are turned round to the ComLynx order, so the maps need no change.
+- The network scan is one broadcast ping: the guide notes that full duplex Ethernet keeps the replies intact however many arrive at once, so a single ping lists every inverter. It tells you the IP address of an inverter you cannot find on the router.
+- Rows marked `RD` are not requested, the inverter sleeps at night (no reply is not an error), and the transport only reads.
+- The inverter must be reachable on UDP port 48004 from the gateway; a firewall or a separate VLAN stops it. Check that the Ethernet connection is enabled in the inverter's settings.
+
+---
+
+## 9. How It Works
 
 - Each value is its own request and its own reply (about 60 ms at most for a TLX, 100 ms for a UniLynx), so a full TLX cycle of roughly forty parameters takes **two to three seconds**; a UniLynx cycle is about twenty requests. Use a `read_interval` of 5 seconds or more.
 - Parameter values arrive **least significant byte first**; the protocol file sets `byteorder` to `little_endian_byte_swap-DCBA` and no row needs an adjustment.
 - The registry map's `register` column is `0xMMIISS.N`: module `MM`, parameter index `II`, sub-index `SS`, and `N` the byte offset within the four value bytes. `0x13` is the Get Node Information message, which carries the product and serial numbers.
 - Rows marked `RD` (read disabled) are **not requested** from the inverter.
 - **The inverter sleeps at night** and does not answer. That is normal: MPG stays disconnected without warnings and tries again every cycle.
+- With `scan = true` the bus is scanned once when MPG first connects (see [Finding the node](#81-finding-the-node-on-the-rs485-bus)).
 - A parameter the inverter does not support is skipped quietly; the rest of the cycle continues.
 - The transport only reads. It never writes to the inverter.
 
 ---
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 | Symptom | Likely cause | Resolution |
 | --- | --- | --- |
@@ -212,35 +277,39 @@ UniLynx has **no PV power parameter**, so there is no `pv1_power`; multiply the 
 | Values from a different inverter | Two inverters share the address | Give each inverter a unique node address |
 | Occasional gaps in a cycle | Bus noise (a frame failed its checksum) | Check wiring and termination |
 | A second master on the bus | evcc or another tool is also polling | Give MPG a different `master_address` |
+| The scan finds nothing | The inverters are asleep, wiring, or a node answers too slowly | Scan in daylight; raise `scan_timeout` to `0.5` |
+| EtherLynx never connects | Wrong `host`, UDP 48004 blocked, or Ethernet not enabled on the inverter | Ping the inverter; allow UDP 48004; check the inverter's network settings |
+| EtherLynx scan finds nothing | A broadcast does not cross to the gateway's network | Set `scan_address` to the directed broadcast address of the inverter's network |
+| EtherLynx: no `product_number` | EtherLynx has no Get Node Information message | Expected; the serial number is published |
 
 ---
 
-## 10. Verification Status
+## 11. Verification Status
 
-The framing, checksum and byte stuffing are checked against the worked examples in Danfoss's guide, including its ping, node information and parameter frames and the total-energy example (`00 0E 27 07` reads 120 000 kWh). The TLX parameter table was cross-checked against the guide's appendix C: 43 of the 50 entries in the volschin/Danfoss-TLX-2-HA reference integration match on index, sub-index and data type, and the other seven were left out or handled as described below. The SLX map is the TLX map minus the rows the SLX column marks unsupported, and the UniLynx map is pinned row for row to the ULX column of appendix C by the tests. The transport runs against a simulated inverter through the real serial client. **None of it has been run on a real inverter by the maintainer.**
+The framing, checksum and byte stuffing are checked against the worked examples in Danfoss's guide, including its ping, node information and parameter frames and the total-energy example (`00 0E 27 07` reads 120 000 kWh). The TLX parameter table was cross-checked against the guide's appendix C: 43 of the 50 entries in the volschin/Danfoss-TLX-2-HA reference integration match on index, sub-index and data type, and the other seven were left out or handled as described below. The SLX map is the TLX map minus the rows the SLX column marks unsupported, and the UniLynx map is pinned row for row to the ULX column of appendix C by the tests. The transport runs against a simulated inverter through the real serial client. The network scan runs against a simulated bus of several nodes. The EtherLynx transport is checked against the guide's broadcast ping and its response (appendix D.2) and against the layout of its parameter message (chapter 5.4.2), and runs against a simulated inverter on a real loopback UDP socket. **None of it has been run on a real inverter by the maintainer.**
 
-Unconfirmed: the character formats of the product number, serial number and name parameters (not read); the software version each individual UniLynx row needs (the guide gives 1.02 for the module 13 rows and 1.50 for the name); and whether the 20 ms inter-byte limit matters with USB RS485 adapters.
+Unconfirmed: the character formats of the product number, serial number and name parameters (not read); the software version each individual UniLynx row needs (the guide gives 1.02 for the module 13 rows and 1.50 for the name); and whether the 20 ms inter-byte limit matters with USB RS485 adapters. For the scan: how real inverters answer a broadcast ping that several nodes answer together (a reply with no valid checksum is taken to mean that somebody is there), and whether 0.2 s is enough for every model. For EtherLynx: the value layout (most significant byte first, right aligned) follows the guide's example and the volschin reference integration and is not checked on hardware; the module byte of a request (the guide's example has module 8 in both halves); the largest datagram an inverter accepts (so parameters are not batched); and which software versions answer on the Ethernet port.
 
 Two checksums printed in the guide are wrong (the parameter reply repeats the request's, and the node information reply's does not validate); the tests calculate the correct ones.
 
 ---
 
-## 11. Not Mapped
+## 12. Not Mapped
 
 - The **hardware type** id on TLX and SLX (not supported on TLX from software 2.10, not supported on SLX), the TLX and SLX **event code table** (it differs per inverter family) and the four logger-style production parameters used by the reference integration (they are not in the guide)
 - Any setting or command: the transport is read-only
 - A separate FLX map: FLX uses `danfoss_tlx`
 - The inverter name and the character parameters of the product and serial number
 - The energy production log and irradiation log parameters
-- **EtherLynx**, the UDP version of the protocol on the inverter's Ethernet port (the volschin integration uses it). It would need its own transport
-- A network scan for the node address (the guide's appendix D describes a broadcast ping to subnet `0xF`, node `0xFF`; evcc runs it at startup and prints the address it finds)
+- EtherLynx **text parameters** and **set** messages (the transport only reads numbers), the **batching** of several parameters in one datagram, and EtherLynx **group** requests
+- A scan of the RS485 bus that runs again on its own; it runs once per start
 
 ---
 
-## 12. Source Documents
+## 13. Source Documents
 
-- Danfoss, *ComLynx and EtherLynx User Guide* (L00410320-04_01, 2014), chapters 3 and 4 and appendices B and C
-- [volschin/Danfoss-TLX-2-HA](https://github.com/volschin/Danfoss-TLX-2-HA) (parameter table and EtherLynx reference)
+- Danfoss, *ComLynx and EtherLynx User Guide* (L00410320-04_01, 2014), chapters 3, 4 and 5 and appendices B, C and D
+- [volschin/Danfoss-TLX-2-HA](https://github.com/volschin/Danfoss-TLX-2-HA) (parameter table and EtherLynx reference, `etherlynx.py`)
 - evcc, [Danfoss TripleLynx TLX/TLX+](https://docs.evcc.io/en/meters/danfoss-triplelynx-tlx-tlxplus) (RJ45 wiring, hex node format)
-- `classes/transports/serial_hdlc_transport.py`, `classes/transports/serial_comlynx.py`
+- `classes/transports/serial_hdlc_transport.py`, `classes/transports/serial_comlynx.py`, `classes/transports/serial_network_etherlynx.py`
 - `protocols/danfoss/danfoss_tlx.json`, `protocols/danfoss/danfoss_tlx.registry_map.csv`, and the `danfoss_slx` and `danfoss_ulx` equivalents

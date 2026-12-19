@@ -233,7 +233,9 @@
     "master_address": "2",
     "network": "1",
     "subnet": "0",
-    "timeout": "1.0"
+    "timeout": "1.0",
+    "scan": "False",
+    "scan_timeout": "0.2"
   },
   "serial_delta": {
     "$extends": "_serial_base",
@@ -462,6 +464,15 @@
   "serial_network_eg4": {
     "$extends": "_network_base",
     "address": "1"
+  },
+  "serial_network_etherlynx": {
+    "$extends": "_network_base",
+    "port": "48004",
+    "network_protocol": "udp",
+    "timeout": "3.0",
+    "scan": "False",
+    "scan_timeout": "2.0",
+    "scan_address": "255.255.255.255"
   },
   "serial_network_pace": {
     "$extends": "_network_base"

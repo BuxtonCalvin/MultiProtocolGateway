@@ -22,6 +22,7 @@ A **transport** is MPG's fundamental unit of configuration. Every device you rea
   - [Serial MaxComm (SolarMax)](#serial-maxcomm-solarmax)
   - [Serial HDLC](#serial-hdlc)
   - [Serial ComLynx](#serial-comlynx)
+  - [Serial Network EtherLynx](#serial-network-etherlynx)
   - [Serial Delta](#serial-delta)
   - [Serial Network](#serial-network)
   - [CAN Bus](#can-bus)
@@ -180,6 +181,7 @@ transport_base
             └─ serial_network_modbus   Modbus RTU over a serial server (EG4, Daly, Renogy)
             └─ serial_network_maxcomm  SolarMax MaxComm text protocol over TCP (shares `serial_maxcomm_base`)
             └─ serial_network_mbus     M-Bus meters over TCP (shares `serial_mbus_base`)
+            └─ serial_network_etherlynx  Danfoss EtherLynx solar inverters over UDP port 48004, no serial server
 ```
 
 A protocol subclasses the family that matches its framing, so adding one never touches `serial_base` or the other protocols. There are three cases.
@@ -577,12 +579,38 @@ bridge = transport.mqtt
 | `subnet` | `0` | Subnet number of the inverter, 0-14. Decimal. |
 | `master_address` | `2` | Node address MPG uses for itself, 0-254. The master is always network 0, subnet 0. |
 | `timeout` | `1.0` | Seconds to wait for each reply. Inverters answer within 60 ms (UniLynx within 100 ms). |
+| `scan` | `false` | Scan the RS485 network when first connecting and log every node found; if the configured node is not there and exactly one node is, that node is used. |
+| `scan_timeout` | `0.2` | Seconds each scan ping waits for a reply. |
 
 A ComLynx node is addressed by its network, subnet and node address. Tools such as evcc print it in hex (`c-6-b1`); in MPG each part is decimal (`network = 12`, `subnet = 6`, `address = 177`). Several inverters on one RS485 bus share a `port` and `baudrate`; add one section per inverter.
 
 The registry map's `register` column is `0xMMIISS.N`: the destination module `MM` (8 is the TLX, FLX and SLX communication board; UniLynx uses 1-3 DC, 4 AC, 13 RS485 bridge and 14 display), the parameter index `II`, the sub-index `SS`, and `N` the byte offset within the four value bytes of the reply. The value bytes arrive least significant byte first, so the protocol file sets `byteorder` to `little_endian_byte_swap-DCBA`. The register `0x13` is the Get Node Information message, whose reply holds the product number (offset 0) and the serial number (offset 12).
 
-On connect MPG pings the inverter and logs its product and serial number. **Inverters sleep at night and do not answer** (a UniLynx powers down completely); that is not an error, and MPG stays disconnected without warnings and tries again every cycle. A parameter the inverter does not support is skipped quietly.
+With `scan = true` MPG first scans the bus as the guide describes (a broadcast ping to each network, then each subnet that answered, then each address, and Get Node Information from every node that replied); a subnet with a node on it takes about a minute. See [Danfoss](../devices/Danfoss.md#81-finding-the-node-on-the-rs485-bus). On connect MPG pings the inverter and logs its product and serial number. **Inverters sleep at night and do not answer** (a UniLynx powers down completely); that is not an error, and MPG stays disconnected without warnings and tries again every cycle. A parameter the inverter does not support is skipped quietly.
+
+---
+
+### Serial Network EtherLynx
+
+Reads a Danfoss TLX Pro, TLX Pro+, FLX or SLX inverter over its Ethernet port with **EtherLynx**, the UDP version of ComLynx (UniLynx has no Ethernet port). It is built on `serial_network`, but needs no serial server: `host` is the inverter itself, `port` defaults to `48004` and `network_protocol` must be `udp`. It reads the same registry maps as [Serial ComLynx](#serial-comlynx), so `protocol_version` is `danfoss_tlx` or `danfoss_slx`. On connecting it pings the inverter and takes its serial number from the reply, which it needs to address the inverter. There is no product number (EtherLynx has no Get Node Information message). See [Danfoss](../devices/Danfoss.md#82-etherlynx-the-ethernet-port).
+
+```ini
+[transport.danfoss_tlx]
+transport = serial_network_etherlynx
+protocol_version = danfoss_tlx
+host = 192.168.1.60
+read_interval = 10
+bridge = transport.mqtt
+```
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `host` | none (required) | IP address of the inverter. |
+| `port` | `48004` | UDP port. |
+| `timeout` | `3.0` | Seconds to wait for a reply; a request that gets none is sent once more with the same transaction number. |
+| `scan` | `false` | On the first connection, broadcast one ping and log every inverter on the network with its IP address and serial number. |
+| `scan_address` | `255.255.255.255` | Where the scan ping is sent; use the directed broadcast address (for example `192.168.1.255`) on a gateway with several network interfaces. |
+| `scan_timeout` | `2.0` | Seconds the scan waits for answers. |
 
 ---
 
@@ -676,6 +704,7 @@ Reads batteries (and other devices) whose serial port is on the Wi-Fi or Etherne
 | `serial_network_seplos` | Seplos V2 BMS | `seplos_bms_v2` |
 | `serial_network_maxcomm` | SolarMax S / P / MT inverters (MaxComm, TCP port 12345) | `solarmax_maxcomm` |
 | `serial_network_mbus` | Socomec Countis P M-BUS meters through an M-Bus gateway | `socomec_countis_p_mbus` |
+| `serial_network_etherlynx` | Danfoss TLX Pro, FLX and SLX inverters on their Ethernet port (UDP 48004, no serial server); see [Serial Network EtherLynx](#serial-network-etherlynx) | `danfoss_tlx` or `danfoss_slx` |
 
 ```ini
 [transport.jbd_battery]

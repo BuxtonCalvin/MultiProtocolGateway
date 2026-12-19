@@ -933,8 +933,8 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `chint_ddsu666` | Chint DDSU666 and DDSU666-CT single-phase meters | Modbus RTU |
 | `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |
 | `daly_bms_x81` | Daly smart BMS, newer boards | Bluetooth LE |
-| `danfoss_slx` | Danfoss SLX inverters | ComLynx serial |
-| `danfoss_tlx` | Danfoss TripleLynx TLX, TLX Pro and TLX Pro+ inverters (also FLX) | ComLynx serial |
+| `danfoss_slx` | Danfoss SLX inverters | ComLynx serial or EtherLynx |
+| `danfoss_tlx` | Danfoss TripleLynx TLX, TLX Pro and TLX Pro+ inverters (also FLX) | ComLynx serial or EtherLynx |
 | `danfoss_ulx` | Danfoss UniLynx ULX inverters | ComLynx serial |
 | `delta_rpi_gen2` | Delta RPI H3A to M50A solar inverters (variants 212-222) | Delta serial |
 | `delta_rpi_h_series` | Delta RPI H3 to H5A solar inverters (variants 207-211, 85, 88) | Delta serial |

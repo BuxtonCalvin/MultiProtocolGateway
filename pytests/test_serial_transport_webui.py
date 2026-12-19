@@ -248,6 +248,7 @@ def test_known_serial_transports() -> None:
         "serial_network",
         "serial_network_daly",
         "serial_network_eg4",
+        "serial_network_etherlynx",
         "serial_network_jbd",
         "serial_network_jk",
         "serial_network_maxcomm",
