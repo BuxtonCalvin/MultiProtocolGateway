@@ -1,0 +1,39 @@
+{#
+  register_color_legend.html
+  Color key for the row highlights in the Protocol Metrics table.
+  Shown to the right of the "(W)rite, (M)ask, (S)creen" hint, on both
+  scraper_panes.html and protocol_section.html (the latter is swapped in when
+  the Protocol Version changes).
+
+  The red and amber classes MUST stay identical to FAIL_ROW_CLASSES and
+  FAILING_ROW_CLASSES in scraper_panes.html (applied by populateValues()), and
+  the unsaved / marked-for-deletion classes to the row classes in
+  protocol_table.html, or the swatches stop matching the rows. A test in
+  pytests/test_webui_register_color_legend.py guards this.
+#}
+<div id="register-color-legend"
+     class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs surface-muted"
+     role="group"
+     aria-label="Row color key">
+  <span class="font-semibold tracking-wide">Row colors:</span>
+  <span class="inline-flex items-center gap-1"
+        title="The register range containing this metric failed repeatedly and is temporarily skipped. It is retried after the lockout period expires, or when the gateway restarts or reconnects.">
+    <span class="inline-block w-3 h-3 rounded-sm border border-mpg-700 bg-red-900/30" aria-hidden="true"></span>
+    Disabled (repeated read failures)
+  </span>
+  <span class="inline-flex items-center gap-1"
+        title="Reads of this register range are failing but it has not reached the failure limit yet, so it is still being retried each cycle.">
+    <span class="inline-block w-3 h-3 rounded-sm border border-mpg-700 bg-amber-900/20" aria-hidden="true"></span>
+    Failing (not yet disabled)
+  </span>
+  <span class="inline-flex items-center gap-1"
+        title="This row has a change that has not been committed yet.">
+    <span class="inline-block w-3 h-3 rounded-sm border border-mpg-700 bg-dirty/5" aria-hidden="true"></span>
+    Unsaved change
+  </span>
+  <span class="inline-flex items-center gap-1"
+        title="This row is marked for deletion and is dimmed until the change is committed.">
+    <span class="inline-block w-3 h-3 rounded-sm border border-mpg-700 bg-red-900/20 opacity-60" aria-hidden="true"></span>
+    Marked for deletion
+  </span>
+</div>

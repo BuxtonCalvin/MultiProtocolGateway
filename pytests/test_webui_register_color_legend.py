@@ -1,0 +1,75 @@
+# Description: Tests that the Protocol Metrics row-color legend renders and stays in sync with the row highlight classes.
+# File: test_webui_register_color_legend.py
+#
+# Copyright 2026 Kevin Burke
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://apache.org
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+"""Guards the color key shown beside the Protocol Metrics header.
+
+The swatches use the same Tailwind classes that ``populateValues()`` and
+``protocol_table.html`` apply to rows.  If someone changes a row color without
+changing the legend, the key silently lies, so these tests compare the sources.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+from jinja2 import Environment, FileSystemLoader
+
+PARTIALS: Path = Path(__file__).resolve().parent.parent / "classes" / "WebServer" / "templates" / "partials"
+LEGEND_INCLUDE: str = '{% include "partials/register_color_legend.html" %}'
+
+
+def _read(name: str) -> str:
+    return (PARTIALS / name).read_text(encoding="utf-8")
+
+
+def _render_legend() -> str:
+    env: Environment = Environment(loader=FileSystemLoader(str(PARTIALS.parent)))  # noqa: S701
+    return env.get_template("partials/register_color_legend.html").render()
+
+
+def test_legend_included_on_both_header_templates() -> None:
+    """The legend sits beside the hint text on the scraper page and in the swapped-in section."""
+    for name in ("scraper_panes.html", "protocol_section.html"):
+        text: str = _read(name)
+        hint_at: int = text.index("Add and subtract metrics to mask, screen, and custom write files.")
+        assert LEGEND_INCLUDE in text, name
+        assert text.index(LEGEND_INCLUDE) > hint_at, name
+
+
+def test_legend_renders_all_row_states() -> None:
+    html: str = _render_legend()
+    for label in ("Disabled", "Failing", "Unsaved change", "Marked for deletion"):
+        assert label in html
+
+
+def test_legend_classes_match_row_highlight_classes() -> None:
+    """Disabled/failing swatches must use the exact classes populateValues() applies."""
+    scraper: str = _read("scraper_panes.html")
+    fail: list[str] = re.findall(r"FAIL_ROW_CLASSES = \['([^']+)'\]", scraper)
+    failing: list[str] = re.findall(r"FAILING_ROW_CLASSES = \['([^']+)'\]", scraper)
+    assert fail and failing
+    html: str = _render_legend()
+    assert fail[0] in html
+    assert failing[0] in html
+
+
+def test_legend_classes_match_protocol_table_row_classes() -> None:
+    table: str = _read("protocol_table.html")
+    html: str = _render_legend()
+    assert "bg-dirty/5" in table and "bg-dirty/5" in html
+    assert "bg-red-900/20 opacity-60" in table and "bg-red-900/20 opacity-60" in html
