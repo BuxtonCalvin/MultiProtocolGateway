@@ -986,6 +986,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sigenergy_hybrid` | Sigenergy SigenStor hybrid / EC individual device data | Modbus TCP |
 | `sigenergy_plant` | Sigenergy SigenStor plant-level data (unit 247) | Modbus TCP |
 | `sigineer_v0.11` | Sigineer solar inverter / charger v0.11 | Modbus RTU |
+| `sinexcel_isuna` | Sinexcel Isuna single-phase hybrid inverters (partial community-derived map) | Modbus RTU |
 | `sma_energy_meter_speedwire` | SMA Energy Meter Speedwire | Modbus RTU |
 | `sma_modbus_rtu` | SMA Modbus RTU map | Modbus RTU |
 | `sma_sunny_home_manager` | SMA Sunny Home Manager | Modbus RTU |

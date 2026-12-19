@@ -77,6 +77,7 @@ Seplos,V2 BMS (Bluetooth),seplos_bms_v2,Bluetooth,https://github.com/BuxtonCalvi
 Sigenergy,Sigen Hybrid / SigenStor EC individual inverter,sigenergy_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigenergy.md
 Sigenergy,SigenStor plant-level data (unit 247),sigenergy_plant,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigenergy.md
 Sigineer,Solar inverter / charger v0.11,sigineer_v0.11,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigineer.md
+Sinexcel,Isuna single-phase hybrid (partial map),sinexcel_isuna,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sinexcel.md
 SMA,Energy Meter Speedwire,sma_energy_meter_speedwire,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
 SMA,Modbus RTU map,sma_modbus_rtu,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
 SMA,Sunny Home Manager,sma_sunny_home_manager,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md

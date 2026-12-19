@@ -1,9 +1,14 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 115200,
+  "address": 1,
+  "batch_size": 40,
+  "note": "Community-derived map: Sinexcel does not publish the Isuna Modbus register document. RS485 settings (115200 baud, slave address 1, Modbus RTU) per the Eniris controller documentation and a community guide for a FEB PowerX, a probable rebadged Isuna.",
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "inverter_phase_type_codes": {
+    "1": "Single phase"
+  }
 }
