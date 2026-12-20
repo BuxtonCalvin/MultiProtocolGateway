@@ -1389,12 +1389,12 @@ aside .flatpickr-calendar {
    The :not(:hover) keeps the normal row hover highlight working.
    ══════════════════════════════════════════════════════════════════════ */
 
-.mpg-row-disabled:not(:hover) { background-color: #f87171; }   /* red        */
+.mpg-row-disabled:not(:hover) { background-color: #f85959; }   /* red        */
 .mpg-row-failing:not(:hover)  { background-color: #fef08a; }   /* yellow     */
-.mpg-row-dirty:not(:hover)    { background-color: #bfdbfe; }   /* light blue */
+.mpg-row-dirty:not(:hover)    { background-color: #fb923c; }   /* orange */
 .mpg-row-deleting:not(:hover) { background-color: #fca5a5; }   /* light red  */
 
 .dark .mpg-row-disabled:not(:hover) { background-color: rgba(239, 68, 68, 0.55); }
-.dark .mpg-row-failing:not(:hover)  { background-color: rgba(250, 204, 21, 0.35); }
-.dark .mpg-row-dirty:not(:hover)    { background-color: rgba(96, 165, 250, 0.35); }
-.dark .mpg-row-deleting:not(:hover) { background-color: rgba(248, 113, 113, 0.30); }
+.dark .mpg-row-failing:not(:hover)  { background-color: rgba(255, 199, 6, 0.479); }
+.dark .mpg-row-dirty:not(:hover)    { background-color: rgba(241, 160, 15, 0.568); }
+.dark .mpg-row-deleting:not(:hover) { background-color: rgba(247, 130, 130, 0.3); }
