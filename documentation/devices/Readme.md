@@ -19,7 +19,7 @@
 
 ## Supported Devices
 
-> **Eniris / SmartgridOne cross-reference:** [Eniris_RS485_Devices.md](Eniris_RS485_Devices.md) lists all 138 RS485-capable devices from [docs.eniris.io](https://docs.eniris.io/en/Controller/Devices) and maps them to MPG `protocols/` folders. Pending register research: [Pending_Inverter_Register_Sources.md](Pending_Inverter_Register_Sources.md).
+> **Eniris / SmartgridOne cross-reference:** [Eniris.md](Eniris.md) explains how the [Eniris controller documentation](https://docs.eniris.io/en/Controller/Devices) is used across these guides, lists every manufacturer whose guide or protocol file cites it, and records the defaults and disagreements that come from it.
 
 ### Inverters
 
