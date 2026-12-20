@@ -1,9 +1,74 @@
 {
-  "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "transport": "modbus_tcp",
+  "batch_size": 64,
+  "address": 1,
+  "send_holding_register": true,
+  "send_input_register": true,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "MaxiCharger AC models (AC Wallbox / Elite, AC Ultra, AC Single Charger) over Modbus TCP, port 502, unit identifier 1. Enable the Modbus server on the charger first: Autel Charge app, Load Balancing, Connect to EMS, Charger as server, port 502. A community user reports this works over Ethernet but not Wi-Fi, while the manual lists both. Rows for model-specific registers are Read Disabled; enable them only on the models named in each row's note. The DC models use the autel_maxicharger_dc protocol.",
+  "unreadable_registers": {
+    "input": [
+      "150-9999",
+      "10001-10004",
+      "10027-10099",
+      "10121-10999",
+      "11001-11004",
+      "11007-11008",
+      "11025-11026",
+      "11035-11140",
+      "11146-11999",
+      "12001-12004",
+      "12007-12008",
+      "12021-12026",
+      "12035-12144"
+    ],
+    "holding": [
+      "4-19999",
+      "20008-20999",
+      "21009-21999"
+    ]
+  },
+  "charger_status_codes": {
+    "0": "Available",
+    "8": "Unavailable",
+    "10": "Faulted"
+  },
+  "connector_status_codes": {
+    "0": "Available",
+    "1": "Preparing (tag ID ready)",
+    "2": "Preparing (EV ready)",
+    "3": "Charging",
+    "4": "Suspended EV",
+    "5": "Suspended EVSE",
+    "6": "Finishing",
+    "7": "Reserved",
+    "8": "Unavailable",
+    "9": "Unavailable (firmware update)",
+    "10": "Faulted",
+    "11": "Unavailable (connection object)"
+  },
+  "charging_control_mode_codes": {
+    "0": "Power mode",
+    "1": "Current mode"
+  },
+  "link_type_codes": {
+    "0": "RS-485",
+    "1": "TCP"
+  },
+  "connector_type_codes": {
+    "4": "AC Type 1",
+    "5": "AC Type 2"
+  },
+  "phase_switching_control_codes": {
+    "0": "L1/L2/L3",
+    "1": "L1",
+    "2": "L2",
+    "3": "L3",
+    "4": "L1-L3 (IT)",
+    "5": "L2-L3 (IT)",
+    "6": "L1-L2 (IT)",
+    "7": "L1-L2-N (IT)",
+    "8": "L1-L3-N (IT)"
+  }
 }
