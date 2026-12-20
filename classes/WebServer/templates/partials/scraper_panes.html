@@ -542,8 +542,8 @@
   // being re-applied, so a register that has recovered (missing from
   // failedKeys on this call) simply loses its highlight — no separate
   // "clear" codepath needed.
-  const FAIL_ROW_CLASSES = ['bg-red-900/30'];
-  const FAILING_ROW_CLASSES = ['bg-amber-900/20'];
+  const FAIL_ROW_CLASSES = ['mpg-row-disabled'];
+  const FAILING_ROW_CLASSES = ['mpg-row-failing'];
 
   function populateValues(values, failedKeys) {
     failedKeys = failedKeys || {};

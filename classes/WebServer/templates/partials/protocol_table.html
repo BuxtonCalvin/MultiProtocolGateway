@@ -99,7 +99,7 @@
         {% for row in rows %}
         {# ── Paired-register parent row (the merged stem entry) ── #}
         {% if row.is_paired | default(false) %}
-        <tr class="border-t border-mpg-700/50 {% if row.is_dirty %}bg-dirty/5{% endif %} {% if row.pending_delete %}bg-red-900/20 opacity-60{% endif %} hover:bg-mpg-800/60 transition-colors paired-parent"
+        <tr class="border-t border-mpg-700/50 {% if row.is_dirty %}mpg-row-dirty{% endif %} {% if row.pending_delete %}mpg-row-deleting opacity-60{% endif %} hover:bg-mpg-800/60 transition-colors paired-parent"
             role="row"
             id="reg-{{ row.id }}"
             data-sort-address="{{ row.register_address }}"
@@ -415,7 +415,7 @@
 
         {% else %}
         {# ── Normal (non-paired) row ── #}
-        <tr class="border-t border-mpg-700/50 {% if row.is_dirty %}bg-dirty/5{% endif %} {% if row.pending_delete %}bg-red-900/20 opacity-60{% endif %} hover:bg-mpg-800/60 transition-colors"
+        <tr class="border-t border-mpg-700/50 {% if row.is_dirty %}mpg-row-dirty{% endif %} {% if row.pending_delete %}mpg-row-deleting opacity-60{% endif %} hover:bg-mpg-800/60 transition-colors"
             role="row"
             id="reg-{{ row.id }}"
             data-sort-address="{{ row.register_address }}"
@@ -1017,9 +1017,9 @@
       const row = document.getElementById('reg-' + resp.id);
       if (!row) return;
       if (resp.is_dirty) {
-        row.classList.add('bg-dirty/5');
+        row.classList.add('mpg-row-dirty');
       } else {
-        row.classList.remove('bg-dirty/5');
+        row.classList.remove('mpg-row-dirty');
       }
     });
 

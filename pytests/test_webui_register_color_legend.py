@@ -30,6 +30,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 PARTIALS: Path = Path(__file__).resolve().parent.parent / "classes" / "WebServer" / "templates" / "partials"
+MPG_CSS: Path = Path(__file__).resolve().parent.parent / "classes" / "WebServer" / "static" / "css" / "mpg.css"
 LEGEND_INCLUDE: str = '{% include "partials/register_color_legend.html" %}'
 
 
@@ -62,14 +63,34 @@ def test_legend_classes_match_row_highlight_classes() -> None:
     scraper: str = _read("scraper_panes.html")
     fail: list[str] = re.findall(r"FAIL_ROW_CLASSES = \['([^']+)'\]", scraper)
     failing: list[str] = re.findall(r"FAILING_ROW_CLASSES = \['([^']+)'\]", scraper)
-    assert fail and failing
+    assert fail == ["mpg-row-disabled"]
+    assert failing == ["mpg-row-failing"]
     html: str = _render_legend()
-    assert fail[0] in html
-    assert failing[0] in html
+    assert f'{fail[0]}"' in html
+    assert f'{failing[0]}"' in html
 
 
 def test_legend_classes_match_protocol_table_row_classes() -> None:
     table: str = _read("protocol_table.html")
     html: str = _render_legend()
-    assert "bg-dirty/5" in table and "bg-dirty/5" in html
-    assert "bg-red-900/20 opacity-60" in table and "bg-red-900/20 opacity-60" in html
+    assert "{% if row.is_dirty %}mpg-row-dirty{% endif %}" in table
+    assert "{% if row.pending_delete %}mpg-row-deleting opacity-60{% endif %}" in table
+    assert "classList.add('mpg-row-dirty')" in table
+    assert 'mpg-row-dirty"' in html
+    assert 'mpg-row-deleting opacity-60"' in html
+
+
+def test_every_row_state_has_a_real_color_rule() -> None:
+    """Each state class needs a light-theme and a dark-theme rule in mpg.css (not an inline <style>)."""
+    css: str = MPG_CSS.read_text(encoding="utf-8")
+    for cls in ("mpg-row-disabled", "mpg-row-failing", "mpg-row-dirty", "mpg-row-deleting"):
+        assert re.search(rf"^\.{cls}:not\(:hover\)\s*\{{\s*background-color:\s*#[0-9a-f]{{6}};", css, re.M), cls
+        assert re.search(rf"^\.dark \.{cls}:not\(:hover\)\s*\{{\s*background-color:\s*rgba\(", css, re.M), cls
+    assert "<style" not in _render_legend()
+
+
+def test_old_translucent_row_classes_are_gone() -> None:
+    for name in ("scraper_panes.html", "protocol_table.html", "register_color_legend.html"):
+        text: str = _read(name)
+        assert "bg-red-900/30" not in text, name
+        assert "bg-amber-900/20" not in text, name

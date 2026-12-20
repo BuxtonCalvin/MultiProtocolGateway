@@ -1374,3 +1374,27 @@ aside .flatpickr-calendar {
 .mpg-replaced-details summary { cursor: pointer; }
 .mpg-replaced-details ul { margin: 0.2rem 0 0.4rem 1.1rem; list-style: disc; }
 .mpg-replaced-set { margin: 0.4rem 0 0; font-weight: 600; }
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   14. PAGE-SPECIFIC: ROW-STATE COLORS (Protocol Metrics table + its color key)
+   Applied to table rows by scraper_panes.html (populateValues()) and
+   protocol_table.html, and to the swatches in
+   partials/register_color_legend.html, so the key always matches the rows.
+     .mpg-row-disabled  register range locked out after repeated read failures
+     .mpg-row-failing   range failing, not yet locked out
+     .mpg-row-dirty     unsaved (uncommitted) change
+     .mpg-row-deleting  staged for deletion (the row is also dimmed with opacity)
+   Light theme: solid colors.  Dark theme: translucent versions.
+   The :not(:hover) keeps the normal row hover highlight working.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.mpg-row-disabled:not(:hover) { background-color: #f87171; }   /* red        */
+.mpg-row-failing:not(:hover)  { background-color: #fef08a; }   /* yellow     */
+.mpg-row-dirty:not(:hover)    { background-color: #bfdbfe; }   /* light blue */
+.mpg-row-deleting:not(:hover) { background-color: #fca5a5; }   /* light red  */
+
+.dark .mpg-row-disabled:not(:hover) { background-color: rgba(239, 68, 68, 0.55); }
+.dark .mpg-row-failing:not(:hover)  { background-color: rgba(250, 204, 21, 0.35); }
+.dark .mpg-row-dirty:not(:hover)    { background-color: rgba(96, 165, 250, 0.35); }
+.dark .mpg-row-deleting:not(:hover) { background-color: rgba(248, 113, 113, 0.30); }
