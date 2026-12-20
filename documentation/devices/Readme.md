@@ -27,12 +27,15 @@
 | --- | --- | --- | --- | --- |
 | [Delta](Delta.md) | RPI M6 to M50A, H3 to H5A | RS485 | Delta protocol (serial_delta), SunSpec Modbus RTU | [Delta.md](Delta.md) |
 | [Deye / Sunsynk](Deye_Sunsynk.md) | SUN-xK-SG04LP3, SG05LP3, Sunsynk 5–16kW | RS485 RJ45 / Solarman TCP 8899 | Modbus RTU | [Deye_Sunsynk.md](Deye_Sunsynk.md) |
+| [Diehl AKO](Diehl_AKO.md) | Platinum string inverters (2100 S to 4601 S, TL, TLD, TL3, R3-S, C) | RS485 | Proprietary DIEHL_AKO, not Modbus (stub) | [Diehl_AKO.md](Diehl_AKO.md) |
 | [A-Tronix](A_Tronix.md) | Hybridpower AX2 Gen3, AX / AX Plus hybrids | RS485 / Modbus TCP | Modbus RTU / TCP | [A_Tronix.md](A_Tronix.md) |
 | [ABB / FIMER](ABB_Fimer.md) | TRIO, REACT2, VSN300 / VSN700, legacy PVI / UNO | RS485 / Ethernet | Modbus RTU / TCP (SunSpec) | [ABB_Fimer.md](ABB_Fimer.md) |
 | [Afore](Afore.md) | AF-SL single-phase hybrids, BNT string inverters (two-MPPT) | RS485 | Modbus RTU | [Afore.md](Afore.md) |
 | [AlphaESS](AlphaESS.md) | SMILE-G3, S5 / SMILE5, Hi, M5, T10 hybrids and batteries | RS485 / Modbus TCP | Modbus RTU / TCP | [AlphaESS.md](AlphaESS.md) |
 | [Ampowr](Ampowr.md) | AmpiHome single-phase, three-phase, hybrid | RS485 / TCP | Modbus RTU (stub) | [Ampowr.md](Ampowr.md) |
 | [APsystems](APsystems.md) | ECU-R, ECU-C gateways | Ethernet / RS485 | SunSpec Modbus | [APsystems.md](APsystems.md) |
+| [Autarco](Autarco.md) | OX-series on-grid, S2 hybrids (S2.MH3600 to S2.LQH20000) | RS485 / Modbus TCP (LAN stick) | Modbus RTU (stub; reported Solis-based) | [Autarco.md](Autarco.md) |
+| [Autel](Autel.md) | MaxiCharger AC Wallbox / Elite, AC Ultra, AC Single Charger; DC chargers (DH, DS, DT, DC Compact, DC Fast, DC HiPower) | Ethernet / Wi-Fi | Modbus TCP | [Autel.md](Autel.md) |
 | [EG4](EG4.md) | 6000XP, 12000XP, 18KPV, 3000EHV | RS485 RJ45 | Modbus RTU | [EG4.md](EG4.md) |
 | [Enphase](Enphase.md) | IQ7/IQ8 Microinverters, IQ Battery, IQ Gateway | Ethernet (LAN REST API) | HTTP JSON API | [Enphase.md](Enphase.md) |
 | [FoxESS](FoxESS.md) | H1, KH, H3-style inverters | LAN / RS485 | Modbus TCP / RTU | [FoxESS.md](FoxESS.md) |
@@ -195,6 +198,7 @@ This resolves the majority of "no response" issues and should always be the firs
 | AlphaESS | ✅ | ✅ (enable Modbus TCP in the app) | ❌ | ❌ |
 | ABB B-series meter | ✅ | ❌ | ❌ | ❌ |
 | AOLithium | ✅ RS485 + CAN | ❌ | ❌ | ❌ |
+| Autel | ❌ | ✅ (enable the EMS Modbus server, port 502) | ❌ | ❌ |
 | Deye / Sunsynk | ✅ | ❌ (bridge needed) | ❌ | ❌ |
 | Eastron | ✅ | ❌ | ❌ | ❌ |
 | EASUN / ISolar | ✅ | ❌ | ❌ | ❌ |

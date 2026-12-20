@@ -309,6 +309,7 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **Anexo** | EMH LZQJ-XC / DMTZ-XC meters with the Interface Module XC Modbus (`anexo_energy_meter` via Modbus RTU) | **[`View Anexo`](documentation/devices/Anexo.md)** |
 | **ANT** | ANT BMS over Bluetooth Low Energy (`ant_bms` via ANT Bluetooth) | **[`View Bluetooth batteries`](documentation/devices/Bluetooth.md)** |
 | **APsystems** | APsystems ECU SunSpec gateway (`apsystems_ecu_sunspec` via Modbus ) | **[`View APsystems`](documentation/devices/APsystems.md)** |
+| **Autel** | MaxiCharger AC Wallbox / Elite, AC Ultra and AC Single Charger (`autel_maxicharger` via Modbus TCP), DC chargers (`autel_maxicharger_dc` via Modbus TCP) | **[`View Autel`](documentation/devices/Autel.md)** |
 | **BMR** | PLA33RX and PLA33RX E DL network analyzers (`bmr_pla33` via Modbus RTU) | **[`View BMR`](documentation/devices/BMR.md)** |
 | **Carlo Gavazzi** | EM330 / EM340 / ET330 / ET340 (`carlo_em300_et300`) and EM24-DIN (`carlo_em24_din`) via Modbus RTU; EM530/EM540, EM111/ET112 and EM24 E1 as stubs | **[`View Carlo Gavazzi`](documentation/devices/CarloGavazzi.md)** |
 | **Chint** | DDSU666 and DDSU666-CT single-phase meters (`chint_ddsu666` via Modbus RTU) | **[`View Chint`](documentation/devices/Chint.md)** |
@@ -380,7 +381,7 @@ A few of these already have a wiring/protocol reference guide to jump-start the 
 
 ### Full list of stub-protocol manufacturers
 
-Ampowr, Angile, Autarco, Autel, Cadis, Chisage, Diehl AKO, Dornscheidt, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, ESY, Fairland, Fortona, Gotion, Hager, Hypontech, Hyxipower, Inepro, Itho Daalderop, Janitza, Kehua, KSTAR, Legrand, LitiOT, Mastervolt, Metcom, Midteq, Motoma, Nibe, Pilot, Power-Sonic, Raedian, Regitec, Remeha, Renon, Ritar, SAV, Schneider, Schüco, Siemens, Sofar, Sunwoda
+Ampowr, Angile, Autarco, Cadis, Chisage, Diehl AKO, Dornscheidt, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, ESY, Fairland, Fortona, Gotion, Hager, Hypontech, Hyxipower, Inepro, Itho Daalderop, Janitza, Kehua, KSTAR, Legrand, LitiOT, Mastervolt, Metcom, Midteq, Motoma, Nibe, Pilot, Power-Sonic, Raedian, Regitec, Remeha, Renon, Ritar, SAV, Schneider, Schüco, Siemens, Sofar, Sunwoda
 
 If you'd rather contribute a hand-built map, protocol CSVs use a standardized column set (`register`, `variable_name`, `documented_name`, `unit`, `data_type`, `values`, `read_interval`, `writable`, `adjustments`, `note`) — see [Protocol Maps & Register Configuration](#protocol-maps--register-configuration) for the full reference. Pull requests adding a register map, wiring notes, or corrections for any of these are welcome.
 

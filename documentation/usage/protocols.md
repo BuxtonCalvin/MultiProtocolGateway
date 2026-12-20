@@ -927,6 +927,8 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `anexo_energy_meter` | Anexo (EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus) | Modbus RTU |
 | `ant_bms` | ANT BMS | Bluetooth LE |
 | `apsystems_ecu_sunspec` | APsystems ECU SunSpec gateway | Modbus TCP |
+| `autel_maxicharger` | Autel MaxiCharger AC Wallbox / Elite, AC Ultra and AC Single Charger | Modbus TCP |
+| `autel_maxicharger_dc` | Autel MaxiCharger DC chargers (DH, DS, DT, DC Compact, DC Fast, DC HiPower) | Modbus TCP |
 | `bmr_pla33` | BMR PLA33RX and PLA33RX E DL network analyzers | Modbus RTU |
 | `carlo_em24_din` | Carlo Gavazzi EM24-DIN PFA / PFB / X (RS-485) | Modbus RTU |
 | `carlo_em300_et300` | Carlo Gavazzi EM330, EM340, ET330, ET340 three-phase meters | Modbus RTU |
