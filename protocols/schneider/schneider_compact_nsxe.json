@@ -1,9 +1,121 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 19200,
+  "batch_size": 100,
+  "address": 99,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "ComPacT NSX100-630 circuit breakers with a MicroLogic 5, 6 or 7 trip unit, read over Modbus RTU through an IFM interface or a BSCM Modbus SL/ULP module with a Modbus SL hub (use a modbus_tcp transport section for an IFE interface, whose Modbus address is fixed at 255). Built from Schneider Electric's ComPacT NSX Modbus guide (DOCA0213EN-02) and not run against a breaker by the maintainer. Factory serial settings are address 99 (IFM and BSCM), 19200 baud, even parity and one stop bit with Auto-Speed sensing; set parity to E in the transport section, and the baud rate to match the network. Voltage, power and energy rows exist on type E trip units only.",
+  "unreadable_registers": {
+    "holding": [
+      "0x0CF2",
+      "0x0CF4",
+      "0x0CF6-0x0CFA",
+      "0x0CFC-0x0D16",
+      "0x0D18"
+    ]
+  },
+  "bit_validity_codes": {
+    "b0": "Bit 0 valid",
+    "b1": "Bit 1 valid",
+    "b2": "Bit 2 valid",
+    "b3": "Bit 3 valid",
+    "b4": "Bit 4 valid",
+    "b5": "Bit 5 valid",
+    "b6": "Bit 6 valid",
+    "b7": "Bit 7 valid",
+    "b8": "Bit 8 valid",
+    "b9": "Bit 9 valid",
+    "b10": "Bit 10 valid",
+    "b11": "Bit 11 valid",
+    "b12": "Bit 12 valid",
+    "b13": "Bit 13 valid",
+    "b14": "Bit 14 valid",
+    "b15": "Bit 15 valid"
+  },
+  "circuit_breaker_status_codes": {
+    "b0": "OF contact closed",
+    "b1": "SD trip indication",
+    "b2": "SDE electrical fault trip",
+    "b15": "Data not available"
+  },
+  "io_status_codes": {
+    "b0": "Digital input 1 on",
+    "b1": "Digital input 2 on",
+    "b2": "Digital input 3 on",
+    "b3": "Digital input 4 on",
+    "b4": "Digital input 5 on",
+    "b5": "Digital input 6 on",
+    "b6": "Digital output 1 on",
+    "b7": "Digital output 2 on",
+    "b8": "Digital output 3 on",
+    "b15": "Data not available"
+  },
+  "trip_cause_codes": {
+    "b0": "Long-time protection Ir",
+    "b1": "Short-time protection Isd",
+    "b2": "Instantaneous protection Ii",
+    "b3": "Ground-fault protection Ig",
+    "b4": "Earth-leakage protection I delta n",
+    "b5": "Integrated instantaneous protection (SELLIM, DIN, DINF)",
+    "b6": "Internal failure (STOP)",
+    "b10": "Unbalance motor protection",
+    "b11": "Jam motor protection",
+    "b12": "Underload motor protection",
+    "b13": "Long-start motor protection",
+    "b14": "Reflex tripping protection",
+    "b15": "Bits 0 to 14 not valid"
+  },
+  "setpoint_overrun_codes": {
+    "b0": "Long-time protection pick-up exceeded",
+    "b15": "Bits 0 to 14 not valid"
+  },
+  "pre_alarm_codes": {
+    "b0": "Long-time protection pre-alarm (PAL Ir)",
+    "b1": "Earth-leakage pre-alarm (PAL I delta n)",
+    "b2": "Ground-fault pre-alarm (PAL Ig)",
+    "b15": "Bits 0 to 14 not valid"
+  },
+  "user_alarm_codes": {
+    "b0": "User-defined alarm 201",
+    "b1": "User-defined alarm 202",
+    "b2": "User-defined alarm 203",
+    "b3": "User-defined alarm 204",
+    "b4": "User-defined alarm 205",
+    "b5": "User-defined alarm 206",
+    "b6": "User-defined alarm 207",
+    "b7": "User-defined alarm 208",
+    "b8": "User-defined alarm 209",
+    "b9": "User-defined alarm 210",
+    "b15": "Bits 0 to 14 not valid"
+  },
+  "inhibit_close_codes": {
+    "b0": "Close inhibited by IO module",
+    "b1": "Close inhibited by communication"
+  },
+  "system_type_codes": {
+    "30": "3-pole breaker, external neutral current transformer, no neutral voltage tap",
+    "31": "3-pole breaker, no neutral current transformer, no neutral voltage tap",
+    "40": "3-pole breaker, no neutral current transformer, external neutral voltage tap",
+    "41": "4-pole breaker, or 3-pole with neutral current transformer and neutral voltage tap"
+  },
+  "power_flow_sign_codes": {
+    "0": "Active power flows from upstream (top) to downstream (bottom)",
+    "1": "Active power flows from downstream (bottom) to upstream (top)"
+  },
+  "power_factor_sign_codes": {
+    "0": "IEC convention",
+    "2": "IEEE convention"
+  },
+  "energy_accumulation_mode_codes": {
+    "0": "Absolute accumulation",
+    "1": "Signed accumulation"
+  },
+  "power_demand_method_codes": {
+    "0": "Sliding window",
+    "2": "Block window",
+    "5": "Synchronized to communication"
+  }
 }

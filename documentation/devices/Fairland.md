@@ -26,7 +26,7 @@
 
 Fairland makes inverter-driven pool heat pumps (the InverX and Inverter Plus ranges) that are also sold under other brands, for example Pool Systems IPS Pro. The Eniris controller documentation lists the Inverx Elite XLiT5 with RS485 and curtailment support, no Modbus TCP, and a default of 9600 baud, 8N1, but gives no registers.
 
-Fairland does not publish an RS485 protocol. A table titled "RS485 communication address table for MWH216 and MWH298" circulates among owners, and a Home Assistant community member transcribed its addresses into an ESPHome file in 2023. The King007t ESPHome package (MIT license, updated November 2025) adds the scaling and the error codes and runs on an InverX 13 (NPCR14) and an Inverter Plus IPHCR45. The MPG map combines the two. It is assumed, not confirmed, that the XLiT5 uses the same control board and table.
+Fairland does not publish an RS485 protocol. A table titled "RS485 communication address table for MWH216 and MWH298" circulates among owners, and a Home Assistant community member transcribed its addresses into an ESPHome file in 2023. The King007t ESPHome package (MIT licence, updated November 2025) adds the scaling and the error codes and runs on an InverX 13 (NPCR14) and an Inverter Plus IPHCR45. The MPG map combines the two. It is assumed, not confirmed, that the XLiT5 uses the same control board and table.
 
 ---
 
@@ -136,7 +136,7 @@ The input registers 0 to 5, 9 to 11 and 15 to 20, the holding registers 0 to 4, 
 ## 11. Source Documents
 
 - Home Assistant community, [Controlling a Fairland Pool Heatpump eliminating Tuya](https://community.home-assistant.io/t/controlling-a-fairland-pool-heatpump-eliminating-tuya/579467) (the transcribed MWH216 / MWH298 address table and register list, 2023)
-- King007t, [esphome-fairland-heatpump](https://github.com/King007t/esphome-fairland-heatpump) (scaling, confirmed registers, error codes, timing; MIT license)
+- King007t, [esphome-fairland-heatpump](https://github.com/King007t/esphome-fairland-heatpump) (scaling, confirmed registers, error codes, timing; MIT licence)
 - Eniris controller documentation, [Fairland](https://docs.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Fairland) (supported device Inverx Elite XLiT5, RS485 only, 9600 baud 8N1)
 - `protocols/fairland/fairland_inverx_elite_xlit5.json`
 - `protocols/fairland/fairland_inverx_elite_xlit5.input_registry_map.csv`

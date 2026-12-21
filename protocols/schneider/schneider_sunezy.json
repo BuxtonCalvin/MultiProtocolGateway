@@ -5,5 +5,6 @@
   "send_holding_register": "true",
   "send_input_register": "false",
   "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "send_discrete_register": "false",
+  "note": "Stub only: Schneider Electric does not publish a Modbus register map for the SunEzy inverters. They have an RS232 port as standard (SunEzy Control software) and an optional SunEzy RS485 card for the SunEzy Logger. The transport settings here are placeholders; see documentation/devices/Schneider.md."
 }

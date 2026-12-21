@@ -957,8 +957,6 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `eg4_v58` | EG4 6000XP / 12000XP / 18KPV family | Modbus |
 | `enphase_iq_gateway_rest` | Enphase IQ Gateway local REST API | Enphase REST |
 | `enphase_iq_gateway_sunspec` | Enphase IQ Gateway SunSpec | Modbus TCP |
-| `esy_sunhome_hybrid_inverter_inverter_single_phase` | ESY Sunhome HM6 single-phase hybrid inverter (partial community-derived map) | Modbus RTU |
-| `fairland_inverx_elite_xlit5` | Fairland InverX / Inverter Plus pool heat pumps (partial community-derived map) | Modbus RTU |
 | `foxess_h1_lan` | FoxESS H1 LAN / KH / H3-style holding-register map | Modbus TCP |
 | `fronius_sunspec` | Fronius SunSpec inverters | Modbus TCP |
 | `goodwe_energy_storage` | GoodWe energy storage / hybrid inverters | Modbus RTU |
@@ -988,6 +986,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `pylon_hv_can` | Pylon / Pylontech high-voltage CAN bus v1.17 (Force H / Dyness) | CAN bus |
 | `pylon_rs485_v3.3` | Pylon / Pylontech low-voltage RS-485 v3.3 | Pylon serial |
 | `renogy_bms` | Renogy Smart Lithium with a BT-1 / BT-2 module | Bluetooth LE |
+| `schneider_compact_nsxe` | Schneider Electric ComPacT NSX circuit breakers with MicroLogic 5/6/7 trip units | Modbus RTU / TCP |
 | `seplos_bms_v2` | Seplos V2 BMS | Bluetooth LE |
 | `siemens_pac2200` | Siemens SENTRON PAC2200 power monitoring device | Modbus TCP |
 | `siemens_pac3200` | Siemens SENTRON PAC3200 power monitoring device | Modbus TCP |

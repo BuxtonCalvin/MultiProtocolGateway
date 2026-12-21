@@ -47,6 +47,7 @@
 | [Enphase](Enphase.md) | IQ7/IQ8 Microinverters, IQ Battery, IQ Gateway | Ethernet (LAN REST API) | HTTP JSON API | [Enphase.md](Enphase.md) |
 | [ESY](ESY.md) | Sunhome HM6 single-phase hybrid inverter (partial map) | RS485 RJ45 | Modbus RTU | [ESY.md](ESY.md) |
 | [Fairland](Fairland.md) | InverX / Inverter Plus pool heat pumps (Inverx Elite XLiT5, partial map) | RS485 header | Modbus RTU | [Fairland.md](Fairland.md) |
+| [Fortona](Fortona.md) | FZSoNick 48TL200 sodium-nickel battery (partial map) | RS485 RJ45 | Modbus RTU | [Fortona.md](Fortona.md) |
 | [FoxESS](FoxESS.md) | H1, KH, H3-style inverters | LAN / RS485 | Modbus TCP / RTU | [FoxESS.md](FoxESS.md) |
 | [Fronius](Fronius.md) | Primo GEN24, Symo GEN24, Symo, Primo | Ethernet / RS485 (GEN24) | Modbus TCP / JSON API | [Fronius.md](Fronius.md) |
 | [GoodWe](GoodWe.md) | Energy storage / hybrid (Eniris RS485) | RS485 EMS | Modbus RTU | [GoodWe.md](GoodWe.md) |
@@ -60,6 +61,7 @@
 | [Mennekes](Mennekes.md) | AMTRON 4You 300, Compact 2.0s, Start 2.0s, Xtra, Premium, Charge Control, Professional, AMEDIO wallboxes | RS485, Ethernet / WiFi | Modbus RTU / TCP | [Mennekes.md](Mennekes.md) |
 | [Next Power](Next_Power.md) | Victor NM-ECO-LV 3.6KW/6.2KW Plus | RS485 communication port | Modbus RTU | [Next_Power.md](Next_Power.md) |
 | [PowMr](PowMr.md) | POW-SunSmart and SRNE-platform hybrids (RS485), POW-HVM with the WIFI-VM dongle (RS-232) | RS485 RJ45, dongle RS-232 port | Modbus RTU | [PowMr.md](PowMr.md) |
+| [Schneider](Schneider.md) | ComPacT NSX100-630 circuit breakers with MicroLogic 5/6/7 trip units (SunEzy inverters: no register map) | RS485 (IFM / BSCM) or Ethernet (IFE) | Modbus RTU / TCP | [Schneider.md](Schneider.md) |
 | [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
 | [Schüco](Schuco.md) | SGI string inverters, Schüco-branded SMA and IPE inverters | RS485 | Proprietary serial, no public Modbus map (stub) | [Schuco.md](Schuco.md) |
 | [Sigenergy](Sigenergy.md) | SigenStor EC, Sigen Hybrid, Sigen PV Max | Ethernet / RS485 | Modbus TCP / RTU | [Sigenergy.md](Sigenergy.md) |
@@ -227,6 +229,7 @@ This resolves the majority of "no response" issues and should always be the firs
 | Marstek | ✅ | ✅ (via an RS485 to TCP gateway) | ❌ | ❌ |
 | Mennekes | ✅ | ✅ (Xtra, Premium, Charge Control, or an RS485 to TCP gateway) | ❌ | ❌ |
 | PowMr | ✅ | ❌ | ❌ | ❌ |
+| Schneider | ✅ (IFM or BSCM Modbus SL, even parity) | ✅ (IFE interface) | ❌ | ❌ |
 | Siemens | ❌ | ✅ (switch the meter from SEAbus TCP to Modbus TCP) | ❌ | ❌ |
 | Sigineer | ✅ USB | ❌ | ❌ | ❌ |
 | SMA | ❌ (add-on only) | ✅ | ❌ | ❌ |
