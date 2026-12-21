@@ -1,0 +1,350 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Siemens 'SENTRON 7KM PAC3120 and PAC3220 Equipment Manual', L1V30425208F_RS-AA_002 (07/2024), Appendix A.1: A.1.3 (measured variables, Table A-3 onward), A.1.4 and A.1.5 (status structures), A.1.7 (settings), A.1.9 (communication parameters and I&M addresses) and A.1.10 (commands), read from the manual itself. Nothing has been run against a meter by the maintainer.",,,,,,,,,,,,
+"# PROTOCOL: Modbus TCP, port 502 by default (PAC3220: Modbus TCP is switched off by default and the port is configurable; see chapter 8.15 of the manual). FC03 and FC04 read the same registers; settings are written with FC16 and commands with FC06. Register numbers are the manual's offsets, sent unchanged. A value of two or four registers must be read from its first register and a write must not end inside one. Floats are IEEE 754 single and energy counters IEEE 754 double (Wh on the wire; the unit column scales to kWh), both HIGH WORD FIRST (ABCD), the MPG default, so no row needs an adjustment.",,,,,,,,,,,,
+"# SCOPE: SENTRON PAC3220 (Ethernet) and PAC3120 (RS485): measured variables with maxima and minima, neutral current, displacement factors, status words, counters, demand values, the time, ten tariff energy counters and the per-phase energy counters, the settings from 50001 to 50247, the Ethernet and aggregation settings, the identification block and the commands. NOT MAPPED: the I&M 1 to 4 block (64028, 89 registers) and the expansion-module I&M blocks (64117, 64144), each of which is refused unless read whole; the one-register DI/DO module settings at 51199 to 51764; the FC02 status bits; and the FC0x14 demand and energy-history files.",,,,,,,,,,,,
+"# STATIC: the identification block, wiring and transformer settings, digital I/O, display and Ethernet settings are read once per connection (startup); limit settings every 60th poll; maxima, minima, demand values, displacement factor extremes and counters every 10th poll. The 32-bit float energy copies at 2801 to 2879 are Read Disabled. Registers between the mapped rows are undocumented, so they are declared unreadable in the JSON.",,,,,,,,,,,,
+1,voltage_l1_n,Voltage Va-n,V,FLOAT32,,,R,,,voltage,measurement,
+3,voltage_l2_n,Voltage Vb-n,V,FLOAT32,,,R,,,voltage,measurement,
+5,voltage_l3_n,Voltage Vc-n,V,FLOAT32,,,R,,,voltage,measurement,
+7,voltage_l1_l2,Voltage Va-b,V,FLOAT32,,,R,,,voltage,measurement,
+9,voltage_l2_l3,Voltage Vb-c,V,FLOAT32,,,R,,,voltage,measurement,
+11,voltage_l3_l1,Voltage Vc-a,V,FLOAT32,,,R,,,voltage,measurement,
+13,current_l1,Current a,A,FLOAT32,,,R,,,current,measurement,
+15,current_l2,Current b,A,FLOAT32,,,R,,,current,measurement,
+17,current_l3,Current c,A,FLOAT32,,,R,,,current,measurement,
+19,apparent_power_l1,Apparent Power a,VA,FLOAT32,,,R,,,apparent_power,measurement,
+21,apparent_power_l2,Apparent Power b,VA,FLOAT32,,,R,,,apparent_power,measurement,
+23,apparent_power_l3,Apparent Power c,VA,FLOAT32,,,R,,,apparent_power,measurement,
+25,active_power_l1,Active Power a,W,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",power,measurement,
+27,active_power_l2,Active Power b,W,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",power,measurement,
+29,active_power_l3,Active Power c,W,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",power,measurement,
+31,reactive_power_l1,Reactive Power a,var,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",reactive_power,measurement,
+33,reactive_power_l2,Reactive Power b,var,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",reactive_power,measurement,
+35,reactive_power_l3,Reactive Power c,var,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",reactive_power,measurement,
+37,power_factor_l1,Power Factor a,,FLOAT32,,,R,,"Absolute value, 0 to 1.",power_factor,measurement,
+39,power_factor_l2,Power Factor b,,FLOAT32,,,R,,"Absolute value, 0 to 1.",power_factor,measurement,
+41,power_factor_l3,Power Factor c,,FLOAT32,,,R,,"Absolute value, 0 to 1.",power_factor,measurement,
+43,thd_voltage_l1,THD-R Voltage a,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+45,thd_voltage_l2,THD-R Voltage b,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+47,thd_voltage_l3,THD-R Voltage c,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+49,thd_current_l1,THD-R Current a,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+51,thd_current_l2,THD-R Current b,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+53,thd_current_l3,THD-R Current c,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+55,frequency,Frequency,Hz,FLOAT32,,,R,,,frequency,measurement,
+57,voltage_l_n_average,Average Voltage Vph-n,V,FLOAT32,,,R,,,voltage,measurement,
+59,voltage_l_l_average,Average Voltage Vph-ph,V,FLOAT32,,,R,,,voltage,measurement,
+61,current_average,Average Current,A,FLOAT32,,,R,,,current,measurement,
+63,apparent_power_total,Total Apparent Power,VA,FLOAT32,,,R,,,apparent_power,measurement,
+65,active_power_total,Total Active Power,W,FLOAT32,,,R,,,power,measurement,
+67,reactive_power_total,Total Reactive Power,var,FLOAT32,,,R,,,reactive_power,measurement,
+69,power_factor_total,Total Power Factor,,FLOAT32,,,R,,Signed total power factor; the manual gives no value range.,power_factor,measurement,
+71,voltage_unbalance,Amplitude Unbalance - Voltage,%,FLOAT32,,,R,,"Percent, 0 to 100. Only valid for connection types that measure all three voltages.",,measurement,
+73,current_unbalance,Amplitude Unbalance - Current,%,FLOAT32,,,R,,"Percent, 0 to 200. Only valid for connection types that measure all three currents.",,measurement,
+75,max_voltage_l1_n,Maximum Voltage Va-n,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+77,max_voltage_l2_n,Maximum Voltage Vb-n,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+79,max_voltage_l3_n,Maximum Voltage Vc-n,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+81,max_voltage_l1_l2,Maximum Voltage Va-b,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+83,max_voltage_l2_l3,Maximum Voltage Vb-c,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+85,max_voltage_l3_l1,Maximum Voltage Vc-a,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+87,max_current_l1,Maximum Current a,A,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,current,measurement,
+89,max_current_l2,Maximum Current b,A,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,current,measurement,
+91,max_current_l3,Maximum Current c,A,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,current,measurement,
+93,max_apparent_power_l1,Maximum Apparent Power a,VA,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,apparent_power,measurement,
+95,max_apparent_power_l2,Maximum Apparent Power b,VA,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,apparent_power,measurement,
+97,max_apparent_power_l3,Maximum Apparent Power c,VA,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,apparent_power,measurement,
+99,max_active_power_l1,Maximum Active Power a,W,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power,measurement,
+101,max_active_power_l2,Maximum Active Power b,W,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power,measurement,
+103,max_active_power_l3,Maximum Active Power c,W,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power,measurement,
+105,max_reactive_power_l1,Maximum Reactive Power a,var,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,reactive_power,measurement,
+107,max_reactive_power_l2,Maximum Reactive Power b,var,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,reactive_power,measurement,
+109,max_reactive_power_l3,Maximum Reactive Power c,var,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,reactive_power,measurement,
+111,max_power_factor_l1,Maximum Power Factor a,,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power_factor,measurement,
+113,max_power_factor_l2,Maximum Power Factor b,,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power_factor,measurement,
+115,max_power_factor_l3,Maximum Power Factor c,,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power_factor,measurement,
+117,max_thd_voltage_l1,Maximum THD-R Voltage a,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+119,max_thd_voltage_l2,Maximum THD-R Voltage b,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+121,max_thd_voltage_l3,Maximum THD-R Voltage c,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+123,max_thd_current_l1,Maximum THD-R Current a,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+125,max_thd_current_l2,Maximum THD-R Current b,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+127,max_thd_current_l3,Maximum THD-R Current c,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+129,max_frequency,Maximum Frequency,Hz,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,frequency,measurement,
+131,max_voltage_l_n_average,Maximum Average Voltage Vph-n,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+133,max_voltage_l_l_average,Maximum Average Voltage Vph-ph,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+135,max_current_average,Maximum Average Current,A,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,current,measurement,
+137,max_apparent_power_total,Maximum Total Apparent Power,VA,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,apparent_power,measurement,
+139,max_active_power_total,Maximum Total Active Power,W,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power,measurement,
+141,max_reactive_power_total,Maximum Total Reactive Power,var,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,reactive_power,measurement,
+143,max_power_factor_total,Maximum Total Power Factor,,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power_factor,measurement,
+145,min_voltage_l1_n,Minimum Voltage Va-n,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+147,min_voltage_l2_n,Minimum Voltage Vb-n,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+149,min_voltage_l3_n,Minimum Voltage Vc-n,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+151,min_voltage_l1_l2,Minimum Voltage Va-b,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+153,min_voltage_l2_l3,Minimum Voltage Vb-c,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+155,min_voltage_l3_l1,Minimum Voltage Vc-a,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+157,min_current_l1,Minimum Current a,A,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,current,measurement,
+159,min_current_l2,Minimum Current b,A,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,current,measurement,
+161,min_current_l3,Minimum Current c,A,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,current,measurement,
+163,min_apparent_power_l1,Minimum Apparent Power a,VA,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,apparent_power,measurement,
+165,min_apparent_power_l2,Minimum Apparent Power b,VA,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,apparent_power,measurement,
+167,min_apparent_power_l3,Minimum Apparent Power c,VA,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,apparent_power,measurement,
+169,min_active_power_l1,Minimum Active Power a,W,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power,measurement,
+171,min_active_power_l2,Minimum Active Power b,W,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power,measurement,
+173,min_active_power_l3,Minimum Active Power c,W,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power,measurement,
+175,min_reactive_power_l1,Minimum Reactive Power a,var,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,reactive_power,measurement,
+177,min_reactive_power_l2,Minimum Reactive Power b,var,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,reactive_power,measurement,
+179,min_reactive_power_l3,Minimum Reactive Power c,var,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,reactive_power,measurement,
+181,min_power_factor_l1,Minimum Power Factor a,,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power_factor,measurement,
+183,min_power_factor_l2,Minimum Power Factor b,,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power_factor,measurement,
+185,min_power_factor_l3,Minimum Power Factor c,,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power_factor,measurement,
+187,min_frequency,Minimum Frequency,Hz,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,frequency,measurement,
+189,min_voltage_l_n_average,Minimum Average Voltage Vph-n,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+191,min_voltage_l_l_average,Minimum Average Voltage Vph-ph,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+193,min_current_average,Minimum Average Current,A,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,current,measurement,
+195,min_apparent_power_total,Minimum Total Apparent Power,VA,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,apparent_power,measurement,
+197,min_active_power_total,Minimum Total Active Power,W,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power,measurement,
+199,min_reactive_power_total,Minimum Total Reactive Power,var,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,reactive_power,measurement,
+201,min_power_factor_total,Minimum Total Power Factor,,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power_factor,measurement,
+203,limit_violations,Limit Violations,,_32BIT_FLAGS,,,R,,Bit field decoded as a bit string in which character n is bit n (least significant first). Bits 0 to 5 are limits 0 to 5 (mask 0x00000001 to 0x00000020) and bit 24 is the combined limit (mask 0x01000000); 1 means violated.,,,diagnostic
+205,device_status,PMD diagnostics and status,,_32BIT_FLAGS,,,R,,"Bit field decoded as a bit string in which character n is bit n (least significant first). Masks: 0x01000000 no synchronization pulse, 0x02000000 configuration menu active, 0x04000000 voltage overload, 0x08000000 current overload, 0x00020000 maximum pulse rate exceeded. The stored bits 0x00000100 (relevant parameter changes), 0x00000400 (pulse rate exceeded), 0x00000800 (restart) and 0x00001000 (energy counters reset by the user) stay set until acknowledged through register 60007.",,,diagnostic
+207,digital_output_status,Digital outputs status,,_32BIT_FLAGS,,,R,,Bit field decoded as a bit string in which character n is bit n (least significant first). Character 0 is output 0.0 and character 1 is output 0.1 (mask 0x00000001 and 0x00000002 of the 32-bit value); 1 means active.,,,diagnostic
+209,digital_input_status,Digital inputs status,,_32BIT_FLAGS,,,R,,Bit field decoded as a bit string in which character n is bit n (least significant first). Character 0 is input 0.0 and character 1 is input 0.1; 1 means active.,,,diagnostic
+211,active_tariff,Active tariff,,UINT,@tariff_codes,,R,,,,,
+213,operating_hours_counter,Operating hours counter,s,UINT,,,RW,,"Runtime of the connected load in seconds, 0 to 999999999. Writable by the manual (RW).",duration,total_increasing,
+215,universal_counter,Counter (configurable),,UINT,,,RW,,"Configurable counter, 0 to 999999999; the source is set by universal_counter_source. Writable by the manual (RW).",,total_increasing,
+217,basic_parameter_changes_counter,Counter basic parameter changes,,UINT,,10x,R,,,,total_increasing,diagnostic
+219,all_parameter_changes_counter,Counter all parameter changes,,UINT,,10x,R,,,,total_increasing,diagnostic
+221,limit_value_changes_counter,Counter limit value changes,,FLOAT32,,10x,R,,The manual lists the format as float.,,total_increasing,diagnostic
+223,current_neutral,Current N,A,FLOAT32,,,R,,,current,measurement,
+225,max_current_neutral,Maximum current N,A,FLOAT32,,10x,R,,,current,measurement,
+227,min_current_neutral,Minimum current N,A,FLOAT32,,10x,R,,,current,measurement,
+231,configurable_energy_counter,Configurable energy counter,,FLOAT32,,10x,R,,Unit kWh or kvarh depending on the counter source (the manual gives both); the unit is not scaled by MPG.,,total_increasing,
+233,module_1_digital_output_status,Status digital outputs module 1,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists with a PAC 4DI/2DO expansion module (PAC3220 only). Bit field decoded as a bit string in which character n is bit n (least significant first).,,,diagnostic
+235,module_1_digital_input_status,Status digital inputs module 1,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists with a PAC 4DI/2DO expansion module (PAC3220 only). Bit field decoded as a bit string in which character n is bit n (least significant first).,,,diagnostic
+237,module_2_digital_output_status,Status digital outputs module 2,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists with a PAC 4DI/2DO expansion module (PAC3220 only). Bit field decoded as a bit string in which character n is bit n (least significant first).,,,diagnostic
+239,module_2_digital_input_status,Status digital inputs module 2,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists with a PAC 4DI/2DO expansion module (PAC3220 only). Bit field decoded as a bit string in which character n is bit n (least significant first).,,,diagnostic
+241,displacement_factor_l1,Displacement factor L1 (cosine phi),,FLOAT32,,,R,,0.0 to 1.0.,,measurement,
+243,displacement_factor_l2,Displacement factor L2 (cosine phi),,FLOAT32,,,R,,0.0 to 1.0.,,measurement,
+245,displacement_factor_l3,Displacement factor L3 (cosine phi),,FLOAT32,,,R,,0.0 to 1.0.,,measurement,
+247,displacement_factor_total,Displacement factor SUM (cosine phi),,FLOAT32,,,R,,0.0 to 1.0.,,measurement,
+249,max_displacement_factor_l1,Max. displacement factor L1 (cosine phi),,FLOAT32,,10x,R,,0.0 to 1.0.,,measurement,
+251,max_displacement_factor_l2,Max. displacement factor L2 (cosine phi),,FLOAT32,,10x,R,,0.0 to 1.0.,,measurement,
+253,max_displacement_factor_l3,Max. displacement factor L3 (cosine phi),,FLOAT32,,10x,R,,0.0 to 1.0.,,measurement,
+255,max_displacement_factor_total,Max. displacement factor SUM (cosine phi),,FLOAT32,,10x,R,,0.0 to 1.0.,,measurement,
+257,min_displacement_factor_l1,Min. displacement factor L1 (cosine phi),,FLOAT32,,10x,R,,0.0 to 1.0.,,measurement,
+259,min_displacement_factor_l2,Min. displacement factor L2 (cosine phi),,FLOAT32,,10x,R,,0.0 to 1.0.,,measurement,
+261,min_displacement_factor_l3,Min. displacement factor L3 (cosine phi),,FLOAT32,,10x,R,,0.0 to 1.0.,,measurement,
+263,min_displacement_factor_total,Min. displacement factor SUM (cosine phi),,FLOAT32,,10x,R,,0.0 to 1.0.,,measurement,
+265,daily_profile_counter,Daily profile counter,,UINT,,10x,R,,,,total_increasing,diagnostic
+267,monthly_profile_counter,Monthly profile counter,,UINT,,10x,R,,,,total_increasing,diagnostic
+269,annual_profile_counter,Annual profile counter,,UINT,,10x,R,,,,total_increasing,diagnostic
+271,thd_voltage_l1_l2,THD-V L1-L2,%,FLOAT32,,,R,,,,measurement,
+273,thd_voltage_l2_l3,THD-V L2-L3,%,FLOAT32,,,R,,,,measurement,
+275,thd_voltage_l3_l1,THD-V L3-L1,%,FLOAT32,,,R,,,,measurement,
+277,max_thd_voltage_l1_l2,Max. THD-V L1-L2,%,FLOAT32,,10x,R,,,,measurement,
+279,max_thd_voltage_l2_l3,Max. THD-V L2-L3,%,FLOAT32,,10x,R,,,,measurement,
+281,max_thd_voltage_l3_l1,Max. THD-V L3-L1,%,FLOAT32,,10x,R,,,,measurement,
+501,demand_active_power_import,Demand Active Power - Import,W,FLOAT32,,10x,R,,Mean of the last completed demand period. Not shown on the display.,power,measurement,
+503,demand_reactive_power_import,Demand Reactive Power - Import,var,FLOAT32,,10x,R,,Mean of the last completed demand period.,reactive_power,measurement,
+505,demand_active_power_export,Demand Active Power - Export,W,FLOAT32,,10x,R,,Mean of the last completed demand period.,power,measurement,
+507,demand_reactive_power_export,Demand Reactive Power - Export,var,FLOAT32,,10x,R,,Mean of the last completed demand period.,reactive_power,measurement,
+509,demand_active_power_maximum,Maximum Active Power Reading during the period,W,FLOAT32,,10x,R,,Maximum within the last demand period.,power,measurement,
+511,demand_active_power_minimum,Minimum Active Power Reading during the period,W,FLOAT32,,10x,R,,Minimum within the last demand period.,power,measurement,
+513,demand_reactive_power_maximum,Maximum Reactive Power Reading during the period,var,FLOAT32,,10x,R,,Maximum within the last demand period.,reactive_power,measurement,
+515,demand_reactive_power_minimum,Minimum Reactive Power Reading during the period,var,FLOAT32,,10x,R,,Minimum within the last demand period.,reactive_power,measurement,
+517,demand_period_length,Demand Period,s,UINT,,10x,R,,Length of the last demand period; can be shorter than the setting after an external synchronization.,duration,,diagnostic
+519,demand_period_elapsed,Time Since Start of the active demand period,s,UINT,,10x,R,,Seconds since the last synchronization or the end of the last period.,duration,,diagnostic
+799,date_time,Date/time,,UINT,,60x,RW,,Unix time stamp (seconds since 1970-01-01 UTC) over two registers. Writable by the manual (RW).,,,diagnostic
+801,active_energy_import_tariff_1,Active Energy Import Tariff 1,0.001kWh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+805,active_energy_import_tariff_2,Active Energy Import Tariff 2,0.001kWh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+809,active_energy_export_tariff_1,Active Energy Export Tariff 1,0.001kWh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+813,active_energy_export_tariff_2,Active Energy Export Tariff 2,0.001kWh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+817,reactive_energy_import_tariff_1,Reactive Energy Import Tariff 1,0.001kvarh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+821,reactive_energy_import_tariff_2,Reactive Energy Import Tariff 2,0.001kvarh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+825,reactive_energy_export_tariff_1,Reactive Energy Export Tariff 1,0.001kvarh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+829,reactive_energy_export_tariff_2,Reactive Energy Export Tariff 2,0.001kvarh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+833,apparent_energy_tariff_1,Apparent Energy Tariff 1,0.001kVAh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+837,apparent_energy_tariff_2,Apparent Energy Tariff 2,0.001kVAh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+841,l1_active_energy_import_tariff_1,L1 Active Energy Import Tariff 1,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+845,l1_active_energy_import_tariff_2,L1 Active Energy Import Tariff 2,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+849,l1_active_energy_export_tariff_1,L1 Active Energy Export Tariff 1,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+853,l1_active_energy_export_tariff_2,L1 Active Energy Export Tariff 2,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+857,l1_reactive_energy_import_tariff_1,L1 Reactive Energy Import Tariff 1,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+861,l1_reactive_energy_import_tariff_2,L1 Reactive Energy Import Tariff 2,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+865,l1_reactive_energy_export_tariff_1,L1 Reactive Energy Export Tariff 1,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+869,l1_reactive_energy_export_tariff_2,L1 Reactive Energy Export Tariff 2,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+873,l1_apparent_energy_tariff_1,L1 Apparent Energy Tariff 1,0.001kVAh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+877,l1_apparent_energy_tariff_2,L1 Apparent Energy Tariff 2,0.001kVAh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+881,l2_active_energy_import_tariff_1,L2 Active Energy Import Tariff 1,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+885,l2_active_energy_import_tariff_2,L2 Active Energy Import Tariff 2,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+889,l2_active_energy_export_tariff_1,L2 Active Energy Export Tariff 1,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+893,l2_active_energy_export_tariff_2,L2 Active Energy Export Tariff 2,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+897,l2_reactive_energy_import_tariff_1,L2 Reactive Energy Import Tariff 1,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+901,l2_reactive_energy_import_tariff_2,L2 Reactive Energy Import Tariff 2,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+905,l2_reactive_energy_export_tariff_1,L2 Reactive Energy Export Tariff 1,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+909,l2_reactive_energy_export_tariff_2,L2 Reactive Energy Export Tariff 2,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+913,l2_apparent_energy_tariff_1,L2 Apparent Energy Tariff 1,0.001kVAh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+917,l2_apparent_energy_tariff_2,L2 Apparent Energy Tariff 2,0.001kVAh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+921,l3_active_energy_import_tariff_1,L3 Active Energy Import Tariff 1,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+925,l3_active_energy_import_tariff_2,L3 Active Energy Import Tariff 2,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+929,l3_active_energy_export_tariff_1,L3 Active Energy Export Tariff 1,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+933,l3_active_energy_export_tariff_2,L3 Active Energy Export Tariff 2,0.001kWh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",energy,total_increasing,
+937,l3_reactive_energy_import_tariff_1,L3 Reactive Energy Import Tariff 1,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+941,l3_reactive_energy_import_tariff_2,L3 Reactive Energy Import Tariff 2,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+945,l3_reactive_energy_export_tariff_1,L3 Reactive Energy Export Tariff 1,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+949,l3_reactive_energy_export_tariff_2,L3 Reactive Energy Export Tariff 2,0.001kvarh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+953,l3_apparent_energy_tariff_1,L3 Apparent Energy Tariff 1,0.001kVAh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+957,l3_apparent_energy_tariff_2,L3 Apparent Energy Tariff 2,0.001kVAh,FLOAT64,,10x,RW,,"64-bit IEEE 754 double over four registers, high word first, in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh.",,total_increasing,
+2801,float_active_energy_import_tariff_1,Total Active Energy Import Tariff 1 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 801; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2803,float_active_energy_import_tariff_2,Total Active Energy Import Tariff 2 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 805; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2805,float_active_energy_export_tariff_1,Total Active Energy Export Tariff 1 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 809; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2807,float_active_energy_export_tariff_2,Total Active Energy Export Tariff 2 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 813; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2809,float_reactive_energy_import_tariff_1,Total Reactive Energy Import Tariff 1 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 817; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2811,float_reactive_energy_import_tariff_2,Total Reactive Energy Import Tariff 2 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 821; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2813,float_reactive_energy_export_tariff_1,Total Reactive Energy Export Tariff 1 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 825; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2815,float_reactive_energy_export_tariff_2,Total Reactive Energy Export Tariff 2 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 829; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2817,float_apparent_energy_tariff_1,Total Apparent Energy Tariff 1 (float),0.001kVAh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 833; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2819,float_apparent_energy_tariff_2,Total Apparent Energy Tariff 2 (float),0.001kVAh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 837; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2821,float_l1_active_energy_import_tariff_1,L1 Active Energy Import Tariff 1 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 841; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2823,float_l1_active_energy_import_tariff_2,L1 Active Energy Import Tariff 2 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 845; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2825,float_l1_active_energy_export_tariff_1,L1 Active Energy Export Tariff 1 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 849; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2827,float_l1_active_energy_export_tariff_2,L1 Active Energy Export Tariff 2 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 853; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2829,float_l1_reactive_energy_import_tariff_1,L1 Reactive Energy Import Tariff 1 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 857; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2831,float_l1_reactive_energy_import_tariff_2,L1 Reactive Energy Import Tariff 2 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 861; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2833,float_l1_reactive_energy_export_tariff_1,L1 Reactive Energy Export Tariff 1 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 865; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2835,float_l1_reactive_energy_export_tariff_2,L1 Reactive Energy Export Tariff 2 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 869; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2837,float_l1_apparent_energy_tariff_1,L1 Apparent Energy Tariff 1 (float),0.001kVAh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 873; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2839,float_l1_apparent_energy_tariff_2,L1 Apparent Energy Tariff 2 (float),0.001kVAh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 877; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2841,float_l2_active_energy_import_tariff_1,L2 Active Energy Import Tariff 1 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 881; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2843,float_l2_active_energy_import_tariff_2,L2 Active Energy Import Tariff 2 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 885; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2845,float_l2_active_energy_export_tariff_1,L2 Active Energy Export Tariff 1 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 889; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2847,float_l2_active_energy_export_tariff_2,L2 Active Energy Export Tariff 2 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 893; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2849,float_l2_reactive_energy_import_tariff_1,L2 Reactive Energy Import Tariff 1 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 897; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2851,float_l2_reactive_energy_import_tariff_2,L2 Reactive Energy Import Tariff 2 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 901; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2853,float_l2_reactive_energy_export_tariff_1,L2 Reactive Energy Export Tariff 1 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 905; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2855,float_l2_reactive_energy_export_tariff_2,L2 Reactive Energy Export Tariff 2 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 909; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2857,float_l2_apparent_energy_tariff_1,L2 Apparent Energy Tariff 1 (float),0.001kVAh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 913; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2859,float_l2_apparent_energy_tariff_2,L2 Apparent Energy Tariff 2 (float),0.001kVAh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 917; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2861,float_l3_active_energy_import_tariff_1,L3 Active Energy Import Tariff 1 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 921; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2863,float_l3_active_energy_import_tariff_2,L3 Active Energy Import Tariff 2 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 925; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2865,float_l3_active_energy_export_tariff_1,L3 Active Energy Export Tariff 1 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 929; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2867,float_l3_active_energy_export_tariff_2,L3 Active Energy Export Tariff 2 (float),0.001kWh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 933; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",energy,total_increasing,
+2869,float_l3_reactive_energy_import_tariff_1,L3 Reactive Energy Import Tariff 1 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 937; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2871,float_l3_reactive_energy_import_tariff_2,L3 Reactive Energy Import Tariff 2 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 941; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2873,float_l3_reactive_energy_export_tariff_1,L3 Reactive Energy Export Tariff 1 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 945; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2875,float_l3_reactive_energy_export_tariff_2,L3 Reactive Energy Export Tariff 2 (float),0.001kvarh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 949; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2877,float_l3_apparent_energy_tariff_1,L3 Apparent Energy Tariff 1 (float),0.001kVAh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 953; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+2879,float_l3_apparent_energy_tariff_2,L3 Apparent Energy Tariff 2 (float),0.001kVAh,FLOAT32,,,RD,,"32-bit float copy of the double energy counter at register 957; the manual says to use it for display only, because the double has higher resolution. Read Disabled to avoid polling the same value twice.",,total_increasing,
+50001,connection_type,Connection type,,UINT,@connection_type_codes,startup,RW,,Determines which measured values are valid.,,,config
+50003,use_voltage_transformers,Voltage measurement using voltage transformer yes/no,,UINT,"{""0"": ""No"", ""1"": ""Yes""}",startup,RW,,,,,config
+50005,primary_voltage,Primary voltage,V,UINT,,startup,RW,,"1 to 999999 V. The device applies the ratio itself, so measured values are already primary-side.",,,config
+50007,secondary_voltage,Secondary voltage,V,UINT,,startup,RW,,1 to 480 V.,,,config
+50011,primary_current,Primary current,A,UINT,,startup,RW,,1 to 99999 A. The device applies the ratio itself.,,,config
+50013,secondary_current,Secondary current,A,UINT,,startup,RW,,1 to 5 A.,,,config
+50019,zero_point_suppression,Zero point suppression level,%,FLOAT32,,startup,RW,,0.0 to 10.0 percent.,,,config
+50021,demand_period_setting,Demand period,min,UINT,,startup,RW,,1 to 60 minutes.,,,config
+50023,demand_synchronization,Synchronization,,UINT,@demand_synchronization_codes,startup,RW,,,,,config
+50025,digital_input_action,DI 0.0 Type of use,,UINT,@digital_input_action_codes,startup,RW,,,,,config
+50029,digital_input_pulse_index,DI 0.0 Index,,UINT,@pulse_index_codes,startup,RW,,,,,config
+50031,digital_input_pulses_per_unit,DI 0.0 Pulses per unit,,UINT,,startup,RW,,1 to 4000 pulses per kWh or kvarh.,,,config
+50033,digital_output_vector_group,DO 0.0 Vector group assignment,,UINT,,startup,RW,,0 to 99.,,,config
+50035,digital_output_action,DO 0.0 Type of use,,UINT,@digital_output_action_codes,startup,RW,,,,,config
+50037,digital_output_limit,DO 0.0 Limit value,,UINT,@limit_output_codes,startup,RW,,,,,config
+50041,digital_output_pulse_index,DO 0.0 Index,,UINT,@energy_pulse_codes,startup,RW,,,,,config
+50043,digital_output_pulses_per_unit,DO 0.0 Pulses per kWh/kvarh,,UINT,,startup,RW,,1 to 4000.,,,config
+50045,digital_output_pulse_length,DO 0.0 Pulse length,ms,UINT,,startup,RW,,30 to 500 ms.,,,config
+50047,language,Dialog language,,UINT,"{""0"": ""German"", ""1"": ""English""}",startup,RW,,,,,config
+50049,phase_labels,Phase labels EU/US,,UINT,"{""0"": ""IEC"", ""1"": ""US""}",startup,RW,,,,,config
+50051,universal_counter_source,Configurable counter source,,UINT,@universal_counter_source_codes,startup,RW,,,,,config
+50053,display_refresh_cycle,Display refresh cycle,,UINT,,startup,RW,,"Packed value: byte 2 is the port (0 to 11) and byte 3 the port bit (0 to 7), as the manual describes it.",,,config
+50055,display_contrast,Display contrast,,UINT,,startup,RW,,0 to 10.,,,config
+50057,backlight_level_normal,Display backlight level,%,UINT,,startup,RW,,0 to 3.,,,config
+50059,backlight_level_dimmed,Display backlight dimmed,%,UINT,,startup,RW,,0 to 3.,,,config
+50061,backlight_time_until_dimmed,Display time until dimmed,min,UINT,,startup,RW,,0 to 99 minutes.,,,config
+50063,limit_0_enabled,Limit 0 ON/OFF,,UINT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,,,,config
+50065,limit_0_hysteresis,Limit 0 Hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50067,limit_0_delay,Limit 0 Delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50069,limit_0_logic_operation,Limit 0 Index (NO/AND/OR),,UINT,@limit_logic_codes,60x,RW,,,,,config
+50071,limit_0_source,Limit 0 Index of data list,,UINT,@limit_source_codes,60x,RW,,0 to 51.,,,config
+50073,limit_0_value,Limit 0 Source,,FLOAT32,,60x,RW,,Threshold in the unit of the selected source.,,,config
+50075,limit_0_mode,Limit 0 Type,,UINT,"{""0"": ""Greater than"", ""1"": ""Smaller than""}",60x,RW,,,,,config
+50077,limit_1_enabled,Limit 1 ON/OFF,,UINT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,,,,config
+50079,limit_1_hysteresis,Limit 1 Hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50081,limit_1_delay,Limit 1 Delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50083,limit_1_logic_operation,Limit 1 Index (NO/AND/OR),,UINT,@limit_logic_codes,60x,RW,,,,,config
+50085,limit_1_source,Limit 1 Index of data list,,UINT,@limit_source_codes,60x,RW,,0 to 51.,,,config
+50087,limit_1_value,Limit 1 Source,,FLOAT32,,60x,RW,,Threshold in the unit of the selected source.,,,config
+50089,limit_1_mode,Limit 1 Type,,UINT,"{""0"": ""Greater than"", ""1"": ""Smaller than""}",60x,RW,,,,,config
+50091,limit_2_enabled,Limit 2 ON/OFF,,UINT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,,,,config
+50093,limit_2_hysteresis,Limit 2 Hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50095,limit_2_delay,Limit 2 Delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50097,limit_2_logic_operation,Limit 2 Index (NO/AND/OR),,UINT,@limit_logic_codes,60x,RW,,,,,config
+50099,limit_2_source,Limit 2 Index of data list,,UINT,@limit_source_codes,60x,RW,,0 to 51.,,,config
+50101,limit_2_value,Limit 2 Source,,FLOAT32,,60x,RW,,Threshold in the unit of the selected source.,,,config
+50103,limit_2_mode,Limit 2 Type,,UINT,"{""0"": ""Greater than"", ""1"": ""Smaller than""}",60x,RW,,,,,config
+50105,limit_3_enabled,Limit 3 ON/OFF,,UINT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,,,,config
+50107,limit_3_hysteresis,Limit 3 Hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50109,limit_3_delay,Limit 3 Delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50111,limit_3_logic_operation,Limit 3 Index (NO/AND/OR),,UINT,@limit_logic_codes,60x,RW,,,,,config
+50113,limit_3_source,Limit 3 Index of data list,,UINT,@limit_source_codes,60x,RW,,0 to 51.,,,config
+50115,limit_3_value,Limit 3 Source,,FLOAT32,,60x,RW,,Threshold in the unit of the selected source.,,,config
+50117,limit_3_mode,Limit 3 Type,,UINT,"{""0"": ""Greater than"", ""1"": ""Smaller than""}",60x,RW,,,,,config
+50119,limit_4_enabled,Limit 4 ON/OFF,,UINT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,,,,config
+50121,limit_4_hysteresis,Limit 4 Hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50123,limit_4_delay,Limit 4 Delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50125,limit_4_logic_operation,Limit 4 Index (NO/AND/OR),,UINT,@limit_logic_codes,60x,RW,,,,,config
+50127,limit_4_source,Limit 4 Index of data list,,UINT,@limit_source_codes,60x,RW,,0 to 51.,,,config
+50129,limit_4_value,Limit 4 Source,,FLOAT32,,60x,RW,,Threshold in the unit of the selected source.,,,config
+50131,limit_4_mode,Limit 4 Type,,UINT,"{""0"": ""Greater than"", ""1"": ""Smaller than""}",60x,RW,,,,,config
+50133,limit_5_enabled,Limit 5 ON/OFF,,UINT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,,,,config
+50135,limit_5_hysteresis,Limit 5 Hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50137,limit_5_delay,Limit 5 Delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50139,limit_5_logic_operation,Limit 5 Index (NO/AND/OR),,UINT,@limit_logic_codes,60x,RW,,,,,config
+50141,limit_5_source,Limit 5 Index of data list,,UINT,@limit_source_codes,60x,RW,,0 to 51.,,,config
+50143,limit_5_value,Limit 5 Source,,FLOAT32,,60x,RW,,Threshold in the unit of the selected source.,,,config
+50145,limit_5_mode,Limit 5 Type,,UINT,"{""0"": ""Greater than"", ""1"": ""Smaller than""}",60x,RW,,,,,config
+50147,digital_output_timeout,DO 0.0 Timeout,s,UINT,,startup,RW,,0.1 to 18000 s; 0 disables the timeout (default). The manual lists the register as 32-bit unsigned.,,,config
+50149,default_menu,Default menu No.,,UINT,,startup,RW,,Displayed menu number 1 to 29; only existing menus are accepted (1 is MEAS_VLN through 21 MEAS_MODUL2 in the manual).,,,config
+50151,menu_return_timeout,Timeout for return to default menu,s,UINT,,startup,RW,,0 is no timeout; 10 to 3600 s.,,,config
+50231,date_format,Date format,,UINT,"{""0"": ""dd.mm.yyyy"", ""1"": ""mm/dd/yy"", ""2"": ""yyyy-mm-dd""}",startup,RW,,,,,config
+50233,daylight_saving,Daylight saving,,UINT,"{""0"": ""No"", ""1"": ""Auto EU"", ""2"": ""Auto US"", ""3"": ""Daylight saving table""}",startup,RW,,,,,config
+50235,time_zone,Time zone,min,INT,,startup,RW,,,,,config
+50237,digital_output_pulse_divider,DO 0.0 Pulse divider,,UINT,@pulse_divider_codes,startup,RW,,,,,config
+50239,digital_input_pulse_divider,DI 0.0 Pulse divider,,UINT,@pulse_divider_codes,startup,RW,,,,,config
+50243,current_direction_l1,Current direction L1 yes/no,,UINT,"{""0"": ""No"", ""1"": ""Yes""}",startup,RW,,Yes reverses the current direction of this phase.,,,config
+50245,current_direction_l2,Current direction L2 yes/no,,UINT,"{""0"": ""No"", ""1"": ""Yes""}",startup,RW,,Yes reverses the current direction of this phase.,,,config
+50247,current_direction_l3,Current direction L3 yes/no,,UINT,"{""0"": ""No"", ""1"": ""Yes""}",startup,RW,,Yes reverses the current direction of this phase.,,,config
+60000,factory_reset,Reset the device to the factory settings,,USHORT,4711,,WO,,Write-only command; MPG never reads it. DESTRUCTIVE: write 4711 to erase all settings.,,,
+60001,device_reset,Device reset (without changing the Modbus address),,USHORT,4711,,WO,,Write-only command; MPG never reads it. Write 4711 to restart the device.,,,
+60002,reset_maximum_values,Reset maximum values,,USHORT,0,,WO,,Write-only command; MPG never reads it. Write 0.,,,
+60003,reset_minimum_values,Reset minimum values,,USHORT,0,,WO,,Write-only command; MPG never reads it. Write 0.,,,
+60004,reset_energy_counter,Reset energy counters,,USHORT,@energy_reset_codes,,WO,,Write-only command; MPG never reads it. 0 resets all counters.,,,
+60005,synchronize_demand_period,Synchronization of the demand period,min,USHORT,1-60,,WO,,Write-only command; MPG never reads it.,,,
+60006,switch_tariff,Tariff switchover,,USHORT,"{""0"": ""On-peak"", ""1"": ""Off-peak""}",,WO,,Write-only command; MPG never reads it.,,,
+60007,acknowledge_diagnostics,Acknowledge the diagnostic bits,,USHORT,,,WO,,Write-only command; MPG never reads it. Write the mask of the stored bits of register 205 (0 to FFFFh).,,,
+60008,switch_output,Switch outputs (if parameterized),,USHORT,,,WO,,"Write-only command; MPG never reads it. Byte 0 selects the output (0 is 0.0, 1 is 0.1, 2 is 0.2 (LED), 64 and 65 are 4.0 and 4.1, 128 and 129 are 8.0 and 8.1) and byte 1 is 0 for off, 1 for on.",,,
+60009,switch_vector_group,Switching command for vector group,,USHORT,,,WO,,"Write-only command; MPG never reads it. High byte is the group (0 to 99), low byte is 1 for ON and 0 for OFF.",,,
+62983,aggregation_file_1_period,Aggregation file 1 (period length),s,UINT,,startup,RW,,More than 3 s.,,,config
+62985,aggregation_file_1_method,Aggregation file 1 (method),,UINT,"{""0"": ""AUTO"", ""1"": ""RMS"", ""2"": ""ARITHMETIC""}",startup,RW,,,,,config
+62987,aggregation_file_2_period,Aggregation file 2 (period length),,UINT,,startup,RW,,"Preferred integer multiplier of the previous stage's period length; an integer divider of a minute, an hour or a day.",,,config
+62989,aggregation_file_2_method,Aggregation file 2 (method),,UINT,"{""0"": ""AUTO"", ""1"": ""RMS"", ""2"": ""ARITHMETIC""}",startup,RW,,,,,config
+62991,dhcp,DHCP ON/OFF,,UINT,"{""0"": ""Off"", ""1"": ""On""}",startup,RW,,PAC3220 only.,,,config
+62993,sntp_server_ip,SNTP server IP address,,UINT,,startup,RW,,"32-bit value, 0 to FFFFFFFFh. PAC3220 only.",,,config
+62995,sntp_mode,SNTP mode,,UINT,"{""0"": ""SNTP client OFF"", ""1"": ""SNTP active client"", ""2"": ""SNTP broadcast client""}",startup,RW,,PAC3220 only.,,,config
+62999,ip_port,IP port number,,UINT,,startup,RW,,"1 to 0xFFFF. PAC3220 only. The manual's setup chapter gives 0 to 65534, where 0 switches Modbus TCP off.",,,config
+63001,ip_address,IP address,,UINT,,startup,RW,,"32-bit value, 0 to FFFFFFFFh (for example C0A80128h is 192.168.1.40). PAC3220 only.",,,config
+63003,subnet_mask,Subnet,,UINT,,startup,RW,,"32-bit value, 0 to FFFFFFFFh. PAC3220 only.",,,config
+63005,gateway,Gateway,,UINT,,startup,RW,,"32-bit value, 0 to FFFFFFFFh.",,,config
+63019,serial_address,Modbus address,,UINT,,startup,RD,,Read Disabled: only exists with the PAC RS485 expansion module. 1 to 247.,,,config
+63021,serial_baud_rate,Baud rate,,UINT,@baud_rate_codes,startup,RD,,Read Disabled: only exists with the PAC RS485 expansion module.,,,config
+63023,serial_frame_format,Data bits / parity / stop bits,,UINT,@frame_format_codes,startup,RD,,Read Disabled: only exists with the PAC RS485 expansion module.,,,config
+63025,serial_response_time,Response time,ms,UINT,,startup,RD,,Read Disabled: only exists with the PAC RS485 expansion module. 0 to 255.,,,config
+64001,manufacturer_id,Manufacturer's ID,,USHORT,,startup,R,,42 stands for Siemens AG.,,,diagnostic
+64002~64011,order_number,Order No.,,ASCII,,startup,R,,"Ten registers (20 ASCII characters), for example 7KM2112-0BA00-3AA0.",,,diagnostic
+64012~64019,serial_number,Serial number,,ASCII,,startup,R,,Eight registers (16 ASCII characters).,,,diagnostic
+64020,hardware_version,Hardware version,,USHORT,,startup,R,,,,,diagnostic
+64021~64022,firmware_version,Firmware version,,HEX,,startup,R,,Four bytes: one char then three unsigned chars (V major.minor.patch).,,,diagnostic
+64023,im_counter_for_changes,Counter for changes (I&M),,USHORT,,startup,R,,Mapped only because the identification block is refused unless it is read whole.,,,diagnostic
+64024,im_profile_id,Profile ID (I&M),,USHORT,,startup,R,,Mapped only because the identification block is refused unless it is read whole.,,,diagnostic
+64025,im_specific_profile_id,Specific Profile ID (I&M),,USHORT,,startup,R,,Mapped only because the identification block is refused unless it is read whole.,,,diagnostic
+64026,im_data_version,Version of the I&M data,,USHORT,,startup,R,,"Two unsigned chars (major, minor). Mapped only because the identification block is refused unless it is read whole.",,,diagnostic
+64027,im_supported_data,Supported I&M data,,USHORT,,startup,R,,Mapped only because the identification block is refused unless it is read whole.,,,diagnostic

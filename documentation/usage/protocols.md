@@ -947,6 +947,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `deye_sunsynk_3ph_lv` | Deye / Sunsynk three-phase low-voltage hybrid inverters (SG04LP3 / SG05LP3) | Modbus |
 | `deye_sunsynk_3ph_hv` | Deye / Sunsynk three-phase high-voltage hybrid inverters (SG01HP3 / SG02HP3) | Modbus |
 | `deye_sunsynk_micro_ess` | Deye hybrid microinverter / ESS units | Modbus |
+| `dornscheidt_pro380` | KDK Dornscheidt PRO380 Modbus three-phase energy meters (same map as Inepro) | Modbus RTU |
 | `eastron_eastron_sdm120m` | Eastron SDM120M single-phase energy meter | Modbus RTU |
 | `easun_smg_ii` | EASUN / ISolar SMG II inverters and compatible white-label units (RS-232) | Modbus RTU |
 | `eg4_18kpv` | EG4 18KPV inverter | Modbus TCP |
@@ -965,6 +966,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `growatt_v0.14` | Growatt SPF / off-grid inverter v0.14 | Modbus RTU |
 | `hdhk_16ch_ac_module` | HDHK 16-channel AC power monitor | Modbus RTU |
 | `huawei_sun2000` | Huawei SUN2000 inverters | Modbus TCP |
+| `inepro_inepro_pro380` | Inepro PRO380-Mod three-phase energy meter | Modbus RTU |
 | `jbd_bms` | JBD / Xiaoxiang / Overkill Solar smart BMS | JBD serial |
 | `jk_bms_4g_gps_serial` | JK (Jikong) JK-B / JK-BD / JK-PB BMS, 4G-GPS serial (UART protocol 000) | JK serial |
 | `jk_bms_ble` | JK (Jikong) BMS, JK-PB series and other firmware 11 or later | Bluetooth LE |
@@ -985,6 +987,10 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `pylon_rs485_v3.3` | Pylon / Pylontech low-voltage RS-485 v3.3 | Pylon serial |
 | `renogy_bms` | Renogy Smart Lithium with a BT-1 / BT-2 module | Bluetooth LE |
 | `seplos_bms_v2` | Seplos V2 BMS | Bluetooth LE |
+| `siemens_pac2200` | Siemens SENTRON PAC2200 power monitoring device | Modbus TCP |
+| `siemens_pac3200` | Siemens SENTRON PAC3200 power monitoring device | Modbus TCP |
+| `siemens_pac3220` | Siemens SENTRON PAC3220 and PAC3120 power monitoring devices | Modbus TCP |
+| `siemens_pac4200` | Siemens SENTRON PAC4200 power monitoring device | Modbus TCP |
 | `sigenergy_hybrid` | Sigenergy SigenStor hybrid / EC individual device data | Modbus TCP |
 | `sigenergy_plant` | Sigenergy SigenStor plant-level data (unit 247) | Modbus TCP |
 | `sigineer_v0.11` | Sigineer solar inverter / charger v0.11 | Modbus RTU |

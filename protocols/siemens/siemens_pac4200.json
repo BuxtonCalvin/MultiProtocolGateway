@@ -1,0 +1,19 @@
+{
+  "transport": "modbus_tcp",
+  "byteorder": "big",
+  "batch_size": 40,
+  "address": 1,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "SENTRON PAC4200 over Modbus TCP, port 502. Built from a transcription of Siemens' system manual and not run against a meter by the maintainer. The unit identifier is not documented; 1 is assumed. Switch the meter from its default protocol to Modbus TCP on the display first.",
+  "unreadable_registers": {
+    "holding": [
+      "49-54",
+      "123-128",
+      "239-242",
+      "393-800"
+    ]
+  }
+}

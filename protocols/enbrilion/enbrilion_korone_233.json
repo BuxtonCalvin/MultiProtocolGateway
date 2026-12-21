@@ -2,6 +2,7 @@
   "transport": "modbus_rtu",
   "baud": "9600",
   "batch_size": "40",
+  "note": "Stub only: EnBrilion does not publish a Modbus register map for the KorONE 233. The Eniris documentation lists Modbus TCP, RS485 and curtailment support, and EnBrilion's 2025 catalogue lists Modbus, TCP/IP and IEC 61850. The 9600 baud value is a placeholder that no source confirms.",
   "send_holding_register": "true",
   "send_input_register": "false",
   "send_coil_register": "false",

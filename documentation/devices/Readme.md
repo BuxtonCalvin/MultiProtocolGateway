@@ -51,6 +51,7 @@
 | [Mennekes](Mennekes.md) | AMTRON 4You 300, Compact 2.0s, Start 2.0s, Xtra, Premium, Charge Control, Professional, AMEDIO wallboxes | RS485, Ethernet / WiFi | Modbus RTU / TCP | [Mennekes.md](Mennekes.md) |
 | [Next Power](Next_Power.md) | Victor NM-ECO-LV 3.6KW/6.2KW Plus | RS485 communication port | Modbus RTU | [Next_Power.md](Next_Power.md) |
 | [PowMr](PowMr.md) | POW-SunSmart and SRNE-platform hybrids (RS485), POW-HVM with the WIFI-VM dongle (RS-232) | RS485 RJ45, dongle RS-232 port | Modbus RTU | [PowMr.md](PowMr.md) |
+| [Schüco](Schuco.md) | SGI string inverters, Schüco-branded SMA and IPE inverters | RS485 | Proprietary serial, no public Modbus map (stub) | [Schuco.md](Schuco.md) |
 | [Sigenergy](Sigenergy.md) | SigenStor EC, Sigen Hybrid, Sigen PV Max | Ethernet / RS485 | Modbus TCP / RTU | [Sigenergy.md](Sigenergy.md) |
 | [Sigineer](Sigineer.md) | Sigineer inverter/charger series | USB | Modbus RTU | [Sigineer.md](Sigineer.md) |
 | [Sinexcel](Sinexcel.md) | Isuna single-phase hybrid inverters (partial map) | RS485 | Modbus RTU | [Sinexcel.md](Sinexcel.md) |

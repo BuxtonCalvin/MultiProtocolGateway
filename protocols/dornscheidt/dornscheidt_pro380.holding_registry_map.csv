@@ -1,0 +1,93 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: KDK Dornscheidt sells the Inepro PRO380 under its own order numbers (KDK3D-100AM43 direct, KDK3D-06AM43 CT), and Solar-Log resells it as the Solar-Log PRO380, so the Inepro register map applies unchanged. Inepro PRO380 Series user manual v2.18-6 (2018), Appendix 3 (A3.1 and A3.2) from hw-group.com, for the register table, types, units and write examples, with sections 5.5 and 7.11 to 7.14 for the serial settings and combination codes; AGG Software's Inepro PRO380 Modbus map for the cross-check of addresses, types and units and the parity register values; the TapHome PRO380-S-CT template for the measurement addresses used on real meters; the openHAB community thread on the PRO380-Mod for the read-range behavior. No row has been confirmed on hardware here.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485; FC03 reads, FC06 and FC10 writes. Addresses are the hexadecimal values printed in the manual and are the addresses on the wire (0x5000 is 20480). Defaults are 9600 baud, 8 data bits, EVEN parity, 1 stop bit and address 1; parity is a transport setting, so set parity = E. Every measurement and energy value is an IEEE 754 float32, high word first (the manual's Float ABCD), so no endian adjustment is needed. Power is in kW, kvar and kVA and energy in kWh and kvarh, as printed.",,,,,,,,,,,,
+"# SCOPE: PRO380-Mod, direct (100 A) and CT versions; the CT version applies its CT ratio, so values are primary-side. The three rows the manual marks as PRO1 only (0x4015, 0x5000, 0x500A) are read disabled. Every row is read-only: changing the address, baud rate or parity drops the link, combination code 10 can be set only once and the energy and tariff writes are not needed for monitoring. The older V1.14 register map that the meter still answers is not mapped.",,,,,,,,,,,,
+"# STATIC: serial number, meter code, address, baud rate, parity, versions, rating, CT ratio, S0 rate, combination code, LCD time, checksum, status word and CT mode change rarely and are read once per connection (startup). The power down counter is read every 60 cycles; current directions and quadrants every cycle. The protocol file sets batch_size 32 so that no request crosses from one register block (0x4000, 0x5000, 0x6000) into the next, which the meter is reported to answer with a timeout.",,,,,,,,,,,,
+0x4000~0x4001,serial_number,Serial number,,HEX,,startup,R,,"Meter serial number as 8 hex digits, which read as the printed digits (for example 13070001). 2 registers.",,,diagnostic
+0x4002,meter_code,Meter code,,HEX,,startup,R,,Meter code; the manual does not describe the values.,,,diagnostic
+0x4003,modbus_address,Modbus ID,,SHORT,1-247,startup,R,,"Modbus slave address, 1-247 (default 1). Writable on the meter but read-only here; changing it drops the link.",,,diagnostic
+0x4004,baud_rate,Baud rate,,SHORT,,startup,R,,"Serial baud rate. The manual's write example sends 0x2580 for 9600, so the register is read as the baud rate itself; 300, 600, 1200, 2400, 4800 or 9600. Read-only here; changing it drops the link.",,,diagnostic
+0x4005,protocol_version,Protocol version,,FLOAT32,,startup,R,,"2 registers, IEEE float32, high word first.",,,diagnostic
+0x4007,software_version,Software version,,FLOAT32,,startup,R,,"2 registers, IEEE float32, high word first.",,,diagnostic
+0x4009,hardware_version,Hardware version,,FLOAT32,,startup,R,,"2 registers, IEEE float32, high word first.",,,diagnostic
+0x400B,meter_amps,Meter amps,A,SHORT,,startup,R,,Current rating of the meter; the manual gives no further description.,,,diagnostic
+0x400C,ct_ratio,CT ratio,A,HEX,,startup,R,,"CT ratio setting, listed as one HEX register. Only meaningful on CT versions, where it is set once at installation. The meaning of the digits is not described in the manual; the TapHome template treats the register as a float32, which disagrees with the manual's one-register length.",,,diagnostic
+0x400D,s0_output_rate,S0 output rate,imp/kWh,FLOAT32,,startup,R,,"Pulse constant of the S0 outputs: 10000, 2000, 1000, 100, 10, 1, 0.1 or 0.01. Read-only here. 2 registers, IEEE float32, high word first.",,,diagnostic
+0x400F,combination_code,Combination code,,SHORT,,startup,R,,"How the meter forms the total energy; names in combination_code_codes in the protocol JSON. Code 10 can be set only once, so this row is read-only here.",,,diagnostic
+0x4010,lcd_cycle_time,LCD cycle time,s,HEX,,startup,R,,"LCD page change time, 1-30 s. The register holds the seconds as hex digits (the manual writes 0x0025 for 25 s), so the value reads as the seconds, for example 0025.",,,diagnostic
+0x4011,parity,Parity setting,,SHORT,,startup,R,,Serial parity; names in parity_codes in the protocol JSON. The default is even. Read-only here; changing it drops the link.,,,diagnostic
+0x4012,l1_current_direction,Current direction,,ASCII,,,R,,"Direction of the L1 current as 2 ASCII characters (+ forward, - reverse). The manual lists this register as 'Current direction' without a phase; it is taken as L1. A '-' on a CT meter usually means a reversed CT.",,,diagnostic
+0x4013,l2_current_direction,L2 Current direction,,ASCII,,,R,,"Direction of the L2 current as 2 ASCII characters (+ forward, - reverse).",,,diagnostic
+0x4014,l3_current_direction,L3 Current direction,,ASCII,,,R,,"Direction of the L3 current as 2 ASCII characters (+ forward, - reverse).",,,diagnostic
+0x4015,error_code,Error code,,SHORT,,,RD,,"Marked 'PRO1 only' in the manual, so it is read disabled. Enable it if your PRO380 answers.",,,diagnostic
+0x4016,power_down_counter,Power down counter,,SHORT,,60x,R,,Number of times the meter has lost power.,,total_increasing,diagnostic
+0x4017,present_quadrant,Present quadrant,,SHORT,,,R,,Quadrant of the total power. The manual does not describe the values.,,,diagnostic
+0x4018,l1_quadrant,L1 Quadrant,,SHORT,,,R,,Quadrant of the L1 power. The manual does not describe the values.,,,diagnostic
+0x4019,l2_quadrant,L2 Quadrant,,SHORT,,,R,,Quadrant of the L2 power. The manual does not describe the values.,,,diagnostic
+0x401A,l3_quadrant,L3 Quadrant,,SHORT,,,R,,Quadrant of the L3 power. The manual does not describe the values.,,,diagnostic
+0x401B~0x401C,checksum,Checksum,,HEX,,startup,R,,Meter checksum; the manual does not say what it covers. 2 registers.,,,diagnostic
+0x401D~0x401E,active_status_word,Active status word,,HEX,,startup,R,,Combined active energy status word (the LCD shows it as 'Comb. active status word'); the bits are not described in the manual. 2 registers.,,,diagnostic
+0x401F,ct_mode,CT mode,A,SHORT,,startup,R,,CT mode; the manual gives no further description.,,,diagnostic
+0x5000,voltage,Voltage,V,FLOAT32,,,RD,,"Marked 'PRO1 only' in the manual, so it is read disabled. The TapHome template lists it as the L1-L2 line voltage on the PRO380; enable it to find out. 2 registers, IEEE float32, high word first.",voltage,measurement,
+0x5002,l1_voltage,L1 Voltage,V,FLOAT32,,,R,,"Phase 1 to neutral voltage. 2 registers, IEEE float32, high word first.",voltage,measurement,
+0x5004,l2_voltage,L2 Voltage,V,FLOAT32,,,R,,"Phase 2 to neutral voltage. 2 registers, IEEE float32, high word first.",voltage,measurement,
+0x5006,l3_voltage,L3 Voltage,V,FLOAT32,,,R,,"Phase 3 to neutral voltage. 2 registers, IEEE float32, high word first.",voltage,measurement,
+0x5008,grid_frequency,Grid frequency,Hz,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",frequency,measurement,
+0x500A,current,Current,A,FLOAT32,,,RD,,"Marked 'PRO1 only' in the manual, so it is read disabled. The TapHome template lists it as the sum of the phase currents on the PRO380; enable it to find out. 2 registers, IEEE float32, high word first.",current,measurement,
+0x500C,l1_current,L1 Current,A,FLOAT32,,,R,,"Phase 1 current, including the CT ratio on CT versions. 2 registers, IEEE float32, high word first.",current,measurement,
+0x500E,l2_current,L2 Current,A,FLOAT32,,,R,,"Phase 2 current, including the CT ratio on CT versions. 2 registers, IEEE float32, high word first.",current,measurement,
+0x5010,l3_current,L3 Current,A,FLOAT32,,,R,,"Phase 3 current, including the CT ratio on CT versions. 2 registers, IEEE float32, high word first.",current,measurement,
+0x5012,total_active_power,Total active power,kW,FLOAT32,,,R,,"Signed; the sign follows the energy direction. 2 registers, IEEE float32, high word first.",power,measurement,
+0x5014,l1_active_power,L1 Active power,kW,FLOAT32,,,R,,"Phase 1 active power. 2 registers, IEEE float32, high word first.",power,measurement,
+0x5016,l2_active_power,L2 Active power,kW,FLOAT32,,,R,,"Phase 2 active power. 2 registers, IEEE float32, high word first.",power,measurement,
+0x5018,l3_active_power,L3 Active power,kW,FLOAT32,,,R,,"Phase 3 active power. 2 registers, IEEE float32, high word first.",power,measurement,
+0x501A,total_reactive_power,Total reactive power,kvar,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,measurement,
+0x501C,l1_reactive_power,L1 Reactive power,kvar,FLOAT32,,,R,,"Phase 1 reactive power. 2 registers, IEEE float32, high word first.",,measurement,
+0x501E,l2_reactive_power,L2 Reactive power,kvar,FLOAT32,,,R,,"Phase 2 reactive power. 2 registers, IEEE float32, high word first.",,measurement,
+0x5020,l3_reactive_power,L3 Reactive power,kvar,FLOAT32,,,R,,"Phase 3 reactive power. 2 registers, IEEE float32, high word first.",,measurement,
+0x5022,total_apparent_power,Total apparent power,kVA,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,measurement,
+0x5024,l1_apparent_power,L1 Apparent power,kVA,FLOAT32,,,R,,"Phase 1 apparent power. 2 registers, IEEE float32, high word first.",,measurement,
+0x5026,l2_apparent_power,L2 Apparent power,kVA,FLOAT32,,,R,,"Phase 2 apparent power. 2 registers, IEEE float32, high word first.",,measurement,
+0x5028,l3_apparent_power,L3 Apparent power,kVA,FLOAT32,,,R,,"Phase 3 apparent power. 2 registers, IEEE float32, high word first.",,measurement,
+0x502A,power_factor,Power factor,,FLOAT32,,,R,,"Total power factor. 2 registers, IEEE float32, high word first.",power_factor,measurement,
+0x502C,l1_power_factor,L1 Power factor,,FLOAT32,,,R,,"Phase 1 power factor. 2 registers, IEEE float32, high word first.",power_factor,measurement,
+0x502E,l2_power_factor,L2 Power factor,,FLOAT32,,,R,,"Phase 2 power factor. 2 registers, IEEE float32, high word first.",power_factor,measurement,
+0x5030,l3_power_factor,L3 Power factor,,FLOAT32,,,R,,"Phase 3 power factor. 2 registers, IEEE float32, high word first.",power_factor,measurement,
+0x6000,total_active_energy,Total active energy,kWh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",energy,total,
+0x6002,t1_total_active_energy,T1 Total active energy,kWh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",energy,total,
+0x6004,t2_total_active_energy,T2 Total active energy,kWh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",energy,total,
+0x6006,l1_total_active_energy,L1 Total active energy,kWh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",energy,total,
+0x6008,l2_total_active_energy,L2 Total active energy,kWh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",energy,total,
+0x600A,l3_total_active_energy,L3 Total active energy,kWh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",energy,total,
+0x600C,forward_active_energy,Forward active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x600E,t1_forward_active_energy,T1 Forward active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x6010,t2_forward_active_energy,T2 Forward active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x6012,l1_forward_active_energy,L1 Forward active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x6014,l2_forward_active_energy,L2 Forward active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x6016,l3_forward_active_energy,L3 Forward active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x6018,reverse_active_energy,Reverse active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x601A,t1_reverse_active_energy,T1 Reverse active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x601C,t2_reverse_active_energy,T2 Reverse active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x601E,l1_reverse_active_energy,L1 Reverse active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x6020,l2_reverse_active_energy,L2 Reverse active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x6022,l3_reverse_active_energy,L3 Reverse active energy,kWh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",energy,total_increasing,
+0x6024,total_reactive_energy,Total reactive energy,kvarh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",,total,
+0x6026,t1_total_reactive_energy,T1 Total reactive energy,kvarh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",,total,
+0x6028,t2_total_reactive_energy,T2 Total reactive energy,kvarh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",,total,
+0x602A,l1_total_reactive_energy,L1 Total reactive energy,kvarh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",,total,
+0x602C,l2_total_reactive_energy,L2 Total reactive energy,kvarh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",,total,
+0x602E,l3_total_reactive_energy,L3 Total reactive energy,kvarh,FLOAT32,,,R,,"Follows the combination code, so it can fall when reverse energy is subtracted. 2 registers, IEEE float32, high word first.",,total,
+0x6030,forward_reactive_energy,Forward reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x6032,t1_forward_reactive_energy,T1 Forward reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x6034,t2_forward_reactive_energy,T2 Forward reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x6036,l1_forward_reactive_energy,L1 Forward reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x6038,l2_forward_reactive_energy,L2 Forward reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x603A,l3_forward_reactive_energy,L3 Forward reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x603C,reverse_reactive_energy,Reverse reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x603E,t1_reverse_reactive_energy,T1 Reverse reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x6040,t2_reverse_reactive_energy,T2 Reverse reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x6042,l1_reverse_reactive_energy,L1 Reverse reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x6044,l2_reverse_reactive_energy,L2 Reverse reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x6046,l3_reverse_reactive_energy,L3 Reverse reactive energy,kvarh,FLOAT32,,,R,,"2 registers, IEEE float32, high word first.",,total_increasing,
+0x6048,tariff,Tariff,,SHORT,,,R,,"Active tariff, switched by the 230 V input on terminals 24/25; names in tariff_codes in the protocol JSON.",,,diagnostic
+0x6049,resettable_day_counter,Resettable day counter,kWh,FLOAT32,,,R,,"Forward active energy since the user last reset it on the meter. 2 registers, IEEE float32, high word first.",energy,total_increasing,

@@ -1,9 +1,30 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "byteorder": "big",
+  "batch_size": 32,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "combination_code_codes": {
+    "1": "Forward only",
+    "4": "Reverse only",
+    "5": "Forward + Reverse",
+    "6": "Reverse - Forward",
+    "9": "Forward - Reverse",
+    "10": "Forward - Reverse (locked once set)",
+    "11": "Forward - Reverse"
+  },
+  "parity_codes": {
+    "1": "Even",
+    "2": "None",
+    "3": "Odd"
+  },
+  "tariff_codes": {
+    "1": "T1",
+    "2": "T2",
+    "11": "T1 (not saved)",
+    "12": "T2 (not saved)"
+  }
 }
