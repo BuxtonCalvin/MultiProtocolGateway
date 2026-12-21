@@ -19,7 +19,7 @@
 
 ## Supported Devices
 
-> **Eniris / SmartgridOne cross-reference:** [Eniris.md](Eniris.md) explains how the [Eniris controller documentation](https://docs.eniris.io/en/Controller/Devices) is used across these guides, lists every manufacturer whose guide or protocol file cites it, and records the defaults and disagreements that come from it.
+> **Eniris / SmartgridOne cross-reference:** [Eniris_RS485_Devices.md](Eniris_RS485_Devices.md) lists all 138 RS485-capable devices from [docs.eniris.io](https://docs.eniris.io/en/Controller/Devices) and maps them to MPG `protocols/` folders. Pending register research: [Pending_Inverter_Register_Sources.md](Pending_Inverter_Register_Sources.md).
 
 ### Inverters
 
@@ -87,8 +87,10 @@
 | [Carlo Gavazzi](CarloGavazzi.md) | EM330 / EM340 / ET330 / ET340, EM24-DIN (maps); EM530 / EM540, EM111 / ET112, EM24 E1 (stubs) | RS485 / Ethernet | Modbus RTU | [CarloGavazzi.md](CarloGavazzi.md) |
 | [Chint](Chint.md) | DDSU666, DDSU666-CT single-phase meters | RS485 | Modbus RTU | [Chint.md](Chint.md) |
 | [Danfoss](Danfoss.md) | TripleLynx TLX, TLX Pro, TLX Pro+, FLX (uses the TLX map), SLX, UniLynx ULX (RS485 or, for TLX Pro, FLX and SLX, Ethernet) | RS485 | ComLynx (serial_comlynx) | [Danfoss.md](Danfoss.md) |
+| [Dornscheidt (KDK)](Dornscheidt.md) | PRO380 Modbus three-phase meters, KDK3D-100AM43 / KDK3D-06AM43 | RS485 terminal | Modbus RTU | [Dornscheidt.md](Dornscheidt.md) |
 | [Eastron](Eastron.md) | SDM120M single-phase energy meter | RS485 terminal | Modbus RTU | [Eastron.md](Eastron.md) |
 | [EASUN / ISolar](Easun.md) | SMG II inverters and compatible white-label units | RS-232 RJ45 port | Modbus RTU | [Easun.md](Easun.md) |
+| [Inepro](Inepro.md) | PRO380-Mod three-phase energy meter, direct and CT | RS485 terminal | Modbus RTU | [Inepro.md](Inepro.md) |
 
 ### Batteries
 
@@ -200,12 +202,14 @@ This resolves the majority of "no response" issues and should always be the firs
 | AOLithium | ✅ RS485 + CAN | ❌ | ❌ | ❌ |
 | Autel | ❌ | ✅ (enable the EMS Modbus server, port 502) | ❌ | ❌ |
 | Deye / Sunsynk | ✅ | ❌ (bridge needed) | ❌ | ❌ |
+| Dornscheidt | ✅ | ❌ | ❌ | ❌ |
 | Eastron | ✅ | ❌ | ❌ | ❌ |
 | EASUN / ISolar | ✅ | ❌ | ❌ | ❌ |
 | EG4 | ✅ | ❌ | ❌ | ❌ |
 | Enphase | ❌ | ❌ | ❌ | ✅ JSON (IQ Gateway) |
 | Fronius | ✅ (GEN24 only) | ✅ | ❌ | ✅ Solar API |
 | Growatt | ✅ USB + RS485 | ❌ | ❌ | ❌ |
+| Inepro | ✅ | ❌ | ❌ | ❌ |
 | JBD BMS | ✅ UART / RS485 | ❌ | ❌ | ❌ |
 | Kostal | ❌ | ✅ (port 1502) | ❌ | ❌ |
 | LuxPower | ✅ | ❌ | ❌ | ❌ |
