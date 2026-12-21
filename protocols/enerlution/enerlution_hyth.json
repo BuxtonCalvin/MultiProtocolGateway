@@ -2,6 +2,7 @@
   "transport": "modbus_rtu",
   "baud": "9600",
   "batch_size": "40",
+  "note": "Stub only: no Enerlution register map is published. The Eniris documentation lists RS485 only. The 9600 baud value is a placeholder that no source confirms.",
   "send_holding_register": "true",
   "send_input_register": "false",
   "send_coil_register": "false",
