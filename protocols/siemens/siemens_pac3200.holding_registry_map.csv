@@ -1,0 +1,235 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Siemens 'SENTRON PAC3200 Power Monitoring Device Manual', A5E01168664B-04 (02/2008, firmware V4.2), section 3.9 'Ethernet port': Table 3-6 measured variables, 3-7 to 3-9 status structures, 3-10 status parameters (FC02), 3-11 to 3-22 settings and communication parameters, 3-23 to 3-26 device information and commands; cross-checked against the Proxus PAC3200 map, which transcribes the same manual. Nothing has been run against a meter by the maintainer.",,,,,,,,,,,,
+"# PROTOCOL: Modbus TCP, port 502 (the meter ships with SEAbus TCP; switch it on the display under SETTINGS, COMMUNICATION, PROTOCOL, then restart). FC03 and FC04 read the same registers and FC16 writes settings; FC06 writes the command registers. Register numbers are the manual's offsets, sent unchanged. A value of two or four registers must be read from its first register: starting in the middle, or ending a request in the middle of a value, is refused. Floats are IEEE 754 single (FLOAT32) and energy counters IEEE 754 double (FLOAT64); both are HIGH WORD FIRST (big endian, ABCD), the MPG default, so no row needs an adjustment. The device applies the voltage and current transformer ratios itself, so values are already primary-side.",,,,,,,,,,,,
+"# SCOPE: SENTRON PAC3200 (7KM2112-0BA00-2AA0, 7KM2112-0BA00-3AA0, 7KM2111-1BA00-3AA0). Mapped: all measured variables with their maxima and minima, status words, demand values, the ten energy counters, the device settings and limit settings, the Ethernet settings, the identification block, the write-only commands and the FC02 status bits. Rows that only exist with the PAC RS485 expansion module are Read Disabled (RD). NOT MAPPED: the I&M 1 to 4 block (64028 to 64116, 89 registers, RW) and the slot 1 module identification (64117 to 64143), because each is refused unless read whole in one request. The PAC3100, PAC3120, PAC3220 and PAC4200 use different register tables and are separate protocols.",,,,,,,,,,,,
+"# STATIC: the identification block, wiring and transformer settings, digital I/O and display settings and the Ethernet settings are read once per connection (startup); the limit settings every 60th poll; maxima, minima, demand values and counters every 10th poll. Registers between the documented rows are undocumented and the command registers are write-only, so they are declared unreadable in the protocol JSON to keep MPG from reading across them.",,,,,,,,,,,,
+1,voltage_l1_n,Voltage Va-n,V,FLOAT32,,,R,,,voltage,measurement,
+3,voltage_l2_n,Voltage Vb-n,V,FLOAT32,,,R,,,voltage,measurement,
+5,voltage_l3_n,Voltage Vc-n,V,FLOAT32,,,R,,,voltage,measurement,
+7,voltage_l1_l2,Voltage Va-b,V,FLOAT32,,,R,,,voltage,measurement,
+9,voltage_l2_l3,Voltage Vb-c,V,FLOAT32,,,R,,,voltage,measurement,
+11,voltage_l3_l1,Voltage Vc-a,V,FLOAT32,,,R,,,voltage,measurement,
+13,current_l1,Current a,A,FLOAT32,,,R,,,current,measurement,
+15,current_l2,Current b,A,FLOAT32,,,R,,,current,measurement,
+17,current_l3,Current c,A,FLOAT32,,,R,,,current,measurement,
+19,apparent_power_l1,Apparent Power a,VA,FLOAT32,,,R,,,apparent_power,measurement,
+21,apparent_power_l2,Apparent Power b,VA,FLOAT32,,,R,,,apparent_power,measurement,
+23,apparent_power_l3,Apparent Power c,VA,FLOAT32,,,R,,,apparent_power,measurement,
+25,active_power_l1,Active Power a,W,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",power,measurement,
+27,active_power_l2,Active Power b,W,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",power,measurement,
+29,active_power_l3,Active Power c,W,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",power,measurement,
+31,reactive_power_l1,Reactive Power a,var,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",reactive_power,measurement,
+33,reactive_power_l2,Reactive Power b,var,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",reactive_power,measurement,
+35,reactive_power_l3,Reactive Power c,var,FLOAT32,,,R,,"Signed: positive is import for active power, per the manual's +/- notation.",reactive_power,measurement,
+37,power_factor_l1,Power Factor a,,FLOAT32,,,R,,"Absolute value, 0 to 1.",power_factor,measurement,
+39,power_factor_l2,Power Factor b,,FLOAT32,,,R,,"Absolute value, 0 to 1.",power_factor,measurement,
+41,power_factor_l3,Power Factor c,,FLOAT32,,,R,,"Absolute value, 0 to 1.",power_factor,measurement,
+43,thd_voltage_l1,THD-R Voltage a,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+45,thd_voltage_l2,THD-R Voltage b,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+47,thd_voltage_l3,THD-R Voltage c,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+49,thd_current_l1,THD-R Current a,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+51,thd_current_l2,THD-R Current b,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+53,thd_current_l3,THD-R Current c,%,FLOAT32,,,R,,"Total harmonic distortion, percent (0 to 100).",,measurement,
+55,frequency,Frequency,Hz,FLOAT32,,,R,,,frequency,measurement,
+57,voltage_l_n_average,Average Voltage Vph-n,V,FLOAT32,,,R,,,voltage,measurement,
+59,voltage_l_l_average,Average Voltage Vph-ph,V,FLOAT32,,,R,,,voltage,measurement,
+61,current_average,Average Current,A,FLOAT32,,,R,,,current,measurement,
+63,apparent_power_total,Total Apparent Power,VA,FLOAT32,,,R,,,apparent_power,measurement,
+65,active_power_total,Total Active Power,W,FLOAT32,,,R,,,power,measurement,
+67,reactive_power_total,Total Reactive Power,var,FLOAT32,,,R,,,reactive_power,measurement,
+69,power_factor_total,Total Power Factor,,FLOAT32,,,R,,Signed total power factor; the manual gives no value range.,power_factor,measurement,
+71,voltage_unbalance,Amplitude Unbalance - Voltage,%,FLOAT32,,,R,,"Percent, 0 to 100. Only valid for connection types that measure all three voltages.",,measurement,
+73,current_unbalance,Amplitude Unbalance - Current,%,FLOAT32,,,R,,"Percent, 0 to 200. Only valid for connection types that measure all three currents.",,measurement,
+75,max_voltage_l1_n,Maximum Voltage Va-n,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+77,max_voltage_l2_n,Maximum Voltage Vb-n,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+79,max_voltage_l3_n,Maximum Voltage Vc-n,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+81,max_voltage_l1_l2,Maximum Voltage Va-b,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+83,max_voltage_l2_l3,Maximum Voltage Vb-c,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+85,max_voltage_l3_l1,Maximum Voltage Vc-a,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+87,max_current_l1,Maximum Current a,A,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,current,measurement,
+89,max_current_l2,Maximum Current b,A,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,current,measurement,
+91,max_current_l3,Maximum Current c,A,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,current,measurement,
+93,max_apparent_power_l1,Maximum Apparent Power a,VA,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,apparent_power,measurement,
+95,max_apparent_power_l2,Maximum Apparent Power b,VA,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,apparent_power,measurement,
+97,max_apparent_power_l3,Maximum Apparent Power c,VA,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,apparent_power,measurement,
+99,max_active_power_l1,Maximum Active Power a,W,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power,measurement,
+101,max_active_power_l2,Maximum Active Power b,W,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power,measurement,
+103,max_active_power_l3,Maximum Active Power c,W,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power,measurement,
+105,max_reactive_power_l1,Maximum Reactive Power a,var,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,reactive_power,measurement,
+107,max_reactive_power_l2,Maximum Reactive Power b,var,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,reactive_power,measurement,
+109,max_reactive_power_l3,Maximum Reactive Power c,var,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,reactive_power,measurement,
+111,max_power_factor_l1,Maximum Power Factor a,,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power_factor,measurement,
+113,max_power_factor_l2,Maximum Power Factor b,,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power_factor,measurement,
+115,max_power_factor_l3,Maximum Power Factor c,,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power_factor,measurement,
+117,max_thd_voltage_l1,Maximum THD-R Voltage a,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+119,max_thd_voltage_l2,Maximum THD-R Voltage b,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+121,max_thd_voltage_l3,Maximum THD-R Voltage c,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+123,max_thd_current_l1,Maximum THD-R Current a,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+125,max_thd_current_l2,Maximum THD-R Current b,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+127,max_thd_current_l3,Maximum THD-R Current c,%,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,,measurement,
+129,max_frequency,Maximum Frequency,Hz,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,frequency,measurement,
+131,max_voltage_l_n_average,Maximum Average Voltage Vph-n,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+133,max_voltage_l_l_average,Maximum Average Voltage Vph-ph,V,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,voltage,measurement,
+135,max_current_average,Maximum Average Current,A,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,current,measurement,
+137,max_apparent_power_total,Maximum Total Apparent Power,VA,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,apparent_power,measurement,
+139,max_active_power_total,Maximum Total Active Power,W,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power,measurement,
+141,max_reactive_power_total,Maximum Total Reactive Power,var,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,reactive_power,measurement,
+143,max_power_factor_total,Maximum Total Power Factor,,FLOAT32,,10x,R,,Maximum since the last reset (register 60002).,power_factor,measurement,
+145,min_voltage_l1_n,Minimum Voltage Va-n,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+147,min_voltage_l2_n,Minimum Voltage Vb-n,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+149,min_voltage_l3_n,Minimum Voltage Vc-n,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+151,min_voltage_l1_l2,Minimum Voltage Va-b,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+153,min_voltage_l2_l3,Minimum Voltage Vb-c,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+155,min_voltage_l3_l1,Minimum Voltage Vc-a,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+157,min_current_l1,Minimum Current a,A,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,current,measurement,
+159,min_current_l2,Minimum Current b,A,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,current,measurement,
+161,min_current_l3,Minimum Current c,A,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,current,measurement,
+163,min_apparent_power_l1,Minimum Apparent Power a,VA,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,apparent_power,measurement,
+165,min_apparent_power_l2,Minimum Apparent Power b,VA,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,apparent_power,measurement,
+167,min_apparent_power_l3,Minimum Apparent Power c,VA,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,apparent_power,measurement,
+169,min_active_power_l1,Minimum Active Power a,W,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power,measurement,
+171,min_active_power_l2,Minimum Active Power b,W,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power,measurement,
+173,min_active_power_l3,Minimum Active Power c,W,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power,measurement,
+175,min_reactive_power_l1,Minimum Reactive Power a,var,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,reactive_power,measurement,
+177,min_reactive_power_l2,Minimum Reactive Power b,var,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,reactive_power,measurement,
+179,min_reactive_power_l3,Minimum Reactive Power c,var,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,reactive_power,measurement,
+181,min_power_factor_l1,Minimum Power Factor a,,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power_factor,measurement,
+183,min_power_factor_l2,Minimum Power Factor b,,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power_factor,measurement,
+185,min_power_factor_l3,Minimum Power Factor c,,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power_factor,measurement,
+187,min_frequency,Minimum Frequency,Hz,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,frequency,measurement,
+189,min_voltage_l_n_average,Minimum Average Voltage Vph-n,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+191,min_voltage_l_l_average,Minimum Average Voltage Vph-ph,V,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,voltage,measurement,
+193,min_current_average,Minimum Average Current,A,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,current,measurement,
+195,min_apparent_power_total,Minimum Total Apparent Power,VA,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,apparent_power,measurement,
+197,min_active_power_total,Minimum Total Active Power,W,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power,measurement,
+199,min_reactive_power_total,Minimum Total Reactive Power,var,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,reactive_power,measurement,
+201,min_power_factor_total,Minimum Total Power Factor,,FLOAT32,,10x,R,,Minimum since the last reset (register 60003).,power_factor,measurement,
+203,limit_violations,Limit Violations,,_32BIT_FLAGS,,,R,,Decoded as a bit string in which character n is bit n of the 32-bit value (least significant first). Bits 0 to 5 are limits 0 to 5 (mask 0x00000001 to 0x00000020) and bit 24 is the limit logic result (mask 0x01000000); 1 means violated.,,,diagnostic
+205,device_status,Device Diagnostics and Device Status,,_32BIT_FLAGS,,,R,,"Decoded as a bit string, character n is bit n (least significant first). Masks: 0x01000000 (bit 24) no synchronization pulse, 0x02000000 configuration menu active, 0x04000000 voltage overload, 0x08000000 current overload, 0x00010000 module slot 1, 0x00020000 maximum pulse rate exceeded. The saved bits 0x00000100 to 0x00001000 (relevant parameter change, limit violation, pulse rate exceeded, device restart, energy counter reset) stay set until acknowledged through register 60007.",,,diagnostic
+207,digital_output_status,Status of the Digital Outputs,,_32BIT_FLAGS,,,R,,"Bit string, character 0 is digital output 0 (mask 0x00000001); 1 means active.",,,diagnostic
+209,digital_input_status,Status of the Digital Inputs,,_32BIT_FLAGS,,,R,,"Bit string, character 0 is digital input 0 (mask 0x00000001); 1 means active.",,,diagnostic
+211,active_tariff,Active Tariff,,UINT,@tariff_codes,,R,,Tariff in use for the energy counters; names in tariff_codes in the protocol JSON.,,,
+213,working_hours_counter,Working hours counter,s,UINT,,,RW,,"Runtime of the connected load in seconds, 0 to 999999999. Counts only while energy is being counted. Writable by the manual (RW).",duration,total_increasing,
+215,universal_counter,Universal counter,,UINT,,,RW,,"Configurable counter (pulses, status changes or limit violations; source set by universal_counter_source), 0 to 999999999.",,total_increasing,
+217,relevant_parameter_changes_counter,Relevant Parameter Changes Counter,,UINT,,10x,R,,Counts parameter changes that matter for the device configuration.,,total_increasing,diagnostic
+219,all_parameter_changes_counter,Counter All Parameter Changes,,UINT,,10x,R,,Counts every parameter change.,,total_increasing,diagnostic
+221,limit_violations_counter,Counter Limit Violations,,UINT,,10x,RD,,"Read Disabled: the manual lists this register (two registers) but gives no format or value range, so UINT is an assumption. Enable it to check.",,total_increasing,diagnostic
+501,demand_active_power_import,Demand Active Power - Import,W,FLOAT32,,10x,R,,Mean of the last completed demand period. Not shown on the display.,power,measurement,
+503,demand_reactive_power_import,Demand Reactive Power - Import,var,FLOAT32,,10x,R,,Mean of the last completed demand period.,reactive_power,measurement,
+505,demand_active_power_export,Demand Active Power - Export,W,FLOAT32,,10x,R,,Mean of the last completed demand period.,power,measurement,
+507,demand_reactive_power_export,Demand Reactive Power - Export,var,FLOAT32,,10x,R,,Mean of the last completed demand period.,reactive_power,measurement,
+509,demand_active_power_maximum,Maximum Active Power Reading during the period,W,FLOAT32,,10x,R,,Maximum within the last demand period.,power,measurement,
+511,demand_active_power_minimum,Minimum Active Power Reading during the period,W,FLOAT32,,10x,R,,Minimum within the last demand period.,power,measurement,
+513,demand_reactive_power_maximum,Maximum Reactive Power Reading during the period,var,FLOAT32,,10x,R,,Maximum within the last demand period.,reactive_power,measurement,
+515,demand_reactive_power_minimum,Minimum Reactive Power Reading during the period,var,FLOAT32,,10x,R,,Minimum within the last demand period.,reactive_power,measurement,
+517,demand_period_length,Demand Period,s,UINT,,10x,R,,Length of the last demand period; can be shorter than the setting after an external synchronization.,duration,,diagnostic
+519,demand_period_elapsed,Time Since Start of the active demand period,s,UINT,,10x,R,,Seconds since the last synchronization or the end of the last period.,duration,,diagnostic
+801,active_energy_import_tariff_1,Active Energy Import Tariff 1,0.001kWh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first (the same order as the 32-bit floats), in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh. Writable by the manual (RW); use register 60004 to reset.",energy,total_increasing,
+805,active_energy_import_tariff_2,Active Energy Import Tariff 2,0.001kWh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first (the same order as the 32-bit floats), in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh. Writable by the manual (RW); use register 60004 to reset.",energy,total_increasing,
+809,active_energy_export_tariff_1,Active Energy Export Tariff 1,0.001kWh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first (the same order as the 32-bit floats), in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh. Writable by the manual (RW); use register 60004 to reset.",energy,total_increasing,
+813,active_energy_export_tariff_2,Active Energy Export Tariff 2,0.001kWh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first (the same order as the 32-bit floats), in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh. Writable by the manual (RW); use register 60004 to reset.",energy,total_increasing,
+817,reactive_energy_import_tariff_1,Reactive Energy Import Tariff 1,0.001kvarh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first (the same order as the 32-bit floats), in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh. Writable by the manual (RW); use register 60004 to reset.",,total_increasing,
+821,reactive_energy_import_tariff_2,Reactive Energy Import Tariff 2,0.001kvarh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first (the same order as the 32-bit floats), in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh. Writable by the manual (RW); use register 60004 to reset.",,total_increasing,
+825,reactive_energy_export_tariff_1,Reactive Energy Export Tariff 1,0.001kvarh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first (the same order as the 32-bit floats), in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh. Writable by the manual (RW); use register 60004 to reset.",,total_increasing,
+829,reactive_energy_export_tariff_2,Reactive Energy Export Tariff 2,0.001kvarh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first (the same order as the 32-bit floats), in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh. Writable by the manual (RW); use register 60004 to reset.",,total_increasing,
+833,apparent_energy_tariff_1,Apparent Energy Tariff 1,0.001kVAh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first (the same order as the 32-bit floats), in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh. Writable by the manual (RW); use register 60004 to reset.",,total_increasing,
+837,apparent_energy_tariff_2,Apparent Energy Tariff 2,0.001kVAh,FLOAT64,,,RW,,"64-bit IEEE 754 double over four registers, high word first (the same order as the 32-bit floats), in Wh on the wire; the unit column scales it to kWh. Overflows at 1.0e+12 Wh. Writable by the manual (RW); use register 60004 to reset.",,total_increasing,
+50001,connection_type,Connection type,,UINT,@connection_type_codes,startup,RW,,Wiring of the measuring inputs. Determines which measured values are valid (a value that cannot be measured shows as ---- on the display).,,,config
+50003,use_voltage_transformers,Voltage measurement using voltage transformers?,,UINT,"{""0"": ""No"", ""1"": ""Yes""}",startup,RW,,,,,config
+50005,primary_voltage,Primary voltage,V,UINT,,startup,RW,,"Voltage transformer primary, 1 to 999999 V. The device applies the ratio itself, so measured voltages are already primary-side values.",,,config
+50007,secondary_voltage,Secondary voltage,V,UINT,,startup,RW,,"Voltage transformer secondary, 1 to 690 V.",,,config
+50011,primary_current,Primary current,A,UINT,,startup,RW,,"Current transformer primary, 1 to 99999 A. The device applies the ratio itself, so measured currents and powers are already primary-side values.",,,config
+50013,secondary_current,Secondary current,A,UINT,,startup,RW,,Current transformer secondary: 1 A or 5 A.,,,config
+50015,invert_ct_polarity,Invert CT polarity?,,UINT,"{""0"": ""No"", ""1"": ""Yes""}",startup,RW,,Reverses the current direction for all phases at once (swaps import and export).,,,config
+50019,zero_point_suppression,Zero point suppression level (% rated current),%,FLOAT32,,startup,RW,,0.0 to 10.0 percent; currents below the level read as zero.,,,config
+50021,demand_period_setting,Demand Period,min,UINT,,startup,RW,,"Length of the demand period, 1 to 60 minutes (default 15).",,,config
+50023,demand_synchronization,Synchronization,,UINT,@demand_synchronization_codes,startup,RW,,,,,config
+50025,digital_input_action,Digital input action mode,,UINT,@digital_input_action_codes,startup,RW,,,,,config
+50029,digital_input_pulse_mode,Digital input pulse input mode,,UINT,@energy_pulse_codes,startup,RW,,,,,config
+50031,digital_input_pulses_per_unit,Digital input pulses per unit (pulses per 1000 Wh / varh),,UINT,,startup,RW,,1 to 999.,,,config
+50033,digital_output_vector_group,Digital output switching function: assignment to a vector group,,UINT,,startup,RW,,0 to 99.,,,config
+50035,digital_output_action,Digital output action mode,,UINT,@digital_output_action_codes,startup,RW,,,,,config
+50037,digital_output_limit_mode,Digital output limit violation mode,,UINT,@limit_output_codes,startup,RW,,,,,config
+50041,digital_output_pulse_mode,Digital output energy pulse mode,,UINT,@energy_pulse_codes,startup,RW,,,,,config
+50043,digital_output_pulses_per_unit,Digital output pulses per unit (pulses per 1000 Wh / varh),,UINT,,startup,RW,,1 to 999.,,,config
+50045,digital_output_pulse_length,Digital output pulse length,ms,UINT,,startup,RW,,30 to 500 ms.,,,config
+50047,language,Active language,,UINT,@language_codes,startup,RW,,,,,config
+50049,phase_labels,Phase labels IEC/NAFTA,,UINT,"{""0"": ""IEC"", ""1"": ""NAFTA""}",startup,RW,,,,,config
+50051,universal_counter_source,Universal counter source,,UINT,@universal_counter_source_codes,startup,RW,,,,,config
+50053,display_refresh_time,Display refresh time,ms,UINT,,startup,RW,,330 to 3000 ms.,,,config
+50055,display_contrast,Display contrast,,UINT,,startup,RW,,1 to 10.,,,config
+50057,backlight_level_normal,Backlight level - normal mode,,UINT,,startup,RW,,0 to 3.,,,config
+50059,backlight_level_dimmed,Backlight dimmed,,UINT,,startup,RW,,0 to 3.,,,config
+50061,backlight_time_until_dimmed,Backlight time until dimmed,min,UINT,,startup,RW,,0 to 240 minutes.,,,config
+50063,limit_0_enabled,Limit 0 ON/OFF,,UINT,"{""0"": ""OFF"", ""1"": ""ON""}",60x,RW,,,,,config
+50065,limit_0_hysteresis,Limit 0 hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50067,limit_0_delay,Limit 0 delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50069,limit_0_logic_operation,Limit 0 operation in limit logic,,UINT,@limit_logic_codes,60x,RW,,,,,config
+50071,limit_0_source,Limit 0 source,,UINT,@limit_source_codes,60x,RW,,,,,config
+50073,limit_0_value,Limit 0 value,,FLOAT32,,60x,RW,,Threshold in the unit of the monitored source.,,,config
+50075,limit_0_mode,Limit 0 mode,,UINT,"{""0"": ""Greater than"", ""1"": ""Less than""}",60x,RW,,,,,config
+50077,limit_1_enabled,Limit 1 ON/OFF,,UINT,"{""0"": ""OFF"", ""1"": ""ON""}",60x,RW,,,,,config
+50079,limit_1_hysteresis,Limit 1 hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50081,limit_1_delay,Limit 1 delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50083,limit_1_logic_operation,Limit 1 operation in limit logic,,UINT,@limit_logic_codes,60x,RW,,,,,config
+50085,limit_1_source,Limit 1 source,,UINT,@limit_source_codes,60x,RW,,,,,config
+50087,limit_1_value,Limit 1 value,,FLOAT32,,60x,RW,,Threshold in the unit of the monitored source.,,,config
+50089,limit_1_mode,Limit 1 mode,,UINT,"{""0"": ""Greater than"", ""1"": ""Less than""}",60x,RW,,,,,config
+50091,limit_2_enabled,Limit 2 ON/OFF,,UINT,"{""0"": ""OFF"", ""1"": ""ON""}",60x,RW,,,,,config
+50093,limit_2_hysteresis,Limit 2 hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50095,limit_2_delay,Limit 2 delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50097,limit_2_logic_operation,Limit 2 operation in limit logic,,UINT,@limit_logic_codes,60x,RW,,,,,config
+50099,limit_2_source,Limit 2 source,,UINT,@limit_source_codes,60x,RW,,,,,config
+50101,limit_2_value,Limit 2 value,,FLOAT32,,60x,RW,,Threshold in the unit of the monitored source.,,,config
+50103,limit_2_mode,Limit 2 mode,,UINT,"{""0"": ""Greater than"", ""1"": ""Less than""}",60x,RW,,,,,config
+50105,limit_3_enabled,Limit 3 ON/OFF,,UINT,"{""0"": ""OFF"", ""1"": ""ON""}",60x,RW,,,,,config
+50107,limit_3_hysteresis,Limit 3 hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50109,limit_3_delay,Limit 3 delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50111,limit_3_logic_operation,Limit 3 operation in limit logic,,UINT,@limit_logic_codes,60x,RW,,,,,config
+50113,limit_3_source,Limit 3 source,,UINT,@limit_source_codes,60x,RW,,,,,config
+50115,limit_3_value,Limit 3 value,,FLOAT32,,60x,RW,,Threshold in the unit of the monitored source.,,,config
+50117,limit_3_mode,Limit 3 mode,,UINT,"{""0"": ""Greater than"", ""1"": ""Less than""}",60x,RW,,,,,config
+50119,limit_4_enabled,Limit 4 ON/OFF,,UINT,"{""0"": ""OFF"", ""1"": ""ON""}",60x,RW,,,,,config
+50121,limit_4_hysteresis,Limit 4 hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50123,limit_4_delay,Limit 4 delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50125,limit_4_logic_operation,Limit 4 operation in limit logic,,UINT,@limit_logic_codes,60x,RW,,,,,config
+50127,limit_4_source,Limit 4 source,,UINT,@limit_source_codes,60x,RW,,,,,config
+50129,limit_4_value,Limit 4 value,,FLOAT32,,60x,RW,,Threshold in the unit of the monitored source.,,,config
+50131,limit_4_mode,Limit 4 mode,,UINT,"{""0"": ""Greater than"", ""1"": ""Less than""}",60x,RW,,,,,config
+50133,limit_5_enabled,Limit 5 ON/OFF,,UINT,"{""0"": ""OFF"", ""1"": ""ON""}",60x,RW,,,,,config
+50135,limit_5_hysteresis,Limit 5 hysteresis,%,FLOAT32,,60x,RW,,0.0 to 20.0 percent.,,,config
+50137,limit_5_delay,Limit 5 delay,s,UINT,,60x,RW,,0 to 10 s.,,,config
+50139,limit_5_logic_operation,Limit 5 operation in limit logic,,UINT,@limit_logic_codes,60x,RW,,,,,config
+50141,limit_5_source,Limit 5 source,,UINT,@limit_source_codes,60x,RW,,,,,config
+50143,limit_5_value,Limit 5 value,,FLOAT32,,60x,RW,,Threshold in the unit of the monitored source.,,,config
+50145,limit_5_mode,Limit 5 mode,,UINT,"{""0"": ""Greater than"", ""1"": ""Less than""}",60x,RW,,,,,config
+63001,ip_address,IP address,,UINT,,startup,RW,,"32-bit value, 0 to FFFFFFFFh (for example C0A80128h is 192.168.1.40). Changing it needs register 65300 written to apply.",,,config
+63003,subnet_mask,Subnet mask,,UINT,,startup,RW,,"32-bit value, 0 to FFFFFFFFh.",,,config
+63005,gateway,Gateway,,UINT,,startup,RW,,"32-bit value, 0 to FFFFFFFFh.",,,config
+63007,bootloader_version,Bootloader version,,HEX,,startup,R,,"Four bytes: one char then three unsigned chars (major, minor, patch).",,,diagnostic
+63009,password_protection,Password protection ON/OFF,,UINT,"{""0"": ""OFF"", ""1"": ""ON""}",startup,R,,,,,diagnostic
+63015,ethernet_protocol,Ethernet protocol,,UINT,"{""0"": ""MODBUS TCP"", ""1"": ""SEAbus TCP""}",startup,RW,,"The device ships with SEAbus TCP; switch to Modbus TCP on the display (SETTINGS, COMMUNICATION, PROTOCOL) before using MPG.",,,config
+63017,serial_protocol,Protocol (RS485 expansion module),,UINT,"{""0"": ""MODBUS RTU"", ""1"": ""SEAbus serial""}",startup,RD,,Read Disabled: only exists with the PAC RS485 expansion module.,,,config
+63019,serial_address,MODBUS address or SEAbus address (RS485 expansion module),,UINT,,startup,RD,,Read Disabled: only exists with the PAC RS485 expansion module. 1 to 247.,,,config
+63021,serial_baud_rate,Baud rate (RS485 expansion module),,UINT,@baud_rate_codes,startup,RD,,"Read Disabled: only exists with the PAC RS485 expansion module. Default 2 (19,200 bit/s).",,,config
+63023,serial_frame_format,Data bits / parity / stop bits (RS485 expansion module),,UINT,@frame_format_codes,startup,RD,,Read Disabled: only exists with the PAC RS485 expansion module.,,,config
+63025,serial_response_time,Response time (RS485 expansion module),ms,UINT,,startup,RD,,"Read Disabled: only exists with the PAC RS485 expansion module. 0 is automatic, up to 255 ms.",,,config
+64001,manufacturer_id,Manufacturer's ID,,USHORT,,startup,R,,42 stands for Siemens AG.,,,diagnostic
+64002~64011,order_number,Order No.,,ASCII,,startup,R,,"Ten registers (20 ASCII characters), for example 7KM2112-0BA00-3AA0.",,,diagnostic
+64012~64019,serial_number,Serial number,,ASCII,,startup,R,,Eight registers (16 ASCII characters).,,,diagnostic
+64020,hardware_version,Hardware version,,USHORT,,startup,R,,,,,diagnostic
+64021~64022,firmware_version,Firmware version,,HEX,,startup,R,,Four bytes: one char then three unsigned chars (V major.minor.patch).,,,diagnostic
+64023,im_counter_for_changes,Counter for changes (I&M),,USHORT,,startup,R,,Mapped only because the identification block is refused unless it is read whole.,,,diagnostic
+64024,im_profile_id,Profile ID (I&M),,USHORT,,startup,R,,Mapped only because the identification block is refused unless it is read whole.,,,diagnostic
+64025,im_specific_profile_id,Specific Profile ID (I&M),,USHORT,,startup,R,,Mapped only because the identification block is refused unless it is read whole.,,,diagnostic
+64026,im_data_version,Version of the I&M data,,USHORT,,startup,R,,"Two unsigned chars (major, minor). Mapped only because the identification block is refused unless it is read whole.",,,diagnostic
+64027,im_supported_data,Supported I&M data,,USHORT,,startup,R,,Mapped only because the identification block is refused unless it is read whole.,,,diagnostic
+60002,reset_maximum_values,Reset maximum values,,USHORT,0,,WO,,Write-only command; MPG never reads it. Write 0 to reset all maximum values.,,,
+60003,reset_minimum_values,Reset minimum values,,USHORT,0,,WO,,Write-only command; MPG never reads it. Write 0 to reset all minimum values.,,,
+60004,reset_energy_counter,Reset energy counter,,USHORT,@energy_reset_codes,,WO,,"Write-only command; MPG never reads it. 0 resets all counters, 1 to 10 reset one.",,,
+60005,synchronize_demand_period,Synchronization of the demand period,min,USHORT,1-60,,WO,,Write-only command; MPG never reads it. The command is ignored unless the value equals the configured period length.,,,
+60006,switch_tariff,Switching tariff,,USHORT,"{""0"": ""High tariff"", ""1"": ""Low tariff""}",,WO,,Write-only command; MPG never reads it.,,,
+60007,acknowledge_diagnostics,Acknowledge the diagnostics bit,,USHORT,,,WO,,"Write-only command; MPG never reads it. Write the mask of the stored status bits (0 to FFFFh) to acknowledge, see device_status.",,,
+60008,switch_output,Switching outputs,,USHORT,"{""0"": ""Output 0 OFF"", ""1"": ""Output 0 ON""}",,WO,,Write-only command; MPG never reads it. Only effective when the digital output is set to remote output.,,,
+60009,switch_vector_group,Switching command for vector group,,USHORT,,,WO,,"Write-only command; MPG never reads it. High byte is the group (0 to 99), low byte is 1 for ON and 0 for OFF.",,,
+65300,apply_ip_configuration,Activation of a changed IP configuration,,USHORT,0,,WO,,"Write-only command; MPG never reads it. Write 0 to apply changed IP, subnet mask and gateway.",,,

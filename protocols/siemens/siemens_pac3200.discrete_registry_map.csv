@@ -1,0 +1,25 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Siemens 'SENTRON PAC3200 Power Monitoring Device Manual', A5E01168664B-04, section 3.9.7 Table 3-10 'Status parameters' (function code 0x02).",,,,,,,,,,,,
+"# PROTOCOL: Modbus TCP, FC02 (read discrete inputs). Each bit has its own address; they repeat the bit masks of holding registers 203, 205, 207 and 209.",,,,,,,,,,,,
+"# SCOPE: Limit 0 to 5 and limit logic status, the saved device events, the module slot, the pulse rate, overload and synchronization bits, and the digital input and output.",,,,,,,,,,,,
+"# STATIC: no row is a startup row. The addresses between the documented bits are undocumented, so they are declared unreadable in the protocol JSON.",,,,,,,,,,,,
+0,limit_0_status,Limit 0 status,,USHORT,"{""0"": ""No limit violation"", ""1"": ""Limit violation""}",,R,,FC02 discrete input.,,,diagnostic
+1,limit_1_status,Limit 1 status,,USHORT,"{""0"": ""No limit violation"", ""1"": ""Limit violation""}",,R,,FC02 discrete input.,,,diagnostic
+2,limit_2_status,Limit 2 status,,USHORT,"{""0"": ""No limit violation"", ""1"": ""Limit violation""}",,R,,FC02 discrete input.,,,diagnostic
+3,limit_3_status,Limit 3 status,,USHORT,"{""0"": ""No limit violation"", ""1"": ""Limit violation""}",,R,,FC02 discrete input.,,,diagnostic
+4,limit_4_status,Limit 4 status,,USHORT,"{""0"": ""No limit violation"", ""1"": ""Limit violation""}",,R,,FC02 discrete input.,,,diagnostic
+5,limit_5_status,Limit 5 status,,USHORT,"{""0"": ""No limit violation"", ""1"": ""Limit violation""}",,R,,FC02 discrete input.,,,diagnostic
+50,limit_logic_status,Limit Logic status,,USHORT,"{""0"": ""No limit violation"", ""1"": ""Limit violation""}",,R,,FC02 discrete input.,,,diagnostic
+108,relevant_parameter_changes,Relevant parameter changes,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,Stays set until acknowledged through register 60007. FC02 discrete input.,,,diagnostic
+109,limit_violation_saved,Upper or lower limit violation,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,Stays set until acknowledged through register 60007. FC02 discrete input.,,,diagnostic
+110,pulse_rate_exceeded_saved,Maximum pulse rate exceeded (saved),,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,Stays set until acknowledged through register 60007. FC02 discrete input.,,,diagnostic
+111,device_restart,Restart of the device,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,Stays set until acknowledged through register 60007. FC02 discrete input.,,,diagnostic
+112,energy_counter_reset,Resetting of energy counter by user,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,Stays set until acknowledged through register 60007. FC02 discrete input.,,,diagnostic
+116,module_slot_1,Module slot 1,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,FC02 discrete input.,,,diagnostic
+117,pulse_rate_exceeded,Maximum pulse rate exceeded,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,FC02 discrete input.,,,diagnostic
+124,no_synchronization_pulse,No synchronization pulse,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,FC02 discrete input.,,,diagnostic
+125,configuration_menu_active,Device Configuration menu is active,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,FC02 discrete input.,,,diagnostic
+126,voltage_overload,Voltage overload,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,FC02 discrete input.,,,diagnostic
+127,current_overload,Current overload,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,FC02 discrete input.,,,diagnostic
+200,digital_input_0,Digital input 0,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,FC02 discrete input.,,,diagnostic
+300,digital_output_0,Digital output 0,,USHORT,"{""0"": ""Not active"", ""1"": ""Active""}",,R,,FC02 discrete input.,,,diagnostic

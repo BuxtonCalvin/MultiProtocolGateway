@@ -1,0 +1,28 @@
+{
+  "transport": "modbus_tcp",
+  "byteorder": "big",
+  "batch_size": 40,
+  "address": 1,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "SENTRON PAC2200 over Modbus TCP, port 502 (Ethernet versions). RS485 versions use Modbus RTU; switch the transport section to modbus_rtu for those. Built from Siemens' PAC2200 equipment manual (12/2022) and not run against a meter by the maintainer. The unit identifier is not documented for TCP; 1 is assumed.",
+  "unreadable_registers": {
+    "holding": [
+      "43-54",
+      "73-204",
+      "213-214",
+      "221-230",
+      "233-264",
+      "271-500",
+      "521-544",
+      "601-798",
+      "969-2800"
+    ]
+  },
+  "tariff_codes": {
+    "0": "Tariff 1",
+    "1": "Tariff 2"
+  }
+}

@@ -78,6 +78,10 @@ Pylon / Pylontech,Low-voltage RS-485 v3.3 (V2.8 compatible),pylon_rs485_v3.3,Ser
 Pylon / Pylontech,High-voltage CAN bus v1.17 (Force H / Dyness),pylon_hv_can,CanBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Pylon.md
 Renogy,Smart Lithium with BT-1 / BT-2 (Bluetooth),renogy_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Seplos,V2 BMS (Bluetooth),seplos_bms_v2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
+Siemens,SENTRON PAC2200 power monitoring device,siemens_pac2200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
+Siemens,SENTRON PAC3200 power monitoring device,siemens_pac3200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
+Siemens,SENTRON PAC3220 and PAC3120 power monitoring devices,siemens_pac3220,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
+Siemens,SENTRON PAC4200 power monitoring device,siemens_pac4200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
 Sigenergy,Sigen Hybrid / SigenStor EC individual inverter,sigenergy_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigenergy.md
 Sigenergy,SigenStor plant-level data (unit 247),sigenergy_plant,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigenergy.md
 Sigineer,Solar inverter / charger v0.11,sigineer_v0.11,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigineer.md

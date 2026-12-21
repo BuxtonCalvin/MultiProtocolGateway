@@ -52,6 +52,7 @@
 | [Mennekes](Mennekes.md) | AMTRON 4You 300, Compact 2.0s, Start 2.0s, Xtra, Premium, Charge Control, Professional, AMEDIO wallboxes | RS485, Ethernet / WiFi | Modbus RTU / TCP | [Mennekes.md](Mennekes.md) |
 | [Next Power](Next_Power.md) | Victor NM-ECO-LV 3.6KW/6.2KW Plus | RS485 communication port | Modbus RTU | [Next_Power.md](Next_Power.md) |
 | [PowMr](PowMr.md) | POW-SunSmart and SRNE-platform hybrids (RS485), POW-HVM with the WIFI-VM dongle (RS-232) | RS485 RJ45, dongle RS-232 port | Modbus RTU | [PowMr.md](PowMr.md) |
+| [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
 | [Sigenergy](Sigenergy.md) | SigenStor EC, Sigen Hybrid, Sigen PV Max | Ethernet / RS485 | Modbus TCP / RTU | [Sigenergy.md](Sigenergy.md) |
 | [Sigineer](Sigineer.md) | Sigineer inverter/charger series | USB | Modbus RTU | [Sigineer.md](Sigineer.md) |
 | [Sinexcel](Sinexcel.md) | Isuna single-phase hybrid inverters (partial map) | RS485 | Modbus RTU | [Sinexcel.md](Sinexcel.md) |
@@ -213,6 +214,7 @@ This resolves the majority of "no response" issues and should always be the firs
 | Marstek | ✅ | ✅ (via an RS485 to TCP gateway) | ❌ | ❌ |
 | Mennekes | ✅ | ✅ (Xtra, Premium, Charge Control, or an RS485 to TCP gateway) | ❌ | ❌ |
 | PowMr | ✅ | ❌ | ❌ | ❌ |
+| Siemens | ❌ | ✅ (switch the meter from SEAbus TCP to Modbus TCP) | ❌ | ❌ |
 | Sigineer | ✅ USB | ❌ | ❌ | ❌ |
 | SMA | ❌ (add-on only) | ✅ | ❌ | ❌ |
 | Sol-Ark | ✅ | ❌ | ❌ | ❌ |

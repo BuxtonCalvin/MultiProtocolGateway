@@ -987,6 +987,10 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `pylon_rs485_v3.3` | Pylon / Pylontech low-voltage RS-485 v3.3 | Pylon serial |
 | `renogy_bms` | Renogy Smart Lithium with a BT-1 / BT-2 module | Bluetooth LE |
 | `seplos_bms_v2` | Seplos V2 BMS | Bluetooth LE |
+| `siemens_pac2200` | Siemens SENTRON PAC2200 power monitoring device | Modbus TCP |
+| `siemens_pac3200` | Siemens SENTRON PAC3200 power monitoring device | Modbus TCP |
+| `siemens_pac3220` | Siemens SENTRON PAC3220 and PAC3120 power monitoring devices | Modbus TCP |
+| `siemens_pac4200` | Siemens SENTRON PAC4200 power monitoring device | Modbus TCP |
 | `sigenergy_hybrid` | Sigenergy SigenStor hybrid / EC individual device data | Modbus TCP |
 | `sigenergy_plant` | Sigenergy SigenStor plant-level data (unit 247) | Modbus TCP |
 | `sigineer_v0.11` | Sigineer solar inverter / charger v0.11 | Modbus RTU |
