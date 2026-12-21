@@ -28,7 +28,7 @@ The same pages are published under several hostnames, and this repository cites 
 
 | Hostname | Where MPG cites it |
 | --- | --- |
-| `docs.eniris.io` | Most device guides (EnBrilion, GoodWe, Growatt, KSTAR, Kostal, Sigenergy, Sofar, Solinteg, Sungrow) |
+| `docs.eniris.io` | Most device guides (EnBrilion, Energreen, Enerlution, EnjoyPowers, GoodWe, Growatt, KSTAR, Kostal, Sigenergy, Sofar, Solinteg, Sungrow) |
 | `docs.eniris.com` | ABB meters, Autarco, Diehl AKO |
 | `docs.eniris.be` | ABB/FIMER, Ampowr, Autarco hybrids |
 | `manual-sofar.eniris.be` | EnBrilion and Zetara. This is the Sofar-branded copy of the controller manual (the Sofar EMS manual) |
@@ -59,6 +59,11 @@ Status means the state of the MPG protocol today: **Map** has register map CSV f
 | Carlo Gavazzi (EM530, EM540) | [CarloGavazzi.md](CarloGavazzi.md) | `carlo_em530_em540` | Stub | Support over RS-485, named in the protocol note together with Teleport and Victron |
 | Diehl AKO | [Diehl_AKO.md](Diehl_AKO.md) | `diehl_ako_platinum` | Stub | Confirmation that the protocol is not Modbus, with automatic device recognition |
 | EnBrilion (KorONE 233) | [Enbrilion.md](Enbrilion.md) | `enbrilion_korone_233` | Stub | Modbus TCP, RS485 and curtailment support, the RS485 wiring, and the addressing advice. No serial settings or registers are given |
+| Energreen Stor | [Energreen.md](Energreen.md) | `energreen_stor` | Stub | Supported interfaces (Modbus TCP and RS485) and the Eniris configuration steps. No serial settings or registers are given |
+| Enerlution HYTH | [Enerlution.md](Enerlution.md) | `enerlution_hyth` | Stub | Supported interfaces (RS485 only) and the Eniris configuration steps. No serial settings or registers are given |
+| EnjoyPowers PCS | [Enjoypowers.md](Enjoypowers.md) | `enjoypowers_pcs` | Stub | Supported interfaces (Modbus TCP and RS485) and the Eniris configuration steps. No serial settings or registers are given |
+| ESY (Sunhome HM6) | [ESY.md](ESY.md) | `esy_sunhome_hybrid_inverter_inverter_single_phase` | Partial | The HM6 listing with RS485 and curtailment support and no Modbus TCP. The registers come from two community projects, not from Eniris |
+| Fairland (Inverx Elite XLiT5) | [Fairland.md](Fairland.md) | `fairland_inverx_elite_xlit5` | Partial | The XLiT5 listing with RS485 and curtailment support, no Modbus TCP, and the 9600 baud 8N1 default. The registers come from a transcribed vendor table and a community ESPHome package, not from Eniris |
 | GoodWe | [GoodWe.md](GoodWe.md) | `goodwe_energy_storage` | Map | RS485 wiring for the Energy Storage line. The map itself comes from GoodWe's own protocol PDF |
 | Growatt (MID, MIN, MOD, SPA, SPH, UE, WIT) | [Growatt.md](Growatt.md) | `growatt_mid_series` and six more | Stub | The list of RS485-capable series |
 | Kostal (older PIKO / Pico) | [Kostal.md](Kostal.md) | `kostal_pico_inverters` | Stub | The page for older RS485 units. The Kostal SunSpec map comes from Kostal's own interface document |
@@ -101,6 +106,9 @@ Protocol files carry short citations so the source stays with the data:
 | --- | --- | --- |
 | `protocols/ampowr/ampowr_ampihome.json` | `note` | Default addresses per the Eniris documentation |
 | `protocols/enbrilion/enbrilion_korone_233.json` | `note` | The Eniris documentation lists Modbus TCP, RS485 and curtailment support |
+| `protocols/energreen/energreen_stor.json` | `note` | The Eniris documentation lists Modbus TCP and RS485 |
+| `protocols/enerlution/enerlution_hyth.json` | `note` | The Eniris documentation lists RS485 only |
+| `protocols/enjoypowers/enjoypowers_pcs.json` | `note` | The Eniris documentation lists Modbus TCP and RS485 |
 | `protocols/midteq/midteq_primepower_hybrid.json` | `note` | Default addresses per the Eniris documentation |
 | `protocols/mastervolt/mastervolt_sunmaster_es4_6.json` | `note` | The Eniris documentation lists RS485 support |
 | `protocols/metcom/metcom_mcs301.json` | `note` | The COM350 and COM450 modules, per the Teleport and Eniris documentation |

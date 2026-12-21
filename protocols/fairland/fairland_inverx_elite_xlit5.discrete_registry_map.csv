@@ -1,0 +1,55 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Fairland does not publish its RS485 protocol; the RS485 communication address table for the MWH216 and MWH298 control boards circulates among owners and is transcribed in the Home Assistant community thread ""Controlling a Fairland Pool Heatpump eliminating Tuya"" (rstcologne, June 2023). The scaling, the error codes and the confirmed registers come from King007t/esphome-fairland-heatpump (MIT license, last updated November 2025), which runs on an InverX 13 (NPCR14) and an Inverter Plus IPHCR45. The Eniris documentation lists the Inverx Elite XLiT5 with RS485 and curtailment support and no Modbus TCP, but gives no registers. Nothing was run on an XLiT5; the map assumes that it uses the same control board and table as the other InverX units.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over the RS485 header of the control board (labeled B, A, GND and 12V), 9600 baud, 8N1, slave address 1. Addresses are 0-based. The vendor table asks for at least 60 ms between frames and describes reads in blocks of three registers, so the protocol file uses a batch size of 3 and the gateway's block delay applies. All values are 16-bit with the default byte order.",,,,,,,,,,,,
+"# SCOPE: Read-only discrete inputs (FC02): the status bits of the vendor table (0 to 13, 15 and 17), the malfunction indicator (16) and the error bits (48 to 91). Only bits 0, 1, 16 and the error bits are confirmed on a running unit; the other status bits come from the vendor table. Bits the table leaves unnamed or reserved (E0, E9, EC, EE, EF, PB to PF, F0, FC to FF) are not mapped.",,,,,,,,,,,,
+# STATIC: none. Every row is a live bit.,,,,,,,,,,,,
+0,power_status,Power Status,,USHORT,@inactive_active,,R,,Unit is switched on. Confirmed on a running unit.,,,
+1,defrosting,Defrosting,,USHORT,@inactive_active,,R,,Defrost cycle running. Confirmed on a running unit.,,,diagnostic
+2,temperature_adjustment,Temperature Adjustment,,USHORT,@inactive_active,,R,,Temperature adjustment active. The meaning is not described in the vendor table. From the vendor table; not confirmed.,,,diagnostic
+3,silence,Silence,,USHORT,@inactive_active,,R,,Silence mode active. From the vendor table; not confirmed.,,,diagnostic
+4,anti_freeze,Anti-Freeze,,USHORT,@inactive_active,,R,,Anti-freeze protection active. From the vendor table; not confirmed.,,,diagnostic
+5,cooling_mode_selection,Cooling Mode Selection,,USHORT,@inactive_active,,R,,Cooling mode selected. From the vendor table; not confirmed.,,,diagnostic
+6,remote_control,Remote Control,,USHORT,@inactive_active,,R,,Remote control active. From the vendor table; not confirmed.,,,diagnostic
+7,water_flow_switch,Water Flow Switch,,USHORT,@inactive_active,,R,,State of the water flow switch. From the vendor table; not confirmed.,,,diagnostic
+8,high_pressure_switch,High Pressure Switch,,USHORT,@inactive_active,,R,,State of the high pressure switch. From the vendor table; not confirmed.,,,diagnostic
+9,low_pressure_switch,Low Pressure Switch,,USHORT,@inactive_active,,R,,State of the low pressure switch. From the vendor table; not confirmed.,,,diagnostic
+10,compressor_running,Compressor,,USHORT,@inactive_active,,R,,Compressor running. From the vendor table; not confirmed.,,,diagnostic
+11,outdoor_fan_motor,Outdoor Fan Motor,,USHORT,@inactive_active,,R,,Outdoor fan motor running. From the vendor table; not confirmed.,,,diagnostic
+12,four_way_valve,4-Way Valve,,USHORT,@inactive_active,,R,,4-way valve energized. From the vendor table; not confirmed.,,,diagnostic
+13,bypass_valve,Bypass Valve,,USHORT,@inactive_active,,R,,Bypass valve energized. From the vendor table; not confirmed.,,,diagnostic
+15,basin_heating_element,Heating Element in the Basin,,USHORT,@inactive_active,,R,,Heating element in the base pan. From the vendor table; not confirmed.,,,diagnostic
+17,circulation_pump,Circulation Pump,,USHORT,@inactive_active,,R,,Circulation pump running. From the vendor table; not confirmed.,,,diagnostic
+16,malfunction_indicator,Malfunction / Protection Indicator,,USHORT,@inactive_active,,R,,The unit sets this bit a few seconds before an error code appears. Confirmed on an InverX 13; boards that leave it unused read 0.,problem,,
+49,error_e1,Error E1 High pressure protection,,USHORT,@inactive_active,,R,,Error code E1: High pressure protection.,problem,,diagnostic
+50,error_e2,Error E2 Low pressure protection,,USHORT,@inactive_active,,R,,Error code E2: Low pressure protection.,problem,,diagnostic
+51,error_e3,Error E3 No water flow,,USHORT,@inactive_active,,R,,"Error code E3: No water flow. A protection message, not a device failure. It shows for about three minutes after power-on until the pump provides flow.",problem,,diagnostic
+52,error_e4,Error E4 3-phase sequence protection (three-phase units only),,USHORT,@inactive_active,,R,,Error code E4: 3-phase sequence protection (three-phase units only).,problem,,diagnostic
+53,error_e5,Error E5 Power supply outside the operating range,,USHORT,@inactive_active,,R,,"Error code E5: Power supply outside the operating range. A protection message, not a device failure.",problem,,diagnostic
+54,error_e6,Error E6 Insufficient water flow (inlet and outlet temperature difference too large),,USHORT,@inactive_active,,R,,"Error code E6: Insufficient water flow (inlet and outlet temperature difference too large). A protection message, not a device failure.",problem,,diagnostic
+55,error_e7,Error E7 Water outlet temperature too high or too low,,USHORT,@inactive_active,,R,,Error code E7: Water outlet temperature too high or too low.,problem,,diagnostic
+56,error_e8,Error E8 High exhaust temperature protection,,USHORT,@inactive_active,,R,,Error code E8: High exhaust temperature protection.,problem,,diagnostic
+58,error_ea,Error EA Evaporator overheat protection (cooling mode),,USHORT,@inactive_active,,R,,Error code EA: Evaporator overheat protection (cooling mode).,problem,,diagnostic
+59,error_eb,Error Eb Ambient temperature too high or too low,,USHORT,@inactive_active,,R,,"Error code Eb: Ambient temperature too high or too low. A protection message, not a device failure.",problem,,diagnostic
+61,error_ed,Error Ed Anti-freezing reminder,,USHORT,@inactive_active,,R,,"Error code Ed: Anti-freezing reminder. A protection message, not a device failure.",problem,,diagnostic
+64,error_p0,Error P0 Controller communication failure,,USHORT,@inactive_active,,R,,Error code P0: Controller communication failure.,problem,,diagnostic
+65,error_p1,Error P1 Water inlet temperature sensor failure,,USHORT,@inactive_active,,R,,Error code P1: Water inlet temperature sensor failure.,problem,,diagnostic
+66,error_p2,Error P2 Water outlet temperature sensor failure,,USHORT,@inactive_active,,R,,Error code P2: Water outlet temperature sensor failure.,problem,,diagnostic
+67,error_p3,Error P3 Gas exhaust temperature sensor failure,,USHORT,@inactive_active,,R,,Error code P3: Gas exhaust temperature sensor failure.,problem,,diagnostic
+68,error_p4,Error P4 Evaporator coil temperature sensor failure,,USHORT,@inactive_active,,R,,Error code P4: Evaporator coil temperature sensor failure.,problem,,diagnostic
+69,error_p5,Error P5 Gas return temperature sensor failure,,USHORT,@inactive_active,,R,,Error code P5: Gas return temperature sensor failure.,problem,,diagnostic
+70,error_p6,Error P6 Cooling coil temperature sensor failure,,USHORT,@inactive_active,,R,,Error code P6: Cooling coil temperature sensor failure.,problem,,diagnostic
+71,error_p7,Error P7 Ambient temperature sensor failure,,USHORT,@inactive_active,,R,,Error code P7: Ambient temperature sensor failure.,problem,,diagnostic
+72,error_p8,Error P8 Cooling plate temperature sensor failure,,USHORT,@inactive_active,,R,,Error code P8: Cooling plate temperature sensor failure.,problem,,diagnostic
+73,error_p9,Error P9 Current sensor failure,,USHORT,@inactive_active,,R,,Error code P9: Current sensor failure.,problem,,diagnostic
+74,error_pa,Error PA Restart memory failure,,USHORT,@inactive_active,,R,,Error code PA: Restart memory failure.,problem,,diagnostic
+81,error_f1,Error F1 Compressor drive module failure,,USHORT,@inactive_active,,R,,Error code F1: Compressor drive module failure.,problem,,diagnostic
+82,error_f2,Error F2 PFC module failure,,USHORT,@inactive_active,,R,,Error code F2: PFC module failure.,problem,,diagnostic
+83,error_f3,Error F3 Compressor start failure,,USHORT,@inactive_active,,R,,Error code F3: Compressor start failure.,problem,,diagnostic
+84,error_f4,Error F4 Compressor running failure,,USHORT,@inactive_active,,R,,Error code F4: Compressor running failure.,problem,,diagnostic
+85,error_f5,Error F5 Inverter board over-current protection,,USHORT,@inactive_active,,R,,Error code F5: Inverter board over-current protection.,problem,,diagnostic
+86,error_f6,Error F6 Inverter board overheat protection,,USHORT,@inactive_active,,R,,Error code F6: Inverter board overheat protection.,problem,,diagnostic
+87,error_f7,Error F7 Current protection,,USHORT,@inactive_active,,R,,Error code F7: Current protection.,problem,,diagnostic
+88,error_f8,Error F8 Cooling plate overheat protection,,USHORT,@inactive_active,,R,,Error code F8: Cooling plate overheat protection.,problem,,diagnostic
+89,error_f9,Error F9 Fan motor failure,,USHORT,@inactive_active,,R,,Error code F9: Fan motor failure.,problem,,diagnostic
+90,error_fa,Error FA PFC module over-current protection,,USHORT,@inactive_active,,R,,Error code FA: PFC module over-current protection.,problem,,diagnostic
+91,error_fb,Error Fb Power filter board no-power protection,,USHORT,@inactive_active,,R,,Error code Fb: Power filter board no-power protection.,problem,,diagnostic

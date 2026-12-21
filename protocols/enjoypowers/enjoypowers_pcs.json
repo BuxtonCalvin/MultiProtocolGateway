@@ -2,6 +2,7 @@
   "transport": "modbus_rtu",
   "baud": "9600",
   "batch_size": "40",
+  "note": "Stub only: no Enjoypowers register map is published. The Eniris documentation lists Modbus TCP and RS485. The 9600 baud value is a placeholder that no source confirms.",
   "send_holding_register": "true",
   "send_input_register": "false",
   "send_coil_register": "false",
