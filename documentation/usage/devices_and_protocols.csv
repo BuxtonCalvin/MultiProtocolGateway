@@ -80,6 +80,7 @@ Pylon / Pylontech,Low-voltage CAN bus v1.2 / v1.3,pylon_can,CanBus,https://githu
 Pylon / Pylontech,Low-voltage RS-485 v3.3 (V2.8 compatible),pylon_rs485_v3.3,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Pylon.md
 Pylon / Pylontech,High-voltage CAN bus v1.17 (Force H / Dyness),pylon_hv_can,CanBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Pylon.md
 Renogy,Smart Lithium with BT-1 / BT-2 (Bluetooth),renogy_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
+Schneider Electric,ComPacT NSX circuit breakers with MicroLogic 5/6/7 trip units,schneider_compact_nsxe,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Seplos,V2 BMS (Bluetooth),seplos_bms_v2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Siemens,SENTRON PAC2200 power monitoring device,siemens_pac2200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
 Siemens,SENTRON PAC3200 power monitoring device,siemens_pac3200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
