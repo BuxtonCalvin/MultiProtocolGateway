@@ -47,6 +47,7 @@
 | [Enphase](Enphase.md) | IQ7/IQ8 Microinverters, IQ Battery, IQ Gateway | Ethernet (LAN REST API) | HTTP JSON API | [Enphase.md](Enphase.md) |
 | [ESY](ESY.md) | Sunhome HM6 single-phase hybrid inverter (partial map) | RS485 RJ45 | Modbus RTU | [ESY.md](ESY.md) |
 | [Fairland](Fairland.md) | InverX / Inverter Plus pool heat pumps (Inverx Elite XLiT5, partial map) | RS485 header | Modbus RTU | [Fairland.md](Fairland.md) |
+| [Fortona](Fortona.md) | FZSoNick 48TL200 sodium-nickel battery (partial map) | RS485 RJ45 | Modbus RTU | [Fortona.md](Fortona.md) |
 | [FoxESS](FoxESS.md) | H1, KH, H3-style inverters | LAN / RS485 | Modbus TCP / RTU | [FoxESS.md](FoxESS.md) |
 | [Fronius](Fronius.md) | Primo GEN24, Symo GEN24, Symo, Primo | Ethernet / RS485 (GEN24) | Modbus TCP / JSON API | [Fronius.md](Fronius.md) |
 | [GoodWe](GoodWe.md) | Energy storage / hybrid (Eniris RS485) | RS485 EMS | Modbus RTU | [GoodWe.md](GoodWe.md) |

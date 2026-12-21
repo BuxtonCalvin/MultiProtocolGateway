@@ -959,6 +959,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `enphase_iq_gateway_sunspec` | Enphase IQ Gateway SunSpec | Modbus TCP |
 | `esy_sunhome_hybrid_inverter_inverter_single_phase` | ESY Sunhome HM6 single-phase hybrid inverter (partial community-derived map) | Modbus RTU |
 | `fairland_inverx_elite_xlit5` | Fairland InverX / Inverter Plus pool heat pumps (partial community-derived map) | Modbus RTU |
+| `fortona_48tl200_fzsonick` | Fortona FZSoNick 48TL200 sodium-nickel battery (partial community-derived map) | Modbus RTU |
 | `foxess_h1_lan` | FoxESS H1 LAN / KH / H3-style holding-register map | Modbus TCP |
 | `fronius_sunspec` | Fronius SunSpec inverters | Modbus TCP |
 | `goodwe_energy_storage` | GoodWe energy storage / hybrid inverters | Modbus RTU |

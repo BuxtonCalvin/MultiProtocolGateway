@@ -49,6 +49,7 @@ Enphase,IQ Gateway SunSpec,enphase_iq_gateway_sunspec,ModBus,https://github.com/
 Enphase,IQ Gateway local REST API,enphase_iq_gateway_rest,HTTPS REST,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Enphase.md
 ESY,Sunhome HM6 single-phase hybrid (partial map),esy_sunhome_hybrid_inverter_inverter_single_phase,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ESY.md
 Fairland,InverX / Inverter Plus pool heat pumps (partial map),fairland_inverx_elite_xlit5,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Fairland.md
+Fortona,FZSoNick 48TL200 battery (partial map),fortona_48tl200_fzsonick,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Fortona.md
 FoxESS,H1 LAN / KH / H3-style holding-register map,foxess_h1_lan,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/FoxESS.md
 Fronius,SunSpec inverter,fronius_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Fronius.md
 GoodWe,Energy storage / hybrid inverter,goodwe_energy_storage,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/GoodWe.md

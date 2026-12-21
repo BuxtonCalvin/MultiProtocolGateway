@@ -1,0 +1,43 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: The vendor document is the FZSoNick 48TL200 Battery ModBus Protocol (TB_48TL200_ModBus-protocol_rev7); it is not public and was not available here. The addresses, scales and alarm bits come from the Victron Venus OS driver dbus-fzsonick-48tl (a copy in stanhausc/fzsonic-48tl, no licence file, last updated November 2022), which cites that document's Rev. 7.1. The Eniris documentation lists the Fortona 48TL200 (FZSoNick) with RS485 only and the RJ45 wiring, and the 48TL200 installation manual gives the default Modbus address and the RJ45 pins. Not tested from this repository.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over the RJ45 RS485 port of the battery. The driver uses 115200 baud, 8 data bits, no parity and 2 stop bits (set stopbits = 2 in the transport section), with the default slave address 2 (the driver scans 2 to 11). Everything is an input register (function 04), addressed 0-based as the driver does, and the driver reads registers 999 to 1054 in one frame, so the protocol file uses a batch size of 56.",,,,,,,,,,,,
+"# SCOPE: Read-only status of one battery: voltage, current, bus voltage, internal temperature, state of charge, the four front LEDs, the I/O status bits, the firmware version and the warning and alarm bits that the driver decodes. The battery also reports its hardware version and capacity through Report Slave ID (function 17), which MPG does not use, so the Victron charge limits that the driver derives from it are not mapped. Battery power is not a register: the driver multiplies voltage by current. Warning and alarm bits that the driver does not decode are not mapped.",,,,,,,,,,,,
+# STATIC: the firmware version (register 1054) is read once per connection (startup). The hardware version and bus voltage limits are not registers.,,,,,,,,,,,,
+999,battery_voltage,Battery Voltage,0.01V,USHORT,,,R,,Battery string voltage (raw 5123 reads 51.23 V).,voltage,measurement,
+1000,battery_current,Battery Current,A,SHORT,,,R,"{""Context"": {""formula"": ""(x-10000)/100""}}","Battery current: (signed raw - 10000) / 100 amperes. The battery stores integers signed and with an offset. The driver publishes it on the Victron DC current path, where positive means charging.",current,measurement,
+1001,bus_voltage,Bus Voltage,0.01V,USHORT,,,R,,DC bus voltage seen by the battery.,voltage,measurement,diagnostic
+1003,battery_temperature,Battery Temperature,°C,SHORT,,,R,"{""Context"": {""formula"": ""(x-400)/10""}}","Internal battery temperature: (signed raw - 400) / 10 degrees C. A sodium-nickel battery runs hot, so about 270 to 350 C is normal (raw 3400 reads 300 C).",temperature,measurement,
+1053,battery_soc,State of Charge,0.1%,USHORT,,,R,,State of charge (raw 855 reads 85.5 %).,battery,measurement,
+1054,firmware_version,Firmware Version,,HEX,,startup,R,,Firmware version as four hexadecimal digits.,,,diagnostic
+1004.b0-b1,led_green,LED Green,,2BIT,@led_state_codes,,R,,"State of the green front LED, two bits: 0 off, 1 on, 2 blinking slowly, 3 blinking fast.",,,diagnostic
+1004.b2-b3,led_amber,LED Amber,,2BIT,@led_state_codes,,R,,"State of the amber front LED, two bits: 0 off, 1 on, 2 blinking slowly, 3 blinking fast.",,,diagnostic
+1004.b4-b5,led_blue,LED Blue,,2BIT,@led_state_codes,,R,,"State of the blue front LED, two bits: 0 off, 1 on, 2 blinking slowly, 3 blinking fast.",,,diagnostic
+1004.b6-b7,led_red,LED Red,,2BIT,@led_state_codes,,R,,"State of the red front LED, two bits: 0 off, 1 on, 2 blinking slowly, 3 blinking fast.",,,diagnostic
+1013.b0,main_switch_closed,Main Switch Closed,,1BIT,@inactive_active,,R,,I/O status bit 0 (register 1013): main switch closed.,,,diagnostic
+1013.b1,alarm_output_active,Alarm Output Active,,1BIT,@inactive_active,,R,,I/O status bit 1 (register 1013): alarm output active.,,,diagnostic
+1013.b2,internal_fan_active,Internal Fan Active,,1BIT,@inactive_active,,R,,I/O status bit 2 (register 1013): internal fan active.,,,diagnostic
+1013.b3,voltage_measurement_allowed,Voltage Measurement Allowed,,1BIT,@inactive_active,,R,,I/O status bit 3 (register 1013): voltage measurement allowed.,,,diagnostic
+1013.b4,aux_relay,Auxiliary Relay,,1BIT,@inactive_active,,R,,I/O status bit 4 (register 1013): auxiliary relay.,,,diagnostic
+1013.b5,remote_state,Remote On/Off State,,1BIT,@inactive_active,,R,,I/O status bit 5 (register 1013): remote on/off state.,,,diagnostic
+1013.b6,heater_on,Heater On,,1BIT,@inactive_active,,R,,I/O status bit 6 (register 1013): heater on.,,,diagnostic
+1005.b1,warning_high_charge_temperature,Warning High Charge Temperature,,1BIT,@inactive_active,,R,,BMS temperature above 70 C (code TaM1). Warning words are registers 1005 to 1008.,,,diagnostic
+1005.b4,warning_high_temperature,Warning High Temperature,,1BIT,@inactive_active,,R,,Battery temperature above 340 C (code TbM1). Warning words are registers 1005 to 1008.,,,diagnostic
+1005.b6,warning_low_voltage,Warning Low Voltage,,1BIT,@inactive_active,,R,,Bus voltage below 40 V (code VBm1). Warning words are registers 1005 to 1008.,,,diagnostic
+1005.b8,warning_high_voltage,Warning High Voltage,,1BIT,@inactive_active,,R,,Bus voltage above 60 V (code VBM1). Warning words are registers 1005 to 1008.,,,diagnostic
+1005.b10,warning_high_discharge_current,Warning High Discharge Current,,1BIT,@inactive_active,,R,,Discharge current above 151 A (code IDM1). Warning words are registers 1005 to 1008.,,,diagnostic
+1006.b10,warning_high_charge_current,Warning High Charge Current,,1BIT,@inactive_active,,R,,String charge current above 9 A (code iCM1). Warning words are registers 1005 to 1008.,,,diagnostic
+1006.b14,warning_cell_imbalance,Warning Cell Imbalance,,1BIT,@inactive_active,,R,,String voltages unbalanced (code MID1). Warning words are registers 1005 to 1008.,,,diagnostic
+1007.b0,warning_low_soc,Warning Low State of Charge,,1BIT,@inactive_active,,R,,Not enough charging power available on the bus (code BLPW). Warning words are registers 1005 to 1008.,,,diagnostic
+1007.b3,alarm_low_soc,Alarm Low State of Charge,,1BIT,@inactive_active,,R,,String charge below 5 Ah (code Ah_W). The driver reads this bit from the warning words. Warning words are registers 1005 to 1008.,,,diagnostic
+1009.b2,alarm_high_charge_temperature,Alarm High Charge Temperature,,1BIT,@inactive_active,,R,,BMS temperature above 85 C (code TaM2). Alarm words are registers 1009 to 1012.,,,diagnostic
+1009.b3,alarm_low_temperature,Alarm Low Temperature,,1BIT,@inactive_active,,R,,Low battery internal temperature (code Tbm). Alarm words are registers 1009 to 1012.,,,diagnostic
+1009.b5,alarm_high_temperature,Alarm High Temperature,,1BIT,@inactive_active,,R,,Battery temperature above 350 C (code TbM2). Alarm words are registers 1009 to 1012.,,,diagnostic
+1009.b7,alarm_low_voltage,Alarm Low Voltage,,1BIT,@inactive_active,,R,,Bus voltage below 39 V (code VBm2). Alarm words are registers 1009 to 1012.,,,diagnostic
+1009.b9,alarm_high_voltage,Alarm High Voltage,,1BIT,@inactive_active,,R,,Bus voltage above 65 V (code VMB2). Alarm words are registers 1009 to 1012.,,,diagnostic
+1009.b11,alarm_high_discharge_current,Alarm High Discharge Current,,1BIT,@inactive_active,,R,,Discharge current above 160 A (code IDM2). Alarm words are registers 1009 to 1012.,,,diagnostic
+1010.b3,alarm_hardware_failure,Alarm Hardware Failure,,1BIT,@inactive_active,,R,,BMS hardware failure (code HWFL). Alarm words are registers 1009 to 1012.,,,diagnostic
+1010.b4,hardware_protection_active,Hardware Protection Active,,1BIT,@inactive_active,,R,,The hardware protection system is active (code HWEM). Alarm words are registers 1009 to 1012.,,,diagnostic
+1010.b6,warning_low_string_voltage,Warning Low String Voltage,,1BIT,@inactive_active,,R,,String voltage below 39 V (code vsm1). Alarm words are registers 1009 to 1012.,,,diagnostic
+1010.b7,alarm_low_string_voltage,Alarm Low String Voltage,,1BIT,@inactive_active,,R,,String voltage below 34 V (code vsm2). Alarm words are registers 1009 to 1012.,,,diagnostic
+1010.b11,alarm_high_charge_current,Alarm High Charge Current,,1BIT,@inactive_active,,R,,String charge current above 10 A (code iCM2). Alarm words are registers 1009 to 1012.,,,diagnostic
+1010.b15,alarm_cell_imbalance,Alarm Cell Imbalance,,1BIT,@inactive_active,,R,,String voltage unbalance alarm (code MID2). Alarm words are registers 1009 to 1012.,,,diagnostic

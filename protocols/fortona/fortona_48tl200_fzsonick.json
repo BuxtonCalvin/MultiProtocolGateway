@@ -1,9 +1,21 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 115200,
+  "batch_size": 56,
+  "address": 2,
+  "note": "Partial community-derived map for the Fortona (FIAMM) FZSoNick 48TL200 sodium-nickel battery. The vendor Modbus document is not public; the registers come from the Victron Venus OS driver dbus-fzsonick-48tl. The driver uses 115200 baud, 8 data bits, no parity, 2 stop bits (set stopbits = 2 in the transport section) and slave address 2, the factory default.",
+  "send_holding_register": false,
+  "send_input_register": true,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "led_state_codes": {
+    "0": "Off",
+    "1": "On",
+    "2": "Blinking Slow",
+    "3": "Blinking Fast"
+  },
+  "inactive_active": {
+    "0": "Inactive",
+    "1": "Active"
+  }
 }
