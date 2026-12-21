@@ -131,7 +131,7 @@ The web UI is available at **`http://localhost:1717`** as soon as the gateway st
 | **Input transports** (scrapers) | Modbus RTU, Modbus TCP, Modbus TLS, Modbus UDP, CAN bus, PACE BMS serial, Pylon serial, EG4 LL-S RS-485, Enphase REST (local HTTPS API) |
 | **Output transports** (bridges) | MQTT, Timescale DB (PostgreSQL hypertable), InfluxDB, InfluxDB3, Prometheus, JSON file |
 | **Web UI** | Full browser-based configuration and live management on port **1717** |
-| **Protocol library** | 66 manufacturers with register maps; 45 more with device metadata stubbed in |
+| **Protocol library** | 67 manufacturers with register maps; 44 more with device metadata stubbed in |
 | **Config management** | SQLite staging database; changes are previewed and committed — no raw file editing required. |
 | **Python versions** | 3.11 – 3.15 |
 | **Deployment** | Script, systemd service, Docker container, Home Assistant add-on |
@@ -323,6 +323,7 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **EG4** | 18KPV Inverter (`eg4_18kpv` via Modbus), 3000EHV Inverter (`eg4_3000ehv_v1` via Modbus ), GridBOSS / Related Equipment (`eg4_gridboss_re` via Modbus ), LL-S Battery (`eg4_ll_s` via Modbus, or via a Wi-Fi / Ethernet serial server with `serial_network_eg4`), 6000XP / 12000XP / 18KPV Family (`eg4_v58` via Modbus) | **[`View EG4`](documentation/devices/EG4.md)** **[`View Wi-Fi and Ethernet batteries`](documentation/devices/Network.md)** |
 | **Enphase** | Enphase IQ Gateway SunSpec (`enphase_iq_gateway_sunspec` via Modbus), IQ Gateway local REST API (`enphase_iq_gateway_rest` via Enphase REST) | **[`View Enphase`](documentation/devices/Enphase.md)** |
 | **ESY** | Sunhome HM6 single-phase hybrid inverter, partial community-derived map (`esy_sunhome_hybrid_inverter_inverter_single_phase` via Modbus RTU) | **[`View ESY`](documentation/devices/ESY.md)** |
+| **Fairland** | InverX / Inverter Plus pool heat pumps (Inverx Elite XLiT5), partial community-derived map (`fairland_inverx_elite_xlit5` via Modbus RTU) | **[`View Fairland`](documentation/devices/Fairland.md)** |
 | **FoxESS** | H1 LAN / KH / H3-style holding-register map (`foxess_h1_lan` via Modbus ) | **[`View FoxESS`](documentation/devices/FoxESS.md)** |
 | **Fronius** | Fronius SunSpec Inverters (`fronius_sunspec` via Modbus) | **[`View Fronius`](documentation/devices/Fronius.md)** |
 | **GoodWe** | Energy Storage / Hybrid Inverters (`goodwe_energy_storage` via Modbus ) — *partial map, verify against your firmware version* | **[`View GoodWe`](documentation/devices/GoodWe.md)** |
@@ -379,13 +380,13 @@ MPG also supports any generic Modbus RTU or TCP device when given a register map
 
 ## Community Help Wanted: Stub Protocols
 
-Beyond the 66 manufacturers above, MPG has device metadata already stubbed in for **45 more manufacturers** — a JSON descriptor with the transport type and default settings, but no register map yet. These exist because someone requested or started the device but a full map hasn't been built. If you own one of these and can run the [Live Analysis tool](#live-device-analysis) against it, you can generate and commit a working register map directly from the web UI — no CSV editing required, and no need to already know the register layout. New to MPG? [**Analyze.md**](documentation/usage/Analyze.md) walks through this exact scenario (Create Protocol → Create Scraper → Analyze) start to finish for readers with no prior experience.
+Beyond the 67 manufacturers above, MPG has device metadata already stubbed in for **44 more manufacturers** — a JSON descriptor with the transport type and default settings, but no register map yet. These exist because someone requested or started the device but a full map hasn't been built. If you own one of these and can run the [Live Analysis tool](#live-device-analysis) against it, you can generate and commit a working register map directly from the web UI — no CSV editing required, and no need to already know the register layout. New to MPG? [**Analyze.md**](documentation/usage/Analyze.md) walks through this exact scenario (Create Protocol → Create Scraper → Analyze) start to finish for readers with no prior experience.
 
-A few of these already have a wiring/protocol reference guide to jump-start the work, even though the register map itself is still pending: **[Enbrilion](documentation/devices/Enbrilion.md)**, **[Energreen](documentation/devices/Energreen.md)**, **[Enerlution](documentation/devices/Enerlution.md)**, **[Enjoypowers](documentation/devices/Enjoypowers.md)**, **[KSTAR](documentation/devices/KSTAR.md)** and **[Sofar](documentation/devices/Sofar.md)**.
+A few of these already have a wiring/protocol reference guide to jump-start the work, even though the register map itself is still pending:**[Enbrilion](documentation/devices/Enbrilion.md)**, **[Energreen](documentation/devices/Energreen.md)**, **[Enerlution](documentation/devices/Enerlution.md)**, **[Enjoypowers](documentation/devices/Enjoypowers.md)**, **[KSTAR](documentation/devices/KSTAR.md)** and **[Sofar](documentation/devices/Sofar.md).
 
 ### Full list of stub-protocol manufacturers
 
-Ampowr, Angile, Autarco, Cadis, Chisage, Diehl AKO, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, Fairland, Fortona, Gotion, Hager, Hypontech, Hyxipower, Itho Daalderop, Janitza, Kehua, KSTAR, Legrand, LitiOT, Mastervolt, Metcom, Midteq, Motoma, Nibe, Pilot, Power-Sonic, Raedian, Regitec, Remeha, Renon, Ritar, SAV, Schneider, Schüco, Sofar, Sunwoda
+Ampowr, Angile, Autarco, Cadis, Chisage, Diehl AKO, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, Fortona, Gotion, Hager, Hypontech, Hyxipower, Itho Daalderop, Janitza, Kehua, KSTAR, Legrand, LitiOT, Mastervolt, Metcom, Midteq, Motoma, Nibe, Pilot, Power-Sonic, Raedian, Regitec, Remeha, Renon, Ritar, SAV, Schneider, Schüco, Sofar, Sunwoda
 
 If you'd rather contribute a hand-built map, protocol CSVs use a standardized column set (`register`, `variable_name`, `documented_name`, `unit`, `data_type`, `values`, `read_interval`, `writable`, `adjustments`, `note`) — see [Protocol Maps & Register Configuration](#protocol-maps--register-configuration) for the full reference. Pull requests adding a register map, wiring notes, or corrections for any of these are welcome.
 
