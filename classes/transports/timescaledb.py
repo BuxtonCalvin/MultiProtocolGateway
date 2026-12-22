@@ -1906,7 +1906,7 @@ class timescaledb(transport_base):
                     session.execute(
                         text(
                             "SELECT setval('device_info_device_info_id_seq', "
-                            "(SELECT COALESCE(MAX(device_info_id), 0) + 1 FROM device_info));"
+                            "(SELECT MAX(device_info_id) FROM device_info));"
                         )
                     )
                     session.commit()
@@ -2137,7 +2137,7 @@ class timescaledb(transport_base):
                     session.execute(
                         text(
                             "SELECT setval('protocol_registry_protocol_id_seq', "
-                            "(SELECT COALESCE(MAX(protocol_id), 0) + 1 FROM protocol_registry));"
+                            "(SELECT MAX(protocol_id) FROM protocol_registry));"
                         )
                     )
 
@@ -2380,7 +2380,7 @@ class timescaledb(transport_base):
                         session.execute(
                             text(
                                 "SELECT setval('metric_catalog_catalog_id_seq', "
-                                "(SELECT COALESCE(MAX(catalog_id), 0) + 1 FROM metric_catalog));"
+                                "(SELECT MAX(catalog_id) FROM metric_catalog));"
                             )
                         )
 
