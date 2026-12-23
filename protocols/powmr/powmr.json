@@ -31,7 +31,7 @@
     "23": "ModelNumErr",
     "24": "Busdiff",
     "25": "BusShort",
-    "26": "Rlyshort",
+    "26": "Relyshort",
     "27": "rsvd",
     "28": "LinePhaseErr",
     "29": "BusVoltLow",
