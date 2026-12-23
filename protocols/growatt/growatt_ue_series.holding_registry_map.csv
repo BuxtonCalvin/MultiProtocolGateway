@@ -1,0 +1,40 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: Growatt PV Inverter Modbus RS485 RTU Protocol V3.15
+# PROTOCOL: Modbus RTU function 03 (holding)
+# SCOPE: UE grid-tied string inverters
+# STATIC: rows marked startup are read once per connection and after a reconnect.
+0,onoff,onoff,,,"{""0"": ""Off"", ""1"": ""On""}",,RW,,,,,config
+1,spi_enable,spi enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",startup,R,,,,,diagnostic
+3,active_p_rate,active p rate,%,,0~100,,RW,,,,,config
+4,reactive_p_rate,reactive p rate,%,SHORT,-100~100,,RW,,,,,config
+5,power_factor,power factor,,,,,R,,0 to 20000,,,
+6,rated_power,rated power,0.1VA,UINT,,startup,R,,,apparent_power,,diagnostic
+8,vnormal,vnormal,0.1V,,,startup,R,,,voltage,,diagnostic
+9~11,fw_version,fw version,,ASCII,,startup,R,,,,,diagnostic
+12~14,fw_version2,fw version2,,ASCII,,startup,R,,,,,diagnostic
+15,lcd_language,lcd language,,,"{""0"": ""Italian"", ""1"": ""English"", ""2"": ""German"", ""3"": ""Spanish"", ""4"": ""French""}",,RW,,,,,config
+17,vpv_start,vpv start,0.1V,,,startup,R,,,voltage,,diagnostic
+18,time_start,time start,s,,,startup,R,,,duration,,diagnostic
+19,vac_low,vac low,0.1V,,,startup,R,,,voltage,,diagnostic
+20,vac_high,vac high,0.1V,,,startup,R,,,voltage,,diagnostic
+21,fac_low,fac low,0.01Hz,,,startup,R,,,frequency,,diagnostic
+22,fac_high,fac high,0.01Hz,,,startup,R,,,frequency,,diagnostic
+23~27,serial_number,serial number,,ASCII,,startup,R,,,,,diagnostic
+28,module_h,module h,,,,startup,R,,,,,diagnostic
+29,module_l,module l,,,,startup,R,,,,,diagnostic
+30,com_address,com address,,,,startup,R,,,,,diagnostic
+43,dtc,dtc,,,,startup,R,,Device type code,,,diagnostic
+44,tp,tp,,,,startup,R,,High byte MPPT count; low byte output phase count,,,diagnostic
+45,sys_year,sys year,,,,,RW,,,,,config
+46,sys_month,sys month,,,1~12,,RW,,,,,config
+47,sys_day,sys day,,,1~31,,RW,,,,,config
+48,sys_hour,sys hour,,,0~23,,RW,,,,,config
+49,sys_min,sys min,,,0~59,,RW,,,,,config
+50,sys_sec,sys sec,,,0~59,,RW,,,,,config
+59~66,manufacturer_info,manufacturer info,,ASCII,,startup,R,,,,,diagnostic
+67~70,fw_build_number,fw build number,,ASCII,,startup,R,,,,,diagnostic
+72,sys_weekly,sys weekly,,,,,R,,,,,
+73,modbus_version,modbus version,0.01,,,startup,R,,,,,diagnostic
+99,pfmodel,pfmodel,,,,startup,R,,,,,diagnostic
+112,u10min,u10min,0.1V,,,startup,R,,,voltage,,diagnostic
+119,restartdelaytime,restartdelaytime,s,,,startup,R,,,duration,,diagnostic

@@ -51,7 +51,7 @@
 | [FoxESS](FoxESS.md) | H1, KH, H3-style inverters | LAN / RS485 | Modbus TCP / RTU | [FoxESS.md](FoxESS.md) |
 | [Fronius](Fronius.md) | Primo GEN24, Symo GEN24, Symo, Primo | Ethernet / RS485 (GEN24) | Modbus TCP / JSON API | [Fronius.md](Fronius.md) |
 | [GoodWe](GoodWe.md) | Energy storage / hybrid (Eniris RS485) | RS485 EMS | Modbus RTU | [GoodWe.md](GoodWe.md) |
-| [Growatt](Growatt.md) | SPF 5000, 6000, 12000T DVM-US MPV | USB / RS485 | Modbus RTU | [Growatt.md](Growatt.md) |
+| [Growatt](Growatt.md) | SPF off-grid; MIN, MOD, MID, SPH, SPA, WIT and UE series; ESS battery BMS | USB / RS485 | Modbus RTU | [Growatt.md](Growatt.md) |
 | [Kostal](Kostal.md) | PIKO IQ, PLENTICORE plus / G3 / BI | Ethernet (port 1502) | Modbus TCP (SunSpec) | [Kostal.md](Kostal.md) |
 | [KSTAR](KSTAR.md) | BluePulse, BluE-S, BlueSpark, KSG | RS485 / TCP | Modbus RTU (stub) | [KSTAR.md](KSTAR.md) |
 | [HDHK](HDHK.md) | 16-channel AC current/frequency module | RS485 terminal | Modbus RTU | [HDHK.md](HDHK.md) |

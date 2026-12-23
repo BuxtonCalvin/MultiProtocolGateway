@@ -1,0 +1,244 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: Growatt Inverter Modbus RTU Protocol II V1.39
+# PROTOCOL: Modbus RTU function 03 (holding)
+# SCOPE: WIT / WIS three-phase commercial storage
+# STATIC: rows marked startup are read once per connection and after a reconnect.
+0,onoff,onoff,,,"{""0"": ""Off"", ""1"": ""On"", ""2"": ""BDC Off"", ""3"": ""BDC On""}",,RW,,2 and 3 apply to the BDC only,,,config
+1,safetyfuncen,safetyfuncen,,16BIT_FLAGS,,,RW,,,,,config
+2,pf_cmdmemorystate,pf cmdmemorystate,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,Remember registers 3 4 5 and 99 over a power cycle,,,config
+3,active_p_rate,active p rate,%,,0~100,,RW,,255 means not limited,,,config
+4,reactive_p_rate,reactive p rate,%,SHORT,-100~100,,RW,,,,,config
+5,power_factor,power factor,,,,,RW,,0-10000 under excited; 10001-20000 over excited,,,config
+6,rated_power,rated power,0.1VA,UINT,,startup,R,,,apparent_power,,diagnostic
+8,vnormal,vnormal,0.1V,,,startup,R,,,voltage,,diagnostic
+9~11,fw_version,fw version,,ASCII,,startup,R,,,,,diagnostic
+12~14,fw_version2,fw version2,,ASCII,,startup,R,,,,,diagnostic
+15,lcd_language,lcd language,,,"{""0"": ""Italian"", ""1"": ""English"", ""2"": ""German"", ""3"": ""Spanish"", ""4"": ""French"", ""5"": ""Chinese""}",,RW,,,,,config
+16,countryselected,countryselected,,,"{""0"": ""Not selected"", ""1"": ""Selected""}",startup,R,,,,,diagnostic
+17,vpv_start,vpv start,0.1V,,,startup,R,,,voltage,,diagnostic
+18,time_start,time start,s,,,startup,R,,,duration,,diagnostic
+19,restartdelaytime,restartdelaytime,s,,,startup,R,,,duration,,diagnostic
+20,wpowerstartslope,wpowerstartslope,0.1%,,,startup,R,,,,,diagnostic
+21,wpowerrestartslopeee,wpowerrestartslopeee,0.1%,,,startup,R,,,,,diagnostic
+22,wselectbaudrate,wselectbaudrate,,,"{""0"": ""9600"", ""1"": ""38400""}",startup,R,,,,,diagnostic
+23~27,serial_number,serial number,,ASCII,,startup,R,,,,,diagnostic
+28,module_h,module h,,,,startup,R,,,,,diagnostic
+29,module_l,module l,,,,startup,R,,,,,diagnostic
+30,com_address,com address,,,,startup,R,,,,,diagnostic
+31,flashstart,flashstart,,,,,R,,Vendor register; scaling not field-verified,,,
+32,reset_user_info,reset user info,,,,,R,,Vendor register; scaling not field-verified,,,
+33,reset_to_factory,reset to factory,,,,,R,,Vendor register; scaling not field-verified,,,
+34,manufacturer_info8,manufacturer info8,,,,,R,,Vendor register; scaling not field-verified,,,
+35,manufacturer_info7,manufacturer info7,,,,,R,,Vendor register; scaling not field-verified,,,
+36,manufacturer_info6,manufacturer info6,,,,,R,,Vendor register; scaling not field-verified,,,
+37,manufacturer_info5,manufacturer info5,,,,,R,,Vendor register; scaling not field-verified,,,
+38,manufacturer_info4,manufacturer info4,,,,,R,,Vendor register; scaling not field-verified,,,
+39,manufacturer_info3,manufacturer info3,,,,,R,,Vendor register; scaling not field-verified,,,
+40,manufacturer_info2,manufacturer info2,,,,,R,,Vendor register; scaling not field-verified,,,
+41,manufacturer_info1,manufacturer info1,,,,,R,,Vendor register; scaling not field-verified,,,
+42,bfailsafeen,bfailsafeen,,,,,R,,Vendor register; scaling not field-verified,,,
+43,dtc,dtc,,,,startup,R,,Device type code,,,diagnostic
+44,tp,tp,,,,startup,R,,High byte MPPT count; low byte output phase count,,,diagnostic
+45,sys_year,sys year,,,,,RW,,Year,,,config
+46,sys_month,sys month,,,1~12,,RW,,,,,config
+47,sys_day,sys day,,,1~31,,RW,,,,,config
+48,sys_hour,sys hour,,,0~23,,RW,,,,,config
+49,sys_min,sys min,,,0~59,,RW,,,,,config
+50,sys_sec,sys sec,,,0~59,,RW,,,,,config
+51,sys_weekly,sys weekly,,,,,R,,,,,
+52,vac_low,vac low,0.1V,,,startup,R,,,voltage,,diagnostic
+53,vac_high,vac high,0.1V,,,startup,R,,,voltage,,diagnostic
+54,fac_low,fac low,0.01Hz,,,startup,R,,,frequency,,diagnostic
+55,fac_high,fac high,0.01Hz,,,startup,R,,,frequency,,diagnostic
+56,vac_low_2,vac low 2,0.1V,,,startup,R,,,voltage,,diagnostic
+57,vac_high_2,vac high 2,0.1V,,,startup,R,,,voltage,,diagnostic
+58,fac_low_2,fac low 2,0.01Hz,,,startup,R,,,frequency,,diagnostic
+59,fac_high_2,fac high 2,0.01Hz,,,startup,R,,,frequency,,diagnostic
+60,vac_low_3,vac low 3,0.1V,,,startup,R,,,voltage,,diagnostic
+61,vac_high_3,vac high 3,0.1V,,,startup,R,,,voltage,,diagnostic
+62,fac_low_3,fac low 3,0.01Hz,,,startup,R,,,frequency,,diagnostic
+63,fac_high_3,fac high 3,0.01Hz,,,startup,R,,,frequency,,diagnostic
+64,vac_low_c,vac low c,0.1V,,,startup,R,,,voltage,,diagnostic
+65,vac_high_c,vac high c,0.1V,,,startup,R,,,voltage,,diagnostic
+66,fac_low_c,fac low c,0.01Hz,,,startup,R,,,frequency,,diagnostic
+67,fac_high_c,fac high c,0.01Hz,,,startup,R,,,frequency,,diagnostic
+68,vac_low1_time,vac low1 time,,,,startup,R,,Grid cycles,,,diagnostic
+69,vac_high1_time,vac high1 time,,,,startup,R,,Grid cycles,,,diagnostic
+70,vac_low2_time,vac low2 time,,,,startup,R,,Grid cycles,,,diagnostic
+71,vac_high2_time,vac high2 time,,,,startup,R,,Grid cycles,,,diagnostic
+72,fac_low1_time,fac low1 time,,,,startup,R,,Grid cycles,,,diagnostic
+73,fac_high1_time,fac high1 time,,,,startup,R,,Grid cycles,,,diagnostic
+74,fac_low2_time,fac low2 time,,,,startup,R,,Grid cycles,,,diagnostic
+75,fac_high2_time,fac high2 time,,,,startup,R,,Grid cycles,,,diagnostic
+76,vac_low3_time,vac low3 time,,,,startup,R,,Grid cycles,,,diagnostic
+77,vac_high3_time,vac high3 time,,,,startup,R,,Grid cycles,,,diagnostic
+78,fac_low3_time,fac low3 time,,,,startup,R,,Grid cycles,,,diagnostic
+79,fac_high3_time,fac high3 time,,,,startup,R,,Grid cycles,,,diagnostic
+80,u10min,u10min,0.1V,,,startup,R,,,voltage,,diagnostic
+81,pv_voltage_high_fault,pv voltage high fault,0.1V,,,startup,R,,,voltage,,diagnostic
+82~87,fw_build_number,fw build number,,ASCII,,startup,R,,,,,diagnostic
+88,modbus_version,modbus version,0.01,,,startup,R,,,,,diagnostic
+89,pfmodel,pfmodel,,,,startup,R,,,,,diagnostic
+90,gprs_ip_flag,gprs ip flag,,,,,R,,Vendor register; scaling not field-verified,,,
+91,freqderates_tart,freqderates tart,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+92,flrate,flrate,,,,,R,,Vendor register; scaling not field-verified,,,
+93,v1s,v1s,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+94,v2s,v2s,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+95,v1l,v1l,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+96,v2l,v2l,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+97,qlockinpower,qlockinpower,,,,,R,,Vendor register; scaling not field-verified,,,
+98,lockoutpower,lockoutpower,,,,,R,,Vendor register; scaling not field-verified,,,
+99,ligridv,ligridv,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+100,logridv,logridv,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+101,pfadj1,pfadj1,,,,,R,,Vendor register; scaling not field-verified,,,
+102,pfadj2,pfadj2,,,,,R,,Vendor register; scaling not field-verified,,,
+103,pfadj3,pfadj3,,,,,R,,Vendor register; scaling not field-verified,,,
+104,pfadj4,pfadj4,,,,,R,,Vendor register; scaling not field-verified,,,
+105,pfadj5,pfadj5,,,,,R,,Vendor register; scaling not field-verified,,,
+106,pfadj6,pfadj6,,,,,R,,Vendor register; scaling not field-verified,,,
+107,qvrpdelaytime,qvrpdelaytime,s,,,startup,R,,,duration,,diagnostic
+108,overfderatdelaytimeee,overfderatdelaytimeee,,,,,R,,Vendor register; scaling not field-verified,,,
+109,qpercentmax,qpercentmax,0.1%,,,startup,R,,,,,diagnostic
+110,pflinep1_lp,pflinep1 lp,,,,,R,,Vendor register; scaling not field-verified,,,
+111,pflinep1_pf,pflinep1 pf,,,,,R,,Vendor register; scaling not field-verified,,,
+112,pflinep2_lp,pflinep2 lp,,,,,R,,Vendor register; scaling not field-verified,,,
+113,pflinep2_pf,pflinep2 pf,,,,,R,,Vendor register; scaling not field-verified,,,
+114,pflinep3_lp,pflinep3 lp,,,,,R,,Vendor register; scaling not field-verified,,,
+115,pflinep3_pf,pflinep3 pf,,,,,R,,Vendor register; scaling not field-verified,,,
+116,pflinep4_lp,pflinep4 lp,,,,,R,,Vendor register; scaling not field-verified,,,
+117,pflinep4_pf,pflinep4 pf,,,,,R,,Vendor register; scaling not field-verified,,,
+118~121,model_code,model code,,ASCII,,startup,R,,,,,diagnostic
+122,exportlimit_en_dis,exportlimit en dis,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+123,exportlimitpowerrate,exportlimitpowerrate,0.1%,SHORT,-100~100,,RW,,Negative values are import,,,config
+124,trackermodel,trackermodel,,,"{""0"": ""Independent"", ""1"": ""DC source"", ""2"": ""Parallel""}",startup,R,,,,,diagnostic
+125~132,inverter_type,inverter type,,ASCII,,startup,R,,,,,diagnostic
+133~136,bootloader_version,bootloader version,,ASCII,,startup,R,,,,,diagnostic
+137,reactive_p_value,reactive p value,0.1var,UINT,,,R,,Vendor register; scaling not field-verified,reactive_power,measurement,
+139,reactiveout_putpriorityenable,reactiveout putpriorityenable,,,,,R,,Vendor register; scaling not field-verified,,,
+140,reactive_p_value_ratio,reactive p value ratio,,,,,R,,Vendor register; scaling not field-verified,,,
+141,svgfunctionenable,svgfunctionenable,,,,,R,,Vendor register; scaling not field-verified,,,
+142,uwunderfuploadpoint,uwunderfuploadpoint,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+143,uwofderaterecoverpoint,uwofderaterecoverpoint,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+144,uwofderaterecoverdelaytime,uwofderaterecoverdelaytime,,,,,R,,Vendor register; scaling not field-verified,,,
+145,zerocurrentenable,zerocurrentenable,,,,,R,,Vendor register; scaling not field-verified,,,
+146,uwzerocurrentstaticlowv_olt,uwzerocurrentstaticlowv olt,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+147,uwzerocurrentstatichigh_volt,uwzerocurrentstatichigh volt,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+148,uwhvoltderatehighpoint,uwhvoltderatehighpoint,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+149,uwhvoltderatelowpoint,uwhvoltderatelowpoint,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+150,uwqvpowerstabletime,uwqvpowerstabletime,0.1s,,,,R,,Vendor register; scaling not field-verified,duration,measurement,
+151,uwunderfuploadstoppo_int,uwunderfuploadstoppo int,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+152,funderfreqpoint,funderfreqpoint,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+153,funderfreqendpoint,funderfreqendpoint,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+154,foverfreqpoint,foverfreqpoint,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+155,foverfreqendpoint,foverfreqendpoint,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+156,fundervoltpoint,fundervoltpoint,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+157,fundervoltendpoint,fundervoltendpoint,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+158,fovervoltpoint,fovervoltpoint,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+159,fovervoltendpoint,fovervoltendpoint,0.1V,,,,R,,Vendor register; scaling not field-verified,voltage,measurement,
+160,uwnominalgridvolt,uwnominalgridvolt,,,,,R,,Vendor register; scaling not field-verified,,,
+161,uwgridwattdelay,uwgridwattdelay,,,,,R,,Vendor register; scaling not field-verified,,,
+162,uwreconnectstartslope,uwreconnectstartslope,,,,,R,,Vendor register; scaling not field-verified,,,
+163,uwlfrtee,uwlfrtee,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+164,uwlfrttime_ee,uwlfrttime ee,,,,,R,,Vendor register; scaling not field-verified,,,
+165,uwlfrt2ee,uwlfrt2ee,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+166,uwlfrttime_2ee,uwlfrttime 2ee,,,,,R,,Vendor register; scaling not field-verified,,,
+167,uwhfrtee,uwhfrtee,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+168,uwhfrttim_eee,uwhfrttim eee,,,,,R,,Vendor register; scaling not field-verified,,,
+169,uwhfrt2ee,uwhfrt2ee,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+170,uwhfrttim_e2ee,uwhfrttim e2ee,,,,,R,,Vendor register; scaling not field-verified,,,
+171,uwhvrtee,uwhvrtee,,,,,R,,Vendor register; scaling not field-verified,,,
+172,uwhvrttim_eee,uwhvrttim eee,,,,,R,,Vendor register; scaling not field-verified,,,
+173,uwhvrt2ee,uwhvrt2ee,,,,,R,,Vendor register; scaling not field-verified,,,
+174,uwhvrttime2ee,uwhvrttime2ee,,,,,R,,Vendor register; scaling not field-verified,,,
+175,uwunderfuploaddelayti_me,uwunderfuploaddelayti me,,,,,R,,Vendor register; scaling not field-verified,,,
+176,uwunderfuploadrateee,uwunderfuploadrateee,,,,,R,,Vendor register; scaling not field-verified,,,
+177,uwgridrestart_h_freq,uwgridrestart h freq,0.01Hz,,,,R,,Vendor register; scaling not field-verified,frequency,measurement,
+178,overfderatresponsetim_e,overfderatresponsetim e,,,,,R,,Vendor register; scaling not field-verified,,,
+179,underfuploadresponse_time,underfuploadresponse time,,,,,R,,Vendor register; scaling not field-verified,,,
+180,meterlink,meterlink,,,"{""0"": ""No meter"", ""1"": ""Meter connected""}",startup,R,,,,,diagnostic
+181,opt_number,opt number,,,,startup,R,,,,,diagnostic
+182,opt_configok_flag,opt configok flag,,,,startup,R,,,,,diagnostic
+183,pvstrscan,pvstrscan,,,,startup,R,,,,,diagnostic
+184,bdclinknum,bdclinknum,,,,startup,R,,,,,diagnostic
+185,packnum,packnum,,,,startup,R,,,,,diagnostic
+187,vpp_function_enable_status,vpp function enable status,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",startup,R,,,,,diagnostic
+188,datalog_connect_server_status,datalog connect server status,,,"{""0"": ""Connected"", ""1"": ""Not connected""}",,R,,,,,
+201,pid_working_model,pid working model,,,"{""0"": ""Automatic"", ""1"": ""Continuous"", ""2"": ""All night""}",startup,R,,,,,diagnostic
+202,pid_on_off_ctrl,pid on off ctrl,,,"{""0"": ""On"", ""1"": ""Off""}",startup,R,,,,,diagnostic
+203,pid_volt_option,pid volt option,V,,,startup,R,,,voltage,,diagnostic
+205,time2,time2,,,,,R,,Vendor register; scaling not field-verified,,,
+207,time3,time3,,,,,R,,Vendor register; scaling not field-verified,,,
+209~223,new_serial_number,new serial number,,ASCII,,startup,R,,,,,diagnostic
+224,time2_224,time2 224,,,,,R,,Vendor register; scaling not field-verified,,,
+226,time3_226,time3 226,,,,,R,,Vendor register; scaling not field-verified,,,
+228,time4,time4,,,,,R,,Vendor register; scaling not field-verified,,,
+229,energyadjust,energyadjust,,,,,R,,Vendor register; scaling not field-verified,,,
+230,islanddisable,islanddisable,,,,,R,,Vendor register; scaling not field-verified,,,
+231,fancheck,fancheck,,,,,R,,Vendor register; scaling not field-verified,,,
+232,enablenline,enablenline,,,,,R,,Vendor register; scaling not field-verified,,,
+233,wcheckhard_ware,wcheckhard ware,,,,,R,,Vendor register; scaling not field-verified,,,
+234,wcheckhard_ware2,wcheckhard ware2,,,,,R,,Vendor register; scaling not field-verified,,,
+235,ubntognddetect,ubntognddetect,,,,,R,,Vendor register; scaling not field-verified,,,
+236,nonstdvacenable,nonstdvacenable,,,,,R,,Vendor register; scaling not field-verified,,,
+237,uwenablespecset,uwenablespecset,,,,,R,,Vendor register; scaling not field-verified,,,
+238,fast_mppt_enable,fast mppt enable,,,,,R,,Vendor register; scaling not field-verified,,,
+240,checkstep,checkstep,,,,,R,,Vendor register; scaling not field-verified,,,
+241,inv_lng,inv lng,,,,,R,,Vendor register; scaling not field-verified,,,
+242,inv_lat,inv lat,,,,,R,,Vendor register; scaling not field-verified,,,
+871,grid_phase_sequence,grid phase sequence,,,"{""0"": ""Positive"", ""1"": ""Reverse""}",startup,R,,,,,diagnostic
+874,parallel_enable,parallel enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",startup,R,,,,,diagnostic
+875~878,ats_firmware_version,ats firmware version,,ASCII,,startup,R,,,,,diagnostic
+879,product_set_enable,product set enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",startup,R,,,,,diagnostic
+900,sts_enable,sts enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",startup,R,,,,,diagnostic
+901,oil_engine_enable,oil engine enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",startup,R,,,,,diagnostic
+902,on_off_change_mode,on off change mode,,,,startup,R,,,,,diagnostic
+903,pcs_type,pcs type,,,,startup,R,,,,,diagnostic
+904,battery_connection_type,battery connection type,,,"{""0"": ""Direct"", ""1"": ""DC-DC""}",startup,R,,,,,diagnostic
+905,ac_charge_power_rate,ac charge power rate,%,,0~100,,RW,,,,,config
+906,battery_max_charge_voltage,battery max charge voltage,0.1V,,,startup,R,,,voltage,,diagnostic
+907,battery_end_of_discharge_voltage,battery end of discharge voltage,0.1V,,,startup,R,,,voltage,,diagnostic
+912,on_off_grid_change_mode,on off grid change mode,,,"{""0"": ""Automatic"", ""1"": ""Manual""}",,RW,,,,,config
+915,offgrid_soft_start_time,offgrid soft start time,s,,,startup,R,,,duration,,diagnostic
+936,offgrid_voltage,offgrid voltage,0.1V,,,startup,R,,,voltage,,diagnostic
+937,offgrid_frequency,offgrid frequency,0.1Hz,,,startup,R,,,frequency,,diagnostic
+946,demand_management_enable,demand management enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+947,power_unbalance_control_enable,power unbalance control enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+949,wit_ac_charge_enable,wit ac charge enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+950,offgrid_enable,offgrid enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+951,battery_charge_stop_soc,battery charge stop soc,%,,0~100,,RW,,,,,config
+952,battery_discharge_stop_soc,battery discharge stop soc,%,,0~100,,RW,,,,,config
+953,single_phase_anti_backflow_enable,single phase anti backflow enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+954.b13,wit_time1_priority,wit time1 priority,,2bit,"{""0"": ""Load first"", ""1"": ""Battery first"", ""2"": ""Grid first""}",,RW,,,,,config
+955.b0,wit_time1_start_minute,wit time1 start minute,,8bit,0~59,,RW,,,,,config
+955.b8,wit_time1_start_hour,wit time1 start hour,,5bit,0~23,,RW,,,,,config
+956.b0,wit_time1_end_minute,wit time1 end minute,,8bit,0~59,,RW,,,,,config
+956.b8,wit_time1_end_hour,wit time1 end hour,,5bit,0~23,,RW,,,,,config
+957.b13,wit_time2_priority,wit time2 priority,,2bit,"{""0"": ""Load first"", ""1"": ""Battery first"", ""2"": ""Grid first""}",,RW,,,,,config
+958.b0,wit_time2_start_minute,wit time2 start minute,,8bit,0~59,,RW,,,,,config
+958.b8,wit_time2_start_hour,wit time2 start hour,,5bit,0~23,,RW,,,,,config
+959.b0,wit_time2_end_minute,wit time2 end minute,,8bit,0~59,,RW,,,,,config
+959.b8,wit_time2_end_hour,wit time2 end hour,,5bit,0~23,,RW,,,,,config
+960.b13,wit_time3_priority,wit time3 priority,,2bit,"{""0"": ""Load first"", ""1"": ""Battery first"", ""2"": ""Grid first""}",,RW,,,,,config
+961.b0,wit_time3_start_minute,wit time3 start minute,,8bit,0~59,,RW,,,,,config
+961.b8,wit_time3_start_hour,wit time3 start hour,,5bit,0~23,,RW,,,,,config
+962.b0,wit_time3_end_minute,wit time3 end minute,,8bit,0~59,,RW,,,,,config
+962.b8,wit_time3_end_hour,wit time3 end hour,,5bit,0~23,,RW,,,,,config
+963.b13,wit_time4_priority,wit time4 priority,,2bit,"{""0"": ""Load first"", ""1"": ""Battery first"", ""2"": ""Grid first""}",,RW,,,,,config
+964.b0,wit_time4_start_minute,wit time4 start minute,,8bit,0~59,,RW,,,,,config
+964.b8,wit_time4_start_hour,wit time4 start hour,,5bit,0~23,,RW,,,,,config
+965.b0,wit_time4_end_minute,wit time4 end minute,,8bit,0~59,,RW,,,,,config
+965.b8,wit_time4_end_hour,wit time4 end hour,,5bit,0~23,,RW,,,,,config
+966.b13,wit_time5_priority,wit time5 priority,,2bit,"{""0"": ""Load first"", ""1"": ""Battery first"", ""2"": ""Grid first""}",,RW,,,,,config
+967.b0,wit_time5_start_minute,wit time5 start minute,,8bit,0~59,,RW,,,,,config
+967.b8,wit_time5_start_hour,wit time5 start hour,,5bit,0~23,,RW,,,,,config
+968.b0,wit_time5_end_minute,wit time5 end minute,,8bit,0~59,,RW,,,,,config
+968.b8,wit_time5_end_hour,wit time5 end hour,,5bit,0~23,,RW,,,,,config
+969.b13,wit_time6_priority,wit time6 priority,,2bit,"{""0"": ""Load first"", ""1"": ""Battery first"", ""2"": ""Grid first""}",,RW,,,,,config
+970.b0,wit_time6_start_minute,wit time6 start minute,,8bit,0~59,,RW,,,,,config
+970.b8,wit_time6_start_hour,wit time6 start hour,,5bit,0~23,,RW,,,,,config
+971.b0,wit_time6_end_minute,wit time6 end minute,,8bit,0~59,,RW,,,,,config
+971.b8,wit_time6_end_hour,wit time6 end hour,,5bit,0~23,,RW,,,,,config
+972,bms_enable,bms enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",startup,R,,,,,diagnostic
+988,machine_type,machine type,,,"{""0"": ""WIT"", ""1"": ""WIS""}",startup,R,,,,,diagnostic
+996,backup_soc,backup soc,%,,0~100,,RW,,,,,config
+998,offgrid_discharge_stop_soc,offgrid discharge stop soc,%,,0~100,,RW,,,,,config

@@ -1,10 +1,61 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-x0001,,MCU Software version,,,,,R,,,,,diagnostic
-x0002,,Gauge Version,,,,,,,,,,diagnostic
-x0005,,Date Second,,6bit,,,,,,,,
-x0005.b6,,Date Minute,,6bit,,,,,,,,
-x0005.b12,,Date Hour,,6bit,,,,,,,,
-x0006,,Date Day,,6bit,,,,,,,,
-x0006.b6,,Date Month,,6bit,,,,,,,,
-x0006.b12,,Date Year,,6bit,,,,,,,,
-x0003-x0004,,Gauge FR Version,,ASCII,,,,,,,,diagnostic
+# SOURCES: Growatt 1xSxxP ESS Protocol Rev 2.3 (2017-11-28); v2.02 English translation
+# PROTOCOL: Modbus RTU function 03 (holding)
+# SCOPE: Battery stand-alone or box report; default address 1
+# STATIC: rows marked startup are read once per connection and after a reconnect.
+0x0001,mcu_software_version,mcu software version,,,,startup,R,,,,,diagnostic
+0x0002,gauge_version,gauge version,,,,startup,R,,,,,diagnostic
+0x0003~0x0004,gauge_fr_version,gauge fr version,,ASCII,,startup,R,,,,,diagnostic
+0x0005,date_time_word_1,date time word 1,,,,,R,,Packed date and time spans 0x0005-0x0008; byte order is not stated,,,
+0x0006,date_time_word_2,date time word 2,,,,,R,,,,,
+0x0007,date_time_word_3,date time word 3,,,,,R,,,,,
+0x0008,date_time_word_4,date time word 4,,,,,R,,,,,
+0x0009~0x000C,bar_code,bar code,,ASCII,,startup,R,,,,,diagnostic
+0x000D,company_code,company code,,,,startup,R,,Low byte BMS maker; high byte pack maker,,,diagnostic
+0x000F,using_capacity,using capacity,,,,startup,R,,,,,diagnostic
+0x0010,gauge_ic_current,gauge ic current,10mA,SHORT,,,R,,,current,measurement,
+0x0013.b0,status,status,,2bit,"{""0"": ""Soft starting"", ""1"": ""Standby"", ""2"": ""Charging"", ""3"": ""Discharging""}",,R,,,,,
+0x0013.b2,error_valid,error valid,,1bit,,,R,,,,,
+0x0013.b3,cell_balance_status,cell balance status,,1bit,,,R,,,,,
+0x0013.b4,sleep_status,sleep status,,1bit,,,R,,,,,
+0x0013.b5,discharge_output_status,discharge output status,,1bit,,,R,,,,,
+0x0013.b6,charge_output_status,charge output status,,1bit,,,R,,,,,
+0x0013.b7,terminal_status,terminal status,,1bit,,,R,,,,,
+0x0013.b8,parallel_mode,parallel mode,,2bit,,,R,,,,,
+0x0013.b10,sp_status,sp status,,2bit,,,R,,,,,
+0x0014,error,error,,16BIT_FLAGS,"{""b0"": ""Discharge over current"", ""b1"": ""Discharge short circuit"", ""b2"": ""Over voltage"", ""b3"": ""Under voltage"", ""b4"": ""Discharge over temperature"", ""b5"": ""Charge over temperature"", ""b6"": ""Discharge under temperature"", ""b7"": ""Charge under temperature"", ""b8"": ""Soft start failed"", ""b9"": ""Permanent fault"", ""b10"": ""Cell delta voltage failed"", ""b11"": ""Charge over current"", ""b12"": ""MOS over temperature"", ""b13"": ""Environment over temperature"", ""b14"": ""Environment under temperature""}",,R,,,,,
+0x0015,soc,soc,%,,,,R,,,battery,measurement,
+0x0016,battery_voltage,battery voltage,0.01V,,,,R,,,voltage,measurement,
+0x0017,battery_current,battery current,0.01A,SHORT,,,R,,Positive and negative follow the vendor sign bit,current,measurement,
+0x0018,battery_temperature,battery temperature,C,SHORT,,,R,,,temperature,measurement,
+0x0019,max_charge_current,max charge current,0.01A,,,,R,,,current,measurement,
+0x001A,remaining_capacity,remaining capacity,10mAh,,,,R,,,,,
+0x001B,full_charge_capacity,full charge capacity,10mAh,,,,R,,,,,
+0x001C.0,hardware_version,hardware version,,8bit,,startup,R,,,,,diagnostic
+0x001C.1,software_version,software version,,8bit,,startup,R,,,,,diagnostic
+0x001D,delta_voltage,delta voltage,,,,,R,,Vendor table prints V with no scale; published raw,,,
+0x001E,cycle_count,cycle count,,,,,R,,,,,
+0x001F,box_info,box info,,,,startup,R,,,,,diagnostic
+0x0020.b0,soh,soh,%,7bit,,,R,,,,measurement,
+0x0020.b7,soh_flag,soh flag,,1bit,,,R,,,,,
+0x0021,constant_voltage,constant voltage,0.01V,,,,R,,,voltage,measurement,
+0x0022,warning,warning,,16BIT_FLAGS,"{""b0"": ""Cell over voltage"", ""b1"": ""Cell under voltage"", ""b2"": ""Pack over voltage"", ""b3"": ""Pack under voltage"", ""b4"": ""Discharge over current"", ""b5"": ""Charge over current"", ""b6"": ""Discharge high temperature"", ""b7"": ""Discharge low temperature"", ""b8"": ""Charge high temperature"", ""b9"": ""Charge low temperature"", ""b10"": ""MOS high temperature"", ""b11"": ""Environment high temperature"", ""b12"": ""Environment low temperature"", ""b13"": ""Low voltage shutdown pending""}",,R,,,,,
+0x0023,max_discharge_current,max discharge current,0.01A,,,,R,,,current,measurement,
+0x0024,extended_error,extended error,,16BIT_FLAGS,"{""b0"": ""Parallel DIP switch mismatch"", ""b1"": ""Module software mismatch"", ""b2"": ""No serial number"", ""b3"": ""Master lost communication"", ""b4"": ""Slave lost communication""}",,R,,,,,
+0x0070,pack_id,pack id,,,,startup,R,,,,,diagnostic
+0x0071,cell1_voltage,cell1 voltage,1mV,,,,R,,,voltage,measurement,
+0x0072,cell2_voltage,cell2 voltage,1mV,,,,R,,,voltage,measurement,
+0x0073,cell3_voltage,cell3 voltage,1mV,,,,R,,,voltage,measurement,
+0x0074,cell4_voltage,cell4 voltage,1mV,,,,R,,,voltage,measurement,
+0x0075,cell5_voltage,cell5 voltage,1mV,,,,R,,,voltage,measurement,
+0x0076,cell6_voltage,cell6 voltage,1mV,,,,R,,,voltage,measurement,
+0x0077,cell7_voltage,cell7 voltage,1mV,,,,R,,,voltage,measurement,
+0x0078,cell8_voltage,cell8 voltage,1mV,,,,R,,,voltage,measurement,
+0x0079,cell9_voltage,cell9 voltage,1mV,,,,R,,,voltage,measurement,
+0x007A,cell10_voltage,cell10 voltage,1mV,,,,R,,,voltage,measurement,
+0x007B,cell11_voltage,cell11 voltage,1mV,,,,R,,,voltage,measurement,
+0x007C,cell12_voltage,cell12 voltage,1mV,,,,R,,,voltage,measurement,
+0x007D,cell13_voltage,cell13 voltage,1mV,,,,R,,,voltage,measurement,
+0x007E,cell14_voltage,cell14 voltage,1mV,,,,R,,,voltage,measurement,
+0x007F,cell15_voltage,cell15 voltage,1mV,,,,R,,,voltage,measurement,
+0x0080,cell16_voltage,cell16 voltage,1mV,,,,R,,,voltage,measurement,

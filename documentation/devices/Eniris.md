@@ -39,7 +39,7 @@ Pages follow one path pattern: `/en/Controller/Devices/<category>/<manufacturer>
 
 MPG uses Eniris pages in four ways, and the device guides say which one applies:
 
-1. **Inventory.** A manufacturer or product line listed with RS485 support is enough to create a stub protocol, a JSON file with the transport and a note and no register map. The KSTAR, Growatt series, Sofar, Mastervolt, MidTeQ and Ampowr stubs all record an Eniris page as their basis.
+1. **Inventory.** A manufacturer or product line listed with RS485 support is enough to create a stub protocol, a JSON file with the transport and a note and no register map. The KSTAR, Sofar, Mastervolt, MidTeQ and Ampowr stubs all record an Eniris page as their basis.
 2. **Connection details.** Wiring terminals, factory serial settings, default Modbus addresses and the app steps needed to enable the RS485 port (Ampowr, ABB meters, Sunwoda, Autarco).
 3. **Firmware and mode requirements.** Minimum versions and required settings (Solarwatt master 1.62 and manager 1.34, Autarco LAN stick firmware, Ampowr working mode).
 4. **White-label and family hints.** The pages sometimes show that one product is another vendor's design (Zetara and AlphaESS, Ampowr listed beside Sofar). These are leads. MPG reuses another vendor's map only where a second source confirms the register layout.
@@ -66,7 +66,7 @@ Status means the state of the MPG protocol today: **Map** has register map CSV f
 | Fairland (Inverx Elite XLiT5) | [Fairland.md](Fairland.md) | `fairland_inverx_elite_xlit5` | Partial | The XLiT5 listing with RS485 and curtailment support, no Modbus TCP, and the 9600 baud 8N1 default. The registers come from a transcribed vendor table and a community ESPHome package, not from Eniris |
 | Fortona (48TL200 FZSoNick) | [Fortona.md](Fortona.md) | `fortona_48tl200_fzsonick` | Partial | The RS485-only listing, the RJ45 wiring and the unique-address rule. The registers come from the Victron driver, not from Eniris |
 | GoodWe | [GoodWe.md](GoodWe.md) | `goodwe_energy_storage` | Map | RS485 wiring for the Energy Storage line. The map itself comes from GoodWe's own protocol PDF |
-| Growatt (MID, MIN, MOD, SPA, SPH, UE, WIT) | [Growatt.md](Growatt.md) | `growatt_mid_series` and six more | Stub | The list of RS485-capable series |
+| Growatt (MID, MIN, MOD, SPA, SPH, UE, WIT) | [Growatt.md](Growatt.md) | `growatt_mid_series` and six more | Map | The list of RS485-capable series; registers come from Growatt documents |
 | Kostal (older PIKO / Pico) | [Kostal.md](Kostal.md) | `kostal_pico_inverters` | Stub | The page for older RS485 units. The Kostal SunSpec map comes from Kostal's own interface document |
 | KSTAR | [KSTAR.md](KSTAR.md) | `kstar_bluepulse_hybrid_inverter`, `kstar_blue_series`, `kstar_bluespark_series`, `kstar_ksg_series` | Stub | The four RS485 product lines |
 | Mastervolt (SunMaster ES4.6) | none | `mastervolt_sunmaster_es4_6` | Stub | RS485 support, recorded in the protocol note |

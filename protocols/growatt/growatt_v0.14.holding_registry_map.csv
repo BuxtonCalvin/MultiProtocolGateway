@@ -1,92 +1,156 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-0,,On_Off low,,1bit,"standby on, standby off",,,,,,,
-0.b8,,On_Off high,,1bit,0x0000: Output enable 0x0100: Output disable,,,,"The Standby On/Off state and the AC output DisEN/EN state; The low byte is the Standby on/off(1/0), the high byte is the AC output disable/enable (1/0).; extra: 0",,,
-1,,OutputConfig,,,"{""0"": ""BAT First"", ""1"": ""PV First"", ""2"": ""UTI First"", ""3"": ""PV&UTI First""}",10x,W,,AC output set; initial value: 2: UTI First; 3: PV&UTI First; extra: 0,,,
-2,,ChargeConfig,,,"{""0"": ""PV first"", ""1"": ""PV&UTI"", ""2"": ""PV Only""}",10x,W,,Charge source set; initial value: 2: PV Only; extra: 0,,,
-3,,UtiOutStart,,,0-23,10x,W,,Uti Output Start Time; initial value: H(hour); 0,,,
-4,,UtiOutEnd,,,0-23,10x,W,,Uti Output End Time; initial value: H(hour); 0,,,
-5,,UtiChargeStart,,,0-23,10x,W,,Uti Charge Start Time; initial value: H(hour); 0,,,
-6,,UtiChargeEnd,,,0-23,10x,W,,Uti Charge End Time; initial value: H(hour); 0,,,
-7,PV Input Mode,PVModel,,,"{""0"": ""Independent"", ""1"": ""Parallel""}",10x,W,,PV Input Mode; extra: 0,,,
-8,AC Input Mode,ACInModel,,,"{""0"": ""APL,90-280VAC"", ""1"": ""UPS,170-280VAC"", ""2"": ""GEN""}",10x,W,,AC Input Mode; 0,,,
-15,,LCD language,1,,{{lcd_language_codes}},10x,W,,LCD language; initial value: English,,,
-16,,GridV_Adj,,,,10x,,,,,,
-17,,InvV_Adj,,,,10x,,,,,,
-18,,OutputVoltType,,,"{""0"": ""208VAC"", ""1"": ""230VAC"", ""2"": ""240VAC"", ""3"": ""220VAC"", ""4"": ""100VAC"", ""5"": ""110VAC"", ""6"": ""120VAC""}",10x,W,,Output Volt Type; initial value: 1,,,
-19,,OutputFreqType,,,"{""0"": ""50Hz"", ""1"": ""60Hz""}",10x,W,,Output Freq Type; initial value: 0,,,
-20,,OverLoadRestart,,,"{""0"": ""Yes"", ""1"": ""No"", ""2"": ""Swith to UTI""}",10x,W,,Over Load Restart; initial value: 0; Yes(over 1mins restart; extra: Load to after over Load three times to stop output),,,
-21,,OverTempRestart,,,"{""0"": ""Yes"", ""1"": ""No""}",10x,W,,Over Temperature Restart; initial value: 0; Yes(over  Temperature to restart; extra: after over Temperature  three times to stop output),,,
-22,,BuzzerEN,,,"{""1"": ""Enable"", ""0"": ""Disable""}",10x,W,,Buzzer on/off enable; 1,,,
-23-27,Serial Number,Serial No,,ASCII,[A-Z0-9],100x,WD,,Serial number 5,,,diagnostic
-28,,Moudle H,,,,10x,W,,Inverter Moudle (high); initial value: Can be set at standy state Only,,,
-29,,Moudle L,,,P-battery type: 0: Lead_Acid 1: Lithium 2: CustomLead_Acid U-user type:,10x,W,,Inverter Moudle (low); initial value: Can be set at,,,
-30,,Com Address,,,1~254,10x,W,,Communicate address; 1,,,
-31,,FlashStart,,,0x0001: own 0X0100: control broad,10x,WD,,Update firmware,,,
-32,,Reset User Info,,,0x0001,100x,WD,,Reset User Information,,,
-33,,Reset to factory,,,0x0001,100x,WD,,Reset to factory,,,
-34,,MaxChargeCurr,1A,,0~180,10x,W,,Max Charge Current; 70,current,measurement,
-35,,BulkChargeVolt,0.1V,,50~64,10x,W,,Bulk Charge Volt; 564,voltage,measurement,
-36,,FloatChargeVolt,0.1V,,50~56,10x,W,,Float Charge Volt; 540,voltage,measurement,
-37,,BatLowToUtiVolt,0.1V Or 1%,,200~640 (non Lithium) or 5~100 (Lithium),10x,W,,Bat Low Volt Switch To Uti; 460 Or 50%,,,
-38,,ACChargeCurr,1A,,0~100,10x,W,,AC Charge Current; 30,current,measurement,
-39,,Battery Type,,,"{""0"": ""AGM"", ""1"": ""FLD"", ""2"": ""USE"", ""3"": ""Lithium"", ""4"": ""USE2""}",10x,W,,Battery Type; 1; extra: Can be set at standy Only,,,
-40,,Aging Mode,,,"{""0"": ""Normal Mode"", ""1"": ""Aging Mode""}",10x,W,,Aging Mode; extra: 0; extra: Can be set at standy state Only,,,
-41,,Etl check enable,,1bit,"{""1"": ""Enable"", ""0"": ""Disable""}",10x,W,,extra: 0:Disable; extra: 1:Enable,,,
-41.b1,,Pv ISO Check enable,,1bit,"{""1"": ""Enable"", ""0"": ""Disable""}",10x,W,,,,,
-42,,Safety Type,1,,"{""1"": ""standard"", ""2"": ""ETL"", ""3"": ""AS4777"", ""4"": ""CQC"", ""5"": ""VDE4105""}",10x,W,,,,,
-43,,DTC,,,,100x,&*6,,Device Type Code,,,
-45,System Year,Sys Year,,,Year offset is 2000,10x,W,,System time-year,,,
-46,System Month,Sys Month,,,,10x,W,,System time- Month,,,
-47,System Day,Sys Day,,,,10x,W,,System time- Day,,,
-48,System Hour,Sys Hour,,,,10x,W,,System time- Hour,,,
-49,System Minute,Sys Min,,,,10x,W,,System time- Min,,,
-50,System Second,Sys Sec,,,,10x,W,,System time- Second,,,
-52,,uwAcVoltHighL,,,,10x,,,,,,
-53,,uwAcVoltLowL,,,,10x,,,,,,
-54,,uwAcFreqHighL,,,,10x,,,,,,
-55,,uwAcFreqLowL,,,,10x,,,,,,
-59-66,,Manufacturer Info,,ASCII,ASCII,100x,,,Manufacturer information (high),,,diagnostic
-67,,FW Build No_ 4,,,,100x,,,Control FW Build No. 2,,,diagnostic
-68,,FW Build No_ 3,,,,100x,,,Control FW Build No. 1,,,diagnostic
-69,,FW Build No_ 2,,,,100x,,,COM FW Build No. 2,,,diagnostic
-70,,FW Build No_ 1,,,,100x,,,COM FW Build No. 1,,,diagnostic
-72,,Sys Weekly,,,0-6,10x,W,,Sys Weekly,,,
-73,,ModbusVersion,0.01,,Eg:207 is V2.07 Int(16bit s),10x,,,Modbus Version,,,
-75,,SCC_ComMode,,,,10x,,,SCC Communication; initial value: For; BMS,,,
-76,,Rate Watt H,0.1W,,,10x,,,Rate active power(high),power,measurement,
-77,,Rate Watt L,0.1W,,,10x,,,Rate active power(low),power,measurement,
-78,,Rate VA H,0.1VA,,,10x,,,Rata apparent power (high),apparent_power,measurement,
-79,,Rate VA L,0.1VA,,,10x,,,Rate apparent power (low),apparent_power,measurement,
-80,,ComboardVer,,,,10x,,,Communicaiton board Version; initial value: For boad; bms,,,
-81,,uwBatPieceNum,,,,10x,,,,,,
-82,,wBatLowCutOff,0.1V Or 1%,,200~640 (non Lithium) or 5~100 (Lithium),100x,,,Bat voltage low cutoff; initial value: 460 Or 50%,,,
-84,,NomGridVolt,,,,10x,,,,,,
-85,,NomGridFreq,,,,10x,,,,,,
-86,,NomBatVolt,,,,10x,,,,,,
-87,,NomPvCurr,,,,10x,,,,,,
-88,,NomAcChgCurr,,,,10x,,,,,,
-89,,NomOpVolt,,,,10x,,,,,,
-90,,NomOpFreq,,,,10x,,,,,,
-91,,NomOpPow,,,,10x,,,,,,
-95,,uwAC2BatVolt,0.1V Or 1%,,200~640 (non Lithium) or 5~100 (Lithium),10x,,,AC switch to Battery; initial value: 460 Or 50%,,,
-96,,BypEnable,,,,10x,,,,,,
-97,,PowSavingEn,,,,10x,,,,,,
-98,,SpowBalEn,,,,10x,,,,,,
-99,,ClrEnergyToday,,,,10x,,,,,,
-100,,clrEnergyAll,,,,10x,,,,,,
-101,,BurnInTestEn,,,,10x,,,,,,
-102,,ManualStartEn,,,,10x,,,,,,
-103,,SciLossChkEn,,,,10x,,,,,,
-104,,BlightEn,,,,10x,,,,,,
-105,,ParaMaxChgCurr,,,,10x,,,Parallel Maximum current,,,
-106,,LiProtocolType,,,for,10x,,,Protocol battery; initial value: 1~99; extra: 1,,,
-107,,AudioAlarmEn,,,,10x,,,,,,
-108,,uwEqEn,,,,10x,,,,,,
-109,,uwEqChgVolt,,,,10x,,,,,,
-110,,uwEqTime,,,,10x,,,,,,
-111,,uwEqTimeOut,,,,10x,,,,,,
-112,,uwEqInterval,,,,10x,,,,,,
-113,,uwMaxDisChgCu rr,,,,10x,,,,,,
-162,,BLVersion2,R,,,100x,,,Boot loader version2; extra: M3 bootloader version,,,
-r12~14,,Fw version2,,ASCII,,100x,,,Control Firmware version (high); initial value: ASCII,,,diagnostic
-r9~11,,Fw version,,ASCII,,100x,,,Firmware version (high); initial value: ASCII,,,diagnostic
+# SOURCES: Growatt OffGrid Modbus Protocol V0.26 (2024); V0.14 (2021)
+# PROTOCOL: Modbus RTU function 03 (holding)
+# SCOPE: SPF off-grid inverters
+# STATIC: rows marked startup are read once per connection and after a reconnect.
+0.b0,on_off_low,on off low,,8bit,"{""0"": ""Output enabled"", ""1"": ""Output disabled""}",,R,,,,,
+0.b8,on_off_high,on off high,,8bit,"{""0"": ""Output enabled"", ""1"": ""Output disabled""}",,RW,,Standby,,,config
+1,outputconfig,outputconfig,,,"{""0"": ""Battery first"", ""1"": ""PV first"", ""2"": ""Utility first"", ""3"": ""PV and utility first""}",,RW,,,,,config
+2,chargeconfig,chargeconfig,,,"{""0"": ""PV first"", ""1"": ""PV and utility"", ""2"": ""PV only""}",,RW,,,,,config
+3.b0,utioutstart_hour,utioutstart hour,,8bit,0~23,,RW,,,,,config
+3.b8,utioutstart_minute,utioutstart minute,,8bit,0~59,,RW,,,,,config
+4.b0,utioutend_hour,utioutend hour,,8bit,0~23,,RW,,,,,config
+4.b8,utioutend_minute,utioutend minute,,8bit,0~59,,RW,,,,,config
+5.b0,utichargestart_hour,utichargestart hour,,8bit,0~23,,RW,,,,,config
+5.b8,utichargestart_minute,utichargestart minute,,8bit,0~59,,RW,,,,,config
+6.b0,utichargeend_hour,utichargeend hour,,8bit,0~23,,RW,,,,,config
+6.b8,utichargeend_minute,utichargeend minute,,8bit,0~59,,RW,,,,,config
+7,pv_input_mode,pv input mode,,,"{""0"": ""Independent"", ""1"": ""Parallel""}",,RW,,,,,config
+8,ac_input_mode,ac input mode,,,"{""0"": ""Appliance 90-280VAC"", ""1"": ""UPS 170-280VAC"", ""2"": ""Generator""}",,RW,,,,,config
+9~11,fw_version,fw version,,ASCII,,startup,R,,,,,diagnostic
+12~14,fw_version2,fw version2,,ASCII,,startup,R,,,,,diagnostic
+15,lcd_language,lcd language,,,"{""0"": ""Other"", ""1"": ""English""}",,RW,,,,,config
+16,gridv_adj,gridv adj,,,,,R,,,,,
+17,invv_adj,invv adj,,,,,R,,,,,
+18,outputvolttype,outputvolttype,,,"{""0"": ""208VAC"", ""1"": ""230VAC"", ""2"": ""240VAC"", ""3"": ""220VAC"", ""4"": ""100VAC"", ""5"": ""110VAC"", ""6"": ""120VAC""}",,RW,,,,,config
+19,outputfreqtype,outputfreqtype,,,"{""0"": ""50Hz"", ""1"": ""60Hz""}",,RW,,,,,config
+20,overloadrestart,overloadrestart,,,"{""0"": ""Yes"", ""1"": ""No"", ""2"": ""Switch to utility""}",,RW,,,,,config
+21,overtemprestart,overtemprestart,,,"{""0"": ""Yes"", ""1"": ""No""}",,RW,,,,,config
+22,buzzeren,buzzeren,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+23~27,serial_number,serial number,,ASCII,,startup,R,,,,,diagnostic
+28,moudle_h,moudle h,,,,startup,R,,,,,diagnostic
+29,moudle_l,moudle l,,,,startup,R,,For example 50 for a 5.0 kW model,,,diagnostic
+30,com_address,com address,,,,startup,R,,,,,diagnostic
+34,maxchargecurr,maxchargecurr,A,,0~400,,RW,,,current,,config
+35,bulkchargevolt,bulkchargevolt,0.1V,,50.0~64.0,,RW,,,voltage,,config
+36,floatchargevolt,floatchargevolt,0.1V,,50.0~56.0,,RW,,,voltage,,config
+37,batlowtoutivolt,batlowtoutivolt,,,,,R,,0.1V on non-lithium (20.0-64.0V); percent SOC on lithium (5-100),,,
+38,acchargecurr,acchargecurr,A,,0~400,,RW,,,current,,config
+39,battery_type,battery type,,,"{""0"": ""AGM"", ""1"": ""Flooded"", ""2"": ""User"", ""3"": ""Lithium"", ""4"": ""User 2""}",,RW,,Standby only,,,config
+40,aging_mode,aging mode,,,"{""0"": ""Normal"", ""1"": ""Aging""}",,R,,,,,
+41.b0,etl_check_enable,etl check enable,,1bit,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+41.b1,pv_iso_check_enable,pv iso check enable,,1bit,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+42,safety_type,safety type,,,"{""1"": ""Standard"", ""2"": ""ETL"", ""3"": ""AS4777"", ""4"": ""CQC"", ""5"": ""VDE4105""}",,R,,,,,
+43,dtc,dtc,,,,startup,R,,Device type code,,,diagnostic
+45,system_year,system year,,,0~99,,RW,,Offset from 2000,,,config
+46,system_month,system month,,,1~12,,RW,,,,,config
+47,system_day,system day,,,1~31,,RW,,,,,config
+48,system_hour,system hour,,,0~23,,RW,,,,,config
+49,system_minute,system minute,,,0~59,,RW,,,,,config
+50,system_second,system second,,,0~59,,RW,,,,,config
+59~66,manufacturer_info,manufacturer info,,ASCII,,startup,R,,,,,diagnostic
+67,fw_build_no_4,fw build no 4,,ASCII,,startup,R,,,,,diagnostic
+68,fw_build_no_3,fw build no 3,,ASCII,,startup,R,,,,,diagnostic
+69,fw_build_no_2,fw build no 2,,ASCII,,startup,R,,,,,diagnostic
+70,fw_build_no_1,fw build no 1,,ASCII,,startup,R,,,,,diagnostic
+72,sys_weekly,sys weekly,,,,,R,,,,,
+73,modbusversion,modbusversion,0.01,,,startup,R,,,,,diagnostic
+75,scc_commode,scc commode,,,,startup,R,,,,,diagnostic
+76,rated_watts,rated watts,0.1W,UINT,,startup,R,,,power,,diagnostic
+78,rated_va,rated va,0.1VA,UINT,,startup,R,,,apparent_power,,diagnostic
+80,comboardver,comboardver,,,,startup,R,,,,,diagnostic
+81,uwbatpiecenum,uwbatpiecenum,,,,startup,R,,,,,diagnostic
+82,wbatlowcutoff,wbatlowcutoff,,,,,R,,0.1V on non-lithium; percent SOC on lithium,,,
+83,max_generator_charge_current,max generator charge current,A,,0~400,,RW,,,current,,config
+84,nomgridvolt,nomgridvolt,0.1V,,,startup,R,,,voltage,,diagnostic
+85,nomgridfreq,nomgridfreq,0.01Hz,,,startup,R,,,frequency,,diagnostic
+86,nombatvolt,nombatvolt,0.1V,,,startup,R,,,voltage,,diagnostic
+87,nompvcurr,nompvcurr,0.1A,,,startup,R,,,current,,diagnostic
+88,nomacchgcurr,nomacchgcurr,0.1A,,,startup,R,,,current,,diagnostic
+89,nomopvolt,nomopvolt,0.1V,,,startup,R,,,voltage,,diagnostic
+90,nomopfreq,nomopfreq,0.01Hz,,,startup,R,,,frequency,,diagnostic
+91,nomoppow,nomoppow,W,,,startup,R,,,power,,diagnostic
+95,uwac2batvolt,uwac2batvolt,,,,,R,,0.1V on non-lithium; percent SOC on lithium,,,
+96,bypenable,bypenable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+97,powsavingen,powsavingen,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+98,spowbalen,spowbalen,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+105,paramaxchgcurr,paramaxchgcurr,A,,,startup,R,,,current,,diagnostic
+106,liprotocoltype,liprotocoltype,,,,,R,,,,,
+107,audioalarmen,audioalarmen,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+108,uweqen,uweqen,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+109,uweqchgvolt,uweqchgvolt,0.1V,,,startup,R,,,voltage,,diagnostic
+110,uweqtime,uweqtime,,,,startup,R,,,,,diagnostic
+111,uweqtimeout,uweqtimeout,,,,startup,R,,,,,diagnostic
+112,uweqinterval,uweqinterval,,,,startup,R,,,,,diagnostic
+113,uwmaxdischgcurr,uwmaxdischgcurr,A,,,startup,R,,,current,,diagnostic
+114,fault_restart_enable,fault restart enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+115,grid_feed_enable,grid feed enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+116,load_first,load first,,,"{""0"": ""Charge first"", ""1"": ""Load first"", ""2"": ""Feed first""}",,RW,,,,,config
+117,feed_range,feed range,,,"{""0"": ""Asia"", ""1"": ""Europe"", ""2"": ""South America"", ""3"": ""South Africa""}",startup,R,,,,,diagnostic
+118,battery_feed_enable,battery feed enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+119,feed_power_limit,feed power limit,0.1kW,,0~12.0,,RW,,,power,,config
+120,battery_feed_current,battery feed current,A,,0~400,,RW,,,current,,config
+121,battery_feed_voltage_loss,battery feed voltage loss,0.1V,,42.0~54.0,,RW,,,voltage,,config
+122,battery_feed_voltage_back,battery feed voltage back,0.1V,,44.0~56.0,,RW,,,voltage,,config
+123,battery_feed_soc_loss,battery feed soc loss,%,,5~90,,RW,,,,,config
+124,battery_feed_soc_back,battery feed soc back,%,,15~100,,RW,,,,,config
+125.b0,battery_feed_time1_start_hour,battery feed time1 start hour,,8bit,0~23,,RW,,,,,config
+125.b8,battery_feed_time1_start_minute,battery feed time1 start minute,,8bit,0~59,,RW,,,,,config
+126.b0,battery_feed_time1_end_hour,battery feed time1 end hour,,8bit,0~23,,RW,,,,,config
+126.b8,battery_feed_time1_end_minute,battery feed time1 end minute,,8bit,0~59,,RW,,,,,config
+127.b0,battery_feed_time2_start_hour,battery feed time2 start hour,,8bit,0~23,,RW,,,,,config
+127.b8,battery_feed_time2_start_minute,battery feed time2 start minute,,8bit,0~59,,RW,,,,,config
+128.b0,battery_feed_time2_end_hour,battery feed time2 end hour,,8bit,0~23,,RW,,,,,config
+128.b8,battery_feed_time2_end_minute,battery feed time2 end minute,,8bit,0~59,,RW,,,,,config
+129.b0,battery_feed_time3_start_hour,battery feed time3 start hour,,8bit,0~23,,RW,,,,,config
+129.b8,battery_feed_time3_start_minute,battery feed time3 start minute,,8bit,0~59,,RW,,,,,config
+130.b0,battery_feed_time3_end_hour,battery feed time3 end hour,,8bit,0~23,,RW,,,,,config
+130.b8,battery_feed_time3_end_minute,battery feed time3 end minute,,8bit,0~59,,RW,,,,,config
+131.b0,grid_charge_time1_start_hour,grid charge time1 start hour,,8bit,0~23,,RW,,,,,config
+131.b8,grid_charge_time1_start_minute,grid charge time1 start minute,,8bit,0~59,,RW,,,,,config
+132.b0,grid_charge_time1_end_hour,grid charge time1 end hour,,8bit,0~23,,RW,,,,,config
+132.b8,grid_charge_time1_end_minute,grid charge time1 end minute,,8bit,0~59,,RW,,,,,config
+133.b0,grid_charge_time2_start_hour,grid charge time2 start hour,,8bit,0~23,,RW,,,,,config
+133.b8,grid_charge_time2_start_minute,grid charge time2 start minute,,8bit,0~59,,RW,,,,,config
+134.b0,grid_charge_time2_end_hour,grid charge time2 end hour,,8bit,0~23,,RW,,,,,config
+134.b8,grid_charge_time2_end_minute,grid charge time2 end minute,,8bit,0~59,,RW,,,,,config
+135.b0,grid_charge_time3_start_hour,grid charge time3 start hour,,8bit,0~23,,RW,,,,,config
+135.b8,grid_charge_time3_start_minute,grid charge time3 start minute,,8bit,0~59,,RW,,,,,config
+136.b0,grid_charge_time3_end_hour,grid charge time3 end hour,,8bit,0~23,,RW,,,,,config
+136.b8,grid_charge_time3_end_minute,grid charge time3 end minute,,8bit,0~59,,RW,,,,,config
+137,max_generator_run_time,max generator run time,h,,0~23,,RW,,,duration,,config
+138,lithium_charge_interval_enable,lithium charge interval enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+139,lithium_charge_interval,lithium charge interval,,,1~90,,RW,,,,,config
+140,ng_relay_enable,ng relay enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+141,grid_always_on_enable,grid always on enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+142.b0,output2_time1_start_hour,output2 time1 start hour,,8bit,0~23,,RW,,,,,config
+142.b8,output2_time1_start_minute,output2 time1 start minute,,8bit,0~59,,RW,,,,,config
+143.b0,output2_time1_end_hour,output2 time1 end hour,,8bit,0~23,,RW,,,,,config
+143.b8,output2_time1_end_minute,output2 time1 end minute,,8bit,0~59,,RW,,,,,config
+144.b0,output2_time2_start_hour,output2 time2 start hour,,8bit,0~23,,RW,,,,,config
+144.b8,output2_time2_start_minute,output2 time2 start minute,,8bit,0~59,,RW,,,,,config
+145.b0,output2_time2_end_hour,output2 time2 end hour,,8bit,0~23,,RW,,,,,config
+145.b8,output2_time2_end_minute,output2 time2 end minute,,8bit,0~59,,RW,,,,,config
+146.b0,output2_time3_start_hour,output2 time3 start hour,,8bit,0~23,,RW,,,,,config
+146.b8,output2_time3_start_minute,output2 time3 start minute,,8bit,0~59,,RW,,,,,config
+147.b0,output2_time3_end_hour,output2 time3 end hour,,8bit,0~23,,RW,,,,,config
+147.b8,output2_time3_end_minute,output2 time3 end minute,,8bit,0~59,,RW,,,,,config
+148,output2_voltage_loss,output2 voltage loss,0.1V,,40.0~58.0,,RW,,,voltage,,config
+149,output2_soc_loss,output2 soc loss,%,,10~100,,RW,,,,,config
+150,output2_voltage_back,output2 voltage back,0.1V,,44.0~60.0,,RW,,,voltage,,config
+151,output2_soc_back,output2 soc back,%,,10~100,,RW,,,,,config
+152,output2_pv_low_limit,output2 pv low limit,0.1kW,,0~12.0,,RW,,,power,,config
+153,menu_back_enable,menu back enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+154,bms_error_work_enable,bms error work enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+155,external_ct_enable,external ct enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+156,external_ct_sample_rate,external ct sample rate,,,1000~9999,,RW,,,,,config
+157,peak_shaving_power,peak shaving power,0.1kW,,0~24.0,,RW,,,power,,config
+158,export_limit_power,export limit power,0.1kW,,0~12.0,,RW,,,power,,config
+159,typical_setup,typical setup,,,,,R,,,,,
+160,etl_enable,etl enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+161,pv_iso_enable,pv iso enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+162,gfci_fast_protect_enable,gfci fast protect enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+167,pv_dc_source_enable,pv dc source enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,R,,,,,
+168,shaving_enable,shaving enable,,,"{""0"": ""Disabled"", ""1"": ""Enabled""}",,RW,,,,,config
+169,dry_contact_mode,dry contact mode,,,"{""0"": ""Automatic"", ""1"": ""Enabled"", ""2"": ""Disabled""}",,RW,,,,,config
+209~223,new_serial_number,new serial number,,ASCII,,startup,R,,,,,diagnostic

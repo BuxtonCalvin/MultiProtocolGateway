@@ -57,6 +57,13 @@ Growatt,Inverter protocol v1.24,growatt_2020_v1.24,ModBus,https://github.com/Bux
 Growatt,BMS CAN bus v1.04,growatt_bms_canbus_v1.04,CanBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
 Growatt,BMS RS-485 1xSxxP ESS v2.01,growatt_bms_rs485_1xsxxp_ess_v2.01,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
 Growatt,SPF / off-grid inverter protocol v0.14,growatt_v0.14,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
+Growatt,MIN / TL-X / TL-XH inverter,growatt_min_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
+Growatt,MOD TL3-XH inverter,growatt_mod_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
+Growatt,MID / MAC / MAX TL3-X inverter,growatt_mid_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
+Growatt,SPH single-phase hybrid,growatt_sph_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
+Growatt,SPA AC-coupled storage,growatt_spa_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
+Growatt,WIT / WIS commercial storage,growatt_wit_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
+Growatt,UE grid-tied inverter,growatt_ue_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
 HDHK,16-channel AC power monitor,hdhk_16ch_ac_module,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/HDHK.md
 Huawei,SUN2000 inverter,huawei_sun2000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Huawei.md
 Inepro,PRO380-Mod three-phase energy meter,inepro_inepro_pro380,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Inepro.md

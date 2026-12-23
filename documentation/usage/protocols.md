@@ -966,6 +966,13 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `growatt_bms_canbus_v1.04` | Growatt BMS CAN bus v1.04 | CAN bus |
 | `growatt_bms_rs485_1xsxxp_ess_v2.01` | Growatt BMS RS-485 ESS v2.01 | Modbus RTU |
 | `growatt_v0.14` | Growatt SPF / off-grid inverter v0.14 | Modbus RTU |
+| `growatt_min_series` | Growatt MIN / TL-X / TL-XH inverter | Modbus RTU |
+| `growatt_mod_series` | Growatt MOD TL3-XH inverter | Modbus RTU |
+| `growatt_mid_series` | Growatt MID / MAC / MAX TL3-X inverter | Modbus RTU |
+| `growatt_sph_series` | Growatt SPH single-phase hybrid | Modbus RTU |
+| `growatt_spa_series` | Growatt SPA AC-coupled storage | Modbus RTU |
+| `growatt_wit_series` | Growatt WIT / WIS commercial storage | Modbus RTU |
+| `growatt_ue_series` | Growatt UE grid-tied inverter | Modbus RTU |
 | `hdhk_16ch_ac_module` | HDHK 16-channel AC power monitor | Modbus RTU |
 | `huawei_sun2000` | Huawei SUN2000 inverters | Modbus TCP |
 | `inepro_inepro_pro380` | Inepro PRO380-Mod three-phase energy meter | Modbus RTU |

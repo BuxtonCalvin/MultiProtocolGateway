@@ -1,9 +1,9 @@
 # Growatt Inverter — MQTT Integration Guide
 
-> **Supported Models:** SPF 5000 · SPF 5000TL HVM-WPV · SPF 6000ES · SPF 12000T DVM-US MPV · and other SPF-series models
+> **Supported Models:** SPF 5000 · SPF 5000TL HVM-WPV · SPF 6000ES · SPF 12000T DVM-US MPV · and other SPF-series models · MIN, MOD, MID, SPH, SPA, WIT and UE series
 > **Protocol:** Modbus RTU over USB or RS485 · Growatt ShineWifi / ShineLink Local API
 > **Interface:** USB-B · USB-A · RS485 (select models) · DB9 RS232 (legacy models)
-> **Status:** Confirmed working
+> **Status:** SPF wiring confirmed working; the current register maps are not yet verified on hardware
 
 ---
 
@@ -41,27 +41,59 @@ Growatt SPF-series inverters expose a Modbus RTU interface via USB (and RS485 on
 
 | Model | Protocol Version | Interface | Notes |
 | --- | --- | --- | --- |
-| SPF 5000 | `v0.14` | USB-B | Standard USB cable |
-| SPF 5000TL HVM-WPV | `v0.14` | USB-B | Confirmed |
-| SPF 6000 ES | `v0.14` | USB-B | Community confirmed |
-| SPF 12000T DVM-US MPV | `v0.14` | USB-B | Confirmed |
-| DB9 port models | `v0.14` | RS232 (DB9) | PIN1 and PIN2 must be OFF before use |
+| SPF 5000 | `growatt_v0.14` | USB-B | Standard USB cable |
+| SPF 5000TL HVM-WPV | `growatt_v0.14` | USB-B | Confirmed |
+| SPF 6000 ES | `growatt_v0.14` | USB-B | Community confirmed |
+| SPF 12000T DVM-US MPV | `growatt_v0.14` | USB-B | Confirmed |
+| DB9 port models | `growatt_v0.14` | RS232 (DB9) | PIN1 and PIN2 must be OFF before use |
 
-### Eniris / grid-tied RS485 series (stub protocols)
+### Grid-tied, hybrid and storage series (RS485)
 
-[SmartgridOne / Eniris](https://docs.eniris.io/en/Controller/Devices/PV-hybrid-and-battery-inverters/Growatt) also documents RS485 for these Growatt lines. MPG has transport-only stubs pending full register maps:
+| Series | Example model | `protocol_version` | Source document | Holding (03) | Input (04) |
+| --- | --- | --- | --- | --- | --- |
+| MIN / TL-X / TL-XH | MIN 2500-6000TL-X | `growatt_min_series` | Protocol II V1.24 | 0-124, 3000-3124 | 3000-3374 |
+| MOD | MOD 3-10K-TL3-XH | `growatt_mod_series` | Protocol II V1.24 | 0-124, 3000-3124 | 3000-3374 |
+| MID / MAC / MAX | MID 11-30K-TL3 | `growatt_mid_series` | Protocol II V1.24 | 0-249 | 0-249 |
+| SPH | SPH 3000-6000TL BL-UP | `growatt_sph_series` | Protocol II V1.24 | 0-124, 1000-1124 | 0-124, 1000-1124 |
+| SPA | SPA 1000-3000TL BL | `growatt_spa_series` | Protocol II V1.24 | 0-124, 1000-1124 | 1000-1249, 2000-2124 |
+| WIT / WIS | WIT 100K-TL3-H | `growatt_wit_series` | Protocol II V1.24 and V1.39 | 0-249, 871-999 | 0-249, 8000-8124 |
+| UE | 4000-6000 UE | `growatt_ue_series` | PV Inverter V3.15 | 0-124 | 0-85 |
+| Any Protocol II device | | `growatt_2020_v1.24` | Protocol II V1.24 | all mapped | all mapped |
 
-| Eniris series | Example model | Stub `protocol_version` |
+Prefer the series map: the combined map also asks for blocks your device may not have.
+
+`growatt_min_series` and `growatt_mod_series` use the same register ranges today. Eniris also lists MID 11-30K-TL3-XH; V1.24 places TL3-XH storage in the 3000 range, so if `growatt_mid_series` shows no battery data on an XH unit, try `growatt_mod_series`.
+
+### Battery (BMS) maps
+
+| `protocol_version` | Link | Source document |
 | --- | --- | --- |
-| MID | MID 11-30K-TL3-XH | `growatt_mid_series` |
-| MIN | MIN 2500-6000TL-X | `growatt_min_series` |
-| MOD | MOD 3-10K-TL3-XH | `growatt_mod_series` |
-| SPA | SPA 1000-3000TL BL | `growatt_spa_series` |
-| SPH | SPH 3000-6000TL BL-UP | `growatt_sph_series` |
-| UE | 4000-6000 UE | `growatt_ue_series` |
-| WIT | WIT 100K-TL3-H | `growatt_wit_series` |
+| `growatt_bms_rs485_1xsxxp_ess_v2.01` | Modbus RTU, function 03, default address 1 | 1xSxxP ESS Protocol Rev 2.3 |
+| `growatt_bms_canbus_v1.04` | CAN bus | Low-voltage BMS CAN protocol V1.04 |
 
-> Other SPF-series models likely respond to `v0.14`. Try it before assuming incompatibility.
+### Reading behavior
+
+- Rows marked `startup` (identity, firmware, limits and other settings that rarely change) are read once per connection. A change made on the inverter appears after a reconnect.
+- Writable rows are limited to settings whose accepted values the source document states. Firmware update, factory reset and energy-clearing commands are not exposed.
+- Rows noted "Vendor register; scaling not field-verified" come straight from the V1.24 register table. Check them against the inverter display before relying on them.
+- None of these maps has been verified on hardware by this change.
+
+### Known gaps
+
+- **UE:** no Growatt document naming the UE models was found. The map assumes they follow the PV Inverter RS485 protocol V3.15, the vendor protocol for grid-tied string inverters. Confirm `dtc` and the live values on your unit.
+- **SPH three-phase (4-10K TL3):** input registers 1125-1249 are not in `growatt_sph_series`; use `growatt_2020_v1.24`.
+- **US time-of-use and special-day schedules** (holding 3125-3249) are not mapped: the V1.24 table packs several fields per register and is incomplete.
+- **WIT:** only the WIT holding settings with a clear meaning are mapped from V1.39.
+- **RS485 BMS date and time** (`0x0005`-`0x0008`) is published as four raw words because the document does not state the byte order. `delta_voltage` is raw because no scale is given.
+
+### Changes from earlier maps
+
+Saved dashboards, masks and database columns may need new names.
+
+- 32-bit values are one row (for example `pv1_watts`); the separate high and low word rows are gone.
+- Time-of-day registers are split into `..._hour` and `..._minute` rows (for example `utioutstart_hour`).
+- In `growatt_v0.14`, input registers 45-47 now report export-to-grid energy, following V0.26.
+- Command registers and several undocumented debug registers are no longer listed.
 
 ---
 
@@ -286,7 +318,7 @@ transport = modbus_rtu
 port = /dev/ttyUSB0
 baud = 9600
 unit_id = 1
-protocol_version = v0.14
+protocol_version = growatt_v0.14
 ```
 
 > Default baud rate for Growatt SPF series via USB is 9600 bps. Verify via the Growatt app or inverter display settings if communication fails.
