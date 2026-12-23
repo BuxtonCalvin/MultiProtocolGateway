@@ -6,7 +6,7 @@ AR,alarm_reason,Alarm Reason,,uint,0-65535,,R,,Bitmask; see BMV register 266 for
 BMV,bmv_model,BMV Model String,,string,,,R,,Model identifier string (e.g. BMV-712 Smart); sent at  only,,,diagnostic
 CE,consumed_energy,Consumed Energy,mAh,int,,,R,,Ah consumed since last full charge (BMV only; negative value),,measurement,
 CS,charge_state,Charge State,,uint,"0=off,2=fault,3=bulk,4=absorption,5=float,7=equalize (manual),9=inverting,245=starting up,247=auto equalize,252=external control",,R,,Current charge algorithm or inverter state,,,
-DM,midpoint_deviation,Mid-point Deviation,0.1%,int,-1000-1000,,R,,Mid-point voltage deviation from ideal; divide by 10,,measurement,
+DM,midpoint_deviation,Mid-point Deviation,0.1%,int,-100~100,,R,,Mid-point voltage deviation from ideal; divide by 10,,measurement,
 ERR,error_code,Error Code,,uint,0-255,,R,,Active error code; 0=no error; see Victron error code table,,,
 FW,firmware_version,Firmware Version,,string,,,R,,Firmware version (e.g. 0307); sent at  only,,,diagnostic
 FWE,firmware_version_ext,Firmware Version Extended,,string,,,R,,Extended firmware version (newer devices),,,diagnostic
@@ -19,12 +19,12 @@ H14,hist_high_aux_alarms,High Aux Voltage Alarms,,uint,0-65535,,R,,Count of high
 H15,hist_min_aux_voltage,Minimum Aux Voltage,mV,int,,,R,,Lowest auxiliary battery voltage recorded (BMV only),voltage,measurement,
 H16,hist_max_aux_voltage,Maximum Aux Voltage,mV,int,,,R,,Highest auxiliary battery voltage recorded (BMV only),voltage,measurement,
 H17,hist_discharged_energy,Discharged Energy,0.01kWh,uint,,,R,,VE.Direct protocol 3.34: amount of discharged energy (BMV); the produced energy of a DC monitor,energy,total_increasing,
-H18,hist_charged_energy,Charged Energy,0.01kWh,uint,0-65535,,R,,VE.Direct protocol 3.34: amount of charged energy (BMV); the consumed energy of a DC monitor,,,
+H18,hist_charged_energy,Charged Energy,0.01kWh,uint,0-655.35,,R,,VE.Direct protocol 3.34: amount of charged energy (BMV); the consumed energy of a DC monitor,,,
 H19,hist_yield_total,Yield Total,0.01kWh,uint,,,R,,"VE.Direct protocol 3.34: yield total, a user resettable counter (MPPT)",energy,total_increasing,
 H2,hist_last_discharge,Last Discharge,mAh,int,,,R,,Discharge depth of last cycle (BMV only),,measurement,
 H20,hist_yield_today,Yield Today,0.01kWh,uint,,,R,,Solar energy harvested today (MPPT only); divide by 100,energy,total_increasing,
 H21,hist_max_power_today,Max Power Today,W,uint,0-65535,,R,,Peak PV power today (MPPT only),power,measurement,
-H22,hist_yield_yesterday,Yield Yesterday,0.01kWh,uint,0-65535,,R,,VE.Direct protocol 3.34: solar energy harvested yesterday (MPPT),power,measurement,
+H22,hist_yield_yesterday,Yield Yesterday,0.01kWh,uint,0-655.35,,R,,VE.Direct protocol 3.34: solar energy harvested yesterday (MPPT),power,measurement,
 H23,hist_max_power_yesterday,Max Power Yesterday,W,uint,,,R,,VE.Direct protocol 3.34: maximum PV power yesterday (MPPT),energy,total_increasing,
 H3,hist_avg_discharge,Average Discharge,mAh,int,,,R,,Average discharge per cycle (BMV only),,measurement,
 H4,hist_charge_cycles,Charge Cycles,,uint,0-65535,,R,,Total charge cycle count (BMV only),,,
@@ -46,7 +46,7 @@ PID,product_id,Product ID,,hex,0x0-0xFFFF,,R,,Victron product identifier; see Vi
 PPV,pv_power,Panel Power,W,uint,0-32767,,R,,Instantaneous PV array power (MPPT only),power,measurement,
 Relay,relay_state,Relay State,,string,"ON,OFF",,R,,Programmable relay state,,,
 SER#,serial_number,Serial Number,,string,,,R,,Device serial number; sent at  only,,,diagnostic
-SOC,state_of_charge,State of Charge,0.1%,int,0-1000,,R,,Battery state of charge; divide by 10 for percent (BMV only),battery,measurement,
+SOC,state_of_charge,State of Charge,0.1%,int,0-100,,R,,Battery state of charge; divide by 10 for percent (BMV only),battery,measurement,
 T,battery_temperature,Battery Temperature,°C,int,-40-100,,R,,Battery temperature (requires optional temp sensor),temperature,measurement,
 TTG,time_to_go,Time to Go,min,int,0-65535,,R,,Time until battery empty; -1 = not discharging (BMV only),duration,,
 V,battery_voltage,Main Battery Voltage,mV,int,0-65535,,R,,Main battery voltage in millivolts; divide by 1000 for volts,voltage,measurement,

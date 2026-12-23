@@ -104,7 +104,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 33018,bms_warn_code,BMS Warn Code,,UINT,,,R,,32-bit bitmask,,,
 25000,safety_code_setting,Safety Code Setting,,USHORT,,,R,,vendor R/W; vendor Table 3.10,,,config
 25100,grid_injection_limit_switch,Grid Injection Power Limit Switch,,USHORT,0-1,,R,,0 off / 1 on (vendor R/W),,,config
-25103,grid_injection_limit_setting,Grid Injection Power Limit Setting,0.1%,USHORT,0-1000,,R,,vendor R/W; raw 0-1000 = 0.0-100.0%,,,config
+25103,grid_injection_limit_setting,Grid Injection Power Limit Setting,0.1%,USHORT,0-100,,R,,vendor R/W; raw 0-1000 = 0.0-100.0%,,,config
 25104,smart_meter_comm_status,Smart Meter Comm Status,,USHORT,0-1,,R,,0 abnormal / 1 normal,,,
 25105,meter_power_a_w,Phase A Power On Meter (W),W,INT,,,R,,Second copy of meter phase power in W (accuracy 1),power,measurement,
 25107,meter_power_b_w,Phase B Power On Meter (W),W,INT,,,R,,,power,measurement,
@@ -112,44 +112,44 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 50000,working_mode_setting,Hybrid Inverter Working Mode Setting,,USHORT,,,R,,"vendor Table 3.6: high byte = mode group, low byte = mode (Off Grid has no low byte, so 0x0200 = 512); vendor R/W",,,config
 50001,eps_ups_switch,EPS/UPS Function Switch,,USHORT,0-1,,R,,0 off / 1 on (vendor R/W),,,config
 50004,offgrid_voltage_setting,Off-grid Voltage Setting,0.1V,USHORT,,,R,,vendor R/W,,,config
-50005,offgrid_frequency_setting,Off-grid Frequency Setting,0.01Hz,USHORT,4500-6500,,R,,vendor R/W,,,config
+50005,offgrid_frequency_setting,Off-grid Frequency Setting,0.01Hz,USHORT,45-65,,R,,vendor R/W,,,config
 50006,offgrid_asymmetric_switch,Off-grid Asymmetric Output Switch,,USHORT,0-1,,R,,vendor R/W,,,config
 50007,peak_load_shifting_switch,Peak Load Shifting Switch,,USHORT,0-1,,R,,vendor R/W,,,config
 50009,max_grid_power_setting,Max. Grid Power Value Setting,0.1kVA,USHORT,,,R,,vendor R/W,,,config
 52500,battery_configuration,Battery Configuration,,USHORT,,,R,,"Battery brand, vendor Table 3.7; vendor R/W",,,config
 52501,battery_protocol_configuration,Battery Protocol Configuration,,USHORT,,,R,,Battery model/protocol within the brand (vendor Table 3.7); vendor R/W,,,config
 52502,ongrid_soc_protection_switch,On-grid Battery SOC Protection Switch,,USHORT,0-1,,R,,vendor R/W,,,config
-52503,ongrid_battery_end_soc,On-grid Battery End SOC,0.1%,USHORT,0-1000,,R,,vendor R/W; raw 0-1000 = 0.0-100.0%,,,config
+52503,ongrid_battery_end_soc,On-grid Battery End SOC,0.1%,USHORT,0-100,,R,,vendor R/W; raw 0-1000 = 0.0-100.0%,,,config
 52504,offgrid_soc_protection_switch,Off-grid Battery SOC Protection Switch,,USHORT,0-1,,R,,vendor R/W,,,config
-52505,offgrid_battery_end_soc,Off-grid Battery End SOC,0.1%,USHORT,0-1000,,R,,vendor R/W,,,config
+52505,offgrid_battery_end_soc,Off-grid Battery End SOC,0.1%,USHORT,0-100,,R,,vendor R/W,,,config
 53006,scheduled_charge_discharge_enable,Scheduled Charge&Discharge,,_16BIT_FLAGS,,,R,,bit0-bit5 = period 1-6 enabled; vendor R/W,,,config
 53007,period1_mode,Period 1 Charge/Discharge Setting,,USHORT,0-2,,R,,0 none / 1 charge / 2 discharge; vendor R/W,,,config
 53008,period1_charge_by,Period 1 Battery Charge By,,USHORT,0-1,,R,,0 PV / 1 PV+grid; vendor R/W,,,config
-53010,period1_power_limit,Period 1 Power Limit,0.1%,USHORT,0-1000,,R,,vendor R/W,,,config
+53010,period1_power_limit,Period 1 Power Limit,0.1%,USHORT,0-100,,R,,vendor R/W,,,config
 53012,period1_start_time,Period 1 Start Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53013,period1_stop_time,Period 1 Stop Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53014,period2_mode,Period 2 Charge/Discharge Setting,,USHORT,0-2,,R,,0 none / 1 charge / 2 discharge; vendor R/W,,,config
 53015,period2_charge_by,Period 2 Battery Charge By,,USHORT,0-1,,R,,0 PV / 1 PV+grid; vendor R/W,,,config
-53017,period2_power_limit,Period 2 Power Limit,0.1%,USHORT,0-1000,,R,,vendor R/W,,,config
+53017,period2_power_limit,Period 2 Power Limit,0.1%,USHORT,0-100,,R,,vendor R/W,,,config
 53019,period2_start_time,Period 2 Start Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53020,period2_stop_time,Period 2 Stop Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53021,period3_mode,Period 3 Charge/Discharge Setting,,USHORT,0-2,,R,,0 none / 1 charge / 2 discharge; vendor R/W,,,config
 53022,period3_charge_by,Period 3 Battery Charge By,,USHORT,0-1,,R,,0 PV / 1 PV+grid; vendor R/W,,,config
-53024,period3_power_limit,Period 3 Power Limit,0.1%,USHORT,0-1000,,R,,vendor R/W,,,config
+53024,period3_power_limit,Period 3 Power Limit,0.1%,USHORT,0-100,,R,,vendor R/W,,,config
 53026,period3_start_time,Period 3 Start Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53027,period3_stop_time,Period 3 Stop Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53028,period4_mode,Period 4 Charge/Discharge Setting,,USHORT,0-2,,R,,0 none / 1 charge / 2 discharge; vendor R/W,,,config
 53029,period4_charge_by,Period 4 Battery Charge By,,USHORT,0-1,,R,,0 PV / 1 PV+grid; vendor R/W,,,config
-53031,period4_power_limit,Period 4 Power Limit,0.1%,USHORT,0-1000,,R,,vendor R/W,,,config
+53031,period4_power_limit,Period 4 Power Limit,0.1%,USHORT,0-100,,R,,vendor R/W,,,config
 53033,period4_start_time,Period 4 Start Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53034,period4_stop_time,Period 4 Stop Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53035,period5_mode,Period 5 Charge/Discharge Setting,,USHORT,0-2,,R,,0 none / 1 charge / 2 discharge; vendor R/W,,,config
 53036,period5_charge_by,Period 5 Battery Charge By,,USHORT,0-1,,R,,0 PV / 1 PV+grid; vendor R/W,,,config
-53038,period5_power_limit,Period 5 Power Limit,0.1%,USHORT,0-1000,,R,,vendor R/W,,,config
+53038,period5_power_limit,Period 5 Power Limit,0.1%,USHORT,0-100,,R,,vendor R/W,,,config
 53040,period5_start_time,Period 5 Start Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53041,period5_stop_time,Period 5 Stop Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53042,period6_mode,Period 6 Charge/Discharge Setting,,USHORT,0-2,,R,,0 none / 1 charge / 2 discharge; vendor R/W,,,config
 53043,period6_charge_by,Period 6 Battery Charge By,,USHORT,0-1,,R,,0 PV / 1 PV+grid; vendor R/W,,,config
-53045,period6_power_limit,Period 6 Power Limit,0.1%,USHORT,0-1000,,R,,vendor R/W,,,config
+53045,period6_power_limit,Period 6 Power Limit,0.1%,USHORT,0-100,,R,,vendor R/W,,,config
 53047,period6_start_time,Period 6 Start Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config
 53048,period6_stop_time,Period 6 Stop Time,,USHORT,,,R,,high byte hour / low byte minute; vendor R/W,,,config

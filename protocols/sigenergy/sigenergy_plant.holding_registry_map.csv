@@ -8,7 +8,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 30009,on_off_grid_status,On/off-grid status,,USHORT,"{""0"": ""on-grid"", ""1"": ""off-grid automatic"", ""2"": ""off-grid manual""}",,R,,Plant grid connection status,,,
 30010,max_active_power,Max active power,0.001kW,UINT,,,R,,Base value for active power adjustment actions,power,measurement,
 30012,max_apparent_power,Max apparent power,0.001kvar,UINT,,,R,,Base value for reactive power adjustment actions,,measurement,
-30014,energy_storage_system_soc,Energy storage system SOC,0.1%,USHORT,0-1000,,R,,Plant-level ESS state of charge,battery,measurement,
+30014,energy_storage_system_soc,Energy storage system SOC,0.1%,USHORT,0-100,,R,,Plant-level ESS state of charge,battery,measurement,
 30015,plant_phase_a_active_power,Plant phase A active power,0.001kW,INT,,,R,,Plant phase A active power,power,measurement,
 30017,plant_phase_b_active_power,Plant phase B active power,0.001kW,INT,,,R,,Plant phase B active power,power,measurement,
 30019,plant_phase_c_active_power,Plant phase C active power,0.001kW,INT,,,R,,Plant phase C active power,power,measurement,

@@ -66,7 +66,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 [model_120_1_base+4],rated_power_sf,Rated Power Scale Factor,,int16,,,R,,Exponent for rated power,,,
 # ─── SunSpec Basic Settings IC121 ─────────────────────────────────────────────,,,,,,,,,,,,
 [model_121_1_base+0],ic121_did,Basic Settings Model DID,,uint16,121,,R,,Fixed 121; SunSpec basic settings model,,,
-[model_121_1_base+2],active_power_limit_pct,Active Power Limit,0.01%,uint16,0-10000,as-needed,R/W,,Max active power as percent of rated; divide by 100; 10000=100%,,measurement,
+[model_121_1_base+2],active_power_limit_pct,Active Power Limit,0.01%,uint16,0-100,as-needed,R/W,,Max active power as percent of rated; divide by 100; 10000=100%,,measurement,
 [model_121_1_base+3],active_power_limit_sf,Power Limit Scale Factor,,int16,,,R,,Exponent for power limit register,,,
 [model_121_1_base+4],active_power_limit_enabled,Active Power Limit Enable,,uint16,"0=disabled,1=enabled",as-needed,R/W,,Enable (1) or disable (0) power limiting; write before or after limit,,,
 "# ─── SunSpec Meter Models 201-204 (template rows, one set per meter found) ───────────",,,,,,,,,,,,

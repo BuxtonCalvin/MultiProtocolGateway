@@ -26,7 +26,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 24,Output DCV,Ouput DCV,0.1V,,,,,,Ouput DC Volt,voltage,measurement,
 25,,InvTemp,0.1C,,,,,,Inv Temperature,temperature,measurement,
 26,,DcDc Temp,0.1C,,,,,,DC-DC Temperature,temperature,measurement,
-27,Load Percentage,LoadPercent,0.10%,,0~1000,,,,Load Percent,,measurement,
+27,Load Percentage,LoadPercent,0.10%,,0~100,,,,Load Percent,,measurement,
 28,Battery Port Voltage,Bat_s_Volt,0.01V,,,,,,Battery-port volt (DSP),voltage,measurement,
 29,Battery Bus Voltage,Bat_Volt_DSP,0.01V,,,,,,Battery-bus volt (DSP),voltage,measurement,
 30,,Time total H,0.5S,,,,,,Work time total (high),,,

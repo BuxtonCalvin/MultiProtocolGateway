@@ -424,9 +424,9 @@ class registry_map_entry:
 
     value_regex: str = ""
 
-    value_min: int = 0
+    value_min: int | float = 0
     ''' min of value range for protocol analyzing'''
-    value_max: int = 65535
+    value_max: int | float = 65535
     ''' max of value range for protocol analyzing'''
 
     data_type: Data_Type = Data_Type.USHORT
@@ -615,6 +615,10 @@ class _PreviewEntry:
     adjustments: dict[str, object]
     variable_name: str = "preview"
     unit_mod: float = 1.0
+
+
+class NotReversibleError(ValueError):
+    """A row's adjustment has no inverse, so a published value cannot be encoded."""
 
 
 class DataAdjustments:
@@ -810,6 +814,49 @@ class DataAdjustments:
             if key.lower() == target:
                 return value
         return None
+
+    @staticmethod
+    def offset_of(entry: "registry_map_entry") -> float:
+        """Return the row's ``Offset`` adjustment, or 0. Raises ``ValueError`` if it is not a number."""
+        for key, found in (entry.adjustments or {}).items():
+            if key.lower() == "offset":
+                try:
+                    return float(cast(str | int | float, found))
+                except (TypeError, ValueError):
+                    msg: str = f"'{entry.variable_name}' has an Offset adjustment that is not a number: {found!r}"
+                    raise ValueError(msg) from None
+        return 0.0
+
+    @staticmethod
+    def is_transformed(entry: "registry_map_entry") -> bool:
+        """True when the published value differs from the raw register value."""
+        keys: set[str] = {key.lower() for key in (entry.adjustments or {})}
+        return entry.unit_mod != 1 or bool(keys & {"offset", "high_low", "context"})
+
+    @staticmethod
+    def encode_value(entry: "registry_map_entry", value: int | float | str) -> float:
+        """Exact inverse of the numeric decode: ``raw = (value - Offset) / unit_mod``.
+
+        ``High_Low`` and ``Context`` formulas cannot be reversed and raise ``NotReversibleError``.
+        A non-numeric or non-finite value raises ``ValueError``.
+        """
+        try:
+            number: float = float(value)
+        except (TypeError, ValueError):
+            msg: str = f"'{value}' is not a number"
+            raise ValueError(msg) from None
+        if not math.isfinite(number):
+            msg = f"'{value}' is not a finite number"
+            raise ValueError(msg)
+        keys: set[str] = {key.lower() for key in (entry.adjustments or {})}
+        for name in ("High_Low", "Context"):
+            if name.lower() in keys:
+                msg = f"'{entry.variable_name}' has a {name} adjustment that cannot be reversed, so it cannot be written"
+                raise NotReversibleError(msg)
+        number -= DataAdjustments.offset_of(entry)
+        if entry.unit_mod and entry.unit_mod != 1:
+            number /= entry.unit_mod
+        return number
 
     def get_entry_byteorder(self, entry: "registry_map_entry") -> WordOrder:
         """Return the effective ``WordOrder`` for *entry* (the ``Register_Endian`` adjustment).
@@ -2111,7 +2158,7 @@ class protocol_settings:
         range_regex: re.Pattern[str] = re.compile(r"(?P<reverse>r|)(?P<start>(?:0?x[\da-z]+|[\d]+))[\-~](?P<end>(?:0?x[\da-z]+|[\d]+))")
         # Validation range in the ``values`` column: "0-100", "0~65535", "-100~100", "-32768-32767".
         # Either end may be negative.  (range_regex above is for register ranges and has no sign.)
-        value_range_regex: re.Pattern[str] = re.compile(r"(?P<start>-?(?:0?x[\da-z]+|\d+))[\-~](?P<end>-?(?:0?x[\da-z]+|\d+))", re.IGNORECASE)
+        value_range_regex: re.Pattern[str] = re.compile(r"(?P<start>-?(?:0?x[\da-z]+|\d+(?:\.\d+)?))[\-~](?P<end>-?(?:0?x[\da-z]+|\d+(?:\.\d+)?))", re.IGNORECASE)
         ascii_value_regex: re.Pattern[str] = re.compile(r"(?P<regex>^\[.+\]$)")
         list_regex: re.Pattern[str] = re.compile(r"\s*(?:(?P<range_start>(?:0?x[\da-z]+|[\d]+))-(?P<range_end>(?:0?x[\da-z]+|[\d]+))|(?P<element>[^,\s][^,]*?))\s*(?:,|$)")
 
@@ -2281,8 +2328,8 @@ class protocol_settings:
 
             # region values
             values: list[int | str] = []
-            value_min: int
-            value_max: int
+            value_min: int | float
+            value_max: int | float
             value_min, value_max = Data_Type.getDefaultRange(data_type)
             value_regex: str = ""
             value_is_json: bool = False
@@ -2328,8 +2375,10 @@ class protocol_settings:
                     unit_matched: bool = False
                     val_match: re.Match[str] | None = value_range_regex.search(row["values"])
                     if val_match:
-                        value_min = strtoint_safe(val_match.group("start"))
-                        value_max = strtoint_safe(val_match.group("end"))
+                        start_text: str = val_match.group("start")
+                        end_text: str = val_match.group("end")
+                        value_min = float(start_text) if "." in start_text else strtoint_safe(start_text)
+                        value_max = float(end_text) if "." in end_text else strtoint_safe(end_text)
                         unit_matched = True
 
                     if data_type == Data_Type.ASCII:
@@ -3720,6 +3769,35 @@ class protocol_settings:
 
         return info
 
+    def encode_for_write(self, entry: registry_map_entry, value: int | float | str, *, check_range: bool) -> int | float | str:
+        """Turn a published value into the raw number to put on the device, checking it once.
+
+        The same result is range-checked and returned, so the check and the write cannot differ.
+        Code, text and untransformed rows are returned unchanged. Raises ``ValueError`` when the
+        value is not a number, is out of range, or the row cannot be reversed.
+        """
+        raw: int | float | str = value
+        is_plain: bool = bool(self.get_entry_code_dict(entry)) or entry.data_type in (
+            Data_Type.ASCII, Data_Type.STRING, Data_Type.STRING16, Data_Type.STRING32)
+        if not is_plain and DataAdjustments.is_transformed(entry):
+            number: float = DataAdjustments.encode_value(entry, value)
+            raw = number if entry.data_type in (Data_Type.FLOAT32, Data_Type.FLOAT64) else int(round(number))
+        if check_range:
+            # The range is in published units, so check what the user typed, then what it encodes to.
+            valid: bool = bool(self.validate_registry_entry(entry, value))
+            if valid and raw is not value:
+                low, high = Data_Type.getDefaultRange(entry.data_type)
+                valid = entry.data_type in (Data_Type.FLOAT32, Data_Type.FLOAT64) or low <= float(raw) <= high
+            if not valid:
+                msg: str = f"'{value}' is outside the range allowed for '{entry.variable_name}'"
+                raise ValueError(msg)
+        return raw
+
+    @staticmethod
+    def has_value_range(entry: registry_map_entry) -> bool:
+        """True when the row's ``values`` column set limits (in published units)."""
+        return (entry.value_min, entry.value_max) != Data_Type.getDefaultRange(entry.data_type)
+
     def validate_registry_entry(self, entry: registry_map_entry, val: str | int | float) -> int:
         """Validate ``val`` against the entry's configured constraints and return 1 if valid, 0 otherwise.
 
@@ -3728,8 +3806,8 @@ class protocol_settings:
         (2) for ASCII/string types, ``val`` must be a non-empty alphanumeric
         string and, if ``value_regex`` is set, must match it (concatenated
         entries return the register count on success); (3) for all other types,
-        ``val`` is coerced to ``int`` and checked against ``[value_min,
-        value_max]``.  Logs a warning for non-convertible values and an error
+        ``val`` (a published value) is compared with the row's ``[value_min,
+        value_max]``; without one, its encoded form must fit the data type.  Logs a warning for non-convertible values and an error
         for out-of-range integers; never raises.
         """
         code_dict: dict[str, str] = self.get_entry_code_dict(entry)
@@ -3762,8 +3840,23 @@ class protocol_settings:
                 return 1
 
         try:
-            intval: int = int(float(val))
-        except (ValueError, TypeError):
+            if self.has_value_range(entry):
+                # The CSV range is in published units: compare the value as it is.
+                published: float = float(val)
+                if entry.value_min - 1e-9 <= published <= entry.value_max + 1e-9:
+                    return 1
+                self._log.error(
+                    f"validate_registry_entry '{entry.variable_name}' fail (INT) "
+                    f"{val} != {entry.value_min}~{entry.value_max}"
+                )
+                return 0
+            # No range given: the value only has to fit the register's data type once encoded.
+            try:
+                number: float = DataAdjustments.encode_value(entry, val)
+            except NotReversibleError:
+                number = float(val)
+            intval: int = int(round(number, 6))
+        except (ValueError, TypeError, OverflowError):
             self._log.warning(f"validate_registry_entry: cannot convert '{val}' to int for entry '{entry.variable_name}'")
             return 0
 

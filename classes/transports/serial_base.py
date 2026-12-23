@@ -44,7 +44,6 @@ from __future__ import annotations
 # classes/WebServer/transport_defaults.json, because the UI's AST scanner reads each transport
 # file on its own and does not follow Python inheritance. A concrete transport must also
 # declare its own literal transport_type = "scraper" for the same reason.
-import math
 import threading
 from collections.abc import Iterator
 from types import SimpleNamespace
@@ -54,6 +53,7 @@ import serial
 
 from classes.protocol_settings import (
     Data_Type,
+    DataAdjustments,
     Registry_Type,
     WriteMode,
     registry_map_entry,
@@ -525,36 +525,8 @@ class serial_base(transport_base):
         self._static_names = set(decoded)
 
     def _to_device_value(self, entry : registry_map_entry, value : int | float | str) -> float:
-        '''
-        The number a device holds for a value as published: the reverse of the row's unit_mod and Offset (decoding
-        is device value * unit_mod + Offset). Rows whose High_Low or Context adjustment shapes the published value cannot be
-        reversed, and writing them would put a wrong number on the device, so they raise ValueError, as does a non-numeric
-        value. Modbus reverses unit_mod only; a transport that writes should call this instead of doing its own arithmetic.
-        '''
-        try:
-            number: float = float(value)
-        except (TypeError, ValueError):
-            msg: str = f"'{value}' is not a number"
-            raise ValueError(msg) from None
-        if not math.isfinite(number):
-            msg = f"'{value}' is not a finite number"
-            raise ValueError(msg)
-
-        adjustments: dict[str, object] = {str(key).lower(): found for key, found in (entry.adjustments or {}).items()}  # as DataAdjustments.get_adjustment: case-insensitive
-        for name in ("High_Low", "Context"):
-            if name.lower() in adjustments:
-                msg = f"'{entry.variable_name}' has a {name} adjustment that cannot be reversed, so it cannot be written"
-                raise ValueError(msg)
-        offset: object | None = adjustments.get("offset")
-        if offset is not None:
-            try:
-                number -= float(cast(str | int | float, offset))
-            except (TypeError, ValueError):
-                msg = f"'{entry.variable_name}' has an Offset adjustment that is not a number: {offset!r}"
-                raise ValueError(msg) from None
-        if entry.unit_mod != 1:
-            number /= entry.unit_mod
-        return number
+        ''' The number a device holds for a published value; see DataAdjustments.encode_value. '''
+        return DataAdjustments.encode_value(entry, value)
 
     def _poll_commands_iter(self) -> Iterator[tuple[int, bytes | None]]:
         '''

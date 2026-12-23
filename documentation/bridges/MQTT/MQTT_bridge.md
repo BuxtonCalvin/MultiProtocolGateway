@@ -335,7 +335,7 @@ Documented here rather than silently left unmentioned:
 
 - **A same-name collision between a holding entry and a coil entry** on the same device — see the note under [Write Topics](#write-topics) above.
 - **Controls show the last value read, not the value just sent.** A command is written to the device and the new value appears on the next scrape of that register, so a number or switch can briefly show its old value after you change it.
-- **Number limits come from the protocol's `values` range**, scaled by the unit multiplier, because Home Assistant's own defaults (1 to 100) would be wrong for almost every register. With no `values` range they default to the data type's full range (signed registers can go negative), so narrow the `values` column to tighten them.
+- **Number limits come from the protocol's `values` range**, which is written in the same units you see, because Home Assistant's own defaults (1 to 100) would be wrong for almost every register. With no `values` range they default to the data type's full range (signed registers can go negative), so narrow the `values` column to tighten them.
 - **Write allowlist changes need a restart** to add or remove the corresponding Home Assistant control, as for the write topic itself.
 - **`error_topic` only covers write-command processing failures.** It cannot report connection-level problems (reconnect exhaustion, publish failures while disconnected) for the structural reason described in [Error Reporting](#error-reporting) above — those remain log-only, backed instead by `bridge_status`'s LWT for the connectivity case specifically.
 

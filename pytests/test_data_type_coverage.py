@@ -312,9 +312,9 @@ def test_loader_applies_signed_defaults_from_real_maps() -> None:
 
 
 def test_explicit_values_range_still_overrides_default() -> None:
-    """A `values` range in the CSV wins over the type default (a_tronix off-grid frequency 4500-6500)."""
+    """A `values` range in the CSV wins over the type default (a_tronix off-grid frequency 45-65 Hz)."""
     freq: registry_map_entry = _entries("a_tronix", Registry_Type.HOLDING)["offgrid_frequency_setting"]
-    assert (freq.value_min, freq.value_max) == (4500, 6500)
+    assert (freq.value_min, freq.value_max) == (45, 65)
 
 
 @pytest.mark.parametrize(
@@ -331,7 +331,7 @@ def test_signed_values_validate_against_signed_defaults(variable: str, value: in
     try:
         proto: protocol_settings = protocol_settings("a_tronix")
         entry: registry_map_entry = next(e for e in proto.registry_map[Registry_Type.HOLDING] if e.variable_name == variable)
-        assert bool(proto.validate_registry_entry(entry, value)) is ok
+        assert bool(proto.validate_registry_entry(entry, value * entry.unit_mod)) is ok
     finally:
         logging.disable(logging.NOTSET)
 

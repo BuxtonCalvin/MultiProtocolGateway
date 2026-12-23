@@ -2740,21 +2740,14 @@ class modbus_base(transport_base):
                 return self._log.error(f"WRITE_ERROR: Invalid value in register '{current_value}'. Unsafe to write")
                 #raise ValueError(err)
 
-            if not (entry.data_type == Data_Type.BIT16_FLAGS or entry.data_type == Data_Type.BIT8_FLAGS or entry.data_type == Data_Type.BIT32_FLAGS): #skip validation for write; validate further down
-                if not self._protocol.validate_registry_entry(entry, value):
-                    return self._log.error(f"WRITE_ERROR: Invalid new value, '{value}'. Unsafe to write")
 
-        #apply unit_mod before writing.
-        if entry.unit_mod != 1:  # say unitmod is 0.1. 105*0.1 = 10.5. 10.5 / 0.1 = 105.
+        # Encode once: the number that is range-checked is the number that is written.
+        if entry.data_type not in (Data_Type.BIT16_FLAGS, Data_Type.BIT8_FLAGS, Data_Type.BIT32_FLAGS):
             try:
-                # int(float(value) / entry.unit_mod) truncates — int(10.9) → 10.
-                # This could introduce a 1-unit error for values that don't divide cleanly. round() is more accurate:
-                value = int(round(float(value) / entry.unit_mod))
-            except (ValueError, TypeError):
-                self._log.error(
-                    f"WRITE_ERROR: Cannot apply unit_mod to non-numeric value "
-                    f"'{value}' for entry '{entry.variable_name}'. Unsafe to write."
-                )
+                value = self._protocol.encode_for_write(entry, value, check_range=self.write_mode != TransportWriteMode.UNSAFE)
+            except ValueError as err:
+                msg: str = f"WRITE_ERROR: Invalid new value, '{value}'. Unsafe to write ({err})"
+                self._log.error(msg)
                 return
 
         register_values: list[int] | None = None

@@ -711,17 +711,13 @@ class canbus(transport_base):
             value = value.strip().lower()
             value = self.protocolSettings.get_code_by_value(entry, value, fallback=value)
 
-        if self._tx_write_mode != TransportWriteMode.UNSAFE and not self.protocolSettings.validate_registry_entry(entry, value):
-            self._log.error(f"WRITE_ERROR: Invalid new value, '{value}'. Unsafe to write.")
-            return None
-
         try:
-            number: float = float(value)
-            if entry.unit_mod != 1:
-                number = number / entry.unit_mod
-            raw: int = int(round(number))
-        except (TypeError, ValueError):
-            self._log.error(f"WRITE_ERROR: Cannot convert '{value}' for '{entry.variable_name}'. Unsafe to write.")
+            published: int | float | str = self.protocolSettings.encode_for_write(
+                entry, value, check_range=self._tx_write_mode != TransportWriteMode.UNSAFE)
+            raw: int = int(round(float(published)))
+        except (TypeError, ValueError) as err:
+            msg: str = f"WRITE_ERROR: Invalid new value, '{value}'. Unsafe to write ({err})"
+            self._log.error(msg)
             return None
 
         bits: int = size * 8

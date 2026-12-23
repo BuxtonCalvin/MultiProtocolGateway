@@ -51,7 +51,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 11064_11065,pv2_power,PV2 Input Power,W,UINT,,,R,,,power,measurement,
 18000_18001,arm_fault_1,ARM Fault FLAG1,,32BIT_FLAGS,@arm_fault_1_codes,,R,,"ARM fault bits, Table 3.3.",,,diagnostic
 25100,grid_injection_limit_switch,Grid Injection Power Limit Switch,,USHORT,@off_on_codes,60x,RW,,,,,config
-25103,grid_injection_limit,Grid Injection Power Limit Setting,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+25103,grid_injection_limit,Grid Injection Power Limit Setting,0.1%,USHORT,0-100,60x,RW,,0.0 to 100.0 %.,,,config
 40200,backup_voltage_a,Backup_A_V,0.1V,USHORT,,,R,,AC voltage.,voltage,measurement,
 40201,backup_current_a,Backup_A_I,0.1A,USHORT,,,R,,AC current.,current,measurement,
 40202,backup_frequency_a,Backup_A_F,0.01Hz,USHORT,,,R,,Frequency.,frequency,measurement,
@@ -112,7 +112,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 50000,working_mode,Hybrid Inverter Working Mode Setting,,USHORT,@working_mode_codes,60x,RW,,"High byte is the category and the low byte the mode (Table 3.6): 0x0101 general, 0x0102 economic, 0x0103 UPS, 0x0200 off-grid, 0x0301 to 0x0304 EMS modes. A community ESPHome configuration reads 260 as off-grid; the document gives 0x0200.",,,config
 50001,eps_ups_switch,EPS/UPS function Switch,,USHORT,@off_on_codes,60x,RW,,,,,config
 50004,off_grid_voltage,Off-grid Voltage Setting,0.1V,USHORT,,60x,RW,,,voltage,,config
-50005,off_grid_frequency,Off-grid Frequency Setting,0.01Hz,USHORT,4500-6500,60x,RW,,,frequency,,config
+50005,off_grid_frequency,Off-grid Frequency Setting,0.01Hz,USHORT,45-65,60x,RW,,,frequency,,config
 50006,off_grid_asymmetric_output,Off-grid asymmetric output function switch,,USHORT,@off_on_codes,60x,RW,,,,,config
 50007,peak_load_shifting,Peak Load Shifting Switch,,USHORT,@off_on_codes,60x,RW,,,,,config
 50009,max_grid_power,Max. Grid Power Value Setting,0.1kVA,USHORT,,60x,RW,,,,,config
@@ -130,37 +130,37 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 50211,pv_power_setting,PV Power Setting,0.01kW,USHORT,,60x,RW,,Off-grid EMS mode PV power.,,,config
 52500,battery_configuration,Battery Configuration,,USHORT,@battery_brand_codes,60x,RW,,,,,config
 52502,on_grid_soc_protection,On-grid Battery SOC Protection Switch,,USHORT,@off_on_codes,60x,RW,,,,,config
-52503,on_grid_dod,On-grid Battery DOD,0.1%,USHORT,0-1000,60x,RW,,,,,config
+52503,on_grid_dod,On-grid Battery DOD,0.1%,USHORT,0-100,60x,RW,,,,,config
 52504,off_grid_soc_protection,Off-grid Battery SOC Protection Switch,,USHORT,@off_on_codes,60x,RW,,,,,config
-52505,off_grid_dod,Off-grid Battery DOD,0.1%,USHORT,0-1000,60x,RW,,,,,config
+52505,off_grid_dod,Off-grid Battery DOD,0.1%,USHORT,0-100,60x,RW,,,,,config
 53006,schedule_enable,Scheduled Charge&Discharge,,16BIT_FLAGS,@schedule_enable_codes,60x,RW,,Bits 0 to 5 enable periods 1 to 6.,,,config
 53007,schedule_1_mode,Period 1 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
 53008,schedule_1_charge_source,Period 1 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
-53010,schedule_1_power_limit,Period 1 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53010,schedule_1_power_limit,Period 1 Power Limit,0.1%,USHORT,0-100,60x,RW,,0.0 to 100.0 %.,,,config
 53012,schedule_1_start_time,Period 1 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
 53013,schedule_1_stop_time,Period 1 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
 53014,schedule_2_mode,Period 2 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
 53015,schedule_2_charge_source,Period 2 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
-53017,schedule_2_power_limit,Period 2 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53017,schedule_2_power_limit,Period 2 Power Limit,0.1%,USHORT,0-100,60x,RW,,0.0 to 100.0 %.,,,config
 53019,schedule_2_start_time,Period 2 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
 53020,schedule_2_stop_time,Period 2 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
 53021,schedule_3_mode,Period 3 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
 53022,schedule_3_charge_source,Period 3 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
-53024,schedule_3_power_limit,Period 3 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53024,schedule_3_power_limit,Period 3 Power Limit,0.1%,USHORT,0-100,60x,RW,,0.0 to 100.0 %.,,,config
 53026,schedule_3_start_time,Period 3 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
 53027,schedule_3_stop_time,Period 3 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
 53028,schedule_4_mode,Period 4 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
 53029,schedule_4_charge_source,Period 4 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
-53031,schedule_4_power_limit,Period 4 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53031,schedule_4_power_limit,Period 4 Power Limit,0.1%,USHORT,0-100,60x,RW,,0.0 to 100.0 %.,,,config
 53033,schedule_4_start_time,Period 4 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
 53034,schedule_4_stop_time,Period 4 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
 53035,schedule_5_mode,Period 5 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
 53036,schedule_5_charge_source,Period 5 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
-53038,schedule_5_power_limit,Period 5 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53038,schedule_5_power_limit,Period 5 Power Limit,0.1%,USHORT,0-100,60x,RW,,0.0 to 100.0 %.,,,config
 53040,schedule_5_start_time,Period 5 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
 53041,schedule_5_stop_time,Period 5 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config
 53042,schedule_6_mode,Period 6 Charge/Discharge Setting,,USHORT,@schedule_mode_codes,60x,RW,,,,,config
 53043,schedule_6_charge_source,Period 6 Battery Charge By,,USHORT,@charge_source_codes,60x,RW,,,,,config
-53045,schedule_6_power_limit,Period 6 Power Limit,0.1%,USHORT,0-1000,60x,RW,,0.0 to 100.0 %.,,,config
+53045,schedule_6_power_limit,Period 6 Power Limit,0.1%,USHORT,0-100,60x,RW,,0.0 to 100.0 %.,,,config
 53047,schedule_6_start_time,Period 6 Start Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59); for example 0x0A1E is 10:30.",,,config
 53048,schedule_6_stop_time,Period 6 Stop Time,,USHORT,,60x,RW,,"High byte hour (0-23), low byte minute (0-59).",,,config

@@ -1,9 +1,9 @@
 register,variable_name,documented_name,unit,data_type,values,adjustments,read_interval,writable,note,ha_device_class,ha_state_class,ha_entity_category
 0,state,State,,,0-65535,,,R,see operating mode definition table
-1,vpv1,Vpv1,0.1V,,0-65535,,,R,PV1 voltage,voltage,measurement
-2,vpv2,Vpv2,0.1V,,0-65535,,,R,PV2 voltage,voltage,measurement
-3,vpv3,Vpv3,0.1V,,0-65535,,,R,PV3 voltage,voltage,measurement
-4,vbat,Vbat,0.1V,,0-65535,,,R,Battery voltage,voltage,measurement
+1,vpv1,Vpv1,0.1V,,0-6553.5,,,R,PV1 voltage,voltage,measurement
+2,vpv2,Vpv2,0.1V,,0-6553.5,,,R,PV2 voltage,voltage,measurement
+3,vpv3,Vpv3,0.1V,,0-6553.5,,,R,PV3 voltage,voltage,measurement
+4,vbat,Vbat,0.1V,,0-6553.5,,,R,Battery voltage,voltage,measurement
 5.b0,soc,SOC,%,8bit,0-100,,,R,Battery capacity,battery,measurement
 5.b8,soh,SOH,%,8bit,0-100,,,R,Battery State of health,,measurement
 6,internalfault,InternalFault,,,0-1,,,R,Internal Fault
@@ -12,44 +12,44 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 9,ppv3,Ppv3,W,,0-65535,,,R,PV3 power,power,measurement
 10,pcharge,Pcharge,W,,0-65535,,,R,Charging power (power flowing into the battery),power,measurement
 11,pdischarge,Pdischarge,W,,0-65535,,,R,Discharging power (power flowing out of battery),power,measurement
-12,vacr,VacR,0.1V,,0-65535,,,R,R-phase utility three phase grid voltage,voltage,measurement
-13,vacs,VacS,0.1V,,0-65535,,,R,S-phase utility three phase grid voltage,voltage,measurement
-14,vact,VacT,0.1V,,0-65535,,,R,T-phase utility three phase grid voltage,voltage,measurement
-15,fac,Fac,0.01Hz,,0-65535,,,R,Utility grid frequency,frequency,measurement
+12,vacr,VacR,0.1V,,0-6553.5,,,R,R-phase utility three phase grid voltage,voltage,measurement
+13,vacs,VacS,0.1V,,0-6553.5,,,R,S-phase utility three phase grid voltage,voltage,measurement
+14,vact,VacT,0.1V,,0-6553.5,,,R,T-phase utility three phase grid voltage,voltage,measurement
+15,fac,Fac,0.01Hz,,0-655.35,,,R,Utility grid frequency,frequency,measurement
 16,pinv,Pinv,W,,0-65535,,,R,On-gird inverter power (For three phase: R phase),power,measurement
 17,prec,Prec,W,,0-65535,,,R,AC charging rectification power (For three phase: R phase),power,measurement
-18,iinvrms,IinvRMS,0.01A,,0-65535,,,R,Inverter rms current output (For three phase: R phase),current,measurement
+18,iinvrms,IinvRMS,0.01A,,0-655.35,,,R,Inverter rms current output (For three phase: R phase),current,measurement
 19,pf,PF,,,0-2000,"{""High_Low"":""x?(0,1000]->x/1000 x?(1000,2000)->(1000-x)/1000""}",,R,Power factor for single phase or R phase of three phase,power_factor,measurement
-20,vepsr,VepsR,0.1V,,0-65535,,,R,R phase off-grid three phase output voltage,voltage,measurement
-21,vepss,VepsS,0.1V,,0-65535,,,R,S phase off-grid three phase output voltage,voltage,measurement
-22,vepst,VepsT,0.1V,,0-65535,,,R,T phase off-grid three phase output voltage,voltage,measurement
-23,feps,Feps,0.01Hz,,0-65535,,,R,Off-grid output frequency,frequency,measurement
+20,vepsr,VepsR,0.1V,,0-6553.5,,,R,R phase off-grid three phase output voltage,voltage,measurement
+21,vepss,VepsS,0.1V,,0-6553.5,,,R,S phase off-grid three phase output voltage,voltage,measurement
+22,vepst,VepsT,0.1V,,0-6553.5,,,R,T phase off-grid three phase output voltage,voltage,measurement
+23,feps,Feps,0.01Hz,,0-655.35,,,R,Off-grid output frequency,frequency,measurement
 24,peps,Peps,W,,0-65535,,,R,Off-grid inverter power (For three phase: R phase),power,measurement
 25,seps,Seps,VA,,0-65535,,,R,Off-grid apparent power (For three phase: R phase),apparent_power,measurement
 26,ptogrid,Ptogrid,W,,0-65535,,,R,Real time rate system export power to grid ( or for three phase: R phase),power,measurement
 27,ptouser,Ptouser,W,,0-65535,,,R,Real time rate system import power from the Grid (or for three phase: R phase),power,measurement
-28,epv1_day,Epv1_day,0.1kWh,,0-65535,,,R,PV1 power generation today / AC Energy Storage Epv_day,energy,total_increasing
-29,epv2_day,Epv2_day,0.1kWh,,0-65535,,,R,PV2 power generation today,energy,total_increasing
-30,epv3_day,Epv3_day,0.1kWh,,0-65535,,,R,PV3 power generation today (total PV=PV1+PV2+PV3),energy,total_increasing
-31,einv_day,Einv_day,0.1kWh,,0-65535,,,R,Today's on-grid inverter output energy,energy,total_increasing
-32,erec_day,Erec_day,0.1kWh,,0-65535,,,R,Today's AC charging rectifier energy,energy,total_increasing
-33,echg_day,Echg_day,0.1kWh,,0-65535,,,R,Energy Charge today,energy,total_increasing
-34,edischg_day,Edischg_day,0.1kWh,,0-65535,,,R,Energy Discharge today,energy,total_increasing
-35,eeps_day,Eeps_day,0.1kWh,,0-65535,,,R,Today's off-grid output energy,energy,total_increasing
-36,etogrid_day,Etogrid_day,0.1kWh,,0-65535,,,R,Today's export to grid energy,energy,total_increasing
-37,etouser_day,Etouser_day,0.1kWh,,0-65535,,,R,Electricity supplied to user from the grid today,energy,total_increasing
-38,vbus1,Vbus1,0.1V,,0-65535,,,R,Voltage of Bus 1,voltage,measurement
-39,vbus2,Vbus2,0.1V,,0-65535,,,R,Voltage of Bus 2,voltage,measurement
-40_41,epv1_all,Epv1_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV1 cumulative power generation/AC energy storage Epv_all Low byte,energy,total_increasing
-42_43,epv2_all,Epv2_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV2 cumulative power generation low high byte combined,energy,total_increasing
-44_45,epv3_all,Epv3_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV3 cumulative power generation low byte (total PV=PV1+PV2+PV3),energy,total_increasing
-46_47,einv_all,Einv_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Inverter output accumulated power low high byte combined,energy,total_increasing
-48_49,erec_all,Erec_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,AC charging accumulates rectified power Low byte,energy,total_increasing
-50_51,echg_all,Echg_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative charge energy low byte,energy,total_increasing
-52_53,edischg_all,Edischg_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative discharge charge energy Low byte,energy,total_increasing
-54_55,eeps_all,Eeps_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative inverter off-grid output energy Low byte,energy,total_increasing
-56_57,etogrid_all,Etogrid_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Accumulate export energy Low byte,energy,total_increasing
-58_59,etouser_all,Etouser_all,0.1kWh,UINT,0-65535,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative import energy Low byte,energy,total_increasing
+28,epv1_day,Epv1_day,0.1kWh,,0-6553.5,,,R,PV1 power generation today / AC Energy Storage Epv_day,energy,total_increasing
+29,epv2_day,Epv2_day,0.1kWh,,0-6553.5,,,R,PV2 power generation today,energy,total_increasing
+30,epv3_day,Epv3_day,0.1kWh,,0-6553.5,,,R,PV3 power generation today (total PV=PV1+PV2+PV3),energy,total_increasing
+31,einv_day,Einv_day,0.1kWh,,0-6553.5,,,R,Today's on-grid inverter output energy,energy,total_increasing
+32,erec_day,Erec_day,0.1kWh,,0-6553.5,,,R,Today's AC charging rectifier energy,energy,total_increasing
+33,echg_day,Echg_day,0.1kWh,,0-6553.5,,,R,Energy Charge today,energy,total_increasing
+34,edischg_day,Edischg_day,0.1kWh,,0-6553.5,,,R,Energy Discharge today,energy,total_increasing
+35,eeps_day,Eeps_day,0.1kWh,,0-6553.5,,,R,Today's off-grid output energy,energy,total_increasing
+36,etogrid_day,Etogrid_day,0.1kWh,,0-6553.5,,,R,Today's export to grid energy,energy,total_increasing
+37,etouser_day,Etouser_day,0.1kWh,,0-6553.5,,,R,Electricity supplied to user from the grid today,energy,total_increasing
+38,vbus1,Vbus1,0.1V,,0-6553.5,,,R,Voltage of Bus 1,voltage,measurement
+39,vbus2,Vbus2,0.1V,,0-6553.5,,,R,Voltage of Bus 2,voltage,measurement
+40_41,epv1_all,Epv1_all,0.1kWh,UINT,0-6553.5,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV1 cumulative power generation/AC energy storage Epv_all Low byte,energy,total_increasing
+42_43,epv2_all,Epv2_all,0.1kWh,UINT,0-6553.5,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV2 cumulative power generation low high byte combined,energy,total_increasing
+44_45,epv3_all,Epv3_all,0.1kWh,UINT,0-6553.5,"{""Register_Endian"": ""little_endian-CDAB""}",,R,PV3 cumulative power generation low byte (total PV=PV1+PV2+PV3),energy,total_increasing
+46_47,einv_all,Einv_all,0.1kWh,UINT,0-6553.5,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Inverter output accumulated power low high byte combined,energy,total_increasing
+48_49,erec_all,Erec_all,0.1kWh,UINT,0-6553.5,"{""Register_Endian"": ""little_endian-CDAB""}",,R,AC charging accumulates rectified power Low byte,energy,total_increasing
+50_51,echg_all,Echg_all,0.1kWh,UINT,0-6553.5,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative charge energy low byte,energy,total_increasing
+52_53,edischg_all,Edischg_all,0.1kWh,UINT,0-6553.5,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative discharge charge energy Low byte,energy,total_increasing
+54_55,eeps_all,Eeps_all,0.1kWh,UINT,0-6553.5,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative inverter off-grid output energy Low byte,energy,total_increasing
+56_57,etogrid_all,Etogrid_all,0.1kWh,UINT,0-6553.5,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Accumulate export energy Low byte,energy,total_increasing
+58_59,etouser_all,Etouser_all,0.1kWh,UINT,0-6553.5,"{""Register_Endian"": ""little_endian-CDAB""}",,R,Cumulative import energy Low byte,energy,total_increasing
 60.b0,faultcode_e000,FaultCode_E000,,1bit,0-1,,,R,E000 Internal communication fault 1 (DSP-M3)
 60.b1,faultcode_e001,FaultCode_E001,,1bit,0-1,,,R,E001 Model fault
 60.b2,faultcode_e002,FaultCode_E002,,1bit,0-1,,,R,E002 reserved
@@ -135,8 +135,8 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 80.b0,battypeandbrand,BatTypeAndBrand,,4bit,,,,R,For more information
 81,maxchgcurr,MaxChgCurr,0.1A,,,,,R,The maximum charging current of BMS limits,current,measurement
 82,maxdischgcurr,MaxDischgCurr,0.1A,,,,,R,The maximum discharging current of BMS limits,current,measurement
-83,chargevoltrefi,ChargeVoltRefI,0.1V,,500-590,,,R,Recommended charging voltage by BMS equating to 50.0V-59.0v. This register acts as a monitor,voltage,measurement
-84,dischgcutvolt,DischgCutVolt,0.1V,,440-480,,,R,Minimum voltage 44-48v level at which the inverter stops drawing power from the connected battery bank,voltage,measurement
+83,chargevoltrefi,ChargeVoltRefI,0.1V,,50-59,,,R,Recommended charging voltage by BMS equating to 50.0V-59.0v. This register acts as a monitor,voltage,measurement
+84,dischgcutvolt,DischgCutVolt,0.1V,,44-48,,,R,Minimum voltage 44-48v level at which the inverter stops drawing power from the connected battery bank,voltage,measurement
 85,batstatus0_bms,BatStatus0_BMS,,,,,,R,Status information of BMS
 86,batstatus1_bms,BatStatus1_BMS,,,,,,R,Status information of BMS
 87,batstatus2_bms,BatStatus2_BMS,,,,,,R,Status information of BMS
@@ -238,8 +238,8 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 187,ptouser_t,Ptouser_T,W,,0-65535,,,R,Grid supply power of three phase:T phase,power,measurement
 188,genpower_s,GenPower_S,W,,0-65535,,,R,Power of generator for three phase: S phase,power,measurement
 189,genpower_t,GenPower_T,W,,0-65535,,,R,Power of generator for three phase: T phase,power,measurement
-190,iinvrms_s,IinvRMS_S,0.01,,0-65535,,,R,Effective value of three phase inverter current: S phase,,measurement,
-191,iinvrms_t,IinvRMS_T,0.01,,0-65535,,,R,Effective value of three phase inverter current: T phase,,measurement,
+190,iinvrms_s,IinvRMS_S,0.01,,0-655.35,,,R,Effective value of three phase inverter current: S phase,,measurement,
+191,iinvrms_t,IinvRMS_T,0.01,,0-655.35,,,R,Effective value of three phase inverter current: T phase,,measurement,
 192,pf_s,PF_S,,,0-2000,"{""High_Low"":""x?(0,1000]->x/1000 x?(1000,2000)->(1000-x)/1000""}",,R,Power factor of three phase: S phase,power_factor,measurement
 193,pf_t,PF_T,,,0-2000,"{""High_Low"":""x?(0,1000]->x/1000 x?(1000,2000)->(1000-x)/1000""}",,R,Power factor of three phase: T phase,power_factor,measurement
 210,quick_charge_remaining,quick_charge_remaining,sec,,0-65535,,,R,The remaining time of a quick charge action in seconds,,measurement,
@@ -272,19 +272,19 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 411,faultrecord2_setorclr,FaultRecord2_SetOrClR,,,0~1,,,R,Fault Records 2_Fault occurred or clear (0 - Fault Occurred
 5002,batterystatusheader_1,BatteryStatusHeader_1,,,0-65535,,,R,Battery status header
 5003,batteryfullcapacity_1,BatteryFullCapacity_1,Ah,,0-65535,,,R,Full rated capacity,,measurement
-5004,batterychargevoltageref_1,BatteryChargeVoltageRef_1,0.1V,,0-65535,,,R,BMS charge voltage reference,voltage,measurement
-5005,batterychargecurrentlimit_1,BatteryChargeCurrentLimit_1,0.1A,,0-65535,,,R,BMS charge current limit,current,measurement
-5006,batterydischargecurrentlimit_1,BatteryDischargeCurrentLimit_1,0.1A,,0-65535,,,R,BMS discharge current limit,current,measurement
-5007,batterydischargevoltagecutoff_1,BatteryDischargeVoltageCutoff_1,0.1V,,0-65535,,,R,BMS discharge voltage cutoff,voltage,measurement
-5008,batteryvoltage_1,BatteryVoltage_1,0.01V,,0-65535,,,R,Battery module voltage,voltage,measurement
-5009,batterycurrent_1,BatteryCurrent_1,0.1A,SHORT,-32768-32767,,,R,Battery module current,current,measurement
+5004,batterychargevoltageref_1,BatteryChargeVoltageRef_1,0.1V,,0-6553.5,,,R,BMS charge voltage reference,voltage,measurement
+5005,batterychargecurrentlimit_1,BatteryChargeCurrentLimit_1,0.1A,,0-6553.5,,,R,BMS charge current limit,current,measurement
+5006,batterydischargecurrentlimit_1,BatteryDischargeCurrentLimit_1,0.1A,,0-6553.5,,,R,BMS discharge current limit,current,measurement
+5007,batterydischargevoltagecutoff_1,BatteryDischargeVoltageCutoff_1,0.1V,,0-6553.5,,,R,BMS discharge voltage cutoff,voltage,measurement
+5008,batteryvoltage_1,BatteryVoltage_1,0.01V,,0-655.35,,,R,Battery module voltage,voltage,measurement
+5009,batterycurrent_1,BatteryCurrent_1,0.1A,SHORT,-3276.8~3276.7,,,R,Battery module current,current,measurement
 5010.b0,batterysoc_1,BatterySOC_1,%,8bit,0-100,,,R,Battery state of charge,,measurement
 5010.b8,batterysoh_1,BatterySOH_1,%,8bit,0-100,,,R,Battery state of health,,measurement
 5011,batterycyclecount_1,BatteryCycleCount_1,,,0-65535,,,R,Charge/discharge cycle count,,total_increasing,
-5012,batterymaxcelltemp_1,BatteryMaxCellTemp_1,0.1C,SHORT,-32768-32767,,,R,Maximum cell temperature,temperature,measurement
-5013,batterymincelltemp_1,BatteryMinCellTemp_1,0.1C,SHORT,-32768-32767,,,R,Minimum cell temperature,temperature,measurement
-5014,batterymaxcellvoltage_1,BatteryMaxCellVoltage_1,0.001V,,0-65535,,,R,Maximum cell voltage,voltage,measurement
-5015,batterymincellvoltage_1,BatteryMinCellVoltage_1,0.001V,,0-65535,,,R,Minimum cell voltage,voltage,measurement
+5012,batterymaxcelltemp_1,BatteryMaxCellTemp_1,0.1C,SHORT,-3276.8~3276.7,,,R,Maximum cell temperature,temperature,measurement
+5013,batterymincelltemp_1,BatteryMinCellTemp_1,0.1C,SHORT,-3276.8~3276.7,,,R,Minimum cell temperature,temperature,measurement
+5014,batterymaxcellvoltage_1,BatteryMaxCellVoltage_1,0.001V,,0-65.535,,,R,Maximum cell voltage,voltage,measurement
+5015,batterymincellvoltage_1,BatteryMinCellVoltage_1,0.001V,,0-65.535,,,R,Minimum cell voltage,voltage,measurement
 5016.b0,batterymaxcellnumvoltage_1,BatteryMaxCellNumVoltage_1,,8bit,0-255,,,R,Cell number with maximum voltage
 5016.b8,batterymincellnumvoltage_1,BatteryMinCellNumVoltage_1,,8bit,0-255,,,R,Cell number with minimum voltage
 5017.b0,batterymaxcellnumtemp_1,BatteryMaxCellNumTemp_1,,8bit,0-255,,,R,Cell number with maximum temperature
@@ -301,19 +301,19 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 5027,register_5027,Register_5027,,USHORT,0-65535,,,R,Unknown
 5032,batterystatusheader_2,BatteryStatusHeader_2,,,0-65535,,,R,Battery status header
 5033,batteryfullcapacity_2,BatteryFullCapacity_2,Ah,,0-65535,,,R,Full rated capacity,,measurement
-5034,batterychargevoltageref_2,BatteryChargeVoltageRef_2,0.1V,,0-65535,,,R,BMS charge voltage reference,voltage,measurement
-5035,batterychargecurrentlimit_2,BatteryChargeCurrentLimit_2,0.1A,,0-65535,,,R,BMS charge current limit,current,measurement
-5036,batterydischargecurrentlimit_2,BatteryDischargeCurrentLimit_2,0.1A,,0-65535,,,R,BMS discharge current limit,current,measurement
-5037,batterydischargevoltagecutoff_2,BatteryDischargeVoltageCutoff_2,0.1V,,0-65535,,,R,BMS discharge voltage cutoff,voltage,measurement
-5038,batteryvoltage_2,BatteryVoltage_2,0.01V,,0-65535,,,R,Battery module voltage,voltage,measurement
-5039,batterycurrent_2,BatteryCurrent_2,0.1A,SHORT,-32768-32767,,,R,Battery module current,current,measurement
+5034,batterychargevoltageref_2,BatteryChargeVoltageRef_2,0.1V,,0-6553.5,,,R,BMS charge voltage reference,voltage,measurement
+5035,batterychargecurrentlimit_2,BatteryChargeCurrentLimit_2,0.1A,,0-6553.5,,,R,BMS charge current limit,current,measurement
+5036,batterydischargecurrentlimit_2,BatteryDischargeCurrentLimit_2,0.1A,,0-6553.5,,,R,BMS discharge current limit,current,measurement
+5037,batterydischargevoltagecutoff_2,BatteryDischargeVoltageCutoff_2,0.1V,,0-6553.5,,,R,BMS discharge voltage cutoff,voltage,measurement
+5038,batteryvoltage_2,BatteryVoltage_2,0.01V,,0-655.35,,,R,Battery module voltage,voltage,measurement
+5039,batterycurrent_2,BatteryCurrent_2,0.1A,SHORT,-3276.8~3276.7,,,R,Battery module current,current,measurement
 5040.b0,batterysoc_2,BatterySOC_2,%,8bit,0-100,,,R,Battery state of charge,,measurement
 5040.b8,batterysoh_2,BatterySOH_2,%,8bit,0-100,,,R,Battery state of health,,measurement
 5041,batterycyclecount_2,BatteryCycleCount_2,,,0-65535,,,R,Charge/discharge cycle count,,total_increasing,
-5042,batterymaxcelltemp_2,BatteryMaxCellTemp_2,0.1C,SHORT,-32768-32767,,,R,Maximum cell temperature,temperature,measurement
-5043,batterymincelltemp_2,BatteryMinCellTemp_2,0.1C,SHORT,-32768-32767,,,R,Minimum cell temperature,temperature,measurement
-5044,batterymaxcellvoltage_2,BatteryMaxCellVoltage_2,0.001V,,0-65535,,,R,Maximum cell voltage,voltage,measurement
-5045,batterymincellvoltage_2,BatteryMinCellVoltage_2,0.001V,,0-65535,,,R,Minimum cell voltage,voltage,measurement
+5042,batterymaxcelltemp_2,BatteryMaxCellTemp_2,0.1C,SHORT,-3276.8~3276.7,,,R,Maximum cell temperature,temperature,measurement
+5043,batterymincelltemp_2,BatteryMinCellTemp_2,0.1C,SHORT,-3276.8~3276.7,,,R,Minimum cell temperature,temperature,measurement
+5044,batterymaxcellvoltage_2,BatteryMaxCellVoltage_2,0.001V,,0-65.535,,,R,Maximum cell voltage,voltage,measurement
+5045,batterymincellvoltage_2,BatteryMinCellVoltage_2,0.001V,,0-65.535,,,R,Minimum cell voltage,voltage,measurement
 5046.b0,batterymaxcellnumvoltage_2,BatteryMaxCellNumVoltage_2,,8bit,0-255,,,R,Cell number with maximum voltage
 5046.b8,batterymincellnumvoltage_2,BatteryMinCellNumVoltage_2,,8bit,0-255,,,R,Cell number with minimum voltage
 5047.b0,batterymaxcellnumtemp_2,BatteryMaxCellNumTemp_2,,8bit,0-255,,,R,Cell number with maximum temperature
@@ -331,19 +331,19 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 5057,register_5057,Register_5057,,USHORT,0-65535,,,R,Unknown
 5062,batterystatusheader_3,BatteryStatusHeader_3,,,0-65535,,,R,Battery status header
 5063,batteryfullcapacity_3,BatteryFullCapacity_3,Ah,,0-65535,,,R,Full rated capacity,,measurement
-5064,batterychargevoltageref_3,BatteryChargeVoltageRef_3,0.1V,,0-65535,,,R,BMS charge voltage reference,voltage,measurement
-5065,batterychargecurrentlimit_3,BatteryChargeCurrentLimit_3,0.1A,,0-65535,,,R,BMS charge current limit,current,measurement
-5066,batterydischargecurrentlimit_3,BatteryDischargeCurrentLimit_3,0.1A,,0-65535,,,R,BMS discharge current limit,current,measurement
-5067,batterydischargevoltagecutoff_3,BatteryDischargeVoltageCutoff_3,0.1V,,0-65535,,,R,BMS discharge voltage cutoff,voltage,measurement
-5068,batteryvoltage_3,BatteryVoltage_3,0.01V,,0-65535,,,R,Battery module voltage,voltage,measurement
-5069,batterycurrent_3,BatteryCurrent_3,0.1A,SHORT,-32768-32767,,,R,Battery module current,current,measurement
+5064,batterychargevoltageref_3,BatteryChargeVoltageRef_3,0.1V,,0-6553.5,,,R,BMS charge voltage reference,voltage,measurement
+5065,batterychargecurrentlimit_3,BatteryChargeCurrentLimit_3,0.1A,,0-6553.5,,,R,BMS charge current limit,current,measurement
+5066,batterydischargecurrentlimit_3,BatteryDischargeCurrentLimit_3,0.1A,,0-6553.5,,,R,BMS discharge current limit,current,measurement
+5067,batterydischargevoltagecutoff_3,BatteryDischargeVoltageCutoff_3,0.1V,,0-6553.5,,,R,BMS discharge voltage cutoff,voltage,measurement
+5068,batteryvoltage_3,BatteryVoltage_3,0.01V,,0-655.35,,,R,Battery module voltage,voltage,measurement
+5069,batterycurrent_3,BatteryCurrent_3,0.1A,SHORT,-3276.8~3276.7,,,R,Battery module current,current,measurement
 5070.b0,batterysoc_3,BatterySOC_3,%,8bit,0-100,,,R,Battery state of charge,,measurement
 5070.b8,batterysoh_3,BatterySOH_3,%,8bit,0-100,,,R,Battery state of health,,measurement
 5071,batterycyclecount_3,BatteryCycleCount_3,,,0-65535,,,R,Charge/discharge cycle count,,total_increasing,
-5072,batterymaxcelltemp_3,BatteryMaxCellTemp_3,0.1C,SHORT,-32768-32767,,,R,Maximum cell temperature,temperature,measurement
-5073,batterymincelltemp_3,BatteryMinCellTemp_3,0.1C,SHORT,-32768-32767,,,R,Minimum cell temperature,temperature,measurement
-5074,batterymaxcellvoltage_3,BatteryMaxCellVoltage_3,0.001V,,0-65535,,,R,Maximum cell voltage,voltage,measurement
-5075,batterymincellvoltage_3,BatteryMinCellVoltage_3,0.001V,,0-65535,,,R,Minimum cell voltage,voltage,measurement
+5072,batterymaxcelltemp_3,BatteryMaxCellTemp_3,0.1C,SHORT,-3276.8~3276.7,,,R,Maximum cell temperature,temperature,measurement
+5073,batterymincelltemp_3,BatteryMinCellTemp_3,0.1C,SHORT,-3276.8~3276.7,,,R,Minimum cell temperature,temperature,measurement
+5074,batterymaxcellvoltage_3,BatteryMaxCellVoltage_3,0.001V,,0-65.535,,,R,Maximum cell voltage,voltage,measurement
+5075,batterymincellvoltage_3,BatteryMinCellVoltage_3,0.001V,,0-65.535,,,R,Minimum cell voltage,voltage,measurement
 5076.b0,batterymaxcellnumvoltage_3,BatteryMaxCellNumVoltage_3,,8bit,0-255,,,R,Cell number with maximum voltage
 5076.b8,batterymincellnumvoltage_3,BatteryMinCellNumVoltage_3,,8bit,0-255,,,R,Cell number with minimum voltage
 5077.b0,batterymaxcellnumtemp_3,BatteryMaxCellNumTemp_3,,8bit,0-255,,,R,Cell number with maximum temperature
@@ -353,19 +353,19 @@ register,variable_name,documented_name,unit,data_type,values,adjustments,read_in
 5079-5086,batteryserialnumber_3,BatterySerialNumber_3,,ASCII,,,,R,Battery serial number (8 registers),,,diagnostic
 5092,batterystatusheader_4,BatteryStatusHeader_4,,,0-65535,,,R,Battery status header
 5093,batteryfullcapacity_4,BatteryFullCapacity_4,Ah,,0-65535,,,R,Full rated capacity,,measurement
-5094,batterychargevoltageref_4,BatteryChargeVoltageRef_4,0.1V,,0-65535,,,R,BMS charge voltage reference,voltage,measurement
-5095,batterychargecurrentlimit_4,BatteryChargeCurrentLimit_4,0.1A,,0-65535,,,R,BMS charge current limit,current,measurement
-5096,batterydischargecurrentlimit_4,BatteryDischargeCurrentLimit_4,0.1A,,0-65535,,,R,BMS discharge current limit,current,measurement
-5097,batterydischargevoltagecutoff_4,BatteryDischargeVoltageCutoff_4,0.1V,,0-65535,,,R,BMS discharge voltage cutoff,voltage,measurement
-5098,batteryvoltage_4,BatteryVoltage_4,0.01V,,0-65535,,,R,Battery module voltage,voltage,measurement
-5099,batterycurrent_4,BatteryCurrent_4,0.1A,SHORT,-32768-32767,,,R,Battery module current,current,measurement
+5094,batterychargevoltageref_4,BatteryChargeVoltageRef_4,0.1V,,0-6553.5,,,R,BMS charge voltage reference,voltage,measurement
+5095,batterychargecurrentlimit_4,BatteryChargeCurrentLimit_4,0.1A,,0-6553.5,,,R,BMS charge current limit,current,measurement
+5096,batterydischargecurrentlimit_4,BatteryDischargeCurrentLimit_4,0.1A,,0-6553.5,,,R,BMS discharge current limit,current,measurement
+5097,batterydischargevoltagecutoff_4,BatteryDischargeVoltageCutoff_4,0.1V,,0-6553.5,,,R,BMS discharge voltage cutoff,voltage,measurement
+5098,batteryvoltage_4,BatteryVoltage_4,0.01V,,0-655.35,,,R,Battery module voltage,voltage,measurement
+5099,batterycurrent_4,BatteryCurrent_4,0.1A,SHORT,-3276.8~3276.7,,,R,Battery module current,current,measurement
 5100.b0,batterysoc_4,BatterySOC_4,%,8bit,0-100,,,R,Battery state of charge,,measurement
 5100.b8,batterysoh_4,BatterySOH_4,%,8bit,0-100,,,R,Battery state of health,,measurement
 5101,batterycyclecount_4,BatteryCycleCount_4,,,0-65535,,,R,Charge/discharge cycle count,,total_increasing,
-5102,batterymaxcelltemp_4,BatteryMaxCellTemp_4,0.1C,SHORT,-32768-32767,,,R,Maximum cell temperature,temperature,measurement
-5103,batterymincelltemp_4,BatteryMinCellTemp_4,0.1C,SHORT,-32768-32767,,,R,Minimum cell temperature,temperature,measurement
-5104,batterymaxcellvoltage_4,BatteryMaxCellVoltage_4,0.001V,,0-65535,,,R,Maximum cell voltage,voltage,measurement
-5105,batterymincellvoltage_4,BatteryMinCellVoltage_4,0.001V,,0-65535,,,R,Minimum cell voltage,voltage,measurement
+5102,batterymaxcelltemp_4,BatteryMaxCellTemp_4,0.1C,SHORT,-3276.8~3276.7,,,R,Maximum cell temperature,temperature,measurement
+5103,batterymincelltemp_4,BatteryMinCellTemp_4,0.1C,SHORT,-3276.8~3276.7,,,R,Minimum cell temperature,temperature,measurement
+5104,batterymaxcellvoltage_4,BatteryMaxCellVoltage_4,0.001V,,0-65.535,,,R,Maximum cell voltage,voltage,measurement
+5105,batterymincellvoltage_4,BatteryMinCellVoltage_4,0.001V,,0-65.535,,,R,Minimum cell voltage,voltage,measurement
 5106.b0,batterymaxcellnumvoltage_4,BatteryMaxCellNumVoltage_4,,8bit,0-255,,,R,Cell number with maximum voltage
 5106.b8,batterymincellnumvoltage_4,BatteryMinCellNumVoltage_4,,8bit,0-255,,,R,Cell number with minimum voltage
 5107.b0,batterymaxcellnumtemp_4,BatteryMaxCellNumTemp_4,,8bit,0-255,,,R,Cell number with maximum temperature

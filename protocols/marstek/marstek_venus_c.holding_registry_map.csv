@@ -83,8 +83,8 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 43127,schedule_6_end,Schedule 6 End,,USHORT,1-2359,60x,RW,,Schedule 6 end time as a 24-hour HHMM integer; it must be later than the start. The range follows the community integration's control.,,,config
 43128,schedule_6_mode,Schedule 6 Mode,W,SHORT,-2500~2500,60x,RW,,"Schedule 6 power in watts: -1 is self consumption, negative charges and positive discharges. A Venus A is limited to 1500 W; the Venus C limit is not stated in the sources.",power,,config
 43129,schedule_6_enabled,Schedule 6 Enabled,,USHORT,@schedule_enabled,60x,RW,,Schedule 6 enable flag; names in schedule_enabled in the protocol JSON.,,,config
-44000,charging_cutoff_capacity,Charging Cutoff Capacity,0.1%,USHORT,800-1000,60x,RW,,Charging cutoff state of charge. The range (80% to 100%) follows the community integration's control.,battery,,config
-44001,discharging_cutoff_capacity,Discharging Cutoff Capacity,0.1%,USHORT,120-300,60x,RW,,Discharging cutoff state of charge. The range (12% to 30%) follows the community integration's control.,battery,,config
+44000,charging_cutoff_capacity,Charging Cutoff Capacity,0.1%,USHORT,80-100,60x,RW,,Charging cutoff state of charge. The range (80% to 100%) follows the community integration's control.,battery,,config
+44001,discharging_cutoff_capacity,Discharging Cutoff Capacity,0.1%,USHORT,12-30,60x,RW,,Discharging cutoff state of charge. The range (12% to 30%) follows the community integration's control.,battery,,config
 44002,max_charge_power,Max Charge Power,W,USHORT,0-2500,60x,RW,,Maximum allowed charge power. The range follows the community integration's control.,power,,config
 44003,max_discharge_power,Max Discharge Power,W,USHORT,0-2500,60x,RW,,Maximum allowed discharge power. The range follows the community integration's control.,power,,config
 44100,grid_standard,Grid Standard,,USHORT,,60x,RW,,Grid standard (country profile); names in grid_standard_codes in the protocol JSON. Changing it alters the inverter's grid behavior.,,,config

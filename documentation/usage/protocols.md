@@ -494,6 +494,8 @@ The `values` column serves two purposes.
 
 **Validation range** — a hyphen or tilde-separated range defines the valid values for write safety:
 
+Write ranges in **the units you see** in the web UI and bridge output. With `unit` = `0.1V`, a limit of 40 V to 52 V is `40-52`; decimals such as `46.5-50` are allowed. MPG checks the value you send against this range, then encodes it (reversing `Offset` and the unit multiplier) before writing. A row with no range only has to fit its data type after encoding.
+
 ``` ini
 0-100
 0~65535
@@ -580,7 +582,7 @@ Rules worth knowing:
 - An explicit value always wins over inference; a blank cell never overrides it. Override files follow the same rule.
 - Home Assistant rejects an entity whose unit is not valid for its device class, so MPG infers a class only for units it is certain about (`V`, `A`, `W`, `kWh`, `Hz`, `°C` and similar, matched ignoring case and spacing). Set the column yourself for anything else, for example `battery` on a `%` state-of-charge register.
 - Text and enum-mapped values never receive a unit or state class.
-- Entries with a `values` range also set the min/max of the Home Assistant number control for that register (scaled by the unit multiplier). Narrow the range to tighten the limits.
+- Entries with a `values` range also set the min/max of the Home Assistant number control for that register (in the same units you see). Narrow the range to tighten the limits.
 
 #### Editing the columns in the web UI
 

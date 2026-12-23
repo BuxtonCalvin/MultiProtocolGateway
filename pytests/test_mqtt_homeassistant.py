@@ -197,13 +197,13 @@ def test_is_numeric_entry() -> None:
 
 
 def test_number_bounds_scale_by_unit_mod_and_never_use_ha_defaults() -> None:
-    """A 0.1 A register spanning raw 0..1000 is 0..100 A with a 0.1 step."""
-    entry: registry_map_entry = _entry("charge_current", unit_mod=0.1, value_min=0, value_max=1000)
+    """A 0.1 A register with a 0..100 A range keeps it, with a 0.1 step."""
+    entry: registry_map_entry = _entry("charge_current", unit_mod=0.1, value_min=0, value_max=100)
     assert number_bounds(entry) == (0, 100, 0.1)
     # whole-number results lose the float noise / '.0'
     assert number_bounds(_entry("x", unit_mod=1.0, value_min=0, value_max=65535)) == (0, 65535, 1)
     # a negative scale factor swaps the bounds rather than producing min > max
-    low, high, step = number_bounds(_entry("y", unit_mod=-1.0, value_min=0, value_max=10))
+    low, high, step = number_bounds(_entry("y", unit_mod=-1.0, value_min=-10, value_max=0))
     assert (low, high, step) == (-10, 0, 1)
 
 
@@ -352,7 +352,7 @@ def test_allowlisted_holding_register_becomes_number_with_scaled_bounds(
     out, client = _bridge(dummy_settings, discovery_enabled="true")
     entry: registry_map_entry = _entry(
         "charge_current", reg_type=Registry_Type.HOLDING, unit="A", unit_mod=0.1,
-        write_mode=WriteMode.WRITE, value_min=0, value_max=1000,
+        write_mode=WriteMode.WRITE, value_min=0, value_max=100,
     )
     src: transport_base = _source(dummy_settings, [entry])
 
@@ -633,7 +633,7 @@ def test_csv_columns_flow_from_protocol_files_into_discovery(
     (proto_dir / "acme_x.holding_registry_map.csv").write_text(
         "register,variable_name,documented_name,unit,data_type,values,writable\n"
         "10,work_mode,Work Mode,,,0-1,RW\n"
-        "11,charge_limit,Charge Limit,0.1A,,0-1000,RW\n"
+        "11,charge_limit,Charge Limit,0.1A,,0-100,RW\n"
     )
 
     out, client = _bridge(dummy_settings, discovery_enabled="true")

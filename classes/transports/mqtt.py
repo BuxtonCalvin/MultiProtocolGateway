@@ -53,7 +53,14 @@ from paho.mqtt.reasoncodes import ReasonCode
 from defs.common import TransportSettings, strtobool
 
 from ..ha_metadata import HA_SWITCH_DEVICE_CLASSES, lookup_ha_unit
-from ..protocol_settings import Data_Type, Registry_Type, WriteMode, registry_map_entry
+from ..protocol_settings import (
+    Data_Type,
+    DataAdjustments,
+    Registry_Type,
+    WriteMode,
+    protocol_settings,
+    registry_map_entry,
+)
 from .transport_base import transport_base
 
 if sys.version_info >= (3, 11):
@@ -195,19 +202,23 @@ def _friendly_name(clean_name: str) -> str:
 def number_bounds(entry: registry_map_entry) -> tuple[int | float, int | float, int | float]:
     """``(min, max, step)`` for a writable numeric entry, in engineering units.
 
-    The CSV ``values`` range is a raw register range, so it is scaled by
-    ``unit_mod`` (the write path divides by it again before writing). Home
+    The CSV ``values`` range is already in published units. A row without one
+    takes the data type's raw range, converted the same way a reading is. Home
     Assistant's own defaults (1..100) would be wrong for nearly every register,
     so bounds are always sent explicitly. Narrow the ``values`` column in the
     protocol CSV to tighten the slider/box limits.
     """
     low: float = entry.value_min
     high: float = entry.value_max
+    offset: float = DataAdjustments.offset_of(entry)
+    ranged: bool = protocol_settings.has_value_range(entry)
     if 200 < entry.data_type.value < 300:  # unsigned N-bit field inside a register
-        high = min(high, (1 << Data_Type.getSize(entry.data_type)) - 1)
-    scaled: tuple[float, float] = (low * entry.unit_mod, high * entry.unit_mod)
+        top: float = (1 << Data_Type.getSize(entry.data_type)) - 1
+        high = min(high, top * entry.unit_mod + offset if ranged else top)
+    if not ranged:
+        low, high = low * entry.unit_mod + offset, high * entry.unit_mod + offset
     step: float = max(abs(entry.unit_mod) or 1.0, 0.001)  # HA rejects steps below 0.001
-    return _ha_number(min(scaled)), _ha_number(max(scaled)), _ha_number(step)
+    return _ha_number(min(low, high)), _ha_number(max(low, high)), _ha_number(step)
 
 
 class mqtt(transport_base):

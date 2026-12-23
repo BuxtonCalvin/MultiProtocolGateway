@@ -22,7 +22,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 5024,phase_c_current,Phase C current,0.1A,USHORT,,,R,,AC phase C current,current,measurement,
 5031,total_active_power,Total active power,W,UINT,,,R,,Total inverter active power,power,measurement,
 5033,reactive_power,Reactive power,var,INT,,,R,,Total reactive power; signed,reactive_power,measurement,
-5035,power_factor,Power factor,0.001,SHORT,-1000-1000,,R,,Positive/negative sign follows inverter firmware convention,power_factor,measurement,
+5035,power_factor,Power factor,0.001,SHORT,-1~1,,R,,Positive/negative sign follows inverter firmware convention,power_factor,measurement,
 5036,grid_frequency,Grid frequency,0.1Hz,USHORT,,,R,,Grid frequency,frequency,measurement,
 5038,work_state,Work state,,USHORT,,,R,,See work_state_codes in JSON,,,
 5049,nominal_reactive_output_power,Nominal reactive output power,kvar,USHORT,,,R,,Nameplate reactive output power,,measurement,

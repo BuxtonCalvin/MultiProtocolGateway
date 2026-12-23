@@ -21,11 +21,11 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 0x031D,max_current_t1,Max Current T1,A,USHORT,0-32,60x,R,,Maximum current of tariff 1; 0 or 6 to 32 A.,current,measurement,config
 0x031E,start_hour_t1,Start Hour T1,,USHORT,0-23,60x,R,,Start hour of tariff 1.,,,config
 0x031F,start_minute_t1,Start Minute T1,,USHORT,0-59,60x,R,,Start minute of tariff 1.,,,config
-0x0320,price_t1,Price T1,0.1ct/kWh,USHORT,0-9990,60x,R,,"Price per kWh of tariff 1, in tenths of a eurocent.",,,config
+0x0320,price_t1,Price T1,0.1ct/kWh,USHORT,0-999,60x,R,,"Price per kWh of tariff 1, in tenths of a eurocent.",,,config
 0x0321,max_current_t2,Max Current T2,A,USHORT,0-32,60x,R,,Maximum current of tariff 2; 0 or 6 to 32 A.,current,measurement,config
 0x0322,start_hour_t2,Start Hour T2,,USHORT,0-23,60x,R,,Start hour of tariff 2.,,,config
 0x0323,start_minute_t2,Start Minute T2,,USHORT,0-59,60x,R,,Start minute of tariff 2.,,,config
-0x0324,price_t2,Price T2,0.1ct/kWh,USHORT,0-9990,60x,R,,"Price per kWh of tariff 2, in tenths of a eurocent.",,,config
+0x0324,price_t2,Price T2,0.1ct/kWh,USHORT,0-999,60x,R,,"Price per kWh of tariff 2, in tenths of a eurocent.",,,config
 0x0325,planned_min_current,Planned Min Current,A,USHORT,0-32,6x,R,,Planned minimum current per phase; 0 or 6 to 32 A.,current,measurement,diagnostic
 0x0326,planned_max_current,Planned Max Current,A,USHORT,0-32,6x,R,,Planned maximum current per phase; 0 or 6 to 32 A.,current,measurement,diagnostic
 0x0327,planned_min_power,Planned Min Power,W,USHORT,0-8970,6x,R,,"Planned minimum power, computed from 230 V, the minimum current and the vehicle phases; 0 or 1380 to 8970 W.",power,measurement,diagnostic

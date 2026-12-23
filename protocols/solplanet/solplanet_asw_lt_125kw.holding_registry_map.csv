@@ -31,7 +31,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 4024,shadow_mppt,Shadow MPPT function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
 4025,external_input_signal,External input signal function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
 4026,sunspec_write,Sunspec write function,,USHORT,@disable_enable_codes,60x,RW,,,,,config
-5402,active_power_set,Active Power Set,0.01%,USHORT,0-10000,60x,RW,,Active power limit in % of the rated power Pn (gain 0.01).,,,config
+5402,active_power_set,Active Power Set,0.01%,USHORT,0-100,60x,RW,,Active power limit in % of the rated power Pn (gain 0.01).,,,config
 6519,afci_self_test,AFCI self-test status,,USHORT,@afci_self_test_codes,60x,R,,,,,diagnostic
 6520,afci_sensitivity,AFCI detection sensitivity settings,,USHORT,@afci_sensitivity_codes,60x,RW,,,,,config
 6521,afci_reset_method,AFCI fault reset method selection,,USHORT,@afci_reset_codes,60x,RW,,,,,config

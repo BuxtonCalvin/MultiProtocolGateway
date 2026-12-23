@@ -71,7 +71,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 # Available on IQ Gateway firmware supporting SunSpec DIM 700 series,,,,,,,,,,,,
 # Verify presence by scanning SunSpec model chain for DID 704,,,,,,,,,,,,
 [model_704_1_base+0],der_control_did,DER Control Model DID,,uint16,704,,R,,SunSpec DIM 704 DER management model; confirms write-control availability,,,
-[model_704_1_base+2],der_power_limit_pct,PV Power Limit Setpoint,0.01%,uint16,0-10000,,R/W,,Maximum allowed PV output as percent of rated; divide by 100; 10000=100%,,measurement,
+[model_704_1_base+2],der_power_limit_pct,PV Power Limit Setpoint,0.01%,uint16,0-100,,R/W,,Maximum allowed PV output as percent of rated; divide by 100; 10000=100%,,measurement,
 [model_704_1_base+3],der_power_limit_enabled,PV Power Limit Enable,,uint16,"0=disabled,1=enabled",,R/W,,Enable active power limiting via Modbus; write 1 to activate,,,
 ,,,,,,,,,,,,
 # Enphase IQ Gateway (ENV-IQ-AM1-240 / ENV2-IQ-AM1-240 / ENV-IQ-AM3-3P),,,,,,,,,,,,

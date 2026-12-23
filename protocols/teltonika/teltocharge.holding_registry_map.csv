@@ -32,7 +32,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 28,max_power_from_grid,Max power from grid,A,USHORT,6-1000,60x,R,,Maximum from the grid (default 30). The unit is A on the EVC2 page and blank on the older page; the name says power.,,,diagnostic
 29,user_max_current,User settable max current,A,USHORT,6-32,60x,R,,Maximum current the user can set (default 10).,current,,diagnostic
 30,lock_status,Lock status,,USHORT,@lock_status_codes,,R,,Socket lock.,,,diagnostic
-31,internal_temperature,Internal temperature,0.1°C,SHORT,-400-1250,,R,,Device temperature; the register holds degrees x 10.,temperature,measurement,diagnostic
+31,internal_temperature,Internal temperature,0.1°C,SHORT,-40~125,,R,,Device temperature; the register holds degrees x 10.,temperature,measurement,diagnostic
 32,ocpp_connected,OCPP connected,,USHORT,@on_off_codes,,R,,OCPP connection to the central system.,,,diagnostic
 33,iec_state,IEC state,,USHORT,@iec_state_codes,,R,,IEC 61851 state.,,,
 34,warning_code,Warning code,,16BIT_FLAGS,@warning_code_codes,,R,,Warning bits; names in the protocol JSON. Some bits depend on the hardware.,,,diagnostic
