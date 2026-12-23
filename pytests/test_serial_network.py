@@ -354,7 +354,7 @@ def test_a_udp_reply_in_two_datagrams_is_one_frame(serial_server: ServerFactory)
 
 
 def test_a_udp_transport_reads_a_pack(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    server: FakeSerialServer = serial_server(responder=REPLIES.get, protocol="udp")
+    server: FakeSerialServer = serial_server(responder=_pack_reply, protocol="udp")
     transport: Any = jbd(monkeypatch, server)
     try:
         assert transport.connect()
@@ -370,7 +370,7 @@ def test_a_udp_transport_reads_a_pack(monkeypatch: pytest.MonkeyPatch, serial_se
 
 @pytest.mark.parametrize("size", [1, 5, 20, 512])
 def test_replies_are_reassembled_whatever_the_slice_size(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory, size: int) -> None:
-    transport: Any = jbd(monkeypatch, serial_server(responder=REPLIES.get, slice_size=size))
+    transport: Any = jbd(monkeypatch, serial_server(responder=_pack_reply, slice_size=size))
     try:
         assert transport.connect()
         data: dict[str, Any] = transport.read_data()
@@ -391,7 +391,7 @@ def test_a_frame_the_pack_pushed_unasked_is_ignored(monkeypatch: pytest.MonkeyPa
 
 def test_noise_before_a_frame_is_skipped(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     def noisy_reply(request: bytes) -> bytes | None:
-        reply: bytes | None = REPLIES.get(request)
+        reply: bytes | None = _pack_reply(request)
         return b"\x00AT\r\n" + reply if reply is not None else None
 
     transport: Any = jbd(monkeypatch, serial_server(responder=noisy_reply))
@@ -417,14 +417,14 @@ def test_a_device_that_appears_later_is_picked_up(monkeypatch: pytest.MonkeyPatc
     transport: Any = jbd(monkeypatch, serial_server(), port=str(port))
     try:
         assert transport.read_data() == {}
-        serial_server(responder=REPLIES.get, port=port)
+        serial_server(responder=_pack_reply, port=port)
         assert transport.read_data()["cell_count"] == 17
     finally:
         transport.cleanup()
 
 
 def test_a_connection_the_server_closed_while_idle_costs_no_cycle(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    server: FakeSerialServer = serial_server(responder=REPLIES.get)
+    server: FakeSerialServer = serial_server(responder=_pack_reply)
     transport: Any = jbd(monkeypatch, server)
     try:
         transport.connect()
@@ -473,7 +473,7 @@ def test_an_unanswered_request_is_a_timeout_not_a_crash(monkeypatch: pytest.Monk
 
 
 def test_cleanup_closes_the_connection_and_evicts_the_client(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    transport: Any = jbd(monkeypatch, serial_server(responder=REPLIES.get))
+    transport: Any = jbd(monkeypatch, serial_server(responder=_pack_reply))
     transport.connect()
     client: serial_network_client = transport.client
     assert client.is_connected
@@ -488,7 +488,7 @@ def test_cleanup_closes_the_connection_and_evicts_the_client(monkeypatch: pytest
 
 def test_a_cleaned_up_transport_can_be_replaced_by_a_new_one(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     """A web UI reload builds new transports for the same device; they must open it afresh, not reuse the closed client."""
-    server: FakeSerialServer = serial_server(responder=REPLIES.get)
+    server: FakeSerialServer = serial_server(responder=_pack_reply)
     first: Any = jbd(monkeypatch, server)
     first.connect()
     first.cleanup()
@@ -578,7 +578,7 @@ def test_the_timeouts_reach_the_client(monkeypatch: pytest.MonkeyPatch, serial_s
 
 def test_the_serial_settings_of_a_wired_port_are_not_needed(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
     """Baud rate and parity are set on the serial server's module, so a config does not have to carry them."""
-    transport: Any = jbd(monkeypatch, serial_server(responder=REPLIES.get))
+    transport: Any = jbd(monkeypatch, serial_server(responder=_pack_reply))
     try:
         assert transport.connect()
         assert transport.read_data()["cell_count"] == 17
@@ -598,7 +598,7 @@ def test_a_transport_does_not_open_the_network_when_it_is_constructed(monkeypatc
 # --------------------------------------------------------------------------- #
 
 def test_two_sections_for_one_device_share_one_client(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    server: FakeSerialServer = serial_server(responder=REPLIES.get)
+    server: FakeSerialServer = serial_server(responder=_pack_reply)
     first: Any = jbd(monkeypatch, server)
     second: Any = serial_network_jbd(DummySettings(host=HOST, port=str(server.port), protocol_version="jbd_bms", timeout="0.3"))  # type: ignore[arg-type]
     try:
@@ -612,7 +612,7 @@ def test_two_sections_for_one_device_share_one_client(monkeypatch: pytest.Monkey
 
 
 def test_a_different_protocol_cannot_share_a_device(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    server: FakeSerialServer = serial_server(responder=REPLIES.get)
+    server: FakeSerialServer = serial_server(responder=_pack_reply)
     first: Any = jbd(monkeypatch, server)
     clash: Any = serial_network_pace(DummySettings(host=HOST, port=str(server.port), protocol_version="paceex_bms", timeout="0.3"))  # type: ignore[arg-type]
     try:
@@ -623,7 +623,7 @@ def test_a_different_protocol_cannot_share_a_device(monkeypatch: pytest.MonkeyPa
 
 
 def test_tcp_and_udp_to_the_same_port_are_two_clients(monkeypatch: pytest.MonkeyPatch, serial_server: ServerFactory) -> None:
-    server: FakeSerialServer = serial_server(responder=REPLIES.get)
+    server: FakeSerialServer = serial_server(responder=_pack_reply)
     tcp: Any = jbd(monkeypatch, server)
     udp: Any = serial_network_jbd(DummySettings(host=HOST, port=str(server.port), network_protocol="udp", protocol_version="jbd_bms", timeout="0.3"))  # type: ignore[arg-type]
     assert tcp._client_key != udp._client_key

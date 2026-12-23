@@ -260,7 +260,10 @@ class serial_bluetooth_client():
         except (TimeoutError, asyncio.CancelledError, Exception):
             self._log.debug("BLE disconnect during shutdown failed", exc_info=True)
         finally:
-            asyncio.get_running_loop().stop()
+            # Stopping here directly would end the loop before it hands this result back to close(), which would then
+            # wait out its whole timeout. Queued, the stop runs in the same pass as that hand-off.
+            loop: asyncio.AbstractEventLoop = asyncio.get_running_loop()
+            loop.call_soon(loop.stop)
 
     async def _disconnect(self) -> None:
         client: BleakClient | None = self._ble
