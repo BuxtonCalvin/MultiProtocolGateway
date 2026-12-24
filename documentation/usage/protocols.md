@@ -973,6 +973,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `growatt_spa_series` | Growatt SPA AC-coupled storage | Modbus RTU |
 | `growatt_wit_series` | Growatt WIT / WIS commercial storage | Modbus RTU |
 | `growatt_ue_series` | Growatt UE grid-tied inverter | Modbus RTU |
+| `hager_ec_series` | Hager EC series (ECR / ECA) energy meters | Modbus RTU |
 | `hdhk_16ch_ac_module` | HDHK 16-channel AC power monitor | Modbus RTU |
 | `huawei_sun2000` | Huawei SUN2000 inverters | Modbus TCP |
 | `inepro_inepro_pro380` | Inepro PRO380-Mod three-phase energy meter | Modbus RTU |

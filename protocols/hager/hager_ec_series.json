@@ -2,8 +2,61 @@
   "transport": "modbus_rtu",
   "baud": "9600",
   "batch_size": "40",
+  "byteorder": "big",
+  "write_function": 6,
   "send_holding_register": "true",
   "send_input_register": "false",
   "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "send_discrete_register": "false",
+  "unreadable_registers": {
+    "holding": [
+      "0x1078-0xAFFF",
+      "0xB031-0xB05F",
+      "0xB078-0xB07F",
+      "0xB098-0xB0AF",
+      "0xB0B5-0xB0BF",
+      "0xB100-0xB13F",
+      "0xB160-0xB17F",
+      "0xB198-0xB1AF",
+      "0xB1E0-0xB20F",
+      "0xB240-0xB26F",
+      "0xB28F-0xB2AF",
+      "0xB2BC-0xB2CF",
+      "0xB310-0xB34F",
+      "0xB370-0xB38F",
+      "0xB3A8-0xBFFF",
+      "0xC004-0xC00F",
+      "0xC016-0xC01F",
+      "0xC024-0xC02F",
+      "0xC032-0xC03F"
+    ]
+  },
+  "tariff_mode_codes": {
+    "0": "Tariff input",
+    "1": "Modbus"
+  },
+  "network_type_codes": {
+    "1": "1BL",
+    "4": "4NBL"
+  },
+  "mid_certified_codes": {
+    "0": "Not MID certified",
+    "1": "MID certified"
+  },
+  "modbus_baud_rate_codes": {
+    "0": "1200",
+    "1": "2400",
+    "2": "4800",
+    "3": "9600",
+    "4": "19200",
+    "5": "38400"
+  },
+  "modbus_parity_&_stop_bits_codes": {
+    "0": "None, 1 stop bit",
+    "1": "None, 2 stop bits",
+    "2": "Odd, 1 stop bit",
+    "3": "Odd, 2 stop bits",
+    "4": "Even, 1 stop bit",
+    "5": "Even, 2 stop bits"
+  }
 }

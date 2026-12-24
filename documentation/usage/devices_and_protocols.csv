@@ -64,6 +64,7 @@ Growatt,SPH single-phase hybrid,growatt_sph_series,ModBus,https://github.com/Bux
 Growatt,SPA AC-coupled storage,growatt_spa_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
 Growatt,WIT / WIS commercial storage,growatt_wit_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
 Growatt,UE grid-tied inverter,growatt_ue_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
+Hager,EC series (ECR / ECA) energy meters,hager_ec_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hager.md
 HDHK,16-channel AC power monitor,hdhk_16ch_ac_module,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/HDHK.md
 Huawei,SUN2000 inverter,huawei_sun2000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Huawei.md
 Inepro,PRO380-Mod three-phase energy meter,inepro_inepro_pro380,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Inepro.md

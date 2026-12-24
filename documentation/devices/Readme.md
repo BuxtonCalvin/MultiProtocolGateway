@@ -103,6 +103,7 @@
 | [Dornscheidt (KDK)](Dornscheidt.md) | PRO380 Modbus three-phase meters, KDK3D-100AM43 / KDK3D-06AM43 | RS485 terminal | Modbus RTU | [Dornscheidt.md](Dornscheidt.md) |
 | [Eastron](Eastron.md) | SDM120M single-phase energy meter | RS485 terminal | Modbus RTU | [Eastron.md](Eastron.md) |
 | [EASUN / ISolar](Easun.md) | SMG II inverters and compatible white-label units | RS-232 RJ45 port | Modbus RTU | [Easun.md](Easun.md) |
+| [Hager](Hager.md) | EC series: ECR / ECA single-phase, three-phase, CT and triple single-phase meters | RS485 terminal / RJ45 | Modbus RTU | [Hager.md](Hager.md) |
 | [Inepro](Inepro.md) | PRO380-Mod three-phase energy meter, direct and CT | RS485 terminal | Modbus RTU | [Inepro.md](Inepro.md) |
 
 ### Batteries
@@ -110,6 +111,7 @@
 | Manufacturer | Key Models | Interface | Protocol | Guide |
 | --- | --- | --- | --- | --- |
 | [AOLithium](AOLithium.md) | AOLithium 48V rack batteries | RS485A RJ45 / CAN RJ45 | Voltronic RS485 / Victron CAN | [AOLithium.md](AOLithium.md) |
+| [Gotion](Gotion.md) | ESC-R100-211-CE 100 kW / 211 kWh storage cabinet | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Gotion.md](Gotion.md) |
 | [JBD / Xiaoxiang / Overkill](JBD.md) | JBD smart BMS (UART / RS232 / RS485) | UART / RS485 | JBD serial protocol (read-only) | [JBD.md](JBD.md) |
 | [Bluetooth batteries](Bluetooth.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, LiTime, ANT (Bluetooth Low Energy) | Bluetooth | `serial_bluetooth_*` transports (read-only) | [Bluetooth.md](Bluetooth.md) |
 | [Weidmüller](Weidmueller.md) | Energy Meter 610 (-24, -230, -PB) | RS485 | Modbus RTU | [Weidmueller.md](Weidmueller.md) |
@@ -221,7 +223,9 @@ This resolves the majority of "no response" issues and should always be the firs
 | EG4 | ✅ | ❌ | ❌ | ❌ |
 | Enphase | ❌ | ❌ | ❌ | ✅ JSON (IQ Gateway) |
 | Fronius | ✅ (GEN24 only) | ✅ | ❌ | ✅ Solar API |
+| Gotion | ✅ | ✅ (registers not published) | ❌ | ❌ |
 | Growatt | ✅ USB + RS485 | ❌ | ❌ | ❌ |
+| Hager | ✅ | ❌ (bridge needed) | ❌ | ❌ |
 | Inepro | ✅ | ❌ | ❌ | ❌ |
 | JBD BMS | ✅ UART / RS485 | ❌ | ❌ | ❌ |
 | Kostal | ❌ | ✅ (port 1502) | ❌ | ❌ |

@@ -270,6 +270,8 @@
     "write_type": ""
   },
   "influxdb_out": {
+    "backlog_file_name": "no_connect_influxdb_backlog",    
+    "backlog_storage_path": "backlogs",    
     "batch_size": "100",
     "batch_timeout": "10.0",
     "connection_timeout": "10",
@@ -301,6 +303,8 @@
   },
   "influxdb3_out": {
     "auto_create_database": "true",
+    "backlog_file_name": "no_connect_influxdb_backlog",
+    "backlog_storage_path": "backlogs",    
     "batch_size": "100",
     "batch_timeout": "10.0",
     "connection_timeout": "10",
