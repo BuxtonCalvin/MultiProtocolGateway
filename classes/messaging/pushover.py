@@ -54,10 +54,6 @@ ATTACHMENT_TYPES: list[str] = [
 
 
 class Message:
-    """
-    A normal Message that can be sent through the Pushover API. To be displayed as a normal push notification.
-    """
-
     def __init__(self, message: str, title: str = "", attachment: str = "", device: str = "", url: str = "",
                  url_title: str = "", priority: PriorityType = 0, sound: SoundType = "pushover", timestamp: float = 0.0,
                  retry: int = 30, expire: int = 10800) -> None:
@@ -66,7 +62,6 @@ class Message:
 
         self._mime_test = None
         if attachment != "":
-            # Use 'with' statement so the file is immediately closed after checking
             try:
                 with open(attachment):
                     pass
@@ -76,20 +71,45 @@ class Message:
             except FileNotFoundError:
                 raise FileNotFoundError("Must input a valid file!")
 
-        self.message: str = str(message)[0:4096]
-        self.title: str = str(title)[0:250]
-        self._attachment = str(attachment)
-        self.device = str(device)
+        clean_title = str(title)
+        lower_title: str = clean_title.lower()
+        lower_msg: str = str(message).lower()
+        formatted_message: str = str(message)
+        resolved_priority: int = int(priority)
+
+        is_restored: bool = any(w in lower_title or w in lower_msg for w in ("restored", "resolved", "recovered"))
+        is_alert: bool = resolved_priority >= 1 or any(
+            w in lower_title or w in lower_msg for w in ("alert", "error", "failed", "lost", "down", "blocked")
+        )
+
+        if is_restored:
+            if not clean_title.startswith("🟢"):
+                clean_title: str = f"🟢 {clean_title}"
+            formatted_message: str = f'<font color="#2ecc71">{formatted_message}</font>'
+            if resolved_priority == 1:
+                resolved_priority: int = 0  # Removes the solid red high-priority background
+        elif is_alert:
+            if not clean_title.startswith("🔴"):
+                clean_title: str = f"🔴 {clean_title}"
+            alert_color: str = "#ffffff" if resolved_priority >= 1 else "#e74c3c"
+            formatted_message: str = f'<font color="{alert_color}">{formatted_message}</font>'
+
+
+        self.message: str = formatted_message[0:4096]
+        self.title: str = clean_title[0:250]
+
+        self._attachment: str = str(attachment)
+        self.device: str = str(device)
         self.url: str = str(url)[0:512]
         self.url_title: str = str(url_title)[0:100]
-        self.priority = int(priority)
+        self.priority: int = resolved_priority
         self.sound = str(sound)
-        # Avoid mutable/dynamic defaults directly in the signature; evaluate time at runtime if 0.0 passed
         self.timestamp: float = float(timestamp) if timestamp != 0.0 else time()
         self.retry = int(retry)
         self.expire = int(expire)
         self.response_data = None
         self.api_callback = "messages.json"
+
 
     @property
     def attachment(self) -> dict[str, tuple[str, Any, str | None]] | str:
@@ -100,11 +120,12 @@ class Message:
 
     @property
     def json(self) -> dict[str, Any]:
-        return {k: v for k, v in (
+        payload: dict[str, Any] = {k: v for k, v in (
             ("message", self.message), ("title", self.title), ("device", self.device), ("url", self.url),
             ("url_title", self.url_title), ("priority", self.priority), ("sound", self.sound),
             ("timestamp", self.timestamp), ("retry", self.retry), ("expire", self.expire)) if v != ""}
-
+        payload["html"] = 1
+        return payload
 
 class Glance:
     """
