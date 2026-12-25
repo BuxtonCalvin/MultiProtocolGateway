@@ -261,22 +261,12 @@
     "stopbits": "1"
   },
   "pace_5048": {
-    "batch_size": "40",
-    "bridge": "",
-    "device_location": "",
-    "device_manufacturer": "",
-    "device_model": "",
-    "device_name": "",
-    "device_serial_number": "",
-    "log_level": "INFO",
-    "max_precision": "2",
-    "protocol_version": "",
-    "read_interval": "15",
-    "transport": "",
-    "variable_mask": "",
-    "variable_screen": "",
-    "write_enabled": "false",
-    "write_type": ""
+    "$extends": "_modbus_base",
+    "baudrate": "9600",
+    "bytesize": "8",
+    "parity": "N",
+    "port": "/dev/ttyUSB0",
+    "stopbits": "1"
   },
   "influxdb_out": {
     "backlog_file_name": "no_connect_influxdb_backlog",    

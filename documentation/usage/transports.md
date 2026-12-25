@@ -15,6 +15,7 @@ A **transport** is MPG's fundamental unit of configuration. Every device you rea
   - [Modbus TCP](#modbus-tcp)
   - [Modbus TLS](#modbus-tls)
   - [Modbus UDP](#modbus-udp)
+  - [PACE 5048](#pace-5048)
   - [Serial Pylon](#serial-pylon)
   - [Serial VE.Bus](#serial-vebus)
   - [Serial Frame](#serial-frame)
@@ -345,6 +346,21 @@ bridge = transport.mqtt
 | `retries` | `3` | Retry attempts on no response. |
 
 ---
+
+### PACE 5048
+
+A read-only variant of [Modbus RTU](#modbus-rtu) for PACE 5048 devices. It takes the same settings, sends every read as Modbus function 03 (including registers a protocol map lists as input registers), skips coils and discrete inputs, and never writes.
+
+```ini
+[transport.pace]
+transport = pace_5048
+protocol_version = pace_bms_v1.3
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 15
+bridge = transport.mqtt
+```
 
 ### Serial Pylon
 

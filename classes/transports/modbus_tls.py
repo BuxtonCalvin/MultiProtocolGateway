@@ -26,12 +26,12 @@ from typing import Any
 from pymodbus.client import ModbusTlsClient
 from pymodbus.client.base import ModbusBaseSyncClient
 from pymodbus.exceptions import ConnectionException, ModbusException, ModbusIOException
-from pymodbus.pdu import ExceptionResponse, ModbusPDU
+from pymodbus.pdu import ModbusPdu, PDUexception
 
 from classes.protocol_settings import Registry_Type
 from defs.common import TransportSettings
 
-from .modbus_base import modbus_base
+from .modbus_base import interpret_modbus_exception_code, modbus_base
 
 
 class modbus_tls(modbus_base):
@@ -85,14 +85,11 @@ class modbus_tls(modbus_base):
         ssl_context.load_cert_chain(certfile=str(cert_path), keyfile=str(key_path))
 
         # 4. Initialize and cache the client.
-        # NOTE: pymodbus 3.14.0's ModbusTlsClient constructor does not accept
-        # a separate server_hostname/hostname override — only sslctx. That
-        # means self.hostname (settings key "hostname", falling back to
-        # self.host) currently has no effect: certificate/SNI validation is
-        # always performed against `host` itself. If your config relies on
-        # connecting via an IP while validating against a different
-        # hostname, that override is not currently honored — flag this back
-        # if you need it addressed.
+        # NOTE: ModbusTlsClient accepts no separate server_hostname override, only
+        # sslctx. Since pymodbus 3.17 it verifies the certificate against `host`
+        # (also sent as SNI), so self.hostname (settings key "hostname") still has
+        # no effect: connecting by IP while validating a different name is not
+        # supported.
         self.client = ModbusTlsClient(
             host=self.host,
             port=self.port,
@@ -104,14 +101,14 @@ class modbus_tls(modbus_base):
         with self._clients_lock:
             modbus_base.clients[client_str] = self.client
 
-    def read_registers(self, start: int, count: int = 1, registry_type: Registry_Type = Registry_Type.INPUT, device_id: int | None = None) -> ModbusPDU | None:
+    def read_registers(self, start: int, count: int = 1, registry_type: Registry_Type = Registry_Type.INPUT, device_id: int | None = None) -> ModbusPdu | None:
         if self.client is None:
             self._log.error("read_registers called before client was initialized")
             return None
 
         sync_client: ModbusBaseSyncClient = self.client
         resolved_device_id: int = self._get_device_id(device_id)
-        result: ModbusPDU | None = None
+        result: ModbusPdu | None = None
         # no need for a lock here since the client handles its own internal locking and
         # we don't have any shared state to protect in this method.  If we were to add retries or other
         # logic that re-enters this method, we would need to add a lock to prevent concurrent access to the client.
@@ -143,8 +140,8 @@ class modbus_tls(modbus_base):
             self._log.error(f"Unexpected error during read: {e}")
             return None
 
-        if isinstance(result, ExceptionResponse):
-            self._log.error("Modbus Error: Result is None")
+        if isinstance(result, PDUexception):
+            self._log.error(interpret_modbus_exception_code(result.function_code, result.exception_code))
             return None
 
         # Use hasattr to safely check for the error attribute/method

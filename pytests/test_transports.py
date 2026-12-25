@@ -419,7 +419,7 @@ def test_modbus_helpers_interpret_exceptions_and_validate_client_presence(dummy_
     """Error handling: Modbus helpers describe exception codes, and read/write
     methods log and return a sentinel (None/False) — rather than raising —
     when called before the client is initialized."""
-    assert "Modbus Exception" in interpret_modbus_exception_code(0x83)
+    assert "Modbus Exception" in interpret_modbus_exception_code(0x83, 2)
     base = modbus_base_module.modbus_base.__new__(modbus_base_module.modbus_base)
     base.client = None
     base.transport_name = "transport.modbus"
