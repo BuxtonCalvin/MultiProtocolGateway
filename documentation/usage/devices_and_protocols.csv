@@ -90,6 +90,11 @@ Pylon / Pylontech,High-voltage CAN bus v1.17 (Force H / Dyness),pylon_hv_can,Can
 Renogy,Smart Lithium with BT-1 / BT-2 (Bluetooth),renogy_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Schneider Electric,ComPacT NSX circuit breakers with MicroLogic 5/6/7 trip units,schneider_compact_nsxe,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Seplos,V2 BMS (Bluetooth),seplos_bms_v2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
+NIBE,F-series heat pumps,nibe_f_series_heatpump,Modbus RTU,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Nibe.md
+Pilot,SPM33 power meter,pilot_spm33,Modbus RTU,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Pilot.md
+RAEDIAN,NEO AC wallbox,raedian_neo,Modbus RTU,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Raedian.md
+Remeha,GTW-08 heat pumps and boilers,remeha_heatpump,Modbus RTU,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Remeha.md
+Schüco,SGI string inverters (Kaco protocol),schuco_whitelabeled,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schuco.md
 Siemens,SENTRON PAC2200 power monitoring device,siemens_pac2200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
 Siemens,SENTRON PAC3200 power monitoring device,siemens_pac3200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
 Siemens,SENTRON PAC3220 and PAC3120 power monitoring devices,siemens_pac3220,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md

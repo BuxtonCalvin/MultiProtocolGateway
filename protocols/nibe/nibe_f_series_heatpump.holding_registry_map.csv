@@ -1,0 +1,39 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: register numbers, scaling, limits and codes from the register tables in the open-source 'nibe' library 2.27.0 (yozik04/nibe, LGPL-3.0), used by Home Assistant. Only registers listed for all four F-series table groups are mapped. Not tested by the maintainer.",,,,,,,,,,,,
+"# TRANSPORT: an F-series pump with the NIBE MODBUS 40 accessory, Modbus RTU, 9600 8N1. Holding registers. Wire address = manual number % 10000 - 1 (40004 is 3), as the library addresses them.",,,,,,,,,,,,
+"# SCOPE: climate system 1. Add rows from the pump's own register list for other systems and accessories. 32-bit values are low word first, the MODBUS 40 default (register 48852).",,,,,,,,,,,,
+"# STATIC: software version, release and word swap setting are read once per connection (startup). Requests are kept to mapped registers (batch_size 2, gaps unreadable).",,,,,,,,,,,,
+3,outdoor_temperature,BT1 outdoor temperature 40004,0.1°C,SHORT,,,R,,,temperature,measurement,
+7,supply_temperature,BT2 supply temperature S1 40008,0.1°C,SHORT,,,R,,,temperature,measurement,
+11,return_temperature,BT3 return temperature 40012,0.1°C,SHORT,,,R,,,temperature,measurement,
+12,hot_water_top_temperature,BT7 hot water top 40013,0.1°C,SHORT,,,R,,,temperature,measurement,
+13,hot_water_charging_temperature,BT6 hot water charging 40014,0.1°C,SHORT,,,R,,,temperature,measurement,
+21,suction_gas_temperature,BT17 suction gas 40022,0.1°C,SHORT,,,R,,,temperature,measurement,
+32,room_temperature,BT50 room temperature S1 40033,0.1°C,SHORT,,,R,,,temperature,measurement,
+66,outdoor_temperature_average,BT1 average 40067,0.1°C,SHORT,,,R,,,temperature,measurement,
+70,external_supply_temperature,BT25 external supply 40071,0.1°C,SHORT,,,R,,,temperature,measurement,
+78_79,current_be3,BE3 current 40079,0.1A,UINT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,current,measurement,
+80_81,current_be2,BE2 current 40081,0.1A,UINT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,current,measurement,
+82_83,current_be1,BE1 current 40083,0.1A,UINT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,current,measurement,
+3000,software_version,Software version 43001,,USHORT,,startup,R,,,,,diagnostic
+3008,calculated_supply_temperature,Calculated supply S1 43009,0.1°C,SHORT,,,R,,,temperature,measurement,
+3080_3081,additive_hours,Total additive operating time 43081,0.1h,INT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,,total_increasing,diagnostic
+3083,additive_heat_power,Internal additive heat power 43084,0.01kW,SHORT,,,R,,,power,measurement,
+3085,priority,Priority 43086,,USHORT,@priority_codes_table,,R,,,,,
+3238_3239,hot_water_additive_hours,Total hot water additive operating time 43239,0.1h,INT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,,total_increasing,diagnostic
+3415_3416,compressor_starts,Compressor starts 43416,,INT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,,total_increasing,diagnostic
+3419_3420,compressor_hours,Total compressor operating time 43420,h,INT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,,total_increasing,diagnostic
+3423_3424,compressor_hot_water_hours,Compressor hot water operating time 43424,h,INT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,,total_increasing,diagnostic
+3426,compressor_state,Compressor state 43427,,USHORT,@compressor_state_codes_table,,R,,,,,
+3430,supply_pump_state,Supply pump state 43431,,USHORT,@supply_pump_state_codes_table,,R,,,,,
+4330,software_release,Software release 44331,,USHORT,,startup,R,,,,,diagnostic
+5000,alarm_number,Alarm 45001,,SHORT,,,R,,,,,diagnostic
+7006,heat_curve,Heat curve S1 47007,,SHORT,0~15,,RW,,,,,config
+7010,heat_offset,Heat offset S1 47011,°C,SHORT,-10~10,,RW,,,temperature,,config
+7040,hot_water_comfort_mode,Hot water comfort mode 47041,,SHORT,@hot_water_comfort_mode_codes_table,,RW,,,,,config
+7136,operational_mode,Operational mode 47137,,USHORT,@operational_mode_codes_table,,RW,,,,,config
+7374,stop_heating_outdoor_temperature,Stop temperature heating 47375,0.1°C,SHORT,-20~40,,RW,,,temperature,,config
+7375,stop_additive_outdoor_temperature,Stop temperature additive 47376,0.1°C,SHORT,-25~40,,RW,,,temperature,,config
+7397,room_setpoint,Room sensor setpoint S1 47398,0.1°C,SHORT,5~30,,RW,,,temperature,,config
+8131,temporary_lux,Temporary lux 48132,,SHORT,@temporary_lux_codes_table,,RW,,,,,config
+8851,word_swap,Modbus40 word swap 48852,,USHORT,,startup,R,,,,,diagnostic

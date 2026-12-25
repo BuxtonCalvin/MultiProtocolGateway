@@ -1,9 +1,26 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "batch_size": 40,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "32801"
+    ]
+  },
+  "charging_state_codes": {
+    "0": "A: idle",
+    "1": "B1: plugged in, waiting for authorization",
+    "2": "B2: plugged in, ready to charge",
+    "3": "C1: vehicle ready, no PWM",
+    "4": "C2: charging",
+    "5": "Other"
+  },
+  "phases_codes": {
+    "1": "1 phase",
+    "2": "3 phases"
+  }
 }

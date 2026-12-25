@@ -29,7 +29,7 @@ The same pages are published under several hostnames, and this repository cites 
 | Hostname | Where MPG cites it |
 | --- | --- |
 | `docs.eniris.io` | Most device guides (EnBrilion, Energreen, Enerlution, EnjoyPowers, GoodWe, Growatt, KSTAR, Kostal, Sigenergy, Sofar, Solinteg, Sungrow) |
-| `docs.eniris.com` | ABB meters, Autarco, Diehl AKO |
+| `docs.eniris.com` | ABB meters, Autarco, Diehl AKO, Raedian, Regitec, Ritar, SAV |
 | `docs.eniris.be` | ABB/FIMER, Ampowr, Autarco hybrids |
 | `manual-sofar.eniris.be` | EnBrilion and Zetara. This is the Sofar-branded copy of the controller manual (the Sofar EMS manual) |
 
@@ -73,6 +73,10 @@ Status means the state of the MPG protocol today: **Map** has register map CSV f
 | Mastervolt (SunMaster ES4.6) | none | `mastervolt_sunmaster_es4_6` | Stub | RS485 support, recorded in the protocol note |
 | Metcom (MCS301) | none | `metcom_mcs301` | Stub | The COM350 (Modbus TCP) and COM450 (Modbus RTU) communication modules, recorded in the protocol note |
 | MidTeQ (PrimePower hybrid) | none | `midteq_primepower_hybrid` | Stub | Default addresses (247 RTU, 255 TCP), recorded in the protocol note |
+| Raedian | [Raedian.md](Raedian.md) | `raedian_neo` | Map | RS485 only for the NEO, and its serial settings |
+| Regitec | [Regitec.md](Regitec.md) | `regitec_hybrid_inverter` | Stub | Modbus TCP and RTU support at 9600 baud |
+| Ritar | [Ritar.md](Ritar.md) | `ritar_enercube` | Stub | Listing as a supported device |
+| SAV | [SAV.md](SAV.md) | `sav_storage_elf_l1` | Stub | Listing as a supported RS485 device |
 | Sigenergy | [Sigenergy.md](Sigenergy.md) | `sigenergy_plant`, `sigenergy_hybrid` | Map | A notes page, as a source reference. The maps come from Sigenergy's Modbus protocol document |
 | Sofar | [Sofar.md](Sofar.md) | `sofar_g3`, `sofar_hyd3000`, `sofar_sofar_ev11k_ac_02` | Stub | The three RS485 devices: G3 hybrids, HYD 3000 to 6000-ES, and the EV11k-AC-02 charger |
 | Solarwatt | [Solarwatt.md](Solarwatt.md) | `solarwatt_vision_one` | Map | Modbus TCP and RS485 support and the minimum firmware (master 1.62, manager 1.34). The map comes from the FoxESS H3-Smart register set |

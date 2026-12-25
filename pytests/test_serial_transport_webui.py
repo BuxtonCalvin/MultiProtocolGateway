@@ -240,6 +240,8 @@ def test_known_serial_transports() -> None:
         "serial_hdlc_transport",
         "serial_jbd",
         "serial_jk",
+        "serial_kaco",
+        "serial_kaco_base",
         "serial_length_transport",
         "serial_maxcomm",
         "serial_maxcomm_base",
@@ -251,6 +253,7 @@ def test_known_serial_transports() -> None:
         "serial_network_etherlynx",
         "serial_network_jbd",
         "serial_network_jk",
+        "serial_network_kaco",
         "serial_network_maxcomm",
         "serial_network_mbus",
         "serial_network_modbus",
@@ -448,7 +451,7 @@ def test_transport_settings_api_describes_the_serial_keys(web: SimpleNamespace) 
     }
     assert (
         rows["ignore_checksum_errors"]["transports"]
-        == "serial_maxcomm, serial_mbus, serial_network_maxcomm, serial_network_mbus, serial_pylon"
+        == "serial_kaco, serial_maxcomm, serial_mbus, serial_network_kaco, serial_network_maxcomm, serial_network_mbus, serial_pylon"
     )
     assert (
         rows["keys_per_query"]["transports"] == "serial_maxcomm, serial_network_maxcomm"

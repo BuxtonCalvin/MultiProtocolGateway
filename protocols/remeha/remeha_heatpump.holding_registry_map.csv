@@ -1,0 +1,89 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Remeha / BDR Thermea 'GTW-08 Modbus Configuration manual' 7854678 v.01 (15092023), tools.remeha.nl. Cross-checked against evcc discussion 25479, martinsdan/UIMBaxiConnect-GTW08 and houthacker/aio-remeha-modbus. Not tested by the maintainer.",,,,,,,,,,,,
+"# TRANSPORT: the GTW-08 gateway on the appliance L-Bus. Modbus RTU, 9600 8N1 by default (DIP switches), address 100 plus the rotary knob position. Holding registers (FC03); writes FC06 / FC16.",,,,,,,,,,,,
+"# SCOPE: heat pumps and boilers behind a GTW-08. Zones 1-3 of 12 are mapped (zone n is the zone 1 address + 512 * (n - 1)). A register the appliance does not have may answer with an exception. The cascade registers (7000-7228) are not mapped. 32-bit values are two registers, high word at the lower address: the manual does not state the word order, so compare a counter with the display.",,,,,,,,,,,,
+"# STATIC: the board count, board type and zone count are read once per connection (startup). Everything else is polled. Undocumented gaps are unreadable_registers in the JSON.",,,,,,,,,,,,
+128,devices_connected,Devices connected,,USHORT,,startup,R,,,,,diagnostic
+129,board_1_device_type,Type of device board 1,,USHORT,,startup,R,,"0xZZYY: ZZ device category (0 CU-GH, 1 CU-OH, 2 EHC, 0x14 MK, 0x19 SCB, 0x1B EEC, 0x1E gateway), YY number.",,,diagnostic
+189,zone_count,Counter of zones detected,,USHORT,,startup,R,,,,,diagnostic
+256,power_setpoint,Power %,%,USHORT,0~100,,RW,,Used only when algorithm_type is 0 or 1.,,,config
+257,temperature_setpoint,Temperature,0.01°C,USHORT,0~90,,RW,,Used only when algorithm_type is 0 or 2. The manual gives no limit; 0-90 °C is an MPG write guard.,,,config
+258,algorithm_type,Algorithm type,,USHORT,@algorithm_type_codes,,RW,,"Write this first; with 3 (monitoring only) registers 256, 257 and 259 are ignored.",,,config
+259,heat_demand_type,Heat demand type,,USHORT,@heat_demand_type_codes,,RW,,,,,config
+272,system_power,Current system power,%,USHORT,,,R,,,,measurement,
+275,heat_demand_bits,Heat demand bits,,16BIT_FLAGS,,,R,,,,,
+277,error_list,Error list of connected devices,,USHORT,,,R,,,,,diagnostic
+279,output_status_1,Output status 1,,16BIT_FLAGS,,,R,,,,,
+280,output_status_2,Output status 2,,16BIT_FLAGS,,,R,,,,,
+384,outdoor_temperature,Outside temperature,0.01°C,SHORT,,,R,,,temperature,measurement,
+385,season_mode,Season mode,,USHORT,@season_mode_codes,,R,,,,,
+400,flow_temperature,Flow temperature,0.01°C,SHORT,,,R,,AM016,temperature,measurement,
+401,return_temperature,Return temperature,0.01°C,SHORT,,,R,,AM018,temperature,measurement,
+402,exhaust_temperature,Exhaust gas temperature,0.01°C,SHORT,,,R,,AM036,temperature,measurement,
+403,heat_pump_flow_temperature,Heat pump flow temperature,0.01°C,SHORT,,,R,,HM001,temperature,measurement,
+404,heat_pump_return_temperature,Heat pump return temperature,0.01°C,SHORT,,,R,,HM002,temperature,measurement,
+408,dhw_flow_setpoint,DHW flow temperature setpoint,0.01°C,USHORT,,,R,,DM004,temperature,measurement,
+409,water_pressure,Water pressure,0.1bar,USHORT,,,R,,AM019,pressure,measurement,
+411,status,Status,,USHORT,@status_codes,,R,,AM012,,,
+412,sub_status,Sub status,,USHORT,@sub_status_codes,,R,,AM014,,,
+413,relative_power,Actual relative power,%,USHORT,,,R,,AM024,,measurement,
+415,ionization_current,Ionization current,0.1µA,USHORT,,,R,,GM008. The English table's description repeats the start counter; its unit and code give ionization current.,current,measurement,diagnostic
+419_420,generator_starts,Generator starts,,UINT,,,R,,PC002,,total_increasing,diagnostic
+421_422,producing_hours,Hours producing energy,h,UINT,,,R,,PC003,,total_increasing,diagnostic
+423_424,backup_1_starts,Backup stage 1 starts,,UINT,,,R,,AC030,,total_increasing,diagnostic
+425_426,backup_1_hours,Backup stage 1 hours,h,UINT,,,R,,AC028,,total_increasing,diagnostic
+427_428,backup_2_starts,Backup stage 2 starts,,UINT,,,R,,AC031,,total_increasing,diagnostic
+429_430,backup_2_hours,Backup stage 2 hours,h,UINT,,,R,,AC029,,total_increasing,diagnostic
+431_432,mains_hours,Hours on mains power,h,UINT,,,R,,AC001,,total_increasing,diagnostic
+433_434,energy_consumed_heating,Energy consumed central heating,kWh,UINT,,,R,,AC005,energy,total_increasing,
+435_436,energy_consumed_dhw,Energy consumed DHW,kWh,UINT,,,R,,AC006,energy,total_increasing,
+437_438,energy_consumed_cooling,Energy consumed cooling,kWh,UINT,,,R,,AC007,energy,total_increasing,
+439_440,energy_consumed_total,Total energy consumed,kWh,UINT,,,R,,,energy,total_increasing,
+441_442,energy_consumed_backup,Energy consumed by backup,kWh,UINT,,,R,,AC018,energy,total_increasing,
+443_444,thermal_energy_total,Total thermal energy delivered,kWh,UINT,,,R,,,energy,total_increasing,
+445_446,thermal_energy_heating,Thermal energy central heating,kWh,UINT,,,R,,AC008,energy,total_increasing,
+447_448,thermal_energy_dhw,Thermal energy DHW,kWh,UINT,,,R,,AC009,energy,total_increasing,
+449_450,thermal_energy_cooling,Thermal energy cooling,kWh,UINT,,,R,,AC010,energy,total_increasing,
+451_452,thermal_energy_backup,Energy delivered by backup,kWh,UINT,,,R,,AC019,energy,total_increasing,
+459,pump_speed,Pump speed,0.1%,USHORT,,,R,,AM010. The manual allows writes; MPG keeps it read-only.,,measurement,
+460_461,actual_power,Actual power,0.01kW,UINT,,,R,,AM047,power,measurement,
+512,service_required,Service required,,USHORT,@off_on_codes,,R,,AM011,,,diagnostic
+513,service_notification,Service notification,,USHORT,@service_notification_codes,,R,,,,,diagnostic
+514,hours_producing_since_service,Hours producing since service,h,USHORT,,,R,,AC002. The manual's resolution is 2 hours.,,,diagnostic
+515,hours_since_service,Hours since service,h,USHORT,,,R,,AC003. The manual's resolution is 2 hours.,,,diagnostic
+516_517,starts_since_service,Generator starts since service,,UINT,,,R,,AC004,,,diagnostic
+531,error_present,Error present,,USHORT,@off_on_codes,,R,,,,,diagnostic
+532,board_1_error_code,Board 1 error code,,USHORT,,,R,,"65535 no error, 65534 device not available.",,,diagnostic
+648,zone_1_flow_setpoint_manual,Zone 1 flow temperature setpoint,0.01°C,USHORT,7~90,,RW,,CP01X. The manual gives no limit; 7-90 °C is an MPG write guard.,,,config
+649,zone_1_mode_set,Zone 1 operating mode setting,,USHORT,@zone_mode_codes,,RW,,"CP32X. Writable values are 0 scheduling, 1 manual, 2 off.",,,config
+664,zone_1_room_setpoint_manual,Zone 1 room temperature setpoint,0.1°C,USHORT,5~30,,RW,,CP20X,,,config
+1100,zone_1_temperature,Zone 1 flow or DHW temperature,0.01°C,SHORT,,,R,,CM040,temperature,measurement,
+1101,zone_1_flow_setpoint,Zone 1 current flow setpoint,0.01°C,USHORT,,,R,,CM070,temperature,measurement,
+1102,zone_1_room_setpoint,Zone 1 room setpoint,0.1°C,SHORT,,,R,,CM190,temperature,measurement,
+1107,zone_1_activity,Zone 1 activity,,USHORT,@zone_activity_codes,,R,,CM130,,,
+1108,zone_1_mode,Zone 1 operating mode,,USHORT,@zone_mode_codes,,R,,CM120,,,
+1110,zone_1_pump,Zone 1 pump status,,USHORT,@off_on_codes,,R,,CM050,,,
+1115_1116,zone_1_pump_hours,Zone 1 pump hours,h,UINT,,,R,,CC001,,total_increasing,diagnostic
+1117_1118,zone_1_pump_starts,Zone 1 pump starts,,UINT,,,R,,CC010,,total_increasing,diagnostic
+1160,zone_2_flow_setpoint_manual,Zone 2 flow temperature setpoint,0.01°C,USHORT,7~90,,RW,,CP01X. The manual gives no limit; 7-90 °C is an MPG write guard.,,,config
+1161,zone_2_mode_set,Zone 2 operating mode setting,,USHORT,@zone_mode_codes,,RW,,"CP32X. Writable values are 0 scheduling, 1 manual, 2 off.",,,config
+1176,zone_2_room_setpoint_manual,Zone 2 room temperature setpoint,0.1°C,USHORT,5~30,,RW,,CP20X,,,config
+1612,zone_2_temperature,Zone 2 flow or DHW temperature,0.01°C,SHORT,,,R,,CM040,temperature,measurement,
+1613,zone_2_flow_setpoint,Zone 2 current flow setpoint,0.01°C,USHORT,,,R,,CM070,temperature,measurement,
+1614,zone_2_room_setpoint,Zone 2 room setpoint,0.1°C,SHORT,,,R,,CM190,temperature,measurement,
+1619,zone_2_activity,Zone 2 activity,,USHORT,@zone_activity_codes,,R,,CM130,,,
+1620,zone_2_mode,Zone 2 operating mode,,USHORT,@zone_mode_codes,,R,,CM120,,,
+1622,zone_2_pump,Zone 2 pump status,,USHORT,@off_on_codes,,R,,CM050,,,
+1627_1628,zone_2_pump_hours,Zone 2 pump hours,h,UINT,,,R,,CC001,,total_increasing,diagnostic
+1629_1630,zone_2_pump_starts,Zone 2 pump starts,,UINT,,,R,,CC010,,total_increasing,diagnostic
+1672,zone_3_flow_setpoint_manual,Zone 3 flow temperature setpoint,0.01°C,USHORT,7~90,,RW,,CP01X. The manual gives no limit; 7-90 °C is an MPG write guard.,,,config
+1673,zone_3_mode_set,Zone 3 operating mode setting,,USHORT,@zone_mode_codes,,RW,,"CP32X. Writable values are 0 scheduling, 1 manual, 2 off.",,,config
+1688,zone_3_room_setpoint_manual,Zone 3 room temperature setpoint,0.1°C,USHORT,5~30,,RW,,CP20X,,,config
+2124,zone_3_temperature,Zone 3 flow or DHW temperature,0.01°C,SHORT,,,R,,CM040,temperature,measurement,
+2125,zone_3_flow_setpoint,Zone 3 current flow setpoint,0.01°C,USHORT,,,R,,CM070,temperature,measurement,
+2126,zone_3_room_setpoint,Zone 3 room setpoint,0.1°C,SHORT,,,R,,CM190,temperature,measurement,
+2131,zone_3_activity,Zone 3 activity,,USHORT,@zone_activity_codes,,R,,CM130,,,
+2132,zone_3_mode,Zone 3 operating mode,,USHORT,@zone_mode_codes,,R,,CM120,,,
+2134,zone_3_pump,Zone 3 pump status,,USHORT,@off_on_codes,,R,,CM050,,,
+2139_2140,zone_3_pump_hours,Zone 3 pump hours,h,UINT,,,R,,CC001,,total_increasing,diagnostic
+2141_2142,zone_3_pump_starts,Zone 3 pump starts,,UINT,,,R,,CC010,,total_increasing,diagnostic

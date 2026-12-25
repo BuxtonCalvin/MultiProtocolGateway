@@ -1,9 +1,18 @@
 {
   "transport": "modbus_rtu",
   "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "batch_size": 32,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "connection_mode_codes": {
+    "0": "3-phase 4-wire",
+    "1": "3-phase 3-wire"
+  },
+  "baud_rate_codes": {
+    "0": "4800",
+    "1": "9600",
+    "2": "19200"
+  }
 }
