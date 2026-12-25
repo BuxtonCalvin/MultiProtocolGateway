@@ -973,6 +973,11 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `growatt_spa_series` | Growatt SPA AC-coupled storage | Modbus RTU |
 | `growatt_wit_series` | Growatt WIT / WIS commercial storage | Modbus RTU |
 | `growatt_ue_series` | Growatt UE grid-tied inverter | Modbus RTU |
+| `hyxipower_all_in_one_ess` | HYXiPower HYX-H three-phase hybrid inverters | Modbus RTU |
+| `itho_daalderop` | Itho Daalderop WPU heat pumps (I²C Modbus Module) | Modbus RTU |
+| `janitza_rmu_301_cbm` | Janitza RMU 301-CBM meter | Modbus RTU |
+| `kstar_blue_series` | KSTAR BluE-S single-phase hybrid inverters | Modbus RTU |
+| `legrand_emdx3` | Legrand EMDX3 multifunction meter 146 69 | Modbus RTU |
 | `hager_ec_series` | Hager EC series (ECR / ECA) energy meters | Modbus RTU |
 | `hdhk_16ch_ac_module` | HDHK 16-channel AC power monitor | Modbus RTU |
 | `huawei_sun2000` | Huawei SUN2000 inverters | Modbus TCP |

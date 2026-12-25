@@ -1,0 +1,9 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: kstar_hybrid.yaml in StephanJoubert/home_assistant_solarman (github.com), which states that it follows KSTAR's 'MODBUS RS485 Communication Protocol V2.5'. The vendor document itself was not available. Not tested against an inverter by MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, assumed 9600 8N1, address 1. FC04 reads input registers and FC03 holding registers. 32-bit values are high word first.",,,,,,,,,,,,
+# SCOPE: BluE-S single-phase hybrid inverters. Only the R phase is mapped. Read-only: the source gives no write access.,,,,,,,,,,,,
+"# STATIC: model, model name, battery type and name, grid standard, versions and serial number are read once per connection (startup). Energy counters are read every 6th poll.",,,,,,,,,,,,
+3200,model_name,Inverter Model Name,,ASCII.16,,startup,R,,Inverter Model Name.,,,diagnostic
+3208,battery_name,Inverter Battery Name,,ASCII.16,,startup,R,,Inverter Battery Name.,,,diagnostic
+3216,arm_version,ARM Version Number,,USHORT,,startup,R,,ARM Version Number (raw).,,,diagnostic
+3217,dsp_version,DSP Version Number,,USHORT,,startup,R,,DSP Version Number (raw).,,,diagnostic

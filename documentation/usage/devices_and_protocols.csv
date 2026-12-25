@@ -67,13 +67,17 @@ Growatt,UE grid-tied inverter,growatt_ue_series,ModBus,https://github.com/Buxton
 Hager,EC series (ECR / ECA) energy meters,hager_ec_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hager.md
 HDHK,16-channel AC power monitor,hdhk_16ch_ac_module,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/HDHK.md
 Huawei,SUN2000 inverter,huawei_sun2000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Huawei.md
+HYXiPower,HYX-H three-phase hybrid inverter,hyxipower_all_in_one_ess,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hyxipower.md
 Inepro,PRO380-Mod three-phase energy meter,inepro_inepro_pro380,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Inepro.md
+Itho Daalderop,WPU heat pump with I2C Modbus Module,itho_daalderop,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Itho_Daalderop.md
+Janitza,RMU 301-CBM,janitza_rmu_301_cbm,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Janitza.md
 JBD / Xiaoxiang / Overkill Solar,Smart BMS,jbd_bms,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/JBD.md
 JK (Jikong),"JK-PB / JK-B / JK-BD BMS (RS485 Modbus RTU, UART protocol 001/013)",jk_bms_modbus_rtu,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/JK.md
 JK (Jikong),"JK-B / JK-BD / JK-PB BMS (4G-GPS serial, UART protocol 000)",jk_bms_4g_gps_serial,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/JK.md
 JK (Jikong),JK-PB BMS and firmware 11 or later (Bluetooth),jk_bms_ble,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Kostal,PIKO IQ / PLENTICORE SunSpec inverter (Modbus TCP),kostal_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Kostal.md
-Legrand,EMDX3 046 76,legrand_emdx3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Legrand.md
+KSTAR,BluE-S single-phase hybrid inverter,kstar_blue_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/KSTAR.md
+Legrand,EMDX3 multifunction meter 146 69,legrand_emdx3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Legrand.md
 LiTime,LiTime / Redodo / ECO-WORTHY / Starry Sea BMS (Bluetooth),litime_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 LuxPower,12K hybrid inverter,lxp_12k_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/LuxPower.md
 Marstek,Venus C battery (generation 2 layout),marstek_venus_c,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Marstek.md

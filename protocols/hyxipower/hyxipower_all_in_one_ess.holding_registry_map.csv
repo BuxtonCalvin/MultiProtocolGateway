@@ -1,0 +1,66 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: MEOoms/Hyxi-all-in-one-HA-local-modbus-integration (github.com), a community Home Assistant integration that transcribes the HYXiPower document 'RS485_MODBUS_Three-phase' V4.1 (2025/6/13). The vendor document itself was not available. Not tested against an inverter by MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, 115200 8N1 by default, slave address 1. FC04 reads input registers, FC03 holding registers, FC06/FC16 write. 32-bit and 64-bit values are low word first (register cells list the low word first). Allow 500 ms between frames and at most 100 registers per request.",,,,,,,,,,,,
+# SCOPE: HYXiPower HYX-H three-phase hybrid inverters (all-in-one ESS). Time-of-use periods 2-7 are not mapped because their addresses are not published. PV3-PV10 energy counters are read disabled (RD).,,,,,,,,,,,,
+"# STATIC: versions, serial numbers, meter type, nominal battery capacity, time zone, baud rate and Modbus address are read once per connection (startup). Energy counters are read every 6th poll and settings every 60th.",,,,,,,,,,,,
+973,pv_curtailment_enable,PV Curtailment Enable,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,PV Curtailment Enable.,,,config
+974,pv_curtailment_value,PV Curtailment Value,W,USHORT,,60x,RW,,PV Curtailment Value.,,,config
+1007_1008,set_absolute_time,Absolute Time,s,UINT,,60x,R,"{""Register_Endian"": ""little_endian-CDAB""}",Clock setting register in seconds; listed read-only here.,,,diagnostic
+1009_1010,time_zone_offset,Time Zone Offset,s,INT,,startup,R,"{""Register_Endian"": ""little_endian-CDAB""}",Time Zone Offset.,,,diagnostic
+1018,drm_switch,DRM Switch,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,DRM Switch.,,,config
+1098,feedin_feeder_power,FeedIn Feeder Power,,USHORT,,60x,RW,,Unit is not stated in the source.,,,config
+1099,export_control_enable,Export Control Enable,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,Export Control Enable.,,,config
+1100,feed_in_power_limit,Feed-in Power Limit,,USHORT,,60x,RW,,Unit is not stated in the source; believed to be watts.,,,config
+1101,anti_starvation_protection,Battery Anti-Starvation Protection State,,USHORT,"{""0"": ""Open"", ""1"": ""Close""}",60x,RW,,Note the inverted sense: 0 is Open and 1 is Close.,,,config
+1102,self_use_soc,Self-use SOC Setpoint,%,USHORT,0-100,60x,RW,,Self-use SOC Setpoint.,,,config
+1103,backup_soc,Backup SOC Setpoint,%,USHORT,0-100,60x,RW,,Backup SOC Setpoint.,,,config
+1104,forced_charge_soc,Forced Charge SOC Setpoint,%,USHORT,0-100,60x,RW,,Forced Charge SOC Setpoint.,,,config
+1105,feed_in_soc,Feed-in SOC Setpoint,%,USHORT,0-100,60x,RW,,Feed-in SOC Setpoint.,,,config
+1106,off_grid_soc,Off-grid SOC Setpoint,%,USHORT,0-100,60x,RW,,Off-grid SOC Setpoint.,,,config
+1107,tou_period_count,TOU Period Count,,USHORT,0-7,60x,RW,,TOU Period Count.,,,config
+1108,period_1_weekdays,Period 1 Date Repeat,,USHORT,0-127,60x,RW,,Day-of-week bit mask.,,,config
+1109,period_1_sub_period_count,Period 1 Number of Sub-periods,,USHORT,0-3,60x,RW,,Period 1 Number of Sub-periods.,,,config
+1110,period_1_1_start,Period 1 Sub-period 1 Start Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1111,period_1_1_end,Period 1 Sub-period 1 End Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1112,period_1_1_mode,Period 1 Sub-period 1 Mode,,USHORT,,60x,RW,,Mode values are not published.,,,config
+1113,period_1_2_start,Period 1 Sub-period 2 Start Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1114,period_1_2_end,Period 1 Sub-period 2 End Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1115,period_1_2_mode,Period 1 Sub-period 2 Mode,,USHORT,,60x,RW,,Mode values are not published.,,,config
+1116,period_1_3_start,Period 1 Sub-period 3 Start Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1117,period_1_3_end,Period 1 Sub-period 3 End Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1118,period_1_3_mode,Period 1 Sub-period 3 Mode,,USHORT,,60x,RW,,Mode values are not published.,,,config
+1332,heat_pump_enable,Heat Pump Function Switch,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,Heat Pump Function Switch.,,,config
+1333,heat_pump_mode,Heat Pump Function Mode,,USHORT,"{""0"": ""Manual"", ""1"": ""Smart"", ""2"": ""Period""}",60x,RW,,Heat Pump Function Mode.,,,config
+1334,heat_pump_manual_switch,Heat Pump Manual Switch,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,Heat Pump Manual Switch.,,,config
+1335,heat_pump_feed_switch,Heat Pump Feed Threshold Switch,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,Heat Pump Feed Threshold Switch.,,,config
+1336,heat_pump_feed_threshold,Heat Pump Feed Threshold,W,USHORT,,60x,RW,,Heat Pump Feed Threshold.,,,config
+1337,heat_pump_load_switch,Heat Pump Consumption Threshold Switch,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,Heat Pump Consumption Threshold Switch.,,,config
+1338,heat_pump_load_threshold,Heat Pump Consumption Threshold,W,USHORT,,60x,RW,,Heat Pump Consumption Threshold.,,,config
+1339,heat_pump_soc_switch,Heat Pump Battery SOC Threshold Switch,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,Heat Pump Battery SOC Threshold Switch.,,,config
+1340,heat_pump_soc_threshold,Heat Pump Battery SOC Threshold,%,USHORT,0-100,60x,RW,,Heat Pump Battery SOC Threshold.,,,config
+1341,heat_pump_runtime_switch,Heat Pump Minimum Runtime Switch,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,Heat Pump Minimum Runtime Switch.,,,config
+1342,heat_pump_minimum_runtime,Heat Pump Minimum Run Time,min,USHORT,,60x,RW,,Heat Pump Minimum Run Time.,,,config
+1343,heat_pump_period_count,Heat Pump Cycle Period Number,,USHORT,0-7,60x,RW,,Heat Pump Cycle Period Number.,,,config
+1344,heat_pump_period_1_weekdays,Heat Pump Period 1 Date Repeat,,USHORT,0-127,60x,RW,,Day-of-week bit mask.,,,config
+1345,heat_pump_period_1_sub_count,Heat Pump Period 1 Number of Sub-periods,,USHORT,0-3,60x,RW,,Heat Pump Period 1 Number of Sub-periods.,,,config
+1346,heat_pump_1_1_start,Heat Pump Sub-period 1 Start Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1347,heat_pump_1_1_end,Heat Pump Sub-period 1 End Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1348,heat_pump_1_2_start,Heat Pump Sub-period 2 Start Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1349,heat_pump_1_2_end,Heat Pump Sub-period 2 End Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1350,heat_pump_1_3_start,Heat Pump Sub-period 3 Start Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+1351,heat_pump_1_3_end,Heat Pump Sub-period 3 End Time,min,USHORT,0-1439,60x,RW,,Minutes after midnight.,,,config
+3000,modbus_scheduling_mode,Modbus Scheduling Mode,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",60x,RW,,Modbus Scheduling Mode.,,,config
+3002,power_command,Power On/Off,,USHORT,"{""1"": ""Power On"", ""2"": ""Power Off"", ""3"": ""Restart""}",,WO,,"Command register: 1 powers on, 2 powers off, 3 restarts.",,,config
+3004,ac_power_control_mode,AC Power Control Mode,,USHORT,"{""0"": ""Battery power control"", ""1"": ""Inverter AC power control""}",60x,RW,,AC Power Control Mode.,,,config
+3005,grid_power_control_mode,Grid-side Power Control Mode,,USHORT,"{""0"": ""AC phase control"", ""1"": ""AC total power control""}",60x,RW,,Grid-side Power Control Mode.,,,config
+3006_3007,ac_power_setpoint,AC Total Active Power,W,INT,,60x,RW,"{""Register_Endian"": ""little_endian-CDAB""}","AC Total Active Power; low word first. Positive sells to the grid, negative buys.",,,config
+3008_3009,ac_power_setpoint_a,AC Phase A Active Power,W,INT,,60x,RW,"{""Register_Endian"": ""little_endian-CDAB""}","AC Phase A Active Power; low word first. Positive sells to the grid, negative buys.",,,config
+3010_3011,ac_power_setpoint_b,AC Phase B Active Power,W,INT,,60x,RW,"{""Register_Endian"": ""little_endian-CDAB""}","AC Phase B Active Power; low word first. Positive sells to the grid, negative buys.",,,config
+3012_3013,ac_power_setpoint_c,AC Phase C Active Power,W,INT,,60x,RW,"{""Register_Endian"": ""little_endian-CDAB""}","AC Phase C Active Power; low word first. Positive sells to the grid, negative buys.",,,config
+3015_3016,battery_power_setpoint,Battery Power Setpoint,W,INT,,60x,RW,"{""Register_Endian"": ""little_endian-CDAB""}",Battery Power Setpoint; low word first.,,,config
+3112,set_max_charge_current,Max Battery Charge Current,0.1A,USHORT,,60x,RW,,0 means no limit.,,,config
+3113,set_max_discharge_current,Max Battery Discharge Current,0.1A,USHORT,,60x,RW,,0 means no limit.,,,config
+3114,grid_connected_min_soc,Grid-connected SOC (Modbus mode),%,USHORT,0-100,60x,RW,,Grid-connected SOC (Modbus mode).,,,config
+3115,off_grid_min_soc,Off-grid SOC (Modbus mode),%,USHORT,0-100,60x,RW,,Off-grid SOC (Modbus mode).,,,config
+3120,baud_rate,COM Port Baud Rate,,USHORT,"{""1"": ""9600"", ""2"": ""19200"", ""3"": ""38400"", ""4"": ""115200""}",startup,R,,Read-only here: a wrong value ends communication.,,,config
+3121,modbus_address,Modbus Slave Address,,USHORT,1-254,startup,R,,Read-only here: a wrong value ends communication.,,,config

@@ -131,7 +131,7 @@ The web UI is available at **`http://localhost:1717`** as soon as the gateway st
 | **Input transports** (scrapers) | Modbus RTU, Modbus TCP, Modbus TLS, Modbus UDP, CAN bus, PACE BMS serial, Pylon serial, EG4 LL-S RS-485, Enphase REST (local HTTPS API) |
 | **Output transports** (bridges) | MQTT, Timescale DB (PostgreSQL hypertable), InfluxDB, InfluxDB3, Prometheus, JSON file |
 | **Web UI** | Full browser-based configuration and live management on port **1717** |
-| **Protocol library** | 71 manufacturers with register maps; 40 more with device metadata stubbed in |
+| **Protocol library** | 76 manufacturers with register maps; 27 more with device metadata stubbed in |
 | **Config management** | SQLite staging database; changes are previewed and committed — no raw file editing required. |
 | **Python versions** | 3.11 – 3.15 |
 | **Deployment** | Script, systemd service, Docker container, Home Assistant add-on |
@@ -332,11 +332,15 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **Hager** | EC series energy meters, ECR / ECA (`hager_ec_series` via Modbus RTU) | **[`View Hager`](documentation/devices/Hager.md)** |
 | **HDHK** | 16-channel AC Power Monitor (`hdhk_16ch_ac_module` via Modbus ) | **[`View HDHK`](documentation/devices/HDHK.md)** |
 | **Huawei** | Huawei SUN2000 Inverters (`huawei_sun2000` via Modbus ) | **[`View Huawei`](documentation/devices/Huawei.md)** |
+| **HYXiPower** | HYX-H three-phase hybrid inverters (`hyxipower_all_in_one_ess` via Modbus RTU) | **[`View HYXiPower`](documentation/devices/Hyxipower.md)** |
 | **Inepro** | PRO380-Mod three-phase energy meter (`inepro_inepro_pro380` via Modbus RTU) | **[`View Inepro`](documentation/devices/Inepro.md)** |
+| **Itho Daalderop** | WPU heat pumps with I²C Modbus Module (`itho_daalderop` via Modbus RTU) | **[`View Itho Daalderop`](documentation/devices/Itho_Daalderop.md)** |
+| **Janitza** | RMU 301-CBM meter (`janitza_rmu_301_cbm` via Modbus RTU) | **[`View Janitza`](documentation/devices/Janitza.md)** |
 | **JBD** | Xiaoxiang / Overkill Solar BMS (`jbd_bms` via JBD serial, or via a Wi-Fi / Ethernet serial server with `serial_network_jbd`) | **[`View JBD`](documentation/devices/JBD.md)**, **[`View Wi-Fi and Ethernet batteries`](documentation/devices/Network.md)** |
 | **JK** | Jikong JK-B / JK-BD / JK-PB BMS: RS485 Modbus RTU (`jk_bms_modbus_rtu`, BMS UART protocol 001/013) and 4G-GPS serial (`jk_bms_4g_gps_serial`, BMS UART protocol 000, also via a Wi-Fi / Ethernet serial server with `serial_network_jk`), and Bluetooth LE (`jk_bms_ble`, JK-PB and other firmware 11 or later) | **[`View JK`](documentation/devices/JK.md)**, **[`View Wi-Fi and Ethernet batteries`](documentation/devices/Network.md)** |
 | **Kostal** | PLENTICORE / PIKO IQ SunSpec Inverters (`kostal_sunspec` via Modbus TCP) | **[`View Kostal`](documentation/devices/Kostal.md)** |
-| **Legrand** | EMDX3 multifunction meter Cat. No. 046 76 (`legrand_emdx3` via Modbus RTU) | **[`View Legrand`](documentation/devices/Legrand.md)** |
+| **KSTAR** | BluE-S single-phase hybrid inverters (`kstar_blue_series` via Modbus RTU) | **[`View KSTAR`](documentation/devices/KSTAR.md)** |
+| **Legrand** | EMDX3 multifunction meter 146 69 (`legrand_emdx3` via Modbus RTU) | **[`View Legrand`](documentation/devices/Legrand.md)** |
 | **LiTime** | LiTime / Redodo / ECO-WORTHY / Starry Sea BMS over Bluetooth Low Energy (`litime_bms` via LiTime Bluetooth) | **[`View Bluetooth batteries`](documentation/devices/Bluetooth.md)** |
 | **LuxPower** | 12K Hybrid Inverter (`lxp_12k_hybrid` via Modbus ) — same register map as EG4 | **[`View LuxPower`](documentation/devices/LuxPower.md)** |
 | **Marstek** | Venus C battery, generation 2 register layout shared with the Venus E v1/v2 (`marstek_venus_c` via Modbus RTU / TCP) | **[`View Marstek`](documentation/devices/Marstek.md)** |
@@ -390,14 +394,14 @@ MPG also supports any generic Modbus RTU or TCP device when given a register map
 
 ## Community Help Wanted: Stub Protocols
 
-Beyond the 73 manufacturers above, MPG has device metadata already stubbed in for **38 more manufacturers** — a JSON descriptor with the transport type and default settings, but no register map yet. These exist because someone requested or started the device but a full map hasn't been built. If you own one of these and can run the [Live Analysis tool](#live-device-analysis) against it, you can generate and commit a working register map directly from the web UI — no CSV editing required, and no need to already know the register layout. New to MPG? [**Analyze.md**](documentation/usage/Analyze.md) walks through this exact scenario (Create Protocol → Create Scraper → Analyze) start to finish for readers with no prior experience.
+Beyond the 76 manufacturers above, MPG has device metadata already stubbed in for **27 more manufacturers** — a JSON descriptor with the transport type and default settings, but no register map yet. These exist because someone requested or started the device but a full map hasn't been built. If you own one of these and can run the [Live Analysis tool](#live-device-analysis) against it, you can generate and commit a working register map directly from the web UI — no CSV editing required, and no need to already know the register layout. New to MPG? [**Analyze.md**](documentation/usage/Analyze.md) walks through this exact scenario (Create Protocol → Create Scraper → Analyze) start to finish for readers with no prior experience.
 
 A few of these already have a wiring/protocol reference guide to jump-start the work, even though the register map itself is still pending:
-**[Enbrilion](documentation/devices/Enbrilion.md)**, **[Energreen](documentation/devices/Energreen.md)**, **[Enerlution](documentation/devices/Enerlution.md)**, **[Enjoypowers](documentation/devices/Enjoypowers.md)**, **[KSTAR](documentation/devices/KSTAR.md)**, **[LitiOT](documentation/devices/LitiOT.md)**, **[Metcom](documentation/devices/Metcom.md)**, **[MidTeQ](documentation/devices/MidTeQ.md)**, **[Motoma](documentation/devices/Motoma.md)**, **[Power-Sonic](documentation/devices/Power_Sonic.md)**, **[Regitec](documentation/devices/Regitec.md)**, **[Renon](documentation/devices/Renon.md)**, **[Ritar](documentation/devices/Ritar.md)**, **[SAV](documentation/devices/SAV.md)**, **[Schneider SunEzy](documentation/devices/Schneider.md#8-sunezy-inverters-no-register-map)** and **[Sofar](documentation/devices/Sofar.md)**.
+**[Enbrilion](documentation/devices/Enbrilion.md)**, **[Energreen](documentation/devices/Energreen.md)**, **[Enerlution](documentation/devices/Enerlution.md)**, **[Enjoypowers](documentation/devices/Enjoypowers.md)**, **[Kehua](documentation/devices/Kehua.md)**, **[KSTAR](documentation/devices/KSTAR.md)** (BluePulse, BlueSpark, KSG), *[Metcom](documentation/devices/Metcom.md)**, **[MidTeQ](documentation/devices/MidTeQ.md)**, **[Motoma](documentation/devices/Motoma.md)**, **[Power-Sonic](documentation/devices/Power_Sonic.md)**, **[Regitec](documentation/devices/Regitec.md)**, **[Renon](documentation/devices/Renon.md)**, **[Ritar](documentation/devices/Ritar.md)**, **[SAV](documentation/devices/SAV.md)**, **[Schneider SunEzy](documentation/devices/Schneider.md#8-sunezy-inverters-no-register-map)** and **[Sofar](documentation/devices/Sofar.md)**.
 
 ### Full list of stub-protocol manufacturers
 
-Ampowr, Angile, Autarco, Cadis, Chisage, Diehl AKO, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, Gotion, Hager, Hypontech, Hyxipower, Itho Daalderop, Janitza, Kehua, KSTAR, LitiOT, Metcom, Midteq, Motoma, Power-Sonic, Regitec, Renon, Ritar, SAV, Sofar, Sunwoda
+Ampowr, Angile, Autarco, Cadis, Chisage, Diehl AKO, Dyness, Dysun, Enbrilion, Energreen, Enerlution, Enjoypowers, Gotion, Hypontech, Kehua, LitiOT, Metcom, Midteq, Motoma, Power-Sonic, Regitec, Renon, Ritar, SAV, Sofar, Sunwoda
 
 If you'd rather contribute a hand-built map, protocol CSVs use a standardized column set (`register`, `variable_name`, `documented_name`, `unit`, `data_type`, `values`, `read_interval`, `writable`, `adjustments`, `note`) — see [Protocol Maps & Register Configuration](#protocol-maps--register-configuration) for the full reference. Pull requests adding a register map, wiring notes, or corrections for any of these are welcome.
 

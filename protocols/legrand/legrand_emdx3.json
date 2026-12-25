@@ -1,75 +1,9 @@
 {
   "transport": "modbus_rtu",
-  "baud": 9600,
-  "batch_size": 32,
-  "note": "Map of the EMDX3 Cat. No. 046 76. The meter's baud rate (2400 to 38400), parity, stop bits and address (1 to 247) are programmable.",
-  "send_holding_register": true,
-  "send_input_register": false,
-  "send_coil_register": false,
-  "send_discrete_register": false,
-  "no_yes": {
-    "0": "No",
-    "1": "Yes"
-  },
-  "network_type_codes": {
-    "0": "1BL",
-    "1": "2BL",
-    "2": "3BL",
-    "3": "3NBL",
-    "4": "4BL",
-    "5": "4NBL"
-  },
-  "output_allocation_codes": {
-    "0": "kWh+",
-    "1": "kvarh+",
-    "2": "Alarm",
-    "3": "Command"
-  },
-  "pulse_value_codes": {
-    "0": "0.1 kWh/kvarh",
-    "1": "1 kWh/kvarh",
-    "2": "10 kWh/kvarh",
-    "3": "100 kWh/kvarh",
-    "4": "1000 kWh/kvarh",
-    "5": "10000 kWh/kvarh"
-  },
-  "hour_meter_source_codes": {
-    "1": "Auxiliary Power Supply",
-    "2": "Currents",
-    "3": "Phase to Phase Voltage"
-  },
-  "relay_state_codes": {
-    "0": "Open",
-    "1": "Closed"
-  },
-  "alarm_cause_codes": {
-    "0": "No Alarm",
-    "1": "I1",
-    "2": "I2",
-    "3": "I3",
-    "4": "IN",
-    "5": "U12",
-    "6": "U23",
-    "7": "U31",
-    "8": "Sum P+",
-    "9": "Sum Q+",
-    "10": "Sum S",
-    "11": "F",
-    "12": "Sum PF Lagging",
-    "15": "THD I1",
-    "16": "THD I2",
-    "17": "THD I3",
-    "18": "THD U12",
-    "19": "THD U23",
-    "20": "THD U31",
-    "21": "Hour",
-    "22": "V1",
-    "23": "V2",
-    "24": "V3",
-    "26": "THD V1",
-    "27": "THD V2",
-    "28": "THD V3",
-    "31": "Sum PF Leading",
-    "32": "Temperature"
-  }
+  "baud": "9600",
+  "batch_size": "100",
+  "send_holding_register": "true",
+  "send_input_register": "false",
+  "send_coil_register": "false",
+  "send_discrete_register": "false"
 }

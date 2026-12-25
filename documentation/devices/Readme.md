@@ -28,6 +28,9 @@
 | [A-Tronix](A_Tronix.md) | Hybridpower AX2 Gen3, AX / AX Plus hybrids | RS485 / Modbus TCP | Modbus RTU / TCP | [A_Tronix.md](A_Tronix.md) |
 | [ABB / FIMER](ABB_Fimer.md) | TRIO, REACT2, VSN300 / VSN700, legacy PVI / UNO | RS485 / Ethernet | Modbus RTU / TCP (SunSpec) | [ABB_Fimer.md](ABB_Fimer.md) |
 | [Afore](Afore.md) | AF-SL single-phase hybrids, BNT string inverters (two-MPPT) | RS485 | Modbus RTU | [Afore.md](Afore.md) |
+| [HYXiPower](Hyxipower.md) | HYX-H three-phase hybrid inverters | RS485 | Modbus RTU | [Hyxipower.md](Hyxipower.md) |
+| [Itho Daalderop](Itho_Daalderop.md) | WPU heat pumps with I²C Modbus Module | RS485 | Modbus RTU | [Itho_Daalderop.md](Itho_Daalderop.md) |
+| [Kehua](Kehua.md) | BCS1725K-B-HUD PCS | RS485 / Ethernet | Modbus (stub) | [Kehua.md](Kehua.md) |
 | [AlphaESS](AlphaESS.md) | SMILE-G3, S5 / SMILE5, Hi, M5, T10 hybrids and batteries | RS485 / Modbus TCP | Modbus RTU / TCP | [AlphaESS.md](AlphaESS.md) |
 | [Ampowr](Ampowr.md) | AmpiHome single-phase, three-phase, hybrid | RS485 / TCP | Modbus RTU (stub) | [Ampowr.md](Ampowr.md) |
 | [APsystems](APsystems.md) | ECU-R, ECU-C gateways | Ethernet / RS485 | SunSpec Modbus | [APsystems.md](APsystems.md) |
@@ -117,6 +120,8 @@
 | [EASUN / ISolar](Easun.md) | SMG II inverters and compatible white-label units | RS-232 RJ45 port | Modbus RTU | [Easun.md](Easun.md) |
 | [Hager](Hager.md) | EC series: ECR / ECA single-phase, three-phase, CT and triple single-phase meters | RS485 terminal / RJ45 | Modbus RTU | [Hager.md](Hager.md) |
 | [Inepro](Inepro.md) | PRO380-Mod three-phase energy meter, direct and CT | RS485 terminal | Modbus RTU | [Inepro.md](Inepro.md) |
+| [Janitza](Janitza.md) | RMU 301-CBM | RS485 | Modbus RTU | [Janitza.md](Janitza.md) |
+| [Legrand](Legrand.md) | EMDX3 multifunction meter 146 69 | RS485 | Modbus RTU | [Legrand.md](Legrand.md) |
 | [Pilot](Pilot.md) | SPM33 three-phase meter | RS485 | Modbus RTU | [Pilot.md](Pilot.md) |
 
 ### Batteries
@@ -241,6 +246,10 @@ This resolves the majority of "no response" issues and should always be the firs
 | Gotion | ✅ | ✅ (registers not published) | ❌ | ❌ |
 | Growatt | ✅ USB + RS485 | ❌ | ❌ | ❌ |
 | Hager | ✅ | ❌ (bridge needed) | ❌ | ❌ |
+| HYXiPower | ✅ | ❌ | ❌ | ❌ |
+| Itho Daalderop | ✅ (I²C Modbus Module) | ❌ | ❌ | ❌ |
+| Janitza RMU 301-CBM | ✅ | ❌ | ❌ | ❌ |
+| Legrand EMDX3 | ✅ | ❌ | ❌ | ❌ |
 | Inepro | ✅ | ❌ | ❌ | ❌ |
 | JBD BMS | ✅ UART / RS485 | ❌ | ❌ | ❌ |
 | Kostal | ❌ | ✅ (port 1502) | ❌ | ❌ |

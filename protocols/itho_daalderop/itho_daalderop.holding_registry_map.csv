@@ -1,0 +1,224 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Itho Daalderop, 'I2C Modbus Module' manual 01-05495-004 (ID 2023-10-23-1312), published by the manufacturer. Not tested against a heat pump by MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, 9600 baud, even parity, 1 stop bit, default address 10. The manual does not name the function codes; this map assumes FC03 to read and FC06/FC16 to write. 32-bit values use the lower (even) register for the low word.",,,,,,,,,,,,
+"# SCOPE: WPU heat pumps through the Itho Daalderop I2C Modbus Module (03-00638). Settings are read at 45xx and written at 60xx, so each writable setting has a read row and a write-only set_ row.",,,,,,,,,,,,
+"# STATIC: communication settings, hardware version and installation year and date are read once per connection (startup). Energy and run counters are read every 6th poll and settings every 60th.",,,,,,,,,,,,
+1000,modbus_address,Modbus address,,USHORT,1-247,startup,R,,Module Modbus address (default 10). Read-only here: a change ends communication.,,,config
+1011,parity_setting,Parity,,USHORT,,startup,R,,Raw parity setting; the codes are not published.,,,config
+1013,stop_bits_setting,Stop bits,,USHORT,,startup,R,,Raw stop bit setting.,,,config
+1015,baud_rate_setting,Baud rate,,USHORT,,startup,R,,Raw baud rate setting; the codes are not published.,,,config
+1020,imm_control,IMM indication,,USHORT,"{""0"": ""No IMM"", ""1"": ""IMM""}",60x,RW,,"Set to 1 when the module controls the heat pump, to suppress thermostat error messages.",,,config
+1100,reset_module,Reset IMM,,USHORT,1-1,,WO,,Write 1 to restart the module after changing communication settings.,,,config
+4000,outside_temperature,T_out,0.01°C,SHORT,,,R,,T_out.,temperature,measurement,
+4002,dhw_tank_lower_temperature,T_BoilDwn,0.01°C,SHORT,,,R,,T_BoilDwn.,temperature,measurement,
+4004,dhw_tank_upper_temperature,T_BoilTop,0.01°C,SHORT,,,R,,T_BoilTop.,temperature,measurement,
+4006,evaporator_temperature,T_Evap,0.01°C,SHORT,,,R,,T_Evap.,temperature,measurement,
+4008,suction_temperature,T_Suct,0.01°C,SHORT,,,R,,T_Suct.,temperature,measurement,
+4010,discharge_temperature,T_Disc,0.01°C,SHORT,,,R,,T_Disc.,temperature,measurement,
+4012,condenser_liquid_temperature,T_Cond,0.01°C,SHORT,,,R,,T_Cond.,temperature,measurement,
+4014,source_return_temperature,T_Source_R,0.01°C,SHORT,,,R,,T_Source_R.,temperature,measurement,
+4016,source_supply_temperature,T_Source_S,0.01°C,SHORT,,,R,,T_Source_S.,temperature,measurement,
+4018,ch_supply_temperature,T_CH_Supp,0.01°C,SHORT,,,R,,T_CH_Supp.,temperature,measurement,
+4020,ch_return_temperature,T_CH_Ret,0.01°C,SHORT,,,R,,T_CH_Ret.,temperature,measurement,
+4022,ch_pressure,P_Sens,0.01bar,SHORT,,,R,,P_Sens.,pressure,measurement,
+4024,compressor_current,I_Tr1,0.01A,SHORT,,,R,,I_Tr1.,current,measurement,
+4026,element_current,I_Tr2,0.01A,SHORT,,,R,,I_Tr2.,current,measurement,
+4028,high_pressure_switch,In_P_switch,,USHORT,"{""0"": ""OK"", ""1"": ""Pressure too high""}",,R,,In_P_switch.,,,
+4030,tariff_input,In_HL,,USHORT,,,R,,0 = high tariff or no cooling demand; 1 = low tariff or cooling demand.,,,
+4032,condensate_input,In_Cond,,USHORT,"{""0"": ""No condensate"", ""1"": ""Condensate detected""}",,R,,In_Cond.,,,
+4038,source_flow,In_Flow,l/h,USHORT,,,R,,In_Flow.,volume_flow_rate,measurement,
+4040,phase_sequence,In_Phase,,USHORT,"{""0"": ""OK"", ""1"": ""Reversed""}",,R,,In_Phase.,,,
+4042,ch_pump_setpoint,Out_CH,%,USHORT,,,R,,Out_CH.,,measurement,
+4044,source_pump_setpoint,Out_Src,%,USHORT,,,R,,Out_Src.,,measurement,
+4046,dhw_pump_setpoint,Out_DHW,%,USHORT,,,R,,Out_DHW.,,measurement,
+4048,free_cooling_valve_position,Out_FC_valve,%,USHORT,,,R,,Out_FC_valve.,,measurement,
+4050,ch_dhw_valve_position,Out_CH_valve,%,USHORT,,,R,,Out_CH_valve.,,measurement,
+4052,compressor_on,Out_C1,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",,R,,Out_C1.,,,
+4054,element_on,Out_Ele,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",,R,,Out_Ele.,,,
+4056,trickle_heating_on,Out_Trickle,,USHORT,"{""0"": ""Off"", ""1"": ""On""}",,R,,Out_Trickle.,,,
+4058,error_relay,Out_Fault,,USHORT,"{""0"": ""Error"", ""1"": ""No error""}",,R,,Out_Fault.,,,
+4060,cooling_relay,Out_FC,,USHORT,"{""0"": ""Not cooling"", ""1"": ""Cooling""}",,R,,Out_FC.,,,
+4062,expansion_valve_position,Out_EV,,USHORT,,,R,,Expansion valve position in steps.,,,
+4064,room_temperature,OT_Room,0.01°C,SHORT,,,R,,OT_Room.,temperature,measurement,
+4066,room_temperature_setpoint,OT_Setp,0.01°C,SHORT,,,R,,OT_Setp.,temperature,measurement,
+4068,thermostat_demand,OT_Mod,%,USHORT,,,R,,OT_Mod.,,measurement,
+4070,control_state,State,,USHORT,"{""0"": ""Initialization"", ""1"": ""Off"", ""2"": ""CH heating"", ""3"": ""DHW heating"", ""4"": ""Free cooling""}",,R,,State.,,,
+4072,mode_state,Sub_state,,USHORT,"{""0"": ""Pre-running CH/DHW pump"", ""1"": ""Compressor power-on delay"", ""2"": ""Pre-running source pump"", ""3"": ""Pressure equalizing"", ""4"": ""Close expansion valve"", ""5"": ""Expansion valve start position"", ""6"": ""Open CO source valve"", ""7"": ""Run"", ""8"": ""Controlled stop"", ""9"": ""Only electric element"", ""10"": ""Post-pumping""}",,R,,Sub_state.,,,
+4074,blocking_flags,OT_free,,16BIT_FLAGS,"{""b0"": ""CH"", ""b1"": ""DHW"", ""b2"": ""Free cooling"", ""b4"": ""DHW electric element"", ""b6"": ""Compressor"", ""b7"": ""Electric element""}",,R,,Functions blocked while the bit is set.,,,
+4084,fault_reported,fault_reported,,USHORT,,,R,,At least one error has status reported.,,,
+4086,fault_retrying,fault_retrying,,USHORT,,,R,,At least one error is waiting to retry.,,,
+4088,gateway_task_flags,task_active,,16BIT_FLAGS,"{""b0"": ""Tariff from gateway"", ""b1"": ""Compressor blocked"", ""b3"": ""CH element released"", ""b4"": ""DHW element released"", ""b5"": ""Remote venting"", ""b6"": ""Remote water heater MFT"", ""b7"": ""Remote CH MFT"", ""b8"": ""Remote venting MFT"", ""b9"": ""Remote setpoint MFT"", ""b10"": ""Remote forced CH"", ""b11"": ""Remote overruled MFT flags""}",,R,,Control from a gateway. The manual's byte-order note is ambiguous; verify on a unit.,,,
+4090,external_control_active,C_Hand,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,C_Hand.,,,
+4092,compressor_anti_cycle_time,Tr_Compr,s,USHORT,,,R,,Tr_Compr.,duration,measurement,
+4094,element_anti_cycle_time,Tr_Eblock,s,USHORT,,,R,,Tr_Eblock.,duration,measurement,
+4096,ch_pump_run_time_left,Tr_CH,s,USHORT,,,R,,Tr_CH.,duration,measurement,
+4098,source_pump_run_time_left,Tr_Src,s,USHORT,,,R,,Tr_Src.,duration,measurement,
+4100,dhw_pump_run_time_left,Tr_DHW,s,USHORT,,,R,,Tr_DHW.,duration,measurement,
+4102,element_block_time,Tr_Elec,s,USHORT,,,R,,Tr_Elec.,duration,measurement,
+4104,compressor_min_on_time_left,Tr_MinCompr,s,USHORT,,,R,,Tr_MinCompr.,duration,measurement,
+4106,pump_down_time_left,Tr_Press,s,USHORT,,,R,,Tr_Press.,duration,measurement,
+4108,pressure_balance_time_left,Tr_EV_bal,s,USHORT,,,R,,Tr_EV_bal.,duration,measurement,
+4110,expansion_valve_adjust_time_left,Tr_EV_adjust,s,USHORT,,,R,,Tr_EV_adjust.,duration,measurement,
+4112,free_cooling_wait_time,Tr_FC,s,USHORT,,,R,,Tr_FC.,duration,measurement,
+4114,external_control_time_left,Tr_Hand,s,USHORT,,,R,,Tr_Hand.,duration,measurement,
+4116,low_pressure_override_time_left,Tr_LD,s,USHORT,,,R,,Tr_LD.,duration,measurement,
+4118,compressor_start_time_left,Tr_StrtCompr,s,USHORT,,,R,,Tr_StrtCompr.,duration,measurement,
+4120,compressor_power_on_delay,Compr_PowOnDelay,s,USHORT,,,R,,Compr_PowOnDelay.,duration,measurement,
+4122,ch_restart_delay,DelayBefStartCh,s,USHORT,,,R,,DelayBefStartCh.,duration,measurement,
+4124,ch_stop_delay,DelayBefStopCh,s,USHORT,,,R,,DelayBefStopCh.,duration,measurement,
+4126,adaptive_overheat_interval,Tr_Adaptive,s,USHORT,,,R,,Tr_Adaptive.,duration,measurement,
+4128,adaptive_overheating,T_adOverHeating,0.01K,USHORT,,,R,,T_adOverHeating.,,measurement,
+4132,highest_priority_error,HiPriorFault,,USHORT,,,R,,Error code; see the heat pump's own error table.,,,
+4134_4135,utc_time,UTC_Time,s,UINT,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",Seconds since 1970-01-01 UTC.,,,
+4136,max_ch_return_temperature,MaxCHTemp,°C,USHORT,,,R,,MaxCHTemp.,temperature,measurement,
+4138,free_cooling_source_pump_speed,SourcePumpSpeed,%,USHORT,,,R,,SourcePumpSpeed.,,measurement,
+4140,compressor_on_ch,ComprCH,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ComprCH.,,,
+4142,compressor_on_dhw,ComprDHW,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ComprDHW.,,,
+4144,element_on_ch,ElemCH,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ElemCH.,,,
+4146,element_on_dhw,ElemDHW,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ElemDHW.,,,
+4148,ch_mode_blocked,ChModeBlocked,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ChModeBlocked.,,,
+4150,dhw_mode_blocked,DhwModeBlocked,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,DhwModeBlocked.,,,
+4152,free_cooling_blocked,FcMode Blocked,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,FcMode Blocked.,,,
+4154,venting_blocked,VentModeBlocked,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,VentModeBlocked.,,,
+4156,element_blocked,ElBlocked,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ElBlocked.,,,
+4158,dhw_element_blocked,ElDHWBlocked,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ElDHWBlocked.,,,
+4160,compressor_blocked,ComprBlocked,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ComprBlocked.,,,
+4162,off_mode_active,OffMode,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,OffMode.,,,
+4164,ch_mode_active,ChMode,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ChMode.,,,
+4166,dhw_mode_active,DhwMode,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,DhwMode.,,,
+4168,free_cooling_active,FcMode,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,FcMode.,,,
+4170,ch_pump_pre_running,ChPmpPreRun,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ChPmpPreRun.,,,
+4172,source_pump_pre_running,SrcPmpPreRun,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,SrcPmpPreRun.,,,
+4174,element_released,ElRelUser,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ElRelUser.,,,
+4176,extra_cooling_release,FcLowRel,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,FcLowRel.,,,
+4178,ch_requested,ChRel,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ChRel.,,,
+4180,free_cooling_requested,FcRel,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,FcRel.,,,
+4182,thermostat_low_tariff,LtTherm,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,LtTherm.,,,
+4184,thermostat_venting,VentTherm,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,VentTherm.,,,
+4186,thermostat_dhw_eco,EcoTherm,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,EcoTherm.,,,
+4188,thermostat_dhw_comfort,ComfTherm,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,ComfTherm.,,,
+4190,thermostat_dhw_off,DhwThermBlocked,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,DhwThermBlocked.,,,
+4192,thermostat_dhw_boost,DhwThermBoost,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,DhwThermBoost.,,,
+4194,total_heat_demand,MaxRmod,%,USHORT,,,R,,MaxRmod.,,measurement,
+4196_4197,standby_energy,kWhStandby,kWh,UINT,,6x,R,"{""Register_Endian"": ""little_endian-CDAB""}",kWhStandby.,energy,total_increasing,
+4198_4199,heating_energy,kWhCH,kWh,UINT,,6x,R,"{""Register_Endian"": ""little_endian-CDAB""}",kWhCH.,energy,total_increasing,
+4200_4201,dhw_energy,kWhDHW,kWh,UINT,,6x,R,"{""Register_Endian"": ""little_endian-CDAB""}",kWhDHW.,energy,total_increasing,
+4202_4203,cooling_energy,kWhCooling,kWh,UINT,,6x,R,"{""Register_Endian"": ""little_endian-CDAB""}",kWhCooling.,energy,total_increasing,
+4204,dhw_preheat_active,dlPreHeatDhwModeActive,,USHORT,"{""0"": ""No"", ""1"": ""Yes""}",,R,,dlPreHeatDhwModeActive.,,,
+4206,element_dhw_only,ElementOnlyForDHW,,USHORT,,,R,,ElementOnlyForDHW.,,,
+4208,source_valve_setpoint,Pibron,0.01%,SHORT,,,R,,Pibron.,,measurement,
+4210,source_valve_position,ValvePos,%,USHORT,,,R,,ValvePos.,,measurement,
+4212,utc_offset,UtcOffset,min,SHORT,,,R,,UtcOffset.,,,
+4214,free_cooling_block_time_left,Tr_FC_Block,min,USHORT,,,R,,Tr_FC_Block.,duration,measurement,
+4218,source_valve_position_setpoint,AirRegValvePos,%,USHORT,,,R,,AirRegValvePos.,,measurement,
+4224,source_regeneration_active,AirRegActive,,USHORT,,,R,,AirRegActive.,,,
+4226,last_source_supply_temperature,lstValidSrcSupTmp,0.01°C,SHORT,,,R,,lstValidSrcSupTmp.,temperature,measurement,
+4228,source_flow_setpoint,srcPumpFlowSetp,l/h,USHORT,,,R,,srcPumpFlowSetp.,volume_flow_rate,measurement,
+4230,source_pump_speed_compressor,srcPumpSpeedCompressor,%,USHORT,,,R,,srcPumpSpeedCompressor.,,measurement,
+4232,source_pump_speed_free_cooling,srcPumpSpeedFCcontrol,%,USHORT,,,R,,srcPumpSpeedFCcontrol.,,measurement,
+4234,source_pump_speed_air,srcPumpSpeedAircontrol,%,USHORT,,,R,,srcPumpSpeedAircontrol.,,measurement,
+4236,free_cooling_state,actFCsubstate,,USHORT,"{""0"": ""Pre-running"", ""1"": ""On"", ""2"": ""Cooling break"", ""3"": ""CO valve control"", ""4"": ""DHW preheating""}",,R,,actFCsubstate.,,,
+4252,utc_time_valid,UTCtimeValid,,USHORT,,,R,,UTCtimeValid.,,,
+4254,source_pump_ramp_time_left,srcPumpRampUpTimer,s,USHORT,,,R,,srcPumpRampUpTimer.,duration,measurement,
+4256,source_return_low_time,SourceReturnTempTooLow,s,USHORT,,,R,,SourceReturnTempTooLow.,duration,measurement,
+4258,source_flow_control_period,SrcPumpReturnControlTimer,s,USHORT,,,R,,SrcPumpReturnControlTimer.,duration,measurement,
+4260,free_cooling_stabilize_time,FreeCoolingStabilizeTimer,s,USHORT,,,R,,FreeCoolingStabilizeTimer.,duration,measurement,
+4262,dhw_preheat_min_time_left,PreHeatDHWMinOnTimer,s,USHORT,,,R,,PreHeatDHWMinOnTimer.,duration,measurement,
+4264,dhw_preheat_max_time_left,PreHeatDHWMaxOnTimer,s,USHORT,,,R,,PreHeatDHWMaxOnTimer.,duration,measurement,
+4266,element_release_time_left,RemainingTimeElementReleased,min,USHORT,,,R,,RemainingTimeElementReleased.,duration,measurement,
+4340,min_free_cooling_time_left,minRunTimeExernCoolTimer,s,USHORT,,,R,,minRunTimeExernCoolTimer.,duration,measurement,
+4342,free_cooling_contact_block_time,externalCoolingBlockingTimer,s,USHORT,,,R,,externalCoolingBlockingTimer.,duration,measurement,
+4344,heating_contact_block_time,externalHeatingBlockingTimer,s,USHORT,,,R,,externalHeatingBlockingTimer.,duration,measurement,
+4501_4502,hardware_version,Hardware version,,UINT,,startup,R,"{""Register_Endian"": ""little_endian-CDAB""}",Hardware version.,,,diagnostic
+4503,installation_year,Installation year,,USHORT,2009-2099,startup,R,,Installation year.,,,diagnostic
+4504,installation_date,Installation date,,USHORT,101-3112,startup,R,,Installation date.,,,diagnostic
+4506,outside_sensor_fitted,Outside sensor data,,USHORT,,60x,R,,Outside sensor data. Range 0-1.,,,config
+4507,limited_compressor_demand,LimitedDemandCompressor,%,USHORT,,60x,R,,LimitedDemandCompressor. Range 5-100.,,measurement,config
+4508,time_period,Time period,0.1h,USHORT,,60x,R,,Time period. Range 0-18.,duration,total_increasing,config
+4509,max_ch_temperature,Max CH Temperature,°C,USHORT,,60x,R,,Max CH Temperature. Range 10-70.,temperature,measurement,config
+4510,free_cooling_interval,W_Vrijkoel_Interval,min,USHORT,,60x,R,,W_Vrijkoel_Interval. Range 10-540.,duration,measurement,config
+4511,floor_min_temperature_high,W_Min_Vloer_Temp_Hoog,0.1°C,USHORT,,60x,R,,W_Min_Vloer_Temp_Hoog. Range 17-25.,temperature,measurement,config
+4512,floor_min_temperature_low,W_Min_Vloer_Temp_Laag,0.1°C,USHORT,,60x,R,,W_Min_Vloer_Temp_Laag. Range 17-25.,temperature,measurement,config
+4513,dhw_comfort_differential,Water heater comfort differential,0.1K,SHORT,,60x,R,,Water heater comfort differential. Range 1-15.,,measurement,config
+4514,dhw_comfort_setpoint,Water heater comfort setpoint,0.1°C,SHORT,,60x,R,,Water heater comfort setpoint. Range 45-62.,temperature,measurement,config
+4515,dhw_low_tariff_differential,Water heater low tariff differential,0.1K,SHORT,,60x,R,,Water heater low tariff differential. Range 1-15.,,measurement,config
+4516,dhw_low_tariff_setpoint,Water heater low tariff setpoint,0.1°C,SHORT,,60x,R,,Water heater low tariff setpoint. Range 45-62.,temperature,measurement,config
+4517,dhw_boost_differential,Water heater setpoint differential,0.1K,SHORT,,60x,R,,Water heater setpoint differential. Range 1-15.,,measurement,config
+4518,dhw_boost_setpoint,Boost SP (weekly heating),0.1°C,SHORT,,60x,R,,Boost SP (weekly heating). Range 45-62.,temperature,measurement,config
+4519,element_start_demand,W_Therm_Eheat_Start,%,USHORT,,60x,R,,W_Therm_Eheat_Start. Range 0-100.,,measurement,config
+4520,element_demand_differential,W_Therm_Eheat_Diff,%,USHORT,,60x,R,,W_Therm_Eheat_Diff. Range 5-20.,,measurement,config
+4521,element_max_outside_temperature,W_Out_Eheat_Start,0.1°C,SHORT,,60x,R,,W_Out_Eheat_Start. Range -5 to 20.,temperature,measurement,config
+4522,element_outside_differential,W_Out_Eheat_Diff,0.1K,USHORT,,60x,R,,W_Out_Eheat_Diff. Range 1-4.,,measurement,config
+4523,ch_pump_pre_run_time,W_P2_Stop_short,s,USHORT,,60x,R,,W_P2_Stop_short. Range 0-120.,duration,measurement,config
+4524,source_pump_pre_run_time,W_P2_start_norm,s,USHORT,,60x,R,,W_P2_start_norm. Range 0-120.,duration,measurement,config
+4525,source_pump_post_run_time,W_P3_start_norm,s,USHORT,,60x,R,,W_P3_start_norm. Range 0-120.,duration,measurement,config
+4526,dhw_pump_pre_run_time,PreRunTimeDHWpump,s,USHORT,,60x,R,,PreRunTimeDHWpump. Range 0-600.,duration,measurement,config
+4527,dhw_pump_post_run_time,Water heater pump post-pumping time,s,USHORT,,60x,R,,Water heater pump post-pumping time. Range 0-600.,duration,measurement,config
+4528,ch_pressure_block_limit,Error CH pressure,0.1bar,USHORT,,60x,R,,Error CH pressure. Range 0-4.,pressure,measurement,config
+4529,max_ch_temperature_at_minus_10,Max. CH temp at -10C,0.1°C,SHORT,,60x,R,,Max. CH temp at -10C. Range 20-50.,temperature,measurement,config
+4530,max_ch_temperature_at_20,Max. CH temp at 20C,0.1°C,SHORT,,60x,R,,Max. CH temp at 20C. Range 15-35.,temperature,measurement,config
+4531,min_room_setpoint,min. room temp setting,°C,USHORT,,60x,R,,min. room temp setting. Range 10-20.,temperature,measurement,config
+4532,max_room_setpoint,max room temp setting,°C,USHORT,,60x,R,,max room temp setting. Range 10-40.,temperature,measurement,config
+4533,absolute_max_room_temperature,absolute max room temp for heating,°C,USHORT,,60x,R,,absolute max room temp for heating. Range 20-40.,temperature,measurement,config
+4534,cooling_offset,Offset for cooling,0.1K,USHORT,,60x,R,,Offset for cooling. Range 1-5.,,measurement,config
+4535,cooling_offset_differential,Cooling offset differential,0.1K,USHORT,,60x,R,,Cooling offset differential. Range 0.1-2.,,measurement,config
+4536,max_element_release_time,max release time electric element,h,USHORT,,60x,R,,max release time electric element. Range 0-168.,duration,total_increasing,config
+4537,heating_cooling_block_time,Blocking time between heating and cooling,h,USHORT,,60x,R,,Blocking time between heating and cooling. Range 0-168.,duration,total_increasing,config
+4901,ch_pump_hours,CH pump on,h,USHORT,,6x,R,,CH pump on.,duration,total_increasing,
+4902,source_pump_hours,Source pump on,h,USHORT,,6x,R,,Source pump on.,duration,total_increasing,
+4903,dhw_pump_hours,DHW pump on,h,USHORT,,6x,R,,DHW pump on.,duration,total_increasing,
+4904,compressor_hours,Compressor on,h,USHORT,,6x,R,,Compressor on.,duration,total_increasing,
+4905,element_hours,Electric element on,h,USHORT,,6x,R,,Electric element on.,duration,total_increasing,
+4906,ch_mode_hours,CH mode,h,USHORT,,6x,R,,CH mode.,duration,total_increasing,
+4907,dhw_mode_hours,DHW mode,h,USHORT,,6x,R,,DHW mode.,duration,total_increasing,
+4908,free_cooling_hours,Free cooling mode,h,USHORT,,6x,R,,Free cooling mode.,duration,total_increasing,
+4909,enabled_hours,Mode,h,USHORT,,6x,R,,Mode.,duration,total_increasing,
+4910,ch_pump_starts,CH pump starts,,USHORT,,6x,R,,CH pump starts.,,,
+4911,source_pump_starts,Source pump starts,,USHORT,,6x,R,,Source pump starts.,,,
+4912,dhw_pump_starts,DHW pump starts,,USHORT,,6x,R,,DHW pump starts.,,,
+4913,compressor_starts,Compressor starts,,USHORT,,6x,R,,Compressor starts.,,,
+4914,element_starts,Electric element starts,,USHORT,,6x,R,,Electric element starts.,,,
+4915,ch_mode_starts,CH mode starts,,USHORT,,6x,R,,CH mode starts.,,,
+4916,dhw_mode_starts,DHW mode starts,,USHORT,,6x,R,,DHW mode starts.,,,
+4917,free_cooling_starts,Free cooling starts,,USHORT,,6x,R,,Free cooling starts.,,,
+4918,system_starts,System starts,,USHORT,,6x,R,,System starts.,,,
+4919,element_dhw_hours,DHW element on,h,USHORT,,6x,R,,DHW element on.,duration,total_increasing,
+4920,element_dhw_starts,DHW element starts,,USHORT,,6x,R,,DHW element starts.,,,
+4921,source_supply_energy,Source supply energy,0.01MWh,USHORT,,6x,R,,Source supply energy counter.,energy,total_increasing,
+4922,source_return_energy,Source return energy,0.01MWh,USHORT,,6x,R,,Source return energy counter.,energy,total_increasing,
+6006,set_outside_sensor_fitted,Outside sensor data (write),,USHORT,0-1,,WO,,Writes outside_sensor_fitted.,,,config
+6007,set_limited_compressor_demand,LimitedDemandCompressor (write),%,USHORT,5-100,,WO,,Writes limited_compressor_demand.,,,config
+6008,set_time_period,Time period (write),0.1h,USHORT,0-18,,WO,,Writes time_period.,,,config
+6009,set_max_ch_temperature,Max CH Temperature (write),°C,USHORT,10-70,,WO,,Writes max_ch_temperature.,,,config
+6010,set_free_cooling_interval,W_Vrijkoel_Interval (write),min,USHORT,10-540,,WO,,Writes free_cooling_interval.,,,config
+6011,set_floor_min_temperature_high,W_Min_Vloer_Temp_Hoog (write),0.1°C,USHORT,17-25,,WO,,Writes floor_min_temperature_high.,,,config
+6012,set_floor_min_temperature_low,W_Min_Vloer_Temp_Laag (write),0.1°C,USHORT,17-25,,WO,,Writes floor_min_temperature_low.,,,config
+6013,set_dhw_comfort_differential,Water heater comfort differential (write),0.1K,SHORT,1-15,,WO,,Writes dhw_comfort_differential.,,,config
+6014,set_dhw_comfort_setpoint,Water heater comfort setpoint (write),0.1°C,SHORT,45-62,,WO,,Writes dhw_comfort_setpoint.,,,config
+6015,set_dhw_low_tariff_differential,Water heater low tariff differential (write),0.1K,SHORT,1-15,,WO,,Writes dhw_low_tariff_differential.,,,config
+6016,set_dhw_low_tariff_setpoint,Water heater low tariff setpoint (write),0.1°C,SHORT,45-62,,WO,,Writes dhw_low_tariff_setpoint.,,,config
+6017,set_dhw_boost_differential,Water heater setpoint differential (write),0.1K,SHORT,1-15,,WO,,Writes dhw_boost_differential.,,,config
+6018,set_dhw_boost_setpoint,Boost SP (weekly heating) (write),0.1°C,SHORT,45-62,,WO,,Writes dhw_boost_setpoint.,,,config
+6019,set_element_start_demand,W_Therm_Eheat_Start (write),%,USHORT,0-100,,WO,,Writes element_start_demand.,,,config
+6020,set_element_demand_differential,W_Therm_Eheat_Diff (write),%,USHORT,5-20,,WO,,Writes element_demand_differential.,,,config
+6022,set_element_outside_differential,W_Out_Eheat_Diff (write),0.1K,USHORT,1-4,,WO,,Writes element_outside_differential.,,,config
+6023,set_ch_pump_pre_run_time,W_P2_Stop_short (write),s,USHORT,0-120,,WO,,Writes ch_pump_pre_run_time.,,,config
+6027,set_dhw_pump_post_run_time,Water heater pump post-pumping time (write),s,USHORT,0-600,,WO,,Writes dhw_pump_post_run_time.,,,config
+6028,set_ch_pressure_block_limit,Error CH pressure (write),0.1bar,USHORT,0-4,,WO,,Writes ch_pressure_block_limit.,,,config
+6029,set_max_ch_temperature_at_minus_10,Max. CH temp at -10C (write),0.1°C,SHORT,20-50,,WO,,Writes max_ch_temperature_at_minus_10.,,,config
+6030,set_max_ch_temperature_at_20,Max. CH temp at 20C (write),0.1°C,SHORT,15-35,,WO,,Writes max_ch_temperature_at_20.,,,config
+6031,set_min_room_setpoint,min. room temp setting (write),°C,USHORT,10-20,,WO,,Writes min_room_setpoint.,,,config
+6032,set_max_room_setpoint,max room temp setting (write),°C,USHORT,10-40,,WO,,Writes max_room_setpoint.,,,config
+6033,set_absolute_max_room_temperature,absolute max room temp for heating (write),°C,USHORT,20-40,,WO,,Writes absolute_max_room_temperature.,,,config
+6034,set_cooling_offset,Offset for cooling (write),0.1K,USHORT,1-5,,WO,,Writes cooling_offset.,,,config
+6036,set_max_element_release_time,max release time electric element (write),h,USHORT,0-168,,WO,,Writes max_element_release_time.,,,config
+6037,set_heating_cooling_block_time,Blocking time between heating and cooling (write),h,USHORT,0-168,,WO,,Writes heating_cooling_block_time.,,,config
+6101,override_outside_temperature,Outside temp,0.01°C,SHORT,-25~50,,WO,,The heat pump resumes its own control after the write times out.,,,config
+6102,override_low_tariff,High/low tariff,,USHORT,0-1,,WO,,The heat pump resumes its own control after the write times out.,,,config
+6103,override_source_pump_speed,Source pump speed,%,USHORT,0-100,,WO,,The heat pump resumes its own control after the write times out.,,,config
+6104,override_heat_demand,Max. rel. modulation level,%,USHORT,0-100,,WO,,The heat pump resumes its own control after the write times out.,,,config
+6105,override_element_release,Electric element released,,USHORT,0-1,,WO,,The heat pump resumes its own control after the write times out.,,,config
+6107,override_ch_release,CH released,,USHORT,0-1,,WO,,The heat pump resumes its own control after the write times out.,,,config
+6108,override_cooling_release,Cooling normal,,USHORT,0-1,,WO,,The heat pump resumes its own control after the write times out.,,,config
+6110,override_dhw_mode,DHW_Mode,,USHORT,"{""0"": ""Eco"", ""2"": ""Comfort"", ""3"": ""DHW blocked""}",,WO,,The heat pump resumes its own control after the write times out.,,,config
+6111,reset_all_faults,ResetAllFaults,,USHORT,0-0,,WO,,Write 0 to reset all faults.,,,config
