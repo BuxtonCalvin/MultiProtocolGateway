@@ -72,10 +72,13 @@ def test_pushover_client_send_posts_json_without_real_network(mock_post: MagicMo
 
 def test_telegram_message_formats_html_title_and_rejects_empty_text() -> None:
     """Happy path and error handling: Telegram messages format titles and require non-empty text."""
-    msg = TelegramMessage("Body", title="Alert")
-    assert msg.full_text == "<b>Alert</b>\nBody"
+    assert TelegramMessage("Body", title="Alert").full_text == "<b>🔴 Alert</b>\nBody"
+    assert TelegramMessage("Body", title="System Restored").full_text == "<b>🟢 System Restored</b>\nBody"
+    assert TelegramMessage("Body", title="Status").full_text == "<b>Status</b>\nBody"
     with pytest.raises(ValueError, match="text"):
         TelegramMessage("")
+
+
 
 
 def test_message_handler_dispatch_filters_services_and_clamps_priority() -> None:
