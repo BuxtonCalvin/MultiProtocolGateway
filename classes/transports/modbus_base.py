@@ -31,7 +31,7 @@ from typing import Callable, Iterator, Literal, Optional, Protocol
 from pymodbus.client.base import ModbusBaseSyncClient
 from pymodbus.constants import ExcCodes
 from pymodbus.exceptions import ModbusIOException
-from pymodbus.pdu import ModbusPDU
+from pymodbus.pdu import ModbusPdu
 
 from defs.common import TransportSettings, strtobool
 
@@ -98,39 +98,24 @@ MODBUS_EXCEPTION_DESCRIPTIONS: dict[ExcCodes | int, str] = {
     ExcCodes.GATEWAY_NO_RESPONSE: "The gateway target device failed to respond."
 }
 
-def interpret_modbus_exception_code(code: int) -> str:
+def interpret_modbus_exception_code(function_code: int, exception_code: int) -> str:
     """
     Scheduling path: All (Sequential, Concurrent, Interleaved) — error-formatting utility called from any read/write path.
 
-    Interpret a Modbus exception response code and return human-readable information.
+    Describe a Modbus exception response in words.
 
     Args:
-        code (int): The exception response code (e.g., 132)
+        function_code (int): The response's function code, with or without the 0x80 error bit (e.g. 131 or 3)
+        exception_code (int): The response's exception code (e.g. 2, illegal address)
 
     Returns:
         str: Human-readable description of the exception
     """
-    # Extract function code (lower 7 bits)
-    function_code: int = code & 0x7F
-
-    # Check if this is an exception response (upper bit set)
-    if code & 0x80:
-        # Convert raw int to Enum key. If the int is invalid, it falls back to the int itself.
-        # This keeps the dictionary lookup type-safe for Pylance/Pyright.
-        try:
-            exc_key: ExcCodes | int = ExcCodes(code & 0x7F)
-        except ValueError:
-            exc_key = code & 0x7F
-
-        function_name: str = MODBUS_FUNCTION_CODES.get(function_code, f"Unknown Function ({function_code})")
-        exception_name: str = MODBUS_EXCEPTION_CODES.get(exc_key, f"Unknown Exception ({exc_key})")
-        description: str = MODBUS_EXCEPTION_DESCRIPTIONS.get(exc_key, "Unknown exception code")
-
-        return f"Modbus Exception: {function_name} failed with {exception_name} - {description}"
-    else:
-        # This is not an exception response
-        function_name: str = MODBUS_FUNCTION_CODES.get(function_code, f"Unknown Function ({function_code})")
-        return f"Modbus Function: {function_name} (not an exception response)"
+    request_code: int = function_code & 0x7F
+    function_name: str = MODBUS_FUNCTION_CODES.get(request_code, f"Unknown Function ({request_code})")
+    exception_name: str = MODBUS_EXCEPTION_CODES.get(exception_code, f"Unknown Exception ({exception_code})")
+    description: str = MODBUS_EXCEPTION_DESCRIPTIONS.get(exception_code, "Unknown exception code")
+    return f"Modbus Exception: {function_name} failed with {exception_name} - {description}"
 
 
 class ModbusResponseLike(Protocol):
@@ -139,7 +124,7 @@ class ModbusResponseLike(Protocol):
     (_extract_response_values, _check_write_response, read_modbus_registers,
     read_modbus_registers_iter) can process.
 
-    Satisfied by pymodbus's own ModbusPDU responses, and equally by any
+    Satisfied by pymodbus's own ModbusPdu responses, and equally by any
     custom response wrapper a non-pymodbus transport builds to feed into the
     same pipeline — e.g. modbus_pace's raw-serial _PaceResponse, which talks
     to a PACE BMS device directly over pyserial rather than through a
@@ -784,7 +769,7 @@ class modbus_base(transport_base):
         write_coil() previously called self.client.write_registers()/
         write_coil() and discarded the return value entirely, so a write
         the device actively rejected (illegal address, illegal value, an
-        ExceptionResponse — anything that comes back as a normal response
+        PDUexception — anything that comes back as a normal response
         object rather than a raised Python exception, which is how pymodbus
         reports most write rejections) looked identical in the logs to one
         that actually succeeded. Returns True if the write appears to have
@@ -811,8 +796,7 @@ class modbus_base(transport_base):
             error_msg: str = str(response)
             function_code: int | None = getattr(response, "function_code", None)
             if function_code is not None and hasattr(response, "exception_code"):
-                exception_code: int = function_code | 0x80
-                interpreted_error: str = interpret_modbus_exception_code(exception_code)
+                interpreted_error: str = interpret_modbus_exception_code(function_code, getattr(response, "exception_code"))
                 self._log.error(f"{label} failed: {error_msg} - {interpreted_error}")
             else:
                 self._log.error(f"{label} failed: {error_msg}")
@@ -851,7 +835,7 @@ class modbus_base(transport_base):
         with port_lock:
             try:
                 if use_single:
-                    response: ModbusPDU = client.write_register(start_register, values[0], device_id=resolved_device_id)
+                    response: ModbusPdu = client.write_register(start_register, values[0], device_id=resolved_device_id)
                 else:
                     response = client.write_registers(start_register, values, device_id=resolved_device_id)
             except Exception as exc:
@@ -880,7 +864,7 @@ class modbus_base(transport_base):
         port_lock: RLock = self._get_port_lock()
         with port_lock:
             try:
-                response: ModbusPDU = client.write_coil(register, value, device_id=resolved_device_id)
+                response: ModbusPdu = client.write_coil(register, value, device_id=resolved_device_id)
             except Exception as exc:
                 self._log.error(f"write_coil to register {register} raised an exception: {exc}")
                 return False
@@ -1528,7 +1512,9 @@ class modbus_base(transport_base):
                 try:
                     client: ModbusBaseSyncClient = self.clients[port_identifier]
                     if hasattr(client, 'close') and callable(client.close):
-                        client.close()
+                        # Wait for a sibling's in-flight request: closing under it would hang that thread.
+                        with self._get_port_lock():
+                            client.close()
                         self._log.info(f"Closed modbus client for {self.transport_name}")
                 except Exception as e:
                     self._log.warning(f"Error closing modbus client for {self.transport_name}: {e}")
@@ -3154,11 +3140,10 @@ class modbus_base(transport_base):
                     # Enhanced error logging with Modbus exception interpretation
                     error_msg: str = str(register)
 
-                    # Check if this is an ExceptionResponse and extract the exception code
+                    # Check if this is a PDUexception and extract the exception code
                     exc_function_code: int | None = getattr(register, "function_code", None)
                     if exc_function_code is not None and hasattr(register, 'exception_code'):
-                        exception_code: int = exc_function_code | 0x80  # Convert to exception response code
-                        interpreted_error: str = interpret_modbus_exception_code(exception_code)
+                        interpreted_error: str = interpret_modbus_exception_code(exc_function_code, getattr(register, "exception_code"))
                         self._log.debug(f"{error_msg} - {interpreted_error}")
                     else:
                         self._log.error(error_msg)

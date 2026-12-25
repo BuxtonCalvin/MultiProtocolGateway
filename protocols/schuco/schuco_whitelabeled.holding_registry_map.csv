@@ -1,0 +1,20 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Kaco new energy, RS485 communication protocol application note (series 00 standard protocol, field names and order); g4bri3lDev/kaco-rs485 (Apache-2.0: frame offsets, checksum, captured Powador 6400xi/8000xi replies, status codes); SolarView kaco-fb installation guide (states that Schüco SGI inverters are built like Kaco inverters and gives the SGI RS485 pins); smart-dog.eu and Solar-Log connection guides. Not tested by the maintainer on a Schüco unit.",,,,,,,,,,,,
+"# TRANSPORT: serial_kaco, 9600 8N1, address 1-32 set on the inverter. register_key_type is text: '0,2' is the second value of the reply to command 0. Values are printed decimals; the unit column gives their resolution.",,,,,,,,,,,,
+"# SCOPE: Schüco SGI string inverters that answer the Kaco standard protocol (the single-input, single-phase reply). Three-phase and multi-tracker SGI models may answer another layout, which is rejected rather than guessed. Schüco-branded SMA and IPE inverters are different hardware and are not covered. Read-only: the protocol's write and clear commands are not used.",,,,,,,,,,,,
+# STATIC: the inverter type (command 9) and firmware (command 8) are read once per connection (startup). Commands 0 and 3 are polled. E total is in kWh on Powador xi units; compare it with the display.,,,,,,,,,,,,
+9,inverter_type,Inverter type,,ASCII,,startup,R,,Type string from command 9.,,,diagnostic
+8,firmware_version,Software version,,ASCII,,startup,R,,Vendor version and check code from command 8.,,,diagnostic
+"0,1",status,Status,,USHORT,@status_codes,,R,,Operating (BS) and fault (FS) codes share one number. Code labels are Kaco's; check the Schüco manual if one looks wrong.,,,
+"0,2",pv1_voltage,U DC,0.1V,USHORT,,,R,,,voltage,measurement,
+"0,3",pv1_current,I DC,0.01A,USHORT,,,R,,,current,measurement,
+"0,4",pv1_power,P DC,W,UINT,,,R,,,power,measurement,
+"0,5",grid_voltage,U AC,0.1V,USHORT,,,R,,,voltage,measurement,
+"0,6",grid_current,I AC,0.01A,USHORT,,,R,,,current,measurement,
+"0,7",ac_power,P AC,W,UINT,,,R,,,power,measurement,
+"0,8",inverter_temperature,Temperature,°C,SHORT,,,R,,,temperature,measurement,
+"0,9",daily_energy,E day,Wh,UINT,,,R,,,energy,total_increasing,
+"3,1",daily_peak_power,P AC peak of the day,W,UINT,,,R,,,power,measurement,
+"3,4",total_energy,E total,kWh,UINT,,,R,,kWh on xi series units.,energy,total_increasing,
+"3,5",daily_operating_time,Operating hours today,,ASCII,,,R,,Text as hours:minutes.,,,
+"3,7",total_operating_time,Operating hours total,,ASCII,,,R,,Text as hours:minutes.,,,diagnostic

@@ -996,6 +996,11 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `pylon_hv_can` | Pylon / Pylontech high-voltage CAN bus v1.17 (Force H / Dyness) | CAN bus |
 | `pylon_rs485_v3.3` | Pylon / Pylontech low-voltage RS-485 v3.3 | Pylon serial |
 | `renogy_bms` | Renogy Smart Lithium with a BT-1 / BT-2 module | Bluetooth LE |
+| `schuco_whitelabeled` | Schüco SGI string inverters (Kaco standard protocol) | Kaco serial (RS485) |
+| `nibe_f_series_heatpump` | NIBE F-series heat pumps (MODBUS 40) | Modbus RTU |
+| `pilot_spm33` | Pilot SPM33 three-phase meter | Modbus RTU |
+| `raedian_neo` | RAEDIAN NEO AC wallbox | Modbus RTU |
+| `remeha_heatpump` | Remeha appliances (GTW-08 gateway) | Modbus RTU |
 | `schneider_compact_nsxe` | Schneider Electric ComPacT NSX circuit breakers with MicroLogic 5/6/7 trip units | Modbus RTU / TCP |
 | `seplos_bms_v2` | Seplos V2 BMS | Bluetooth LE |
 | `siemens_pac2200` | Siemens SENTRON PAC2200 power monitoring device | Modbus TCP |

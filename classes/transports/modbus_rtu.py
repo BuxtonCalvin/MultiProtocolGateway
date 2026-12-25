@@ -28,7 +28,7 @@ import serial
 from pymodbus.client import ModbusSerialClient
 from pymodbus.client.base import ModbusBaseSyncClient
 from pymodbus.exceptions import ConnectionException, ModbusException, ModbusIOException
-from pymodbus.pdu import ExceptionResponse, ModbusPDU
+from pymodbus.pdu import ModbusPdu, PDUexception
 
 from classes.protocol_settings import Registry_Type
 from defs.common import (
@@ -37,7 +37,7 @@ from defs.common import (
     get_usb_serial_port_info,
 )
 
-from .modbus_base import modbus_base
+from .modbus_base import interpret_modbus_exception_code, modbus_base
 
 
 class modbus_rtu(modbus_base):
@@ -85,7 +85,7 @@ class modbus_rtu(modbus_base):
         with self._clients_lock:
             modbus_base.clients[client_str] = self.client
 
-    def read_registers(self, start: int, count: int = 1, registry_type: Registry_Type = Registry_Type.INPUT, device_id: int | None = None) -> ModbusPDU | None:
+    def read_registers(self, start: int, count: int = 1, registry_type: Registry_Type = Registry_Type.INPUT, device_id: int | None = None) -> ModbusPdu | None:
         if self.client is None:
             self._log.error("read_registers called before client was initialized")
             return None
@@ -93,7 +93,7 @@ class modbus_rtu(modbus_base):
         sync_client: ModbusBaseSyncClient = self.client
         resolved_device_id: int = self._get_device_id(device_id)
         port_lock: RLock= self._get_port_lock()
-        result: ModbusPDU | None = None
+        result: ModbusPdu | None = None
         with port_lock:
             try:
                 if registry_type == Registry_Type.INPUT:
@@ -147,8 +147,8 @@ class modbus_rtu(modbus_base):
                 self._log.error(f"Unexpected error during read: {e}")
                 return None
 
-        if isinstance(result, ExceptionResponse):
-            self._log.error("Modbus Error: Result is None")
+        if isinstance(result, PDUexception):
+            self._log.error(interpret_modbus_exception_code(result.function_code, result.exception_code))
             return None
 
         # Use hasattr to safely check for the error attribute/method

@@ -1,0 +1,27 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: evcc charger/raedian.go, which cites Raedian's 'Modbus Protocol RAEDIAN AC Wallbox v0.3' (the document itself could not be retrieved); nobrega8/mbmap-library maps/raedian/neo.mbmap.json; evcc discussion 28261; docs.eniris.com. Not tested by the maintainer.",,,,,,,,,,,,
+"# TRANSPORT: Modbus RTU over RS485, 9600 8N1, unit ID set on the charger (1 by default). Enable Modbus RTU in the charger settings. Holding registers (FC03); writes FC16.",,,,,,,,,,,,
+"# SCOPE: RAEDIAN NEO AC wallbox. 32-bit values are two registers, high word at the lower address. The start/stop register 33029 (0x8105) is not mapped: sources disagree on whether 1 starts or stops a session.",,,,,,,,,,,,
+"# STATIC: serial number, firmware version and rated current are read once per connection (startup). Everything else is polled.",,,,,,,,,,,,
+32768~32771,serial_number,Serial number,,HEX,,startup,R,,,,,diagnostic
+32772~32773,firmware_version,Firmware version,,HEX,,startup,R,,"Bytes are major, minor, patch.",,,diagnostic
+32774_32775,max_rated_current,Max rated current,0.001A,UINT,,startup,R,,User setting on the charger.,current,,diagnostic
+32776_32777,error_code,Error code,,UINT,,,R,,0 is no error; the code list is not public.,,,diagnostic
+32778_32779,socket_lock_state,Socket lock state,,UINT,,,R,,,,,diagnostic
+32780,status_high_word,Status word high,,USHORT,,,R,,Bytes A3 and A2 of the status word; meaning not documented.,,,diagnostic
+32781.b8-b14,charging_state,Charging state,,7BIT,@charging_state_codes,,R,,Bits 6 to 0 of byte A1.,,,
+32781.b15,current_limit_flag,Current limit flag,,1BIT,,,R,,Bit 7 of byte A1.,,,
+32782_32783,current_limit,Charging current limit,0.001A,UINT,,,R,,,current,measurement,
+32784_32785,current_l1,Current L1,0.001A,UINT,,,R,,,current,measurement,
+32786_32787,current_l2,Current L2,0.001A,UINT,,,R,,,current,measurement,
+32788_32789,current_l3,Current L3,0.001A,UINT,,,R,,,current,measurement,
+32790_32791,voltage_l1,Voltage L1,0.1V,UINT,,,R,,,voltage,measurement,
+32792_32793,voltage_l2,Voltage L2,0.1V,UINT,,,R,,,voltage,measurement,
+32794_32795,voltage_l3,Voltage L3,0.1V,UINT,,,R,,,voltage,measurement,
+32796_32797,power,Power,W,UINT,,,R,,,power,measurement,
+32798_32799,session_energy,Charged energy,Wh,UINT,,,R,,Current session.,energy,total_increasing,
+32800,communication_timeout,Communication timeout,s,USHORT,,,R,,,,,diagnostic
+32802_32803,modbus_current_limit,Current limit set by Modbus,0.001A,UINT,,,R,,Some firmware answers with an exception; disable this row if so.,current,measurement,
+32804,fallback_current_limit,Fallback limit,A,USHORT,,,R,,,current,,diagnostic
+33024_33025,set_max_current,Set maximum charging current,0.001A,UINT,0~32,,WO,,0 pauses charging; 6 to 32 A charges.,current,,config
+33026,set_phases,Set phases,,USHORT,@phases_codes,,WO,,,,,config

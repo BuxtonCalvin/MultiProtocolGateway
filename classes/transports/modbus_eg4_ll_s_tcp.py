@@ -144,7 +144,7 @@ from __future__ import annotations
 import logging
 from typing import NoReturn
 
-from pymodbus.pdu import ModbusPDU
+from pymodbus.pdu import ModbusPdu
 
 from classes.protocol_settings import Registry_Type
 from classes.transports.modbus_tcp import modbus_tcp
@@ -269,7 +269,7 @@ class modbus_eg4_ll_s_tcp(modbus_tcp):
     _CELL_OV_RELEASE_REGISTER: int = 69
 
     @staticmethod
-    def _raise_incomplete_threshold_read(low_regs: ModbusPDU | None, ov_release_regs: ModbusPDU | None) -> NoReturn:
+    def _raise_incomplete_threshold_read(low_regs: ModbusPdu | None, ov_release_regs: ModbusPdu | None) -> NoReturn:
         """Raises for _load_holding_cache() when either threshold register
         read came back empty. Pulled out into its own function (rather than
         a bare `raise` inside the try block) per Ruff TRY301/EM102 — keeps
@@ -328,10 +328,10 @@ class modbus_eg4_ll_s_tcp(modbus_tcp):
                 self.scrape_target,
             )
 
-            low_regs: ModbusPDU | None = self.read_registers(
+            low_regs: ModbusPdu | None = self.read_registers(
                 start=self._BALANCE_VOLT_REGISTER, count=2, registry_type=Registry_Type.HOLDING,
             )
-            ov_release_regs: ModbusPDU | None = self.read_registers(
+            ov_release_regs: ModbusPdu | None = self.read_registers(
                 start=self._CELL_OV_RELEASE_REGISTER, count=1, registry_type=Registry_Type.HOLDING,
             )
 

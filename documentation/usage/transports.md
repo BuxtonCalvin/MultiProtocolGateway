@@ -15,10 +15,12 @@ A **transport** is MPG's fundamental unit of configuration. Every device you rea
   - [Modbus TCP](#modbus-tcp)
   - [Modbus TLS](#modbus-tls)
   - [Modbus UDP](#modbus-udp)
+  - [PACE 5048](#pace-5048)
   - [Serial Pylon](#serial-pylon)
   - [Serial VE.Bus](#serial-vebus)
   - [Serial Frame](#serial-frame)
   - [Serial Bluetooth](#serial-bluetooth)
+  - [Serial Kaco (Schüco SGI)](#serial-kaco-schüco-sgi)
   - [Serial MaxComm (SolarMax)](#serial-maxcomm-solarmax)
   - [Serial HDLC](#serial-hdlc)
   - [Serial ComLynx](#serial-comlynx)
@@ -170,6 +172,7 @@ transport_base
             └─ serial_pylon        Pylon ASCII protocol, command/response
             └─ serial_maxcomm      SolarMax MaxComm text protocol over RS485, command/response (shares `serial_maxcomm_base`)
             └─ serial_mbus         M-Bus meters (Countis P M-BUS) over RS485 or an M-Bus level converter (shares `serial_mbus_base`)
+       └─ serial_kaco              Kaco standard protocol, ASCII command/response (own wire layer, `serial_kaco_client`; shares `serial_kaco_base`)
        └─ serial_vebus             Victron MK2 length-framed binary protocol, command/response (own wire layer, `serial_mk2_client`)
        └─ serial_length_transport  length-prefixed frames, command/response (own wire layer, `serial_length_client`)
             └─ serial_jbd          JBD smart BMS
@@ -179,6 +182,7 @@ transport_base
             └─ serial_comlynx      Danfoss ComLynx solar inverters (TLX, FLX, SLX, UniLynx), one parameter per request
        └─ serial_network           Wi-Fi / Ethernet serial servers: TCP or UDP client, frame reassembly, reconnection (own wire layer, `serial_network_client`)
             └─ serial_network_modbus   Modbus RTU over a serial server (EG4, Daly, Renogy)
+            ├─ serial_network_kaco     Kaco standard protocol over TCP or UDP (shares `serial_kaco_base`)
             └─ serial_network_maxcomm  SolarMax MaxComm text protocol over TCP (shares `serial_maxcomm_base`)
             └─ serial_network_mbus     M-Bus meters over TCP (shares `serial_mbus_base`)
             └─ serial_network_etherlynx  Danfoss EtherLynx solar inverters over UDP port 48004, no serial server
@@ -343,6 +347,21 @@ bridge = transport.mqtt
 
 ---
 
+### PACE 5048
+
+A read-only variant of [Modbus RTU](#modbus-rtu) for PACE 5048 devices. It takes the same settings, sends every read as Modbus function 03 (including registers a protocol map lists as input registers), skips coils and discrete inputs, and never writes.
+
+```ini
+[transport.pace]
+transport = pace_5048
+protocol_version = pace_bms_v1.3
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 15
+bridge = transport.mqtt
+```
+
 ### Serial Pylon
 
 Reads a Pylontech (or Pylon-compatible) battery over RS485 using the Pylon ASCII command protocol. A command/response protocol built on `serial_frame_transport`, with fixed `~` and carriage-return frame markers; see [Pylon Batteries](../devices/Pylon.md) for wiring, addressing and troubleshooting.
@@ -494,6 +513,58 @@ read_interval = 15
 | `address` | `0` | EG4 only: the Modbus unit id (`1` to `247`; the battery answers on `1`). |
 
 A device that is out of range when the gateway starts does not stop it: it is looked for again on every cycle, and a link that drops is rebuilt on the next read. See [Bluetooth Batteries](../devices/Bluetooth.md) for each protocol, troubleshooting and the known limits.
+
+---
+
+### Serial Kaco (Schüco SGI)
+
+Reads Schüco SGI string inverters, which are built like Kaco inverters, with the **Kaco standard protocol** on RS485. The inverter has no registers: the gateway sends `#<address><command>` and the inverter answers with one line of ASCII values. The transport reads commands `0` (measurements), `3` (yield and operating hours), `8` (firmware) and `9` (type), and is read-only. The `register` column of the protocol map holds text keys: `0,2` is the second value of command `0` (see [Text Keys](protocols.md#text-keys-labels-and-obis-codes)).
+
+```ini
+[transport.schuco]
+transport = serial_kaco
+protocol_version = schuco_whitelabeled
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 15
+bridge = transport.mqtt
+```
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `port` | `/dev/ttyUSB0` | Serial port path. Hardware-ID addressing works as described under [Modbus RTU](#modbus-rtu). |
+| `baudrate` | `9600` | Also accepted as `baud`. |
+| `address` | `1` | The inverter's RS485 address, 1-32. Also accepted as `unit_id`. |
+| `timeout` | `3.0` | Seconds to wait for a reply. |
+| `ignore_checksum_errors` | `false` | Decode a command `0` reply that fails its checksum instead of discarding it. |
+
+The type and firmware are read once per connection. Each inverter on a shared bus gets its own section with the same `port` and its own `address`.
+
+#### Through a serial server
+
+`serial_network_kaco` reads the same protocol through a Wi-Fi or Ethernet serial server on the RS485 bus. Set the module to transparent mode (not Modbus conversion) with 9600 8N1.
+
+```ini
+[transport.schuco]
+transport = serial_network_kaco
+protocol_version = schuco_whitelabeled
+host = 192.168.1.50
+port = 8899
+address = 1
+read_interval = 15
+bridge = transport.mqtt
+```
+
+| Setting | Default | Description |
+| --- | --- | --- |
+| `host` | | IP address or hostname of the serial server. Required. |
+| `port` | `8899` | TCP or UDP port of the serial server. |
+| `network_protocol` | `tcp` | `tcp` or `udp`. |
+| `address` | `1` | The inverter's RS485 address, 1-32. Also accepted as `unit_id`. |
+| `timeout` | `5.0` | Seconds to wait for a reply. |
+| `connect_timeout` | `10.0` | Seconds the connection attempt may take. |
+| `ignore_checksum_errors` | `false` | Decode a command `0` reply that fails its checksum instead of discarding it. See [Schüco](../devices/Schuco.md) for wiring and which models apply. |
 
 ---
 
@@ -702,6 +773,7 @@ Reads batteries (and other devices) whose serial port is on the Wi-Fi or Etherne
 | `serial_network_daly` | Daly smart BMS | `daly_bms_d2` or `daly_bms_x81` |
 | `serial_network_renogy` | Renogy Smart Lithium | `renogy_bms` |
 | `serial_network_seplos` | Seplos V2 BMS | `seplos_bms_v2` |
+| `serial_network_kaco` | Schüco SGI string inverters (Kaco standard protocol) through a serial server | `schuco_whitelabeled` |
 | `serial_network_maxcomm` | SolarMax S / P / MT inverters (MaxComm, TCP port 12345) | `solarmax_maxcomm` |
 | `serial_network_mbus` | Socomec Countis P M-BUS meters through an M-Bus gateway | `socomec_countis_p_mbus` |
 | `serial_network_etherlynx` | Danfoss TLX Pro, FLX and SLX inverters on their Ethernet port (UDP 48004, no serial server); see [Serial Network EtherLynx](#serial-network-etherlynx) | `danfoss_tlx` or `danfoss_slx` |

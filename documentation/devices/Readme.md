@@ -60,10 +60,16 @@
 | [Marstek](Marstek.md) | Venus C, Venus E v1/v2 (generation 2) batteries | RS485 / Modbus TCP gateway | Modbus RTU / TCP | [Marstek.md](Marstek.md) |
 | [Mennekes](Mennekes.md) | AMTRON 4You 300, Compact 2.0s, Start 2.0s, Xtra, Premium, Charge Control, Professional, AMEDIO wallboxes | RS485, Ethernet / WiFi | Modbus RTU / TCP | [Mennekes.md](Mennekes.md) |
 | [Next Power](Next_Power.md) | Victor NM-ECO-LV 3.6KW/6.2KW Plus | RS485 communication port | Modbus RTU | [Next_Power.md](Next_Power.md) |
+| [NIBE](Nibe.md) | F-series heat pumps | MODBUS 40 (RS485) | Modbus RTU | [Nibe.md](Nibe.md) |
 | [PowMr](PowMr.md) | POW-SunSmart and SRNE-platform hybrids (RS485), POW-HVM with the WIFI-VM dongle (RS-232) | RS485 RJ45, dongle RS-232 port | Modbus RTU | [PowMr.md](PowMr.md) |
+| [RAEDIAN](Raedian.md) | NEO AC wallbox | RS485 | Modbus RTU | [Raedian.md](Raedian.md) |
+| [Regitec](Regitec.md) | Hybrid inverters | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Regitec.md](Regitec.md) |
+| [Remeha](Remeha.md) | Heat pumps and boilers (GTW-08) | RS485 | Modbus RTU | [Remeha.md](Remeha.md) |
+| [Ritar](Ritar.md) | EnerCube storage cabinets | RS485 / Ethernet | Stub, no public register map | [Ritar.md](Ritar.md) |
+| [SAV](SAV.md) | Storage Elf L1 | RS485 / Ethernet | Stub, no public register map | [SAV.md](SAV.md) |
 | [Schneider](Schneider.md) | ComPacT NSX100-630 circuit breakers with MicroLogic 5/6/7 trip units (SunEzy inverters: no register map) | RS485 (IFM / BSCM) or Ethernet (IFE) | Modbus RTU / TCP | [Schneider.md](Schneider.md) |
 | [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
-| [Schüco](Schuco.md) | SGI string inverters, Schüco-branded SMA and IPE inverters | RS485 | Proprietary serial, no public Modbus map (stub) | [Schuco.md](Schuco.md) |
+| [Schüco](Schuco.md) | SGI string inverters (SMA-built units use the SMA maps) | RS485 | Kaco serial | [Schuco.md](Schuco.md) |
 | [Sigenergy](Sigenergy.md) | SigenStor EC, Sigen Hybrid, Sigen PV Max | Ethernet / RS485 | Modbus TCP / RTU | [Sigenergy.md](Sigenergy.md) |
 | [Sigineer](Sigineer.md) | Sigineer inverter/charger series | USB | Modbus RTU | [Sigineer.md](Sigineer.md) |
 | [Sinexcel](Sinexcel.md) | Isuna single-phase hybrid inverters (partial map) | RS485 | Modbus RTU | [Sinexcel.md](Sinexcel.md) |
@@ -105,6 +111,7 @@
 | [EASUN / ISolar](Easun.md) | SMG II inverters and compatible white-label units | RS-232 RJ45 port | Modbus RTU | [Easun.md](Easun.md) |
 | [Hager](Hager.md) | EC series: ECR / ECA single-phase, three-phase, CT and triple single-phase meters | RS485 terminal / RJ45 | Modbus RTU | [Hager.md](Hager.md) |
 | [Inepro](Inepro.md) | PRO380-Mod three-phase energy meter, direct and CT | RS485 terminal | Modbus RTU | [Inepro.md](Inepro.md) |
+| [Pilot](Pilot.md) | SPM33 three-phase meter | RS485 | Modbus RTU | [Pilot.md](Pilot.md) |
 
 ### Batteries
 
@@ -114,6 +121,8 @@
 | [Gotion](Gotion.md) | ESC-R100-211-CE 100 kW / 211 kWh storage cabinet | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Gotion.md](Gotion.md) |
 | [JBD / Xiaoxiang / Overkill](JBD.md) | JBD smart BMS (UART / RS232 / RS485) | UART / RS485 | JBD serial protocol (read-only) | [JBD.md](JBD.md) |
 | [Bluetooth batteries](Bluetooth.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, LiTime, ANT (Bluetooth Low Energy) | Bluetooth | `serial_bluetooth_*` transports (read-only) | [Bluetooth.md](Bluetooth.md) |
+| [Power-Sonic](Power_Sonic.md) | PSL-CP, PSL-ES, PSL-HV | RS485 (model-specific) | Stub, no public register map | [Power_Sonic.md](Power_Sonic.md) |
+| [Renon Power](Renon.md) | Xcellent, Xtreme HV | CAN / RS485 | Stub, no public register map | [Renon.md](Renon.md) |
 | [Weidmüller](Weidmueller.md) | Energy Meter 610 (-24, -230, -PB) | RS485 | Modbus RTU | [Weidmueller.md](Weidmueller.md) |
 | [Wi-Fi and Ethernet batteries](Network.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, Seplos (behind a Wi-Fi or Ethernet serial server) | TCP / UDP | `serial_network_*` transports (read-only) | [Network.md](Network.md) |
 | [JK (Jikong) BMS](JK.md) | JK-B / JK-BD / JK-PB | UART1 / RS485 | Modbus RTU / JK 4G-GPS serial | [JK.md](JK.md) |

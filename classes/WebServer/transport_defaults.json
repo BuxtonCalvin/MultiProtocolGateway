@@ -181,6 +181,15 @@
     "baudrate": "115200",
     "timeout": "5.0"
   },
+  "serial_kaco": {
+    "$extends": "_serial_base",
+    "address": "1",
+    "timeout": "3.0",
+    "ignore_checksum_errors": "False"
+  },
+  "serial_kaco_base": {
+    "$extends": "_serial_base"
+  },
   "serial_length_transport": {
     "$extends": "_serial_base",
     "timeout": "5.0"
@@ -252,22 +261,12 @@
     "stopbits": "1"
   },
   "pace_5048": {
-    "batch_size": "40",
-    "bridge": "",
-    "device_location": "",
-    "device_manufacturer": "",
-    "device_model": "",
-    "device_name": "",
-    "device_serial_number": "",
-    "log_level": "INFO",
-    "max_precision": "2",
-    "protocol_version": "",
-    "read_interval": "15",
-    "transport": "",
-    "variable_mask": "",
-    "variable_screen": "",
-    "write_enabled": "false",
-    "write_type": ""
+    "$extends": "_modbus_base",
+    "baudrate": "9600",
+    "bytesize": "8",
+    "parity": "N",
+    "port": "/dev/ttyUSB0",
+    "stopbits": "1"
   },
   "influxdb_out": {
     "backlog_file_name": "no_connect_influxdb_backlog",    
@@ -483,6 +482,11 @@
   },
   "serial_network_jk": {
     "$extends": "_network_base"
+  },
+  "serial_network_kaco": {
+    "$extends": "_network_base",
+    "address": "1",
+    "ignore_checksum_errors": "False"
   },
   "serial_network_maxcomm": {
     "$extends": "_network_base",
