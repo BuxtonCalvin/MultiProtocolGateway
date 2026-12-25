@@ -62,11 +62,20 @@ class TelegramMessage:
         if not text:
             raise ValueError("'text' cannot be empty!")
 
-        self.title: str = str(title)[0:256]
+        clean_title: str = str(title)
+        lower_title: str = clean_title.lower()
+
+        if "restored" in lower_title and not clean_title.startswith("🟢"):
+            clean_title: str = f"🟢 {clean_title}"
+        elif "alert" in lower_title and not clean_title.startswith("🔴"):
+            clean_title: str = f"🔴 {clean_title}"
+
+        self.title: str = clean_title[0:256]
         self.text: str = str(text)[0:4096]
         self.parse_mode: str | None = parse_mode
         self.disable_notification: bool = disable_notification
         self.response_data: Any = None
+
 
     @property
     def full_text(self) -> str:
