@@ -59,3 +59,6 @@ classes/WebServer/changelog.json
 tools/fix_commit_messages.py
 pytests/test_fix_commit_messages.py
 /tools/import_xls.py
+/tools/grafana_secrets.txt
+/tools/grafana_alert_rules_updated.json
+/tools/update_grafana_rules.py
