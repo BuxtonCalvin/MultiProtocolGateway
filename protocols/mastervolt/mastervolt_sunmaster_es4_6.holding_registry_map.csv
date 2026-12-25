@@ -1,0 +1,17 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: CEL-MAR ADA-4040PC3 user manual v1.05 (SunMaster to Modbus RTU converter), section 8. It lists the ES 2.2TL to 5.0TL, XS, WM, XL, QS and CS TL series. Not tested from this repository.",,,,,,,,,,,,
+"# PROTOCOL: These are the converter's registers, not the inverter's. The converter is required. Function 03 and function 04 return the same 15 registers.",,,,,,,,,,,,
+# STATIC: inverter_type is read once per connection (startup).,,,,,,,,,,,,
+0,inverter_type,Inverter type,,USHORT,,startup,R,,"TypeID, 8 bits. The manual gives no table of type numbers.",,,diagnostic
+1,inverter_status,Inverter status,,16BIT_FLAGS,"{""b0"": ""Panel Voltage High"", ""b1"": ""Panel Voltage Low"", ""b2"": ""No Grid or ENS Shutdown"", ""b3"": ""Grid Voltage High"", ""b4"": ""Grid Voltage Low"", ""b5"": ""Grid Frequency High"", ""b6"": ""Grid Frequency Low"", ""b7"": ""Temperature High"", ""b8"": ""Insulation Fault"", ""b10"": ""Hardware Failure Shutdown"", ""b14"": ""Remotely Off"", ""b15"": ""Inverter On""}",,R,,Status1 (high byte) and Status0 (low byte). Bits 9 and 11 to 13 are reserved.,,,diagnostic
+2,pv_voltage,Usol,0.1V,SHORT,,,R,,Solar panel DC voltage (divider 10).,voltage,measurement,
+3,pv_current,Isol,0.01A,SHORT,,,R,,Solar panel DC current (divider 100).,current,measurement,
+4,grid_frequency,Fac,0.01Hz,SHORT,,,R,,Grid frequency (divider 100).,frequency,measurement,
+5,grid_voltage,Uac,V,SHORT,,,R,,Grid voltage (divider 1).,voltage,measurement,
+6,grid_current,Iac,0.01A,SHORT,,,R,,Grid current (divider 100).,current,measurement,
+7,grid_power,Pac,W,SHORT,,,R,,Grid power (divider 1).,power,measurement,
+8,energy_total,Eac,0.01kWh,UINT,,,R,,"Registers 8 and 9, high word first (divider 100).",energy,total_increasing,
+10,inverter_temperature,Temp,°C,USHORT,,,R,,Internal temperature; the high byte is always 0.,temperature,measurement,
+11,operating_time,Ton,h,UINT,,,R,"{""Context"": {""formula"": ""x/60""}}","Registers 11 and 12, high word first. The manual's divider is 60.",duration,total_increasing,diagnostic
+13,reclose_time_or_open_voltage,Trecl/Uoc,,USHORT,,,R,,"Time to reconnection when Status1 bit 4 is set, otherwise open terminal voltage. Published raw.",,,diagnostic
+14,grid_impedance,Rac,0.01Ohm,USHORT,,,R,,"Phase network impedance (divider 100). The manual prints the unit as W, a lost ohm sign.",,measurement,diagnostic

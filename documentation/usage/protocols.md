@@ -982,9 +982,11 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `jk_bms_ble` | JK (Jikong) BMS, JK-PB series and other firmware 11 or later | Bluetooth LE |
 | `jk_bms_modbus_rtu` | JK (Jikong) JK-PB / JK-B / JK-BD BMS, RS485 (UART protocol 001/013) | Modbus RTU |
 | `kostal_sunspec` | Kostal PLENTICORE / PIKO IQ SunSpec inverters | Modbus TCP |
+| `legrand_emdx3` | Legrand EMDX3 multifunction meter Cat. No. 046 76 | Modbus RTU |
 | `litime_bms` | LiTime, Redodo, ECO-WORTHY T-series and Starry Sea BMS | Bluetooth LE |
 | `lxp_12k_hybrid` | LuxPower LXP-LB 12K hybrid inverters | Modbus RTU |
 | `marstek_venus_c` | Marstek Venus C battery (generation 2 layout, shared with the Venus E v1/v2) | Modbus RTU / TCP |
+| `mastervolt_sunmaster_es4_6` | Mastervolt SunMaster inverters through a CEL-MAR ADA-4040PC3 converter | Modbus RTU |
 | `mennekes_amtron` | Mennekes AMTRON 4You 300, Compact 2.0s and Start 2.0s wallboxes | Modbus RTU |
 | `mennekes_amtron_charge_control` | Mennekes AMTRON Charge Control, Professional and AMEDIO Professional wallboxes (ECU controller) | Modbus TCP |
 | `mennekes_amtron_hcc3` | Mennekes AMTRON Xtra and Premium wallboxes (HCC3 controller) | Modbus TCP |

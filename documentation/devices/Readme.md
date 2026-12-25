@@ -56,9 +56,15 @@
 | [KSTAR](KSTAR.md) | BluePulse, BluE-S, BlueSpark, KSG | RS485 / TCP | Modbus RTU (stub) | [KSTAR.md](KSTAR.md) |
 | [HDHK](HDHK.md) | 16-channel AC current/frequency module | RS485 terminal | Modbus RTU | [HDHK.md](HDHK.md) |
 | [Huawei](Huawei.md) | SUN2000 residential/commercial inverters | Ethernet / RS485 | Modbus TCP / RTU | [Huawei.md](Huawei.md) |
+| [Legrand](Legrand.md) | EMDX3 multifunction meter Cat. No. 046 76 | RS485 | Modbus RTU | [Legrand.md](Legrand.md) |
+| [LitiOT](LitiOT.md) | LHE34D three-phase meter | RS485 | Modbus RTU (stub, no confirmed register map) | [LitiOT.md](LitiOT.md) |
 | [LuxPower](LuxPower.md) | LXP-LB 12K and related hybrids | RS485 RJ45 | Modbus RTU | [LuxPower.md](LuxPower.md) |
 | [Marstek](Marstek.md) | Venus C, Venus E v1/v2 (generation 2) batteries | RS485 / Modbus TCP gateway | Modbus RTU / TCP | [Marstek.md](Marstek.md) |
+| [Mastervolt](Mastervolt.md) | SunMaster ES, XS, WM, XL, QS, CS TL (through ADA-4040PC3) | RS485 | Modbus RTU | [Mastervolt.md](Mastervolt.md) |
 | [Mennekes](Mennekes.md) | AMTRON 4You 300, Compact 2.0s, Start 2.0s, Xtra, Premium, Charge Control, Professional, AMEDIO wallboxes | RS485, Ethernet / WiFi | Modbus RTU / TCP | [Mennekes.md](Mennekes.md) |
+| [Metcom](Metcom.md) | MCS301 meter | COM350 / COM450 module | Modbus TCP / RTU (stub) | [Metcom.md](Metcom.md) |
+| [MidTeQ](MidTeQ.md) | PrimePower Hybrid inverter | RS485 / Ethernet | Modbus RTU / TCP (stub) | [MidTeQ.md](MidTeQ.md) |
+| [Motoma](Motoma.md) | Elite and Axpert-based inverters | RS485 (Modbus Card) | Modbus RTU (stub) | [Motoma.md](Motoma.md) |
 | [Next Power](Next_Power.md) | Victor NM-ECO-LV 3.6KW/6.2KW Plus | RS485 communication port | Modbus RTU | [Next_Power.md](Next_Power.md) |
 | [NIBE](Nibe.md) | F-series heat pumps | MODBUS 40 (RS485) | Modbus RTU | [Nibe.md](Nibe.md) |
 | [PowMr](PowMr.md) | POW-SunSmart and SRNE-platform hybrids (RS485), POW-HVM with the WIFI-VM dongle (RS-232) | RS485 RJ45, dongle RS-232 port | Modbus RTU | [PowMr.md](PowMr.md) |

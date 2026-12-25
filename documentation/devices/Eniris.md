@@ -70,9 +70,9 @@ Status means the state of the MPG protocol today: **Map** has register map CSV f
 | Growatt (MID, MIN, MOD, SPA, SPH, UE, WIT) | [Growatt.md](Growatt.md) | `growatt_mid_series` and six more | Map | The list of RS485-capable series; registers come from Growatt documents |
 | Kostal (older PIKO / Pico) | [Kostal.md](Kostal.md) | `kostal_pico_inverters` | Stub | The page for older RS485 units. The Kostal SunSpec map comes from Kostal's own interface document |
 | KSTAR | [KSTAR.md](KSTAR.md) | `kstar_bluepulse_hybrid_inverter`, `kstar_blue_series`, `kstar_bluespark_series`, `kstar_ksg_series` | Stub | The four RS485 product lines |
-| Mastervolt (SunMaster ES4.6) | none | `mastervolt_sunmaster_es4_6` | Stub | RS485 support, recorded in the protocol note |
-| Metcom (MCS301) | none | `metcom_mcs301` | Stub | The COM350 (Modbus TCP) and COM450 (Modbus RTU) communication modules, recorded in the protocol note |
-| MidTeQ (PrimePower hybrid) | none | `midteq_primepower_hybrid` | Stub | Default addresses (247 RTU, 255 TCP), recorded in the protocol note |
+| Mastervolt (SunMaster ES4.6) | [Mastervolt.md](Mastervolt.md) | `mastervolt_sunmaster_es4_6` | Map | RS485 support. The registers come from the CEL-MAR converter manual, not from Eniris |
+| Metcom (MCS301) | [Metcom.md](Metcom.md) | `metcom_mcs301` | Stub | The COM350 (Modbus TCP) and COM450 (Modbus RTU) communication modules, recorded in the protocol note |
+| MidTeQ (PrimePower hybrid) | [MidTeQ.md](MidTeQ.md) | `midteq_primepower_hybrid` | Stub | Default addresses (247 RTU, 255 TCP), recorded in the protocol note |
 | Raedian | [Raedian.md](Raedian.md) | `raedian_neo` | Map | RS485 only for the NEO, and its serial settings |
 | Regitec | [Regitec.md](Regitec.md) | `regitec_hybrid_inverter` | Stub | Modbus TCP and RTU support at 9600 baud |
 | Ritar | [Ritar.md](Ritar.md) | `ritar_enercube` | Stub | Listing as a supported device |
@@ -116,7 +116,6 @@ Protocol files carry short citations so the source stays with the data:
 | `protocols/enerlution/enerlution_hyth.json` | `note` | The Eniris documentation lists RS485 only |
 | `protocols/enjoypowers/enjoypowers_pcs.json` | `note` | The Eniris documentation lists Modbus TCP and RS485 |
 | `protocols/midteq/midteq_primepower_hybrid.json` | `note` | Default addresses per the Eniris documentation |
-| `protocols/mastervolt/mastervolt_sunmaster_es4_6.json` | `note` | The Eniris documentation lists RS485 support |
 | `protocols/metcom/metcom_mcs301.json` | `note` | The COM350 and COM450 modules, per the Teleport and Eniris documentation |
 | `protocols/carlo/carlo_em530_em540.json` | `note` | Teleport, Eniris and Victron support the meter over RS-485 |
 | `protocols/zetara/zetara_inspiration.holding_registry_map.csv` | `# SOURCES` row | The Sofar EMS manual page that identifies the Inspiration-T as an AlphaESS Smile |

@@ -2,6 +2,7 @@
   "transport": "modbus_rtu",
   "baud": "9600",
   "batch_size": "40",
+  "note": "Stub only: the LHE34D is a three-phase energy meter. Eniris calls it a white label of the Chint DTSU666 for Afore, a single source, and MPG has no map of that variant. See documentation/devices/LitiOT.md.",
   "send_holding_register": "true",
   "send_input_register": "false",
   "send_coil_register": "false",
