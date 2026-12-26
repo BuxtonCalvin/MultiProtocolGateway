@@ -360,7 +360,7 @@ transport = modbus_tcp
 host = 192.168.1.xxx
 port = 502
 unit_id = 1
-protocol_version = fronius_sunspec_v1
+protocol_version = fronius_sunspec
 ```
 
 **RS485 RTU (GEN24 only):**
@@ -370,19 +370,10 @@ transport = modbus_rtu
 port = /dev/ttyUSB0
 baud = 9600
 unit_id = 1
-protocol_version = fronius_sunspec_v1
+protocol_version = fronius_sunspec
 ```
 
-**Smart meter (separate unit ID):**
-
-``` ini
-[meter]
-transport = modbus_tcp
-host = 192.168.1.xxx
-port = 502
-unit_id = 240
-protocol_version = fronius_meter_v1
-```
+**Smart meter:** MPG does not ship a Fronius Smart Meter protocol.
 
 Configuration reference:
 <https://github.com/BuxtonCalvin/MultiProtocolGateway/wiki/Configuration-Examples#modbus-tcp-to-mqtt>

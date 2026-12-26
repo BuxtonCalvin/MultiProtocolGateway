@@ -38,6 +38,8 @@ Sol-Ark inverters share hardware lineage with Deye and Sunsynk and expose a Modb
 
 ## 2. Supported Models & Protocol Versions
 
+MPG also ships a second map, `solark_hybrid` (Modbus RTU, 9600 baud). The table below uses `solark_v1.1`.
+
 | Model | Protocol Version | RS485 Port | Min MPG Version | Notes |
 | --- | --- | --- | --- | --- |
 | Sol-Ark 15K-2P | `solark_v1.1` | "Modbus RS485" screw terminal | v1.1.3 | Dedicated open RS485 port |

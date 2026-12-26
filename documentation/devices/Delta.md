@@ -133,17 +133,15 @@ The SunSpec Alliance certifies these Delta models:
 | --- | --- |
 | **Transport** | The Modbus RTU transport reads SunSpec like any other Modbus device. Use `baudrate = 19200` and set `address` to the inverter's ID. |
 | **Discovery** | The SunSpec provider walks the model chain on connect and resolves the template rows. It runs in the Modbus base class, so it works over RS485 exactly as over TCP. Model 103 is the inverter, model 160 gives the MPPT modules, and models 1, 120, 121, 122, 123 and 127 are addressed by number. All of them are covered. |
-| **Startup read** | Works for SunSpec rows, but see below. |
-| **Protocol file** | **None exists for Delta.** |
+| **Startup read** | Works for SunSpec rows. |
+| **Protocol file** | `delta_rpi_sunspec` |
 
-The closest existing protocol is `abb_fimer_react2_sunspec`. It templates the standard models Delta certifies (103, 120, 121, 122, 123 and 160 with its MPPT modules) and adds ABB vendor and battery rows. In a simulation of discovery against a Delta-style chain (models 1, 103, 120, 121, 122, 123, 127, 160), it kept 150 of its 254 rows (common 8, inverter 37, nameplate 20, settings 13, status 18, controls 30 and the MPPT rows) and dropped the 104 rows for models the chain lacks. **That was a simulation; nothing has been run against a Delta inverter.**
-
-An interim configuration, **untested**, would override the protocol's default TCP transport:
+`delta_rpi_sunspec` maps SunSpec models 1, 103, 120, 121, 122, 123 and 160 (up to 12 MPPT modules). It is read-only, marks the static blocks `startup`, and has **not been run against a Delta inverter**. Models 126 to 140 and 401 are not mapped.
 
 ``` ini
 [transport.delta_sunspec]
 transport = modbus_rtu
-protocol_version = abb_fimer_react2_sunspec
+protocol_version = delta_rpi_sunspec
 port = /dev/ttyUSB0
 baudrate = 19200
 address = 1
@@ -151,7 +149,7 @@ read_interval = 10
 bridge = transport.mqtt
 ```
 
-The caveats: the protocol is ABB-branded, and none of the library's SunSpec maps marks rows `startup`, so the common model, nameplate and basic settings blocks are re-read every cycle instead of once. A dedicated Delta SunSpec protocol would use `transport` `modbus_rtu`, 19200 baud and `discovery` `sunspec`, template the standard models above, and mark the static blocks `startup`. See [Dynamic Register Discovery](../usage/dynamic_register_discovery.md).
+See [Dynamic Register Discovery](../usage/dynamic_register_discovery.md).
 
 ---
 
@@ -179,7 +177,7 @@ The CRC follows the guide's test vector (the ASCII string `123456789` gives `0xB
 - **Status byte meanings.** The guide gives no bit table for these variants in its text, so the status and error bytes are published raw, and the history messages as raw 16-bit values (`0xKKbb`, with `KK` the kind).
 - The "Store setup to EEPROM" byte and every write command: the transport is read-only.
 - The other variant families (older SOLIVIA, SOLIVIA NA and AP, DELTA TL): their layouts are in the same guide and could be added as further protocols.
-- **Delta's SunSpec mode** has no Delta protocol file yet; see [SunSpec Mode](#7-sunspec-mode-modbus-rtu).
+- **Delta's SunSpec mode** map is untested on hardware; see [SunSpec Mode](#7-sunspec-mode-modbus-rtu).
 
 ---
 

@@ -1,0 +1,218 @@
+{
+  "transport": "modbus_tcp",
+  "batch_size": 40,
+  "read_interval": "10",
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "discovery": "sunspec",
+  "sunspec_base_address": 40000,
+  "discovery_defaults": {
+    "inverter_1_base": 40185,
+    "model_120_1_base": 40237,
+    "model_121_1_base": 40265,
+    "model_122_1_base": 40297,
+    "model_123_1_base": 40343,
+    "model_160_1_base": 40369,
+    "mppt_count": 2,
+    "mppt_1_base": 40379,
+    "mppt_2_base": 40399
+  },
+  "inverter_model_did_codes": {
+    "101": "single-phase",
+    "102": "split-phase",
+    "103": "three-phase"
+  },
+  "operating_state_codes": {
+    "1": "Off",
+    "2": "Waiting for PV voltage",
+    "3": "Starting",
+    "4": "MPP",
+    "5": "Regulated",
+    "6": "Shutting down",
+    "7": "Error",
+    "8": "Waiting for electric utility company"
+  },
+  "alarm_1_codes": {
+    "b0": "Grounding or insulation error",
+    "b1": "DC overvoltage",
+    "b4": "Grid disconnected",
+    "b5": "Enclosure open",
+    "b6": "Shut down manually",
+    "b7": "Overtemperature",
+    "b8": "Overfrequency",
+    "b9": "Underfrequency",
+    "b10": "AC overvoltage",
+    "b11": "AC undervoltage",
+    "b12": "String fuse defective",
+    "b13": "Under temperature",
+    "b14": "Storage or communication error",
+    "b15": "Error during hardware test"
+  },
+  "nameplate_dertyp_codes": {
+    "4": "PV",
+    "82": "PV and storage"
+  },
+  "status_pvconn_codes": {
+    "b0": "Connected",
+    "b1": "Available",
+    "b2": "In operation"
+  },
+  "status_storconn_codes": {
+    "b0": "Connected",
+    "b1": "Available",
+    "b2": "In operation"
+  },
+  "control_conn_codes": {
+    "0": "Not connected",
+    "1": "Connected"
+  },
+  "control_wmaxlim_ena_codes": {
+    "0": "Disabled",
+    "1": "Activated"
+  },
+  "control_outpfset_ena_codes": {
+    "0": "Disabled",
+    "1": "Activated"
+  },
+  "control_varpct_ena_codes": {
+    "0": "Disabled",
+    "1": "Activated"
+  },
+  "control_varpct_mod_codes": {
+    "1": "Percent of WMax"
+  },
+  "mppt1_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt2_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt3_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt4_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt5_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt6_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt7_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt8_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt9_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt10_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt11_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  },
+  "mppt12_dcst_codes": {
+    "1": "Off",
+    "2": "Sleeping",
+    "3": "Starting",
+    "4": "MPPT",
+    "5": "Throttled",
+    "6": "Shutting down",
+    "7": "Fault",
+    "8": "Standby",
+    "9": "Test"
+  }
+}

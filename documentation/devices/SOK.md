@@ -229,6 +229,8 @@ Use your browser's developer tools to identify the JSON endpoint for your specif
 
 ## 8. MPG Configuration
 
+A SOK-specific map, `sok_sk48v100_pace_bms` (SK48V100), also ships with MPG. The examples below use the generic `pace_bms_v1.3` map.
+
 Follow the MultiProtocolGateway Modbus RTU to MQTT configuration guide:
 <https://github.com/BuxtonCalvin/MultiProtocolGateway/wiki/Configuration-Examples#modbus-rtu-to-mqtt>
 

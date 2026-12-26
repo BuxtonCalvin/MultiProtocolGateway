@@ -662,10 +662,10 @@ be discarded until a valid checksum is received.
 ### MPG Serial Configuration (VE.Direct Direct)
 
 ```ini
-transport = serial
+transport = serial_vedirect
 port = /dev/ttyUSB1
 baud = 19200
-protocol_version = victron_vedirect_text_v1
+protocol_version = victron_vedirect_serial
 ```
 
 ### Key VE.Direct Fields by Device Type
@@ -795,7 +795,7 @@ transport = modbus_tcp
 host = 192.168.1.xxx
 port = 502
 unit_id = 246
-protocol_version = victron_venus_modbus_v1
+protocol_version = victron_venus_gx_system
 ```
 
 **Option B — Local REST API (HTTP polling, requires custom module):**
@@ -826,10 +826,10 @@ protocol_version = victron_mk3usb_vebus
 **Option D — VE.Direct direct serial (MPPT / BMV / Phoenix, no GX device required):**
 
 ```ini
-transport = serial
+transport = serial_vedirect
 port = /dev/ttyUSB1
 baud = 19200
-protocol_version = victron_vedirect_text_v1
+protocol_version = victron_vedirect_serial
 ```
 
 Options C and D allow MPG to collect Victron device data using only USB adapters, with no Cerbo GX,
