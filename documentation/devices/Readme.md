@@ -45,6 +45,7 @@
 | [Diehl AKO](Diehl_AKO.md) | Platinum string inverters (2100 S to 4601 S, TL, TLD, TL3, R3-S, C) | RS485 | Proprietary DIEHL_AKO, not Modbus (stub) | [Diehl_AKO.md](Diehl_AKO.md) |
 | [Dyness](Dyness.md) | EnerCore EC100 commercial / industrial storage cabinet | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Dyness.md](Dyness.md) |
 | [Dysun](Dysun.md) | Dysun Hybrid inverters | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Dysun.md](Dysun.md) |
+| [EASUN / ISolar](Easun.md) | SMG II inverters and compatible white-label units | RS-232 RJ45 port | Modbus RTU | [Easun.md](Easun.md) |
 | [EG4](EG4.md) | 6000XP, 12000XP, 18KPV, 3000EHV | RS485 RJ45 | Modbus RTU | [EG4.md](EG4.md) |
 | [ECO-WORTHY](EcoWorthy.md) | Synch 12KP, Liber 10KP / 18KT, ECO3000W / ECO5000W inverters; 48V rack and wall batteries | RS485 / Bluetooth | SRNE Modbus RTU / JBD serial | [EcoWorthy.md](EcoWorthy.md) |
 | [EnBrilion](Enbrilion.md) | KorONE 233 all-in-one 120 kW / 233 kWh storage cabinet | RS485 / Modbus TCP | Modbus RTU / TCP (stub) | [Enbrilion.md](Enbrilion.md) |
@@ -63,7 +64,6 @@
 | [KSTAR](KSTAR.md) | BluePulse, BluE-S, BlueSpark, KSG | RS485 / TCP | Modbus RTU (BluE-S map; other lines stub) | [KSTAR.md](KSTAR.md) |
 | [HDHK](HDHK.md) | 16-channel AC current/frequency module | RS485 terminal | Modbus RTU | [HDHK.md](HDHK.md) |
 | [Huawei](Huawei.md) | SUN2000 residential/commercial inverters | Ethernet / RS485 | Modbus TCP / RTU | [Huawei.md](Huawei.md) |
-| [Legrand](Legrand.md) | EMDX3 multifunction meter Cat. No. 046 76 | RS485 | Modbus RTU | [Legrand.md](Legrand.md) |
 | [LitiOT](LitiOT.md) | LHE34D three-phase meter | RS485 | Modbus RTU (stub, no confirmed register map) | [LitiOT.md](LitiOT.md) |
 | [LuxPower](LuxPower.md) | LXP-LB 12K and related hybrids | RS485 RJ45 | Modbus RTU | [LuxPower.md](LuxPower.md) |
 | [Marstek](Marstek.md) | Venus C, Venus E v1/v2 (generation 2) batteries | RS485 / Modbus TCP gateway | Modbus RTU / TCP | [Marstek.md](Marstek.md) |
@@ -121,12 +121,12 @@
 | [Danfoss](Danfoss.md) | TripleLynx TLX, TLX Pro, TLX Pro+, FLX (uses the TLX map), SLX, UniLynx ULX (RS485 or, for TLX Pro, FLX and SLX, Ethernet) | RS485 | ComLynx (serial_comlynx) | [Danfoss.md](Danfoss.md) |
 | [Dornscheidt (KDK)](Dornscheidt.md) | PRO380 Modbus three-phase meters, KDK3D-100AM43 / KDK3D-06AM43 | RS485 terminal | Modbus RTU | [Dornscheidt.md](Dornscheidt.md) |
 | [Eastron](Eastron.md) | SDM120M single-phase energy meter | RS485 terminal | Modbus RTU | [Eastron.md](Eastron.md) |
-| [EASUN / ISolar](Easun.md) | SMG II inverters and compatible white-label units | RS-232 RJ45 port | Modbus RTU | [Easun.md](Easun.md) |
 | [Hager](Hager.md) | EC series: ECR / ECA single-phase, three-phase, CT and triple single-phase meters | RS485 terminal / RJ45 | Modbus RTU | [Hager.md](Hager.md) |
 | [Inepro](Inepro.md) | PRO380-Mod three-phase energy meter, direct and CT | RS485 terminal | Modbus RTU | [Inepro.md](Inepro.md) |
 | [Janitza](Janitza.md) | RMU 301-CBM | RS485 | Modbus RTU | [Janitza.md](Janitza.md) |
 | [Legrand](Legrand.md) | EMDX3 multifunction meter 146 69 | RS485 | Modbus RTU | [Legrand.md](Legrand.md) |
 | [Pilot](Pilot.md) | SPM33 three-phase meter | RS485 | Modbus RTU | [Pilot.md](Pilot.md) |
+| [Weidmüller](Weidmueller.md) | Energy Meter 610 (-24, -230, -PB) | RS485 | Modbus RTU | [Weidmueller.md](Weidmueller.md) |
 
 ### Batteries
 
@@ -138,7 +138,6 @@
 | [Bluetooth batteries](Bluetooth.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, LiTime, ANT (Bluetooth Low Energy) | Bluetooth | `serial_bluetooth_*` transports (read-only) | [Bluetooth.md](Bluetooth.md) |
 | [Power-Sonic](Power_Sonic.md) | PSL-CP, PSL-ES, PSL-HV | RS485 (model-specific) | Stub, no public register map | [Power_Sonic.md](Power_Sonic.md) |
 | [Renon Power](Renon.md) | Xcellent, Xtreme HV | CAN / RS485 | Stub, no public register map | [Renon.md](Renon.md) |
-| [Weidmüller](Weidmueller.md) | Energy Meter 610 (-24, -230, -PB) | RS485 | Modbus RTU | [Weidmueller.md](Weidmueller.md) |
 | [Wi-Fi and Ethernet batteries](Network.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, Seplos (behind a Wi-Fi or Ethernet serial server) | TCP / UDP | `serial_network_*` transports (read-only) | [Network.md](Network.md) |
 | [JK (Jikong) BMS](JK.md) | JK-B / JK-BD / JK-PB | UART1 / RS485 | Modbus RTU / JK 4G-GPS serial | [JK.md](JK.md) |
 | [PACE BMS](PACE.md) | PACE RS485 v1.3 compatible batteries | RS485 | PACE BMS Modbus RTU | [PACE.md](PACE.md) |
@@ -229,44 +228,120 @@ This resolves the majority of "no response" issues and should always be the firs
 
 ## Protocol & Interface Comparison
 
+Every manufacturer is listed. ✅ means the guide describes the interface; ❌ means it is not available or the guide does not document it. A ✅ on a stub describes the hardware only: there is no register map yet.
+
 | Brand | RS485 Direct | Modbus TCP (LAN) | Native MQTT | Local REST API |
 | --- | --- | --- | --- | --- |
-| Accuenergy | ✅ | ❌ (AXM-WEB2 module, not mapped) | ❌ | ❌ |
-| Acrel | ✅ | ❌ | ❌ | ❌ |
-| A-Tronix | ✅ | ✅ (via bridge or inverter Ethernet) | ❌ | ❌ |
-| Afore | ✅ | ❌ (bridge needed) | ❌ | ❌ |
-| Algodue | ✅ | ✅ (Ethernet version, Modbus TCP) | ❌ | ❌ |
-| AlphaESS | ✅ | ✅ (enable Modbus TCP in the app) | ❌ | ❌ |
-| ABB B-series meter | ✅ | ❌ | ❌ | ❌ |
-| AOLithium | ✅ RS485 + CAN | ❌ | ❌ | ❌ |
-| Autel | ❌ | ✅ (enable the EMS Modbus server, port 502) | ❌ | ❌ |
-| Deye / Sunsynk | ✅ | ❌ (bridge needed) | ❌ | ❌ |
-| Dornscheidt | ✅ | ❌ | ❌ | ❌ |
-| Eastron | ✅ | ❌ | ❌ | ❌ |
-| EASUN / ISolar | ✅ | ❌ | ❌ | ❌ |
-| EG4 | ✅ | ❌ | ❌ | ❌ |
-| Enphase | ❌ | ❌ | ❌ | ✅ JSON (IQ Gateway) |
-| Fronius | ✅ (GEN24 only) | ✅ | ❌ | ✅ Solar API |
-| Gotion | ✅ | ✅ (registers not published) | ❌ | ❌ |
-| Growatt | ✅ USB + RS485 | ❌ | ❌ | ❌ |
-| Hager | ✅ | ❌ (bridge needed) | ❌ | ❌ |
-| HYXiPower | ✅ | ❌ | ❌ | ❌ |
-| Itho Daalderop | ✅ (I²C Modbus Module) | ❌ | ❌ | ❌ |
-| Janitza RMU 301-CBM | ✅ | ❌ | ❌ | ❌ |
-| Legrand EMDX3 | ✅ | ❌ | ❌ | ❌ |
-| Inepro | ✅ | ❌ | ❌ | ❌ |
-| JBD BMS | ✅ UART / RS485 | ❌ | ❌ | ❌ |
-| Kostal | ❌ | ✅ (port 1502) | ❌ | ❌ |
-| LuxPower | ✅ | ❌ | ❌ | ❌ |
-| Marstek | ✅ | ✅ (via an RS485 to TCP gateway) | ❌ | ❌ |
-| Mennekes | ✅ | ✅ (Xtra, Premium, Charge Control, or an RS485 to TCP gateway) | ❌ | ❌ |
-| PowMr | ✅ | ❌ | ❌ | ❌ |
-| Schneider | ✅ (IFM or BSCM Modbus SL, even parity) | ✅ (IFE interface) | ❌ | ❌ |
-| Siemens | ❌ | ✅ (switch the meter from SEAbus TCP to Modbus TCP) | ❌ | ❌ |
-| Sigineer | ✅ USB | ❌ | ❌ | ❌ |
-| SMA | ❌ (add-on only) | ✅ | ❌ | ❌ |
-| Sol-Ark | ✅ | ❌ | ❌ | ❌ |
-| Sunmart | ✅ | ❌ | ❌ | ❌ |
-| SolarEdge | ✅ | ✅ (port 1502) | ❌ | ❌ |
-| SOK / PACE BMS | ✅ | ❌ | ❌ | ❌ |
-| Victron | ❌ (MK3-USB required) | ✅ (via GX) | ✅ Venus OS | ✅ VRM API |
+| [A-Tronix](A_Tronix.md) | ✅ | ✅ (via bridge or inverter Ethernet) | ❌ | ❌ |
+| [ABB / FIMER](ABB_Fimer.md) | ✅ | ✅ (REACT2, VSN300 / VSN700) | ❌ | ❌ |
+| [ABB B-series meter](ABB.md) | ✅ | ❌ | ❌ | ❌ |
+| [Accuenergy](Accuenergy.md) | ✅ | ❌ (AXM-WEB2 module, not mapped) | ❌ | ❌ |
+| [Acrel](Acrel.md) | ✅ | ❌ | ❌ | ❌ |
+| [Afore](Afore.md) | ✅ | ❌ (bridge needed) | ❌ | ❌ |
+| [Algodue](Algodue.md) | ✅ | ✅ (Ethernet version, Modbus TCP) | ❌ | ❌ |
+| [AlphaESS](AlphaESS.md) | ✅ | ✅ (enable Modbus TCP in the app) | ❌ | ❌ |
+| [Ampowr (stub)](Ampowr.md) | ✅ | ✅ (hybrids) | ❌ | ❌ |
+| [Anexo](Anexo.md) | ✅ | ❌ | ❌ | ❌ |
+| [Angile (stub)](Angile.md) | ✅ | ❌ | ❌ | ❌ |
+| [ANT BMS](Bluetooth.md) | ❌ (Bluetooth) | ❌ | ❌ | ❌ |
+| [AOLithium](AOLithium.md) | ✅ RS485 + CAN | ❌ | ❌ | ❌ |
+| [APsystems](APsystems.md) | ✅ | ✅ | ❌ | ❌ |
+| [Autarco (stub)](Autarco.md) | ✅ | ✅ (hybrids, LAN stick) | ❌ | ❌ |
+| [Autel](Autel.md) | ❌ | ✅ (enable the EMS Modbus server, port 502) | ❌ | ❌ |
+| [BMR](BMR.md) | ✅ | ✅ (E DL) | ❌ | ❌ |
+| [Cadis (stub)](Cadis.md) | ✅ | ✅ | ❌ | ❌ |
+| [Carlo Gavazzi](CarloGavazzi.md) | ✅ | ✅ (EM24 E1) | ❌ | ❌ |
+| [Chint](Chint.md) | ✅ | ❌ | ❌ | ❌ |
+| [Chisage](Chisage.md) | ✅ | ❌ | ❌ | ❌ |
+| [Daly](Network.md) | ❌ (Bluetooth or serial server) | ❌ | ❌ | ❌ |
+| [Danfoss](Danfoss.md) | ✅ (ComLynx, not Modbus) | ❌ (EtherLynx over UDP) | ❌ | ❌ |
+| [Delta](Delta.md) | ✅ (Delta protocol or SunSpec) | ❌ | ❌ | ❌ |
+| [Deye / Sunsynk](Deye_Sunsynk.md) | ✅ | ❌ (bridge needed) | ❌ | ❌ |
+| [Diehl AKO (stub)](Diehl_AKO.md) | ✅ (not Modbus) | ❌ | ❌ | ❌ |
+| [Dornscheidt](Dornscheidt.md) | ✅ | ❌ | ❌ | ❌ |
+| [Dyness (stub)](Dyness.md) | ✅ | ✅ | ❌ | ❌ |
+| [Dysun (stub)](Dysun.md) | ✅ | ✅ | ❌ | ❌ |
+| [Eastron](Eastron.md) | ✅ | ❌ | ❌ | ❌ |
+| [EASUN / ISolar](Easun.md) | ✅ | ❌ | ❌ | ❌ |
+| [ECO-WORTHY](EcoWorthy.md) | ✅ | ❌ | ❌ | ❌ |
+| [EG4](EG4.md) | ✅ | ❌ | ❌ | ❌ |
+| [EnBrilion (stub)](Enbrilion.md) | ✅ | ✅ | ❌ | ❌ |
+| [Energreen (stub)](Energreen.md) | ✅ | ✅ | ❌ | ❌ |
+| [Enerlution (stub)](Enerlution.md) | ✅ | ❌ | ❌ | ❌ |
+| [Enjoypowers (stub)](Enjoypowers.md) | ✅ | ✅ | ❌ | ❌ |
+| [Enphase](Enphase.md) | ❌ | ❌ | ❌ | ✅ JSON (IQ Gateway) |
+| [ESY](ESY.md) | ✅ | ❌ | ❌ | ❌ |
+| [Fairland](Fairland.md) | ✅ | ❌ | ❌ | ❌ |
+| [Fortona](Fortona.md) | ✅ | ❌ | ❌ | ❌ |
+| [FoxESS](FoxESS.md) | ✅ | ✅ | ❌ | ❌ |
+| [Fronius](Fronius.md) | ✅ (GEN24 only) | ✅ | ❌ | ✅ Solar API |
+| [GoodWe](GoodWe.md) | ✅ | ✅ (some firmware) | ❌ | ❌ |
+| [Gotion](Gotion.md) | ✅ | ✅ (registers not published) | ❌ | ❌ |
+| [Growatt](Growatt.md) | ✅ USB + RS485 | ❌ | ❌ | ❌ |
+| [Hager](Hager.md) | ✅ | ❌ (bridge needed) | ❌ | ❌ |
+| [HDHK](HDHK.md) | ✅ | ❌ | ❌ | ❌ |
+| [Huawei](Huawei.md) | ✅ | ✅ | ❌ | ❌ |
+| [Hypontech](Hypontech.md) | ✅ | ❌ | ❌ | ❌ |
+| [HYXiPower](Hyxipower.md) | ✅ | ❌ | ❌ | ❌ |
+| [Inepro](Inepro.md) | ✅ | ❌ | ❌ | ❌ |
+| [Itho Daalderop](Itho_Daalderop.md) | ✅ (I²C Modbus Module) | ❌ | ❌ | ❌ |
+| [Janitza RMU 301-CBM](Janitza.md) | ✅ | ❌ | ❌ | ❌ |
+| [JBD BMS](JBD.md) | ✅ UART / RS485 | ❌ | ❌ | ❌ |
+| [JK (Jikong)](JK.md) | ✅ UART / RS485 | ❌ | ❌ | ❌ |
+| [Kehua (stub)](Kehua.md) | ✅ | ✅ | ❌ | ❌ |
+| [Kostal](Kostal.md) | ❌ | ✅ (port 1502) | ❌ | ❌ |
+| [KSTAR](KSTAR.md) | ✅ | ✅ (some models) | ❌ | ❌ |
+| [Legrand EMDX3](Legrand.md) | ✅ | ❌ | ❌ | ❌ |
+| [LiTime](Bluetooth.md) | ❌ (Bluetooth) | ❌ | ❌ | ❌ |
+| [LitiOT (stub)](LitiOT.md) | ✅ | ❌ | ❌ | ❌ |
+| [LuxPower](LuxPower.md) | ✅ | ❌ | ❌ | ❌ |
+| [Marstek](Marstek.md) | ✅ | ✅ (via an RS485 to TCP gateway) | ❌ | ❌ |
+| [Mastervolt](Mastervolt.md) | ✅ (via ADA-4040PC3) | ❌ | ❌ | ❌ |
+| [Mennekes](Mennekes.md) | ✅ | ✅ (Xtra, Premium, Charge Control, or an RS485 to TCP gateway) | ❌ | ❌ |
+| [Metcom (stub)](Metcom.md) | ✅ (COM450 module) | ✅ (COM350 module) | ❌ | ❌ |
+| [MidTeQ (stub)](MidTeQ.md) | ✅ | ✅ | ❌ | ❌ |
+| [Motoma (stub)](Motoma.md) | ✅ (Modbus Card) | ❌ | ❌ | ❌ |
+| [Next Power](Next_Power.md) | ❌ (RS-232) | ❌ | ❌ | ❌ |
+| [NIBE](Nibe.md) | ✅ (MODBUS 40) | ❌ | ❌ | ❌ |
+| [PACE](PACE.md) | ✅ | ❌ | ❌ | ❌ |
+| [Pilot](Pilot.md) | ✅ | ❌ | ❌ | ❌ |
+| [Power-Sonic (stub)](Power_Sonic.md) | ✅ (model-specific) | ❌ | ❌ | ❌ |
+| [PowMr](PowMr.md) | ✅ | ❌ | ❌ | ❌ |
+| [Pylon / Pylontech](Pylon.md) | ✅ RS485 / CAN | ❌ | ❌ | ❌ |
+| [RAEDIAN](Raedian.md) | ✅ | ❌ | ❌ | ❌ |
+| [Regitec (stub)](Regitec.md) | ✅ | ✅ | ❌ | ❌ |
+| [Remeha](Remeha.md) | ✅ | ❌ | ❌ | ❌ |
+| [Renogy](Network.md) | ❌ (Bluetooth or serial server) | ❌ | ❌ | ❌ |
+| [Renon Power (stub)](Renon.md) | ✅ RS485 / CAN | ❌ | ❌ | ❌ |
+| [Ritar (stub)](Ritar.md) | ✅ | ✅ | ❌ | ❌ |
+| [SAV (stub)](SAV.md) | ✅ | ✅ | ❌ | ❌ |
+| [Schneider](Schneider.md) | ✅ (IFM or BSCM Modbus SL, even parity) | ✅ (IFE interface) | ❌ | ❌ |
+| [Schüco](Schuco.md) | ✅ (Kaco serial) | ❌ (serial server only) | ❌ | ❌ |
+| [Seplos](Network.md) | ❌ (Bluetooth or serial server) | ❌ | ❌ | ❌ |
+| [Siemens](Siemens.md) | ❌ | ✅ (switch the meter from SEAbus TCP to Modbus TCP) | ❌ | ❌ |
+| [Sigenergy](Sigenergy.md) | ✅ | ✅ | ❌ | ❌ |
+| [Sigineer](Sigineer.md) | ✅ USB | ❌ | ❌ | ❌ |
+| [Sinexcel](Sinexcel.md) | ✅ | ❌ | ❌ | ❌ |
+| [SMA](SMA.md) | ❌ (add-on only) | ✅ | ❌ | ❌ |
+| [Socomec](Socomec.md) | ✅ | ✅ (some models) | ❌ | ❌ |
+| [Sofar](Sofar.md) | ✅ | ❌ | ❌ | ❌ |
+| [SOK](SOK.md) | ✅ | ❌ | ❌ | ❌ |
+| [Sol-Ark](SolArk.md) | ✅ | ❌ | ❌ | ❌ |
+| [SolarEdge](SolarEdge.md) | ✅ | ✅ (port 1502) | ❌ | ❌ |
+| [SolarMax](Solarmax.md) | ✅ (MaxComm) | ✅ | ❌ | ❌ |
+| [Solarwatt](Solarwatt.md) | ✅ | ✅ | ❌ | ❌ |
+| [SolaX](SolaX.md) | ✅ | ✅ | ❌ | ❌ |
+| [Solinteg](Solinteg.md) | ✅ | ✅ | ❌ | ❌ |
+| [Solis / Ginlong](Solis.md) | ✅ | ✅ | ❌ | ❌ |
+| [Solplanet](Solplanet.md) | ✅ | ❌ | ❌ | ❌ |
+| [SRNE](SRNE.md) | ✅ | ❌ | ❌ | ❌ |
+| [Sungrow](Sungrow.md) | ✅ | ✅ (many models) | ❌ | ❌ |
+| [Sunmart](Sunmart.md) | ✅ | ❌ | ❌ | ❌ |
+| [Sunwaytech](Sunwaytech.md) | ✅ | ❌ | ❌ | ❌ |
+| [Sunwoda (stub)](Sunwoda.md) | ✅ | ❌ | ❌ | ❌ |
+| [Teltonika](Teltonika.md) | ✅ | ✅ | ❌ | ❌ |
+| [Vacon](Vacon.md) | ✅ (OPTC2 board) | ✅ (OPTCI board) | ❌ | ❌ |
+| [Victron](Victron.md) | ❌ (MK3-USB required) | ✅ (via GX) | ✅ Venus OS | ✅ VRM API |
+| [Voltronic](Voltronic.md) | ✅ | ❌ | ❌ | ❌ |
+| [Weidmüller](Weidmueller.md) | ✅ | ❌ | ❌ | ❌ |
+| [Zetara](Zetara.md) | ✅ | ✅ (inverter only) | ❌ | ❌ |
