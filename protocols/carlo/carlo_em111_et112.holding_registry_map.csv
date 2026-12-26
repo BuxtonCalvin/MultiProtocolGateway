@@ -1,0 +1,12 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Carlo Gavazzi, 'EM100 Series and ET100 Series Modbus Communication Protocol', public version 4.0 (20 June 2025), gavazziautomation.com. Not tested against a meter by MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, 9600 8N1 by default, address 1. FC04 and FC03 return the same values. 32-bit values are signed, low word first. The EM111 accepts at most 50 registers per request.",,,,,,,,,,,,
+"# SCOPE: EM111, EM112, ET111 and ET112. Read-only. The identification code at 0x000B is not mapped because it overlaps the 32-bit demand value at 0x000A.",,,,,,,,,,,,
+# STATIC: firmware codes and communication and input settings are read once per connection (startup). Energy counters are read every 6th poll.,,,,,,,,,,,,
+4098,measuring_system,Measuring system,,USHORT,"{""0"": ""1P""}",startup,R,,Measuring system. Read-only here.,,,diagnostic
+4099_4100,ct_ratio,Current transformer ratio,0.1,UINT,,startup,R,"{""Register_Endian"": ""little_endian-CDAB""}",Current transformer ratio. Read-only here.,,,diagnostic
+4355,measurement_mode,Measurement mode selection,,USHORT,"{""0"": ""A"", ""1"": ""B""}",startup,R,,Measurement mode selection. Read-only here.,,,diagnostic
+8192,modbus_address,RS485 instrument address,,USHORT,,startup,R,,RS485 instrument address. Read-only here.,,,diagnostic
+8193,baud_rate,RS485 baud rate,,USHORT,"{""1"": ""9600"", ""2"": ""19200"", ""3"": ""38400"", ""4"": ""57600"", ""5"": ""115200""}",startup,R,,RS485 baud rate. Read-only here.,,,diagnostic
+8194,parity,RS485 parity,,USHORT,"{""1"": ""None"", ""2"": ""Even""}",startup,R,,RS485 parity. Read-only here.,,,diagnostic
+8195,stop_bits,Stop bit,,USHORT,"{""1"": ""1"", ""2"": ""2""}",startup,R,,Stop bit. Read-only here.,,,diagnostic

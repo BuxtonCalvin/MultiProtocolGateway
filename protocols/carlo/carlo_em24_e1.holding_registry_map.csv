@@ -1,0 +1,10 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Carlo Gavazzi, 'EM24_E1 (Ethernet) Communication Protocol', version 0 revision 1.2, mirrored by the distributor enika.cz. Not tested against a meter by MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus TCP, port 502. FC04 and FC03 return the same values. 32-bit values are signed, low word first.",,,,,,,,,,,,
+"# SCOPE: EM24 E1. Read-only. Tariff reactive energy, further demand values and IP settings are not mapped.",,,,,,,,,,,,
+"# STATIC: identification code, firmware versions and input settings are read once per connection (startup). Energy counters are read every 6th poll.",,,,,,,,,,,,
+11,identification_code,Carlo Gavazzi identification code,,USHORT,,startup,R,,Carlo Gavazzi identification code. Read-only here.,,,diagnostic
+4098,measuring_system,Measuring system,,USHORT,"{""0"": ""3P.n"", ""1"": ""3P.1"", ""2"": ""2P"", ""3"": ""1P"", ""4"": ""3P""}",startup,R,,Measuring system. Read-only here.,,,diagnostic
+4099_4100,ct_ratio,Current transformer ratio,0.1,UINT,,startup,R,"{""Register_Endian"": ""little_endian-CDAB""}",Current transformer ratio. Read-only here.,,,diagnostic
+4101_4102,vt_ratio,Voltage transformer ratio,0.1,UINT,,startup,R,"{""Register_Endian"": ""little_endian-CDAB""}",Voltage transformer ratio. Read-only here.,,,diagnostic
+40960,application_type,Type of application,,USHORT,"{""0"": ""A"", ""1"": ""B"", ""2"": ""C"", ""3"": ""D"", ""4"": ""E"", ""5"": ""F"", ""6"": ""G"", ""7"": ""H""}",startup,R,,Type of application. Read-only here.,,,diagnostic

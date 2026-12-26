@@ -1,0 +1,46 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: registers.py in Szajerxyz/ha-hypon-inverter (github.com), a community Home Assistant integration that cites Hypontech Modbus protocol V1.5. No vendor document was checked. Not tested against an inverter by MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, 9600 8N1, address chosen on the inverter. FC03 reads. 32-bit values are high word first.",,,,,,,,,,,,
+"# SCOPE: Hypontech HPK, HPS and HPT on-grid inverters. A single-phase unit is expected to leave the L2 and L3 rows at zero. Read-only: the power-control registers are not mapped.",,,,,,,,,,,,
+"# STATIC: identity, versions and ratings are read once per connection (startup). Energy counters are read every 6th poll.",,,,,,,,,,,,
+30000,firmware_part_number,Firmware part number,,ASCII.14,,startup,R,,Firmware part number.,,,diagnostic
+30010,manufacturer_name,Manufacturer,,ASCII.16,,startup,R,,Manufacturer.,,,diagnostic
+30018,model_name,Model,,ASCII.16,,startup,R,,Model.,,,diagnostic
+30026,serial_number,Serial number,,ASCII.16,,startup,R,,Serial number.,,,diagnostic
+30034,device_type,Device type code,,USHORT,,startup,R,,Device type code.,,,diagnostic
+30035,grid_type,Grid type code,,USHORT,,startup,R,,Grid type code.,,,diagnostic
+30036,rated_power,Rated power,W,USHORT,,startup,R,,Rated power.,,,diagnostic
+30037,hardware_version,Hardware version,,ASCII.4,,startup,R,,Hardware version.,,,diagnostic
+30039,software_version,Software version,,ASCII.4,,startup,R,,Software version.,,,diagnostic
+30041,protocol_version,Modbus protocol version,,ASCII.4,,startup,R,,Modbus protocol version.,,,diagnostic
+30043,parameter_version,Parameter version,,ASCII.4,,startup,R,,Parameter version.,,,diagnostic
+30045,grid_standard,Grid standard code,,USHORT,,startup,R,,Grid standard code.,,,diagnostic
+30047,max_apparent_power,Maximum apparent power,VA,USHORT,,startup,R,,Maximum apparent power.,,,diagnostic
+30048,mppt_count,MPPT count,,USHORT,,startup,R,,MPPT count.,,,diagnostic
+30100_30101,output_active_power,Output active power,W,INT,,,R,,Output active power.,power,measurement,
+30102_30103,output_apparent_power,Output apparent power,VA,INT,,,R,,Output apparent power.,apparent_power,measurement,
+30104_30105,output_reactive_power,Output reactive power,var,INT,,,R,,Output reactive power.,reactive_power,measurement,
+30106,output_power_factor,Output power factor,0.01,USHORT,,,R,,Output power factor.,power_factor,measurement,
+30107,reactive_direction,Reactive power direction,,USHORT,"{""1"": ""Lag"", ""2"": ""Lead""}",,R,,Reactive power direction.,,,
+30110,today_energy,Energy today,0.1kWh,USHORT,,6x,R,,Energy today.,energy,total_increasing,
+30111_30112,total_energy,Total energy,kWh,UINT,,6x,R,,Total energy.,energy,total_increasing,
+30113_30114,total_operating_hours,Total operating hours,h,UINT,,6x,R,,Total operating hours.,duration,measurement,
+30115,inverter_state,Inverter state code,,USHORT,,,R,,Inverter state code.,,,
+30116,connection_wait_time,Waiting time to connect,s,USHORT,,,R,,Waiting time to connect.,,,
+30117,fault_code,Fault code,,USHORT,,,R,,Fault code.,,,
+30118,warning_code,Warning code,,USHORT,,,R,,Warning code.,,,
+30119,pv1_voltage,PV1 voltage,0.1V,USHORT,,,R,,PV1 voltage.,voltage,measurement,
+30120,pv1_current,PV1 current,0.1A,USHORT,,,R,,PV1 current.,current,measurement,
+30121,pv2_voltage,PV2 voltage,0.1V,USHORT,,,R,,PV2 voltage.,voltage,measurement,
+30122,pv2_current,PV2 current,0.1A,USHORT,,,R,,PV2 current.,current,measurement,
+30131,grid_l1_voltage,Grid L1 voltage,0.1V,USHORT,,,R,,Grid L1 voltage.,voltage,measurement,
+30132,grid_l1_current,Grid L1 current,0.1A,USHORT,,,R,,Grid L1 current.,current,measurement,
+30133,grid_l2_voltage,Grid L2 voltage,0.1V,USHORT,,,R,,Grid L2 voltage.,voltage,measurement,
+30134,grid_l2_current,Grid L2 current,0.1A,USHORT,,,R,,Grid L2 current.,current,measurement,
+30135,grid_l3_voltage,Grid L3 voltage,0.1V,USHORT,,,R,,Grid L3 voltage.,voltage,measurement,
+30136,grid_l3_current,Grid L3 current,0.1A,USHORT,,,R,,Grid L3 current.,current,measurement,
+30137,grid_l1_l2_voltage,Grid voltage L1-L2,0.1V,USHORT,,,R,,Grid voltage L1-L2.,voltage,measurement,
+30138,grid_l2_l3_voltage,Grid voltage L2-L3,0.1V,USHORT,,,R,,Grid voltage L2-L3.,voltage,measurement,
+30139,grid_l3_l1_voltage,Grid voltage L3-L1,0.1V,USHORT,,,R,,Grid voltage L3-L1.,voltage,measurement,
+30140,grid_frequency,Grid frequency,0.01Hz,USHORT,,,R,,Grid frequency.,frequency,measurement,
+30160,operating_substate,Operating substate,,USHORT,"{""0"": ""None"", ""1"": ""Grid tied"", ""2"": ""Backup""}",,R,,Operating substate.,,,

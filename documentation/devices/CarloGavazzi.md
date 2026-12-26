@@ -2,7 +2,7 @@
 
 > **Supported Models:** EM330, EM340, ET330, ET340 (`carlo_em300_et300`); EM24-DIN PFA / PFB / X with the IS RS-485 option (`carlo_em24_din`)
 > **Protocol:** Modbus RTU (JBUS) over RS-485
-> **Status:** Two maps available, three stubs. The maps follow the manufacturer's protocols as transcribed by EpiSensor and have **not** been confirmed on hardware
+> **Status:** Five maps. None has been confirmed on hardware
 
 ---
 
@@ -14,11 +14,11 @@ Carlo Gavazzi does not use one Modbus layout across its meters. The EM330/EM340 
 | --- | --- | --- |
 | `carlo_em300_et300` | EM330, EM340, ET330, ET340 (S1 / RS-485) | Map |
 | `carlo_em24_din` | EM24-DIN PFA, PFB, X with IS RS-485 | Map |
-| `carlo_em530_em540` | EM530, EM540 | Stub |
-| `carlo_em111_et112` | EM111, EM112, ET111, ET112 (single-phase) | Stub |
-| `carlo_em24_e1` | EM24 E1 (Ethernet, Modbus TCP) | Stub |
+| `carlo_em530_em540` | EM530, EM540 | Map |
+| `carlo_em111_et112` | EM111, EM112, ET111, ET112 (single-phase) | Map |
+| `carlo_em24_e1` | EM24 E1 (Ethernet, Modbus TCP) | Map |
 
-Only meters with an RS-485 (S1 / IS) port speak Modbus. The M1 (M-Bus), O1 (pulse) and DP (Dupline) variants do not. Use the Analyze page to build maps for the stub families.
+Only meters with an RS-485 (S1 / IS) port speak Modbus. The M1 (M-Bus), O1 (pulse) and DP (Dupline) variants do not.
 
 ---
 
@@ -82,7 +82,7 @@ The EM300 and EM24 tables come from EpiSensor, which cites Carlo Gavazzi's proto
 
 - Meter identification and firmware registers. EpiSensor gives the EM300 identification register as `0x000B`, which overlaps Voltage L3-L1 (`0x000A`-`0x000B`) in the same table, so it is unresolved.
 - The EM340's high-resolution energy registers from `0x0400` (0.001 kWh), demand and neutral values beyond those listed, and any write or reset command.
-- The EM530/EM540, EM111/ET112 and EM24 E1 (stub protocols).
+- THD, demand and settings not listed in the EM530/EM540, EM111/ET112 and EM24 E1 maps. Those maps are read-only.
 
 ---
 
@@ -93,3 +93,6 @@ The EM300 and EM24 tables come from EpiSensor, which cites Carlo Gavazzi's proto
 - EpiSensor device directory: [EM330/EM340](https://episensor.com/devices/carlo-gavazzi-em330-em340), [EM24-DIN](https://episensor.com/devices/carlo-gavazzi-em24)
 - evcc templates `cg-emt3xx`, `cg-em24`
 - `protocols/carlo/`
+- [EM100/ET100 Modbus protocol 4.0](https://www.gavazziautomation.com/fileadmin/images/PIM/OTHERSTUFF/COMPRO/EM100_ET100_Series_CPP.pdf)
+- [EM530/EM540 Modbus protocol 1.3](https://api.gavazziautomation.com/fileadmin/images/PIM/OTHERSTUFF/COMPRO/EM500_CPP_Mod_V1.3_13022024.pdf)
+- [EM24 E1 protocol 1.2](https://www.enika.cz/data/files/produkty/energy%20m/CP/em24%20ethernet%20cp.pdf)

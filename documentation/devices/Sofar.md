@@ -1,40 +1,33 @@
 # Sofar — MQTT Integration Guide
 
-> **Supported Models:** Sofar G3 hybrids, HYD 3000–6000-ES, EV11k-AC-02 (charger)  
+> **Supported Models:** G3 and HYD 5–20KTL three-phase hybrids, HYD 3000–6000-ES, EV11k-AC-02 charger  
 > **Protocol:** Modbus RTU over RS485  
-> **Interface:** RS485 COM / logger port (model-specific)  
-> **Status:** Stub protocols only — register maps pending vendor PDF
+> **Status:** `sofar_g3` and `sofar_hyd3000` have read-only community maps; the charger is a stub
 
 ---
 
-## Overview
-
-Eniris documents RS485 support for Sofar G3 and HYD 3000–6000-ES hybrid storage inverters, plus the Sofar EV11k-AC-02 EV charger.
-
-| Eniris device | MPG protocol_version | Category |
-| --- | --- | --- |
-| Sofar G3 hybrids | `sofar_g3` | PV/Hybrid inverter |
-| Sofar HYD 3000–6000-ES | `sofar_hyd3000` | PV/Hybrid inverter |
-| Sofar EV11k-AC-02 | `sofar_sofar_ev11k_ac_02` | EV charger |
-
-## MPG Configuration (stub)
+## MPG Configuration
 
 ```ini
+[transport.sofar]
+protocol_version = sofar_g3
 transport = modbus_rtu
 port = /dev/ttyUSB0
-baud = 9600
-unit_id = 1
-protocol_version = sofar_g3
+baudrate = 9600
+address = 1
 ```
 
-Adjust `unit_id` and baud per your inverter menu — Sofar documentation varies by generation.
+Use `sofar_hyd3000` for the HYD ES single-phase models.
 
-## Register map status
+## Before you rely on the values
 
-Public Sofar Modbus PDFs exist but are often mirrored, gated, or split by ARM firmware.
+The maps are converted from community definitions and are not tested on hardware by MPG. Compare signs and scales with the inverter display.
+
+## EV charger
+
+No register list was found for the EV11k-AC-02, so `sofar_sofar_ev11k_ac_02` remains a stub.
 
 ## Sources
 
-- Eniris Sofar pages: <https://docs.eniris.io/en/Controller/Devices/PV-hybrid-and-battery-inverters/Sofar>
-- `protocols/sofar/sofar_g3.json`
-- `protocols/sofar/sofar_hyd3000.json`
+- [sofar_g3hyd.yaml](https://github.com/StephanJoubert/home_assistant_solarman/blob/main/custom_components/solarman/inverter_definitions/sofar_g3hyd.yaml)
+- [sofar_hyd3k-6k-es.yaml](https://github.com/StephanJoubert/home_assistant_solarman/blob/main/custom_components/solarman/inverter_definitions/sofar_hyd3k-6k-es.yaml)

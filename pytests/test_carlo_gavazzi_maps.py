@@ -40,7 +40,7 @@ from pytests.conftest import approx
 PROTOCOL_DIR: Path = Path(__file__).resolve().parents[1] / "protocols" / "carlo"
 EM300: str = "carlo_em300_et300"
 EM24: str = "carlo_em24_din"
-STUBS: tuple[str, ...] = ("carlo_em530_em540", "carlo_em111_et112", "carlo_em24_e1")
+LATER_MAPS: tuple[str, ...] = ("carlo_em530_em540", "carlo_em111_et112", "carlo_em24_e1")
 
 
 def _load(name: str) -> protocol_settings:
@@ -145,7 +145,7 @@ def test_reads_stay_inside_the_documented_limits() -> None:
     )
 
 
-def test_protocol_files_and_stubs() -> None:
+def test_protocol_files() -> None:
     for name in (EM300, EM24):
         settings: dict[str, object] = json.loads(
             (PROTOCOL_DIR / f"{name}.json").read_text(encoding="utf-8")
@@ -162,11 +162,9 @@ def test_protocol_files_and_stubs() -> None:
         <= 11
     )
     assert not (PROTOCOL_DIR / "carlo_carlo_gavazzi.json").exists()
-    for name in STUBS:
+    for name in LATER_MAPS:
         assert (PROTOCOL_DIR / f"{name}.json").exists()
-        assert not list(PROTOCOL_DIR.glob(f"{name}.*registry_map.csv")), (
-            "stubs have no map"
-        )
+        assert (PROTOCOL_DIR / f"{name}.input_registry_map.csv").exists()
     assert (
         json.loads((PROTOCOL_DIR / "carlo_em24_e1.json").read_text(encoding="utf-8"))[
             "transport"
