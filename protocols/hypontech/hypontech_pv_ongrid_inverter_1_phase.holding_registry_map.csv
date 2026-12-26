@@ -17,15 +17,15 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 30045,grid_standard_code,Grid standard,,USHORT,,startup,R,,,,,diagnostic
 30047,max_apparent_power,Max. apparent power,VA,USHORT,,startup,R,,,apparent_power,,diagnostic
 30048,mppt_count,No. MPPT,,USHORT,,startup,R,,,,,diagnostic
-30100,output_active_power,Output P,W,INT,,,R,,"32-bit signed, high word first.",power,measurement,
+30100_30101,output_active_power,Output P,W,UINT,,,R,,"32-bit signed, high word first.",power,measurement,
 30102,output_apparent_power,Output S,VA,INT,,,R,,,apparent_power,measurement,
 30104,output_reactive_power,Output Q,var,INT,,,R,,,reactive_power,measurement,
 30106,output_power_factor,Output PF,0.01,USHORT,,,R,,,power_factor,measurement,
 30107,reactive_direction,Q/PF direction,,USHORT,@reactive_direction_codes,,R,,,,,
 30108,meter_power,Meter power,W,INT,,,R,,Listed by one source only (AGG Software).,power,measurement,
 30110,energy_today,E-today,0.1kWh,USHORT,,,R,,,energy,total_increasing,
-30111,energy_total,E-total,kWh,UINT,,,R,,"32-bit, high word first.",energy,total_increasing,
-30113,operating_hours_total,H-total,h,UINT,,,R,,,duration,total_increasing,diagnostic
+30111_30112,energy_total,E-total,kWh,UINT,,,R,,"32-bit, high word first.",energy,total_increasing,
+30113_30114,operating_hours_total,H-total,h,UINT,,,R,,,duration,total_increasing,diagnostic
 30115,inverter_state,Inverter state,,USHORT,@inverter_state_codes,,R,,,,,diagnostic
 30116,waiting_time,Waiting time,s,USHORT,,,R,,,duration,,diagnostic
 30117,fault_code,Fault code,,USHORT,@fault_codes,,R,,One active code at a time.,,,diagnostic
