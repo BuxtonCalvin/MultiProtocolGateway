@@ -17,9 +17,9 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 30045,grid_standard_code,Grid standard,,USHORT,,startup,R,,,,,diagnostic
 30047,max_apparent_power,Max. apparent power,VA,USHORT,,startup,R,,,apparent_power,,diagnostic
 30048,mppt_count,No. MPPT,,USHORT,,startup,R,,,,,diagnostic
-30100_30101,output_active_power,Output P,W,UINT,,,R,,"32-bit signed, high word first.",power,measurement,
-30102,output_apparent_power,Output S,VA,INT,,,R,,,apparent_power,measurement,
-30104,output_reactive_power,Output Q,var,INT,,,R,,,reactive_power,measurement,
+30100_30101,output_active_power,Output P,W,INT,,,R,,"32-bit signed, high word first.",power,measurement,
+30102_30103,output_apparent_power,Output S,VA,INT,,,R,,,apparent_power,measurement,
+30104_30105,output_reactive_power,Output Q,var,INT,,,R,,,reactive_power,measurement,
 30106,output_power_factor,Output PF,0.01,USHORT,,,R,,,power_factor,measurement,
 30107,reactive_direction,Q/PF direction,,USHORT,@reactive_direction_codes,,R,,,,,
 30108,meter_power,Meter power,W,INT,,,R,,Listed by one source only (AGG Software).,power,measurement,

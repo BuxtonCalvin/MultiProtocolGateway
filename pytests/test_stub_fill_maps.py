@@ -77,7 +77,7 @@ def test_carlo_power_is_signed_and_low_word_first(protocol: str, address: int) -
 
 def test_chisage_totals_are_high_word_first() -> None:
     info: dict[str, int | float | str] = _decode("chisage_jup", Registry_Type.HOLDING, {2066: 1, 2067: 0, 43: 0xFF9C})
-    assert info["total_pv_energy"] == approx(6553.6)
+    assert info["pv_energy_total"] == approx(6553.6)
     assert info["battery_current"] == approx(-10.0)
 
 
