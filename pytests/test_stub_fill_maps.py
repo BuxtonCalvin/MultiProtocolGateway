@@ -104,4 +104,4 @@ def test_hypontech_powers_are_signed_and_high_word_first() -> None:
         {30100: 0xFFFF, 30101: 0xFF9C, 30111: 1, 30112: 0},
     )
     assert info["output_active_power"] == -100
-    assert info["total_energy"] == 65536
+    assert info["energy_total"] == 65536
