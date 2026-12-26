@@ -1969,26 +1969,24 @@ class protocol_settings:
         return self.registry_map_ranges.get(registry_type, [])
 
     def get_registry_entry(self, name: str, registry_type: Optional[Registry_Type] = None) -> Optional[registry_map_entry]:
-        """Return the first entry whose ``documented_name`` matches ``name``, or ``None``.
+        """Return the first entry whose ``documented_name`` or ``variable_name`` matches ``name``, or ``None``.
 
         ``name`` is normalized (stripped, lowercased, spaces replaced with
-        underscores) before comparison.  When ``registry_type`` is supplied only
+        underscores) before comparison.  Every ``documented_name`` is tried
+        before any ``variable_name``.  When ``registry_type`` is supplied only
         that type's map is searched; otherwise all registry types are searched in
         iteration order.
         """
         cleaned_name: str = name.strip().lower().replace(" ", "_")
+        registry_types: list[Registry_Type] = [registry_type] if registry_type is not None else list(self.registry_map)
+        entries: list[registry_map_entry] = [item for r_type in registry_types for item in self.registry_map.get(r_type, [])]
 
-        if registry_type is not None:
-            for item in self.registry_map.get(registry_type, []):
-                if item.documented_name == cleaned_name:
-                    return item
-            return None
-
-        for r_type in self.registry_map:
-            for item in self.registry_map[r_type]:
-                if item.documented_name == cleaned_name:
-                    return item
-
+        for item in entries:
+            if item.documented_name == cleaned_name:
+                return item
+        for item in entries:
+            if item.variable_name == cleaned_name:
+                return item
         return None
 
     def get_code_by_value(self, entry: registry_map_entry | None, value: str | None, fallback: str) -> str:
@@ -2246,9 +2244,9 @@ class protocol_settings:
                         break
 
                 if override_row:
-                    for field, override_value in override_row.items():
+                    for field_override, override_value in override_row.items():
                         if override_value:
-                            row[field] = override_value
+                            row[field_override] = override_value
             # endregion overrides
 
             # region unit
@@ -3208,20 +3206,13 @@ class protocol_settings:
             start_bit: int = entry.register_bit if entry.register_bit >= 0 else 0
             end_bit: int = start_bit + flag_size
 
-            if entry.documented_name + "_codes" in self.codes:
-                code_dict: dict[str, str] = self.get_code_dict(entry.documented_name + "_codes")
-                flags: list[str] = []
+            code_dict: dict[str, str] = self.get_entry_code_dict(entry)
 
-                if code_dict:
-                    flag_indexes: list[str] = ["b" + str(i) for i in range(start_bit, end_bit) if (val >> i) & 1]
-                    flags = self._flag_labels(code_dict, flag_indexes)
-
-                value = ",".join(flags)
+            if code_dict:
+                set_indexes: list[str] = ["b" + str(i) for i in range(start_bit, end_bit) if (val >> i) & 1]
+                value = ",".join(self._flag_labels(code_dict, set_indexes))
             else:
-                flags: list[str] = []
-                for i in range(start_bit, end_bit):
-                    flags.append("1" if (val >> i) & 1 else "0")
-                value = "".join(flags)
+                value = "".join("1" if (val >> i) & 1 else "0" for i in range(start_bit, end_bit))
 
         elif entry.data_type.value > 400:  # signed-magnitude bit types
             bit_size: int = Data_Type.getSize(entry.data_type)
@@ -3575,7 +3566,7 @@ class protocol_settings:
             start_bit: int = entry.register_bit if entry.register_bit >= 0 else 0
             end_bit: int = start_bit + bit_size
 
-            code_dict: dict[str, str] = self.get_code_dict(entry.documented_name + "_codes")
+            code_dict: dict[str, str] = self.get_entry_code_dict(entry)
 
             if code_dict:
                 set_indexes: list[str] = ["b" + str(i) for i in range(start_bit, end_bit) if (val >> i) & 1]
@@ -3763,7 +3754,13 @@ class protocol_settings:
             source_entry: registry_map_entry | None = entries_by_name.get(source_name)
             if source_entry is None:
                 continue
-            description: str | None = self._code_description_for_value(source_entry, info[source_name])
+            description: str | None
+            if source_entry.data_type in (Data_Type.BIT8_FLAGS, Data_Type.BIT16_FLAGS, Data_Type.BIT32_FLAGS):
+                # A flag word is decoded to its labels already, so there is no code left to look up.
+                # An empty string is kept so that a cleared alarm also clears its description.
+                description = str(info[source_name]) if self.get_entry_code_dict(source_entry) else None
+            else:
+                description = self._code_description_for_value(source_entry, info[source_name])
             if description is not None:
                 info[entry.variable_name] = description
 

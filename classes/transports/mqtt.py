@@ -911,8 +911,9 @@ class mqtt(transport_base):
                     is_protocol_writable: bool = entry.write_mode in (WriteMode.WRITE, WriteMode.WRITEONLY)
                     entry_name: str = entry.documented_name.strip().lower().replace(" ", "_")
 
-                    if is_protocol_writable and entry_name in write_allowlist:
-                        var_name: str = entry.variable_name.lower().replace(" ", "_")
+                    var_name: str = entry.variable_name.strip().lower().replace(" ", "_")
+
+                    if is_protocol_writable and (entry_name in write_allowlist or var_name in write_allowlist):
                         # Built by the shared helper (which reads the per-registry-type
                         # prefix via getattr — tests commonly construct via
                         # mqtt.__new__(mqtt), bypassing __init__) so HA discovery

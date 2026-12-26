@@ -27,7 +27,11 @@ from discovery_helpers import (
     register_map,
 )
 
-from classes.protocol_settings import Registry_Type, protocol_settings
+from classes.protocol_settings import (
+    Registry_Type,
+    protocol_settings,
+    registry_map_entry,
+)
 
 NAME: str = "sma_sunspec"
 CHAIN: list[tuple[int, int]] = [(1, 66), (11, 13), (12, 98), (103, 50), (120, 26), (121, 30), (122, 44), (123, 24), (160, 48)]
@@ -61,3 +65,22 @@ def test_state_and_event_codes_are_decoded() -> None:
         logging.disable(logging.NOTSET)
     assert values["operating_state_desc"] == "Regulated"
     assert values["alarm_1_desc"] == "Grid disconnected"
+
+
+def test_flag_words_get_a_description_from_either_decoder() -> None:
+    proto: protocol_settings = load(NAME)
+    rows: list[registry_map_entry] = proto.get_registry_map(Registry_Type.HOLDING)
+    alarm: registry_map_entry = next(row for row in rows if row.variable_name == "alarm_1")
+
+    for low_word, expected in ((0x0010, "Grid disconnected"), (0x0000, "")):
+        raw: bytes = low_word.to_bytes(4, byteorder="big")
+        values: dict[str, int | float | str] = proto.process_registery({alarm.register: raw}, [row for row in rows if row.variable_name.startswith("alarm_1")])
+        assert values == {"alarm_1": expected, "alarm_1_desc": expected}
+
+
+def test_registry_entry_is_found_by_either_name() -> None:
+    proto: protocol_settings = load(NAME)
+
+    by_variable: registry_map_entry | None = proto.get_registry_entry("alarm_1")
+    assert by_variable is not None
+    assert proto.get_registry_entry("Alarm Bitmask 1") is by_variable
