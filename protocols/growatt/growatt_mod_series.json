@@ -5,5 +5,25 @@
   "send_holding_register": "true",
   "send_input_register": "true",
   "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "send_discrete_register": "false",
+
+  "safetyfuncen_codes": {
+    "b0": "SPI enable",
+    "b1": "AutoTestStart",
+    "b2": "LVFRT enable",
+    "b3": "FreqDerating enable",
+    "b4": "Softstart enable",
+    "b5": "DRMS enable",
+    "b6": "PowerVoltFunc enable",
+    "b7": "HVFRT enable",
+    "b8": "ROCOF enable",
+    "b9": "Recover FreqDeratingMode enable",
+    "b10": "Split phase enable"
+  },
+
+  "standby_flag_codes": {
+    "b0": "Turn off order",
+    "b1": "PV low",
+    "b2": "AC voltage or frequency out of scope"
+  }
 }

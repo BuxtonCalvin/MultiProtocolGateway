@@ -5,5 +5,83 @@
   "send_holding_register": "true",
   "send_input_register": "true",
   "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "send_discrete_register": "false",
+
+  "safetyfuncen_codes": {
+    "b0": "SPI enable",
+    "b1": "AutoTestStart",
+    "b2": "LVFRT enable",
+    "b3": "FreqDerating enable",
+    "b4": "Softstart enable",
+    "b5": "DRMS enable",
+    "b6": "PowerVoltFunc enable",
+    "b7": "HVFRT enable",
+    "b8": "ROCOF enable",
+    "b9": "Recover FreqDeratingMode enable",
+    "b10": "Split phase enable"
+  },
+
+  "strunmatch_codes": {
+    "b0": "String 1 unmatched",
+    "b1": "String 2 unmatched",
+    "b2": "String 3 unmatched",
+    "b3": "String 4 unmatched",
+    "b4": "String 5 unmatched",
+    "b5": "String 6 unmatched",
+    "b6": "String 7 unmatched",
+    "b7": "String 8 unmatched",
+    "b8": "String 9 unmatched",
+    "b9": "String 10 unmatched",
+    "b10": "String 11 unmatched",
+    "b11": "String 12 unmatched",
+    "b12": "String 13 unmatched",
+    "b13": "String 14 unmatched",
+    "b14": "String 15 unmatched",
+    "b15": "String 16 unmatched"
+  },
+
+  "strcurrentunblance_codes": {
+    "b0": "String 1 current unbalance",
+    "b1": "String 2 current unbalance",
+    "b2": "String 3 current unbalance",
+    "b3": "String 4 current unbalance",
+    "b4": "String 5 current unbalance",
+    "b5": "String 6 current unbalance",
+    "b6": "String 7 current unbalance",
+    "b7": "String 8 current unbalance",
+    "b8": "String 9 current unbalance",
+    "b9": "String 10 current unbalance",
+    "b10": "String 11 current unbalance",
+    "b11": "String 12 current unbalance",
+    "b12": "String 13 current unbalance",
+    "b13": "String 14 current unbalance",
+    "b14": "String 15 current unbalance",
+    "b15": "String 16 current unbalance"
+  },
+
+  "strdisconnect_codes": {
+    "b0": "String 1 disconnected",
+    "b1": "String 2 disconnected",
+    "b2": "String 3 disconnected",
+    "b3": "String 4 disconnected",
+    "b4": "String 5 disconnected",
+    "b5": "String 6 disconnected",
+    "b6": "String 7 disconnected",
+    "b7": "String 8 disconnected",
+    "b8": "String 9 disconnected",
+    "b9": "String 10 disconnected",
+    "b10": "String 11 disconnected",
+    "b11": "String 12 disconnected",
+    "b12": "String 13 disconnected",
+    "b13": "String 14 disconnected",
+    "b14": "String 15 disconnected",
+    "b15": "String 16 disconnected"
+  },
+
+  "bfanfaultbit_codes": {
+    "b0": "Fan 1 fault",
+    "b1": "Fan 2 fault",
+    "b2": "Fan 3 fault",
+    "b3": "Fan 4 fault"
+  }
 }

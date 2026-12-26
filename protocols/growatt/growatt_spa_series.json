@@ -5,5 +5,128 @@
   "send_holding_register": "true",
   "send_input_register": "true",
   "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "send_discrete_register": "false",
+
+  "safetyfuncen_codes": {
+    "b0": "SPI enable",
+    "b1": "AutoTestStart",
+    "b2": "LVFRT enable",
+    "b3": "FreqDerating enable",
+    "b4": "Softstart enable",
+    "b5": "DRMS enable",
+    "b6": "PowerVoltFunc enable",
+    "b7": "HVFRT enable",
+    "b8": "ROCOF enable",
+    "b9": "Recover FreqDeratingMode enable",
+    "b10": "Split phase enable"
+  },
+
+  "system_enable_codes": {
+    "b5": "bDischargeEn",
+    "b6": "ForceDischrEn",
+    "b7": "ChargeEn",
+    "b8": "bForceChrEn",
+    "b9": "bBackUpEn",
+    "b10": "bInvLimitLoadE",
+    "b11": "bSpLimitLoadEn",
+    "b12": "bACChargeEn",
+    "b13": "bPVLoadLimitEn"
+  },
+
+  "systemfault_word0_codes": {
+    "b0": "MasterForceINVFault",
+    "b1": "MasterForceSPFault",
+    "b2": "BusVoltHigh_TZ",
+    "b3": "BusVoltHigh_ISR",
+    "b8": "GridZClossFault",
+    "b11": "GFCIHigh",
+    "b12": "GridR_VFault",
+    "b13": "GridS_VFault",
+    "b14": "GridT_VFault",
+    "b15": "GridFFault"
+  },
+
+  "systemfault_word1_codes": {
+    "b0": "RelayFault",
+    "b1": "GFCIDamage",
+    "b2": "GridR_VLowFault",
+    "b3": "GridR_VHighFault",
+    "b4": "GridS_VLowFault",
+    "b5": "GridS_VHighFault",
+    "b6": "GridT_VLowFault",
+    "b7": "GridT_VHighFault",
+    "b8": "INVCurrOCP_ISR",
+    "b9": "INVCurrOCP_TZ",
+    "b10": "DCIHigh",
+    "b12": "INVR_CurrOCP_Rms",
+    "b13": "INVS_CurrOCP_Rms",
+    "b14": "INVT_CurrOCP_Rms",
+    "b15": "NoUtility"
+  },
+
+  "systemfault_word2_codes": {
+    "b0": "GridFLowFault",
+    "b1": "GridFHighFault",
+    "b2": "GridVolt_Unbalance_Fault",
+    "b3": "AC_PLL_Fault",
+    "b4": "OverLoadFault",
+    "b8": "EPS_LineVoltR_Loss",
+    "b9": "EPS_LineVoltS_Loss",
+    "b10": "EPS_LineVoltT_Loss"
+  },
+
+  "systemfault_word3_codes": {
+    "b0": "BatTerminalReversed",
+    "b1": "BatTerminalOpen (BMS battery open)",
+    "b2": "BatteryVoltageLow",
+    "b3": "BatteryVoltageHigh"
+  },
+
+  "systemfault_word4_codes": {
+    "b5": "PV1_VoltLowWarn",
+    "b6": "PV2_VoltLowWarn"
+  },
+
+  "systemfault_word5_codes": {
+    "b0": "NEDetectFault",
+    "b1": "PVISOFault",
+    "b3": "BusVoltHighFault_ISR",
+    "b4": "BusSampleFault",
+    "b5": "UHCTFault",
+    "b6": "AComFault",
+    "b7": "BComFault",
+    "b8": "BusVoltHighFault_TZ",
+    "b9": "AutoTestFault",
+    "b10": "DCIHigh",
+    "b11": "NTCOpenFault",
+    "b13": "BBHeatsink_TempOver",
+    "b14": "BBOCP_FaultISR",
+    "b15": "BBOCP_FaultTZ"
+  },
+
+  "systemfault_word6_codes": {
+    "b0": "PV1_VoltHighFault",
+    "b1": "PV2_VoltHighFault",
+    "b2": "BTHeatsink_Overtemp",
+    "b3": "INVHeatsink_Overtemp",
+    "b8": "BoostDriver1Warn",
+    "b9": "BoostDriver2Warn",
+    "b10": "WARN104",
+    "b11": "PV1_ShortFault",
+    "b12": "PV2_ShortFault",
+    "b13": "Meter comm loss",
+    "b14": "PairingTimeOut",
+    "b15": "CT LN reversed"
+  },
+
+  "systemfault_word7_codes": {
+    "b0": "BMS COM fault",
+    "b1": "BMS error",
+    "b2": "Battery reversed",
+    "b3": "BAT NTC open",
+    "b4": "SS timeout",
+    "b5": "Bat voltage low",
+    "b6": "Bat temperature out of range",
+    "b7": "BATOutput_Overload"
+  }
 }

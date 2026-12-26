@@ -167,5 +167,37 @@
     "8": "Reactive energy export tariff 2",
     "9": "Apparent energy tariff 1",
     "10": "Apparent energy tariff 2"
+  },
+
+  "limit_violations_codes": {
+    "b0": "Limit 0",
+    "b1": "Limit 1",
+    "b2": "Limit 2",
+    "b3": "Limit 3",
+    "b4": "Limit 4",
+    "b5": "Limit 5",
+    "b24": "Limit logic result"
+  },
+
+  "device_diagnostics_and_device_status_codes": {
+    "b8": "Relevant parameter changes",
+    "b9": "Limit violation (stored)",
+    "b10": "Pulse rate exceeded (stored)",
+    "b11": "Device restart",
+    "b12": "Energy counters reset by user",
+    "b16": "Module slot 1",
+    "b17": "Maximum pulse rate exceeded",
+    "b24": "No synchronization pulse",
+    "b25": "Device configuration menu active",
+    "b26": "Voltage overload",
+    "b27": "Current overload"
+  },
+
+  "status_of_the_digital_outputs_codes": {
+    "b0": "Digital output 0"
+  },
+
+  "status_of_the_digital_inputs_codes": {
+    "b0": "Digital input 0"
   }
 }
