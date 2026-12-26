@@ -33,9 +33,9 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 67,reactive_power_total,Total Reactive Power,var,FLOAT32,,,R,,,reactive_power,measurement,
 69,power_factor_total,Total Power Factor,,FLOAT32,,,R,,,power_factor,measurement,
 71,current_neutral,Neutral Current,A,FLOAT32,,,R,,,current,measurement,
-205,device_status,Device diagnostics and device status,,_32BIT_FLAGS,,,R,,"Byte 0 global state, byte 1 local state, byte 2 global diagnostics, per the manual. Bit field decoded as a bit string in which character n is bit n (least significant first).",,,diagnostic
-207,digital_output_status,Status of the digital outputs,,_32BIT_FLAGS,,,R,,Bit field decoded as a bit string in which character n is bit n (least significant first). Character 0 is output 0 (1 means active).,,,diagnostic
-209,digital_input_status,Status of the digital inputs,,_32BIT_FLAGS,,,R,,Bit field decoded as a bit string in which character n is bit n (least significant first). Character 0 is input 0 (1 means active).,,,diagnostic
+205,device_status,Device diagnostics and device status,,_32BIT_FLAGS,,,R,,"Byte 0 global state, byte 1 local state, byte 2 global diagnostics, per the manual. Decoded as the names of the set bits (table in the JSON file).",,,diagnostic
+207,digital_output_status,Status of the digital outputs,,_32BIT_FLAGS,,,R,,Decoded as the names of the set bits (table in the JSON file). Bit 0 is output 0 (1 means active).,,,diagnostic
+209,digital_input_status,Status of the digital inputs,,_32BIT_FLAGS,,,R,,Decoded as the names of the set bits (table in the JSON file). Bit 0 is input 0 (1 means active).,,,diagnostic
 211,active_tariff,Active tariff,,UINT,"{""0"": ""Tariff 1"", ""1"": ""Tariff 2""}",,R,,,,,
 215,universal_counter,Universal counter,,UINT,,,RW,,0 to 999999999. Writable by the manual (RW).,,total_increasing,
 217,relevant_parameter_changes_counter,Relevant parameter changes counter,,UINT,,10x,R,,,,total_increasing,diagnostic

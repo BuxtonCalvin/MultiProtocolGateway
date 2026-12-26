@@ -175,13 +175,12 @@ def test_enum_descriptions() -> None:
     assert info["ethernet_protocol_desc"] == "MODBUS TCP"
 
 
-def test_status_words_decode_as_bit_strings() -> None:
+def test_status_words_decode_as_labels() -> None:
     registers: dict[int, int] = {}
     _put(registers, 203, (0x01000005).to_bytes(4, "big"))
     info: dict[str, int | float | str] = _decode(Registry_Type.HOLDING, registers)
-    bits: str = str(info["limit_violations"])
-    assert len(bits) == 32
-    assert [index for index, bit in enumerate(bits) if bit == "1"] == [0, 2, 24]
+    assert info["limit_violations"] == "Limit 0,Limit 2,Limit logic result"
+    assert info["limit_violations_desc"] == info["limit_violations"]
 
 
 def test_identification_block_is_one_whole_request() -> None:

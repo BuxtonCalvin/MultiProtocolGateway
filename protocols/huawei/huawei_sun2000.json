@@ -28,5 +28,62 @@
     "b0": "unlocked",
     "b1": "PV connected",
     "b2": "DSP data collection active"
+  },
+
+  "alarm_1_codes": {
+    "b0": "High String Input Voltage",
+    "b1": "DC Arc Fault",
+    "b2": "String Reverse Connection",
+    "b3": "String Current Backfeed",
+    "b4": "Abnormal String Power",
+    "b5": "AFCI Self-Check Fail",
+    "b6": "Phase Wire Short-Circuited to PE",
+    "b7": "Grid Loss",
+    "b8": "Grid Undervoltage",
+    "b9": "Grid Overvoltage",
+    "b10": "Grid Volt. Imbalance",
+    "b11": "Grid Overfrequency",
+    "b12": "Grid Underfrequency",
+    "b13": "Unstable Grid Frequency",
+    "b14": "Output Overcurrent",
+    "b15": "Output DC Component Overhigh"
+  },
+
+  "alarm_2_codes": {
+    "b0": "Abnormal Residual Current",
+    "b1": "Abnormal Grounding",
+    "b2": "Low Insulation Resistance",
+    "b3": "Overtemperature",
+    "b4": "Device Fault",
+    "b5": "Upgrade Failed or Version Mismatch",
+    "b6": "License Expired",
+    "b7": "Faulty Monitoring Unit",
+    "b8": "Faulty Power Collector",
+    "b9": "Battery abnormal",
+    "b10": "Active Islanding",
+    "b11": "Passive Islanding",
+    "b12": "Transient AC Overvoltage",
+    "b13": "Peripheral port short circuit",
+    "b14": "Churn output overload",
+    "b15": "Abnormal PV module configuration"
+  },
+
+  "alarm_3_codes": {
+    "b0": "Optimizer fault",
+    "b1": "Built-in PID operation abnormal",
+    "b2": "High input string voltage to ground",
+    "b3": "External Fan Abnormal",
+    "b4": "Battery Reverse Connection",
+    "b5": "On-grid/Off-grid controller abnormal",
+    "b6": "PV String Loss",
+    "b7": "Internal Fan Abnormal",
+    "b8": "DC Protection Unit Abnormal",
+    "b9": "EL Unit Abnormal",
+    "b10": "Active Adjustment Instruction Abnormal",
+    "b11": "Reactive Adjustment Instruction Abnormal",
+    "b12": "CT Wiring Abnormal",
+    "b13": "DC Arc Fault(ADMC Alarm to be clear manually)",
+    "b14": "DC Switch Abnormal",
+    "b15": "Allowable discharge capacity of the battery is low"
   }
 }

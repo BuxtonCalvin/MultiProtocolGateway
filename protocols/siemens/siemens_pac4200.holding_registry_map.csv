@@ -98,10 +98,10 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 197,min_active_power_total,Minimum Total Active Power,W,FLOAT32,,10x,R,,Minimum since the last reset.,power,measurement,
 199,min_reactive_power_total,Minimum Total Reactive Power,var,FLOAT32,,10x,R,,Minimum since the last reset.,reactive_power,measurement,
 201,min_power_factor_total,Minimum Total Power Factor,,FLOAT32,,10x,R,,Minimum since the last reset.,,measurement,
-203,limit_violations,Limit Violations,,_32BIT_FLAGS,,,R,,Bit field decoded as a bit string in which character n is bit n (least significant first). The source gives no bit definitions; see the manual.,,,diagnostic
-205,device_status,PMD Diagnostics and Status,,_32BIT_FLAGS,,,R,,Bit field decoded as a bit string in which character n is bit n (least significant first). The source gives no bit definitions; see the manual.,,,diagnostic
-207,digital_output_status,Digital Outputs Status,,_32BIT_FLAGS,,,R,,Bit field decoded as a bit string in which character n is bit n (least significant first). The source gives no bit definitions; see the manual.,,,diagnostic
-209,digital_input_status,Digital Inputs Status,,_32BIT_FLAGS,,,R,,Bit field decoded as a bit string in which character n is bit n (least significant first). The source gives no bit definitions; see the manual.,,,diagnostic
+203,limit_violations,Limit Violations,,_32BIT_FLAGS,,,R,,Decoded as the names of the set bits (table in the JSON file).,,,diagnostic
+205,device_status,PMD Diagnostics and Status,,_32BIT_FLAGS,,,R,,Decoded as the names of the set bits (table in the JSON file).,,,diagnostic
+207,digital_output_status,Digital Outputs Status,,_32BIT_FLAGS,,,R,,Decoded as the names of the set bits (table in the JSON file).,,,diagnostic
+209,digital_input_status,Digital Inputs Status,,_32BIT_FLAGS,,,R,,Decoded as the names of the set bits (table in the JSON file).,,,diagnostic
 211,active_tariff,Active Tariff,,UINT,,,R,,Tariff in use; the source gives no value names (0 is tariff 1 and 1 is tariff 2 on the PAC3200).,,,
 213,operating_hours_counter,Operating hours counter,s,UINT,,,RW,,Runtime of the connected load in seconds. Writable by the manual (RW).,duration,total_increasing,diagnostic
 215,universal_counter,Universal counter,,UINT,,,RW,,Writable by the manual (RW).,,total_increasing,diagnostic
@@ -112,10 +112,10 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 225,alarm_counter,Alarm Counter,,UINT,,10x,R,,,,total_increasing,diagnostic
 227,load_profile_counter,Load Profile Counter,,UINT,,10x,R,,,,total_increasing,diagnostic
 229,misc_counter,Misc. Counter,,UINT,,10x,R,,,,total_increasing,diagnostic
-231,module_1_digital_output_status,Status Digital Outputs Module 1,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists when the expansion module is fitted. Bit field decoded as a bit string in which character n is bit n (least significant first). The source gives no bit definitions; see the manual.,,,diagnostic
-233,module_1_digital_input_status,Status Digital Inputs Module 1,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists when the expansion module is fitted. Bit field decoded as a bit string in which character n is bit n (least significant first). The source gives no bit definitions; see the manual.,,,diagnostic
-235,module_2_digital_output_status,Status Digital Outputs Module 2,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists when the expansion module is fitted. Bit field decoded as a bit string in which character n is bit n (least significant first). The source gives no bit definitions; see the manual.,,,diagnostic
-237,module_2_digital_input_status,Status Digital Inputs Module 2,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists when the expansion module is fitted. Bit field decoded as a bit string in which character n is bit n (least significant first). The source gives no bit definitions; see the manual.,,,diagnostic
+231,module_1_digital_output_status,Status Digital Outputs Module 1,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists when the expansion module is fitted. Decoded as the names of the set bits (table in the JSON file).,,,diagnostic
+233,module_1_digital_input_status,Status Digital Inputs Module 1,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists when the expansion module is fitted. Decoded as the names of the set bits (table in the JSON file).,,,diagnostic
+235,module_2_digital_output_status,Status Digital Outputs Module 2,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists when the expansion module is fitted. Decoded as the names of the set bits (table in the JSON file).,,,diagnostic
+237,module_2_digital_input_status,Status Digital Inputs Module 2,,_32BIT_FLAGS,,10x,RD,,Read Disabled: only exists when the expansion module is fitted. Decoded as the names of the set bits (table in the JSON file).,,,diagnostic
 243,cos_phi_l1,Cos phi L1,,FLOAT32,,,R,,Cosine of the displacement angle.,,measurement,
 245,cos_phi_l2,Cos phi L2,,FLOAT32,,,R,,Cosine of the displacement angle.,,measurement,
 247,cos_phi_l3,Cos phi L3,,FLOAT32,,,R,,Cosine of the displacement angle.,,measurement,

@@ -63,7 +63,7 @@ Active and reactive power are signed; the current direction is set for all phase
 
 How the wiring (`connection_type`) limits the values: a 3P4W meter measures everything, but a 3P3W or 1P2W meter cannot form some phase values, and the display shows them as `----`. Read the connection type first and ignore rows the wiring cannot produce.
 
-The status words (`limit_violations`, `device_status`, `digital_output_status`, `digital_input_status`) are decoded as a bit string, where character *n* is bit *n* counted from the least significant bit. Limit 0 to 5 are bits 0 to 5 and the limit logic result is bit 24. The same bits are available as separate rows in the FC02 discrete map.
+The status words (`limit_violations`, `device_status`, `digital_output_status`, `digital_input_status`) are decoded as the names of the set bits, joined by commas, from the tables in each protocol's JSON file. A matching `_desc` field carries the same text. Set bits with no published name are left out.
 
 ## 4. Settings and Commands
 
@@ -134,7 +134,7 @@ Things worth knowing:
 - **Writable counters:** the operating hours and universal counters, the PAC4200 pulse counters and the tariff and process energy counters are RW in the manuals, so use the commands (registers 60002 to 60009) to reset them.
 - **PAC3220 factory reset** (register 60000, value 4711) is mapped as a write-only row. Treat it as destructive.
 - **PAC4200 labels:** the manual labels the three Q1 reactive power rows (285 to 289) L1 each time; MPG names them by register order.
-- **Status words** are decoded as bit strings (character *n* is bit *n*). The PAC3220 limit bits and the PAC4200 limit and diagnostic bits are listed in the CSV notes and in Siemens' tables.
+- **Status words** are decoded as the names of the set bits. The PAC4200 limit logic bit is not named, because its position was not confirmed from the manual.
 
 ## 10. Models Not Mapped
 

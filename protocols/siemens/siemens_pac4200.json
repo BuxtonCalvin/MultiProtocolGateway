@@ -15,5 +15,77 @@
       "239-242",
       "393-800"
     ]
+  },
+
+  "limit_violations_codes": {
+    "b0": "Limit 0",
+    "b1": "Limit 1",
+    "b2": "Limit 2",
+    "b3": "Limit 3",
+    "b4": "Limit 4",
+    "b5": "Limit 5",
+    "b6": "Limit 6",
+    "b7": "Limit 7",
+    "b8": "Limit 8",
+    "b9": "Limit 9",
+    "b10": "Limit 10",
+    "b11": "Limit 11"
+  },
+
+  "pmd_diagnostics_and_status_codes": {
+    "b0": "Slot 1 parameters changed",
+    "b1": "Slot 1 IMDATA changed",
+    "b2": "Slot 1 firmware update active",
+    "b3": "Firmware data block available",
+    "b4": "Bootloader update flag",
+    "b5": "Slot 2 parameters changed",
+    "b6": "Slot 2 IMDATA changed",
+    "b7": "Slot 2 firmware update active",
+    "b8": "Basic configuration changed",
+    "b9": "Limit violation",
+    "b10": "Pulse rate exceeded (stored)",
+    "b11": "Device restart",
+    "b12": "Energy counters reset by user",
+    "b16": "Module slot 1",
+    "b17": "Maximum pulse rate exceeded",
+    "b18": "Module slot 2",
+    "b24": "No synchronization pulse",
+    "b25": "Device configuration menu active",
+    "b26": "Voltage out of range",
+    "b27": "Current out of range"
+  },
+
+  "digital_outputs_status_codes": {
+    "b0": "Digital output 0",
+    "b1": "Digital output 1"
+  },
+
+  "digital_inputs_status_codes": {
+    "b0": "Digital input 0",
+    "b1": "Digital input 1"
+  },
+
+  "status_digital_outputs_module_1_codes": {
+    "b0": "Module 1 digital output 0",
+    "b1": "Module 1 digital output 1"
+  },
+
+  "status_digital_inputs_module_1_codes": {
+    "b0": "Module 1 digital input 0",
+    "b1": "Module 1 digital input 1",
+    "b2": "Module 1 digital input 2",
+    "b3": "Module 1 digital input 3"
+  },
+
+  "status_digital_outputs_module_2_codes": {
+    "b0": "Module 2 digital output 0",
+    "b1": "Module 2 digital output 1"
+  },
+
+  "status_digital_inputs_module_2_codes": {
+    "b0": "Module 2 digital input 0",
+    "b1": "Module 2 digital input 1",
+    "b2": "Module 2 digital input 2",
+    "b3": "Module 2 digital input 3"
   }
 }

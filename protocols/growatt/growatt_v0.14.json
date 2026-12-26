@@ -4,5 +4,37 @@
   "send_holding_register": "true",
   "send_input_register": "true",
   "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "send_discrete_register": "false",
+
+  "warning_bit_codes": {
+    "b0": "Fan lock warning",
+    "b1": "Over charge",
+    "b2": "Battery voltage low",
+    "b3": "Over load",
+    "b4": "Output power derating",
+    "b5": "Solar stop due to battery low",
+    "b6": "Solar stop due to PV high",
+    "b7": "Solar stop due to over load",
+    "b8": "Grid different",
+    "b9": "Grid phase error",
+    "b10": "Output phase loss",
+    "b11": "Over temperature",
+    "b12": "Buck current over",
+    "b13": "Battery disconnected",
+    "b14": "BMS communication error",
+    "b15": "PV power insufficient"
+  },
+
+  "warning_bit_high_codes": {
+    "b0": "No battery parallel disabled",
+    "b1": "Parallel version different",
+    "b3": "Capacity different",
+    "b4": "Host loss",
+    "b5": "BMS cell over voltage",
+    "b6": "BMS total over voltage",
+    "b7": "BMS discharge over current",
+    "b8": "BMS charge over current",
+    "b9": "BMS over temperature",
+    "b10": "Battery voltage consistent"
+  }
 }
