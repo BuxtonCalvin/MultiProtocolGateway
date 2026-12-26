@@ -1,88 +1,162 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-"# SOURCES: Chisage 'Jup Modbus Protocol V1.0.5' (TI_20250306, vendor workbook) as republished in SipT1k/chisage-jup-esphome on github.com. Not tested against an inverter by MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU over RS485, 9600 8N1. FC03 reads. 32-bit totals are high word first.",,,,,,,,,,,,
-"# SCOPE: JUP hybrid inverter real-time data, energy counters and main settings. Read-only. Time-of-use tables, history records and debug groups are not mapped.",,,,,,,,,,,,
-# STATIC: software versions are read once per connection (startup). Energy counters are read every 6th poll and settings every 60th.,,,,,,,,,,,,
-0,inverter_status_word,Inverter state,,16BIT_FLAGS,,,R,,Inverter state bit mask; see the vendor's status tables.,,,
-1,battery_status_word,Battery Status,,16BIT_FLAGS,,,R,,Battery Status bit mask; see the vendor's status tables.,,,
-2,switch_status_word,Switch Status,,16BIT_FLAGS,,,R,,Switch Status bit mask; see the vendor's status tables.,,,
-3,pv_status_word,Photovoltaic status,,16BIT_FLAGS,,,R,,Photovoltaic status bit mask; see the vendor's status tables.,,,
-4,grid_generator_status_word,Grid generator status,,16BIT_FLAGS,,,R,,Grid generator status bit mask; see the vendor's status tables.,,,
-5,output_status_word,Output Status,,16BIT_FLAGS,,,R,,Output Status bit mask; see the vendor's status tables.,,,
-20,inverter_boot_version,INV software BOOT version number,,USHORT,,startup,R,,INV software BOOT version number.,,,diagnostic
-21,inverter_software_minor_version,INV software version low 8 digit minor version,,USHORT,,startup,R,,INV software version low 8 digit minor version.,,,diagnostic
-26,inverter_voltage,Inverter voltage,0.1V,USHORT,,,R,,Inverter voltage.,voltage,measurement,
-27,inverter_current,Inverter current,0.01A,SHORT,,,R,,Inverter current.,current,measurement,
-28,load_voltage,Load voltage,0.1V,USHORT,,,R,,Load voltage.,voltage,measurement,
-29,load_current,Load current,0.01A,SHORT,,,R,,Load current.,current,measurement,
-30,grid_voltage,Grid voltage,0.1V,USHORT,,,R,,Grid voltage.,voltage,measurement,
-31,grid_current,Grid current,0.01A,SHORT,,,R,,Grid current.,current,measurement,
-32,generator_voltage,Generator voltage,0.1V,USHORT,,,R,,Generator voltage.,voltage,measurement,
-33,generator_current,Generator current,0.01A,SHORT,,,R,,Generator current.,current,measurement,
-34,load_frequency,Load voltage frequency,0.01Hz,USHORT,,,R,,Load voltage frequency.,frequency,measurement,
-35,grid_frequency,Grid voltage frequency,0.01Hz,USHORT,,,R,,Grid voltage frequency.,frequency,measurement,
-36,generator_frequency,Generator voltage frequency,0.01Hz,USHORT,,,R,,Generator voltage frequency.,frequency,measurement,
-37,bus_voltage,Bus voltage,0.1V,USHORT,,,R,,Bus voltage.,voltage,measurement,
-38,pv1_voltage,Photovoltaic 1 voltage,0.1V,USHORT,,,R,,Photovoltaic 1 voltage.,voltage,measurement,
-39,pv1_current,Photovoltaic 1 current,0.01A,USHORT,,,R,,Photovoltaic 1 current.,current,measurement,
-40,pv2_voltage,Photovoltaic 2 voltage,0.1V,USHORT,,,R,,Photovoltaic 2 voltage.,voltage,measurement,
-41,pv2_current,Photovoltaic 2 current,0.01A,USHORT,,,R,,Photovoltaic 2 current.,current,measurement,
-42,battery_voltage,Battery voltage,0.01V,USHORT,,,R,,Battery voltage.,voltage,measurement,
-43,battery_current,Battery Current,0.1A,SHORT,,,R,,"Positive means discharging, negative means charging.",current,measurement,
-45,battery_soc,Battery SOC,%,USHORT,,,R,,Battery SOC.,battery,measurement,
-46,battery_power,Battery power,W,SHORT,,,R,,"Positive means discharging, negative means charging.",power,measurement,
-47,pv1_power,Photovoltaic 1 power,W,USHORT,,,R,,Photovoltaic 1 power.,power,measurement,
-48,pv2_power,Photovoltaic 2 power,W,USHORT,,,R,,Photovoltaic 2 power.,power,measurement,
-51,insulation_resistance,Insulation resistance,kΩ,USHORT,,,R,,Insulation resistance.,,,
-55,battery_temperature,Battery temperature,0.1°C,SHORT,,,R,,Battery temperature.,temperature,measurement,
-56,inverter_temperature,Inverter temperature,0.1°C,SHORT,,,R,,Inverter temperature.,temperature,measurement,
-59,leakage_current,Leakage Current,mA,USHORT,,,R,,Leakage Current.,,,
-61,external_ct_current,External CT current,0.01A,SHORT,,,R,,External CT current.,current,measurement,
-65,inverter_active_power,Inverter active power,W,SHORT,,,R,,Inverter active power.,power,measurement,
-66,inverter_reactive_power,Inverter reactive power,var,SHORT,,,R,,Inverter reactive power.,reactive_power,measurement,
-67,ups_active_power,UPS Active Power,W,SHORT,,,R,,UPS Active Power.,power,measurement,
-68,smart_load_active_power,SMARTLOAD active power,W,SHORT,,,R,,SMARTLOAD active power.,power,measurement,
-69,grid_active_power,Grid active power,W,SHORT,,,R,,"Positive means buying from the grid, negative means selling.",power,measurement,
-70,grid_reactive_power,Grid reactive power,var,SHORT,,,R,,Grid reactive power.,reactive_power,measurement,
-71,generator_active_power,Diesel generator active power,W,SHORT,,,R,,Diesel generator active power.,power,measurement,
-72,generator_reactive_power,Diesel generator reactive power,var,SHORT,,,R,,Diesel generator reactive power.,reactive_power,measurement,
-73,ct_active_power,CT active power,W,SHORT,,,R,,CT active power.,power,measurement,
-74,ct_reactive_power,CT reactive power,var,SHORT,,,R,,CT reactive power.,reactive_power,measurement,
-75,load_active_power,Load active power,W,SHORT,,,R,,Load active power.,power,measurement,
-89,inverter_software_major_version,INV software version 16-bit large version,,USHORT,,startup,R,,INV software version 16-bit large version.,,,diagnostic
-2055,battery_radiator_temperature,Battery radiator temperature,°C,SHORT,,,R,,Battery radiator temperature.,temperature,measurement,
-2061,alarm_status_word_1,Alarm status word 1,,16BIT_FLAGS,,,R,,Alarm bit mask; see the vendor's fault information table.,,,
-2062,alarm_status_word_2,Alarm status word 2,,16BIT_FLAGS,,,R,,Alarm bit mask.,,,
-2063,fault_status_word_1,Fault status word 1,,16BIT_FLAGS,,,R,,Fault bit mask.,,,
-2064,fault_status_word_2,Fault status word 2,,16BIT_FLAGS,,,R,,Fault bit mask.,,,
-2065,today_pv_energy,Photovoltaic generation today,0.1kWh,USHORT,,6x,R,,The vendor table writes the unit as kW.,energy,total_increasing,
-2066_2067,total_pv_energy,Total photovoltaic generation,0.1kWh,UINT,,6x,R,,High word first. The vendor table writes the unit as kW.,energy,total_increasing,
-2068,today_battery_charge_energy,Battery charge today,0.1kWh,USHORT,,6x,R,,The vendor table writes the unit as kW.,energy,total_increasing,
-2069_2070,total_battery_charge_energy,Total battery charge,0.1kWh,UINT,,6x,R,,High word first. The vendor table writes the unit as kW.,energy,total_increasing,
-2071,today_battery_discharge_energy,Battery discharge today,0.1kWh,USHORT,,6x,R,,The vendor table writes the unit as kW.,energy,total_increasing,
-2072_2073,total_battery_discharge_energy,Total battery discharge,0.1kWh,UINT,,6x,R,,High word first. The vendor table writes the unit as kW.,energy,total_increasing,
-2074,today_grid_import_energy,Grid purchased energy today,0.1kWh,USHORT,,6x,R,,The vendor table writes the unit as kW.,energy,total_increasing,
-2075_2076,total_grid_import_energy,Total grid purchased energy,0.1kWh,UINT,,6x,R,,High word first. The vendor table writes the unit as kW.,energy,total_increasing,
-2077,today_grid_export_energy,Grid sold energy today,0.1kWh,USHORT,,6x,R,,The vendor table writes the unit as kW.,energy,total_increasing,
-2078_2079,total_grid_export_energy,Total grid sold energy,0.1kWh,UINT,,6x,R,,High word first. The vendor table writes the unit as kW.,energy,total_increasing,
-2080,today_load_energy,Load consumption today,0.1kWh,USHORT,,6x,R,,The vendor table writes the unit as kW.,energy,total_increasing,
-2081_2082,total_load_energy,Total load consumption,0.1kWh,UINT,,6x,R,,High word first. The vendor table writes the unit as kW.,energy,total_increasing,
-642,rated_output_voltage,INV V Rated,0.1V,USHORT,,60x,R,,INV V Rated. Read-only here: the vendor writes through a separate 5000 block.,,,config
-643,rated_output_frequency,Inv Hz Rated,0.01Hz,USHORT,,60x,R,,Inv Hz Rated. Read-only here: the vendor writes through a separate 5000 block.,,,config
-645,grid_voltage_max,Grid Vol Max,0.1V,USHORT,,60x,R,,Grid Vol Max. Read-only here: the vendor writes through a separate 5000 block.,,,config
-646,grid_voltage_min,Grid Vol Min,0.1V,USHORT,,60x,R,,Grid Vol Min. Read-only here: the vendor writes through a separate 5000 block.,,,config
-647,grid_frequency_max,Grid Hz Max,0.01Hz,USHORT,,60x,R,,Grid Hz Max. Read-only here: the vendor writes through a separate 5000 block.,,,config
-648,grid_frequency_min,Grid Hz Min,0.01Hz,USHORT,,60x,R,,Grid Hz Min. Read-only here: the vendor writes through a separate 5000 block.,,,config
-700,max_sell_power,Max Sell Power,W,USHORT,,60x,R,,Max Sell Power. Read-only here: the vendor writes through a separate 5000 block.,,,config
-708,ct_ratio,CT Ratio,,USHORT,,60x,R,,CT Ratio. Read-only here: the vendor writes through a separate 5000 block.,,,config
-2083,export_mode,Sell First / Zero Export mode,,USHORT,,60x,R,,Sell First / Zero Export mode. Read-only here: the vendor writes through a separate 5000 block.,,,config
-2642,battery_max_voltage,Bat V Max,0.01V,USHORT,,60x,R,,Bat V Max. Read-only here: the vendor writes through a separate 5000 block.,,,config
-2643,battery_min_voltage,Bat V Min,0.01V,USHORT,,60x,R,,Bat V Min. Read-only here: the vendor writes through a separate 5000 block.,,,config
-2644,max_charge_current,Max A Charge,0.1A,USHORT,,60x,R,,Max A Charge. Read-only here: the vendor writes through a separate 5000 block.,,,config
-2645,max_discharge_current,Max A Discharge,0.1A,SHORT,,60x,R,,Max A Discharge. Read-only here: the vendor writes through a separate 5000 block.,,,config
-2646,battery_capacity,Bat Cap,Ah,USHORT,,60x,R,,Bat Cap. Read-only here: the vendor writes through a separate 5000 block.,,,config
-3561,float_voltage,Float V,0.01V,USHORT,,60x,R,,Float V. Read-only here: the vendor writes through a separate 5000 block.,,,config
-3562,equalize_voltage,Equ V,0.01V,USHORT,,60x,R,,Equ V. Read-only here: the vendor writes through a separate 5000 block.,,,config
-3571,shutdown_soc,Shutdown SOC,%,USHORT,,60x,R,,Shutdown SOC. Read-only here: the vendor writes through a separate 5000 block.,,,config
-3572,low_battery_soc,Low Bat SOC,%,USHORT,,60x,R,,Low Bat SOC. Read-only here: the vendor writes through a separate 5000 block.,,,config
-3573,restart_soc,Restart SOC,%,USHORT,,60x,R,,Restart SOC. Read-only here: the vendor writes through a separate 5000 block.,,,config
+"# SOURCES: Chisage Jup Modbus Protocol V1.0.5 (2025-03-06, English), published in github.com/SipT1k/chisage-jup-esphome, which reads a Jup inverter with it. Not tested from this repository.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU 9600 8N1, read with function 03. The vendor writes with function 16, mostly as whole parameter pages at register 5000.",,,,,,,,,,,,
+"# READ-ONLY: every row is read-only. A single parameter cannot be written by itself (the page at 5000 carries all of them), which MPG does not do.",,,,,,,,,,,,
+# STATIC: software versions and settings are read once per connection (startup).,,,,,,,,,,,,
+0,inverter_status,Inverter state,,16BIT_FLAGS,"{""b0"": ""Abnormal Load Voltage"", ""b1"": ""Bus Overvoltage"", ""b2"": ""AC Software Overcurrent"", ""b3"": ""AC Hardware Overcurrent"", ""b4"": ""Over Temperature"", ""b5"": ""Phase Lock Abnormal"", ""b7"": ""Self Test Failed"", ""b8"": ""Grid Quick Check Flag 8"", ""b10"": ""Bus Voltage Out Of Range"", ""b11"": ""Slow Start Incomplete"", ""b12"": ""Bus Voltage Out Of Range 2""}",,R,,Vendor table 1-1; several bits are marked for debugging.,,,diagnostic
+1,battery_status,Battery Status,,16BIT_FLAGS,"{""b0"": ""Battery Low Voltage"", ""b1"": ""Battery Overvoltage"", ""b3"": ""DC Hardware Overcurrent"", ""b6"": ""Low Voltage DC Overvoltage"", ""b7"": ""Battery Switch Voltage Difference Normal"", ""b8"": ""Bus Overvoltage 1"", ""b9"": ""Bus Undervoltage"", ""b11"": ""DC Hardware Overcurrent 1"", ""b12"": ""Bus Overvoltage 2""}",,R,,Vendor table 1-2.,,,diagnostic
+2,switch_status,Switch Status,,16BIT_FLAGS,"{""b0"": ""PV1 Operating"", ""b1"": ""PV2 Operating"", ""b5"": ""DC Normal Operation"", ""b8"": ""Switch On"", ""b9"": ""Smart Load On"", ""b11"": ""Generator Relay Closed"", ""b13"": ""Inverter Current Source"", ""b14"": ""Inverter Voltage Source"", ""b15"": ""Grid Relay Closed""}",,R,,Vendor table 1-3.,,,diagnostic
+3,pv_status,Photovoltaic status,,16BIT_FLAGS,"{""b0"": ""PV1 Undervoltage"", ""b2"": ""PV2 Undervoltage"", ""b3"": ""PV Hardware Overcurrent"", ""b4"": ""PV1 Overvoltage"", ""b7"": ""PV2 Overvoltage""}",,R,,Vendor table 1-4.,,,diagnostic
+4,grid_generator_status,Grid generator status,,16BIT_FLAGS,"{""b0"": ""Generator Quick Check Abnormal"", ""b1"": ""Generator Amplitude Abnormal"", ""b2"": ""Generator Frequency Abnormal"", ""b5"": ""Anti Islanding Frequency Abnormal"", ""b7"": ""Generator Power Supply"", ""b8"": ""Grid Quick Check Abnormal"", ""b9"": ""Grid Amplitude Abnormal"", ""b10"": ""Grid Frequency Abnormal"", ""b13"": ""Anti Islanding Frequency Abnormal 2"", ""b15"": ""Grid Power Supply""}",,R,,Vendor table 1-5.,,,diagnostic
+5,output_status,Output Status,,16BIT_FLAGS,"{""b0"": ""Output Frequency Abnormal"", ""b1"": ""Output Amplitude Abnormal"", ""b2"": ""Output Amplitude Abnormal 2"", ""b5"": ""Output Undervoltage""}",,R,,Vendor table 1-6; debugging bits are not named.,,,diagnostic
+6,working_mode,Working Mode,,USHORT,@working_mode_codes,,R,,,,,diagnostic
+15,power_command,Power on/off command,,USHORT,,,R,,"Bit field (vendor table 2-2), published raw.",,,diagnostic
+20,inverter_boot_version,INV software BOOT version number,,USHORT,,startup,R,,,,,diagnostic
+21,inverter_software_minor_version,INV software minor version,,USHORT,,startup,R,,,,,diagnostic
+26,inverter_voltage,Inverter voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+27,inverter_current,Inverter current,0.01A,USHORT,,,R,,,current,measurement,
+28,load_voltage,Load voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+29,load_current,Load current,0.01A,USHORT,,,R,,,current,measurement,
+30,grid_voltage,Grid voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+31,grid_current,Grid current,0.01A,USHORT,,,R,,,current,measurement,
+32,generator_voltage,Generator voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+33,generator_current,Generator current,0.01A,USHORT,,,R,,,current,measurement,
+34,load_frequency,Load voltage frequency,0.01Hz,USHORT,,,R,,,frequency,measurement,
+35,grid_frequency,Grid voltage frequency,0.01Hz,USHORT,,,R,,,frequency,measurement,
+36,generator_frequency,Generator voltage frequency,0.01Hz,USHORT,,,R,,,frequency,measurement,
+37,bus_voltage,Bus voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+38,pv1_voltage,Photovoltaic 1 voltage,0.1V,SHORT,,,R,,,voltage,measurement,
+39,pv1_current,Photovoltaic 1 current,0.01A,SHORT,,,R,,,current,measurement,
+40,pv2_voltage,Photovoltaic 2 voltage,0.1V,SHORT,,,R,,,voltage,measurement,
+41,pv2_current,Photovoltaic 2 current,0.01A,SHORT,,,R,,,current,measurement,
+42,battery_voltage,Battery voltage,0.01V,SHORT,,,R,,,voltage,measurement,
+43,battery_current,Battery Current,0.1A,SHORT,,,R,,"Positive is discharging, negative is charging.",current,measurement,
+44,low_voltage_dc_voltage,Low voltage DC voltage,0.01V,SHORT,,,R,,,voltage,measurement,
+45,battery_soc,Battery SOC,%,SHORT,,,R,,,battery,measurement,
+46,battery_power,Battery power,W,SHORT,,,R,,"Positive is discharging, negative is charging.",power,measurement,
+47,pv1_power,Photovoltaic 1 power,W,SHORT,,,R,,,power,measurement,
+48,pv2_power,Photovoltaic 2 power,W,SHORT,,,R,,,power,measurement,
+51,insulation_resistance,Insulation resistance,kOhm,USHORT,,,R,,,,measurement,diagnostic
+55,battery_temperature,Battery temperature,0.1°C,SHORT,,,R,,,temperature,measurement,
+56,inverter_temperature,Inverter temperature,0.1°C,SHORT,,,R,,,temperature,measurement,
+58,inductor_current,Inductor Current,0.01A,USHORT,,,R,,,current,measurement,diagnostic
+59,leakage_current,Leakage Current,0.001A,USHORT,,,R,,,current,measurement,diagnostic
+61,external_ct_current,External CT current,0.01A,USHORT,,,R,,,current,measurement,
+64,transformer_current,Transformer current,0.01A,USHORT,,,R,,,current,measurement,diagnostic
+65,inverter_active_power,Inverter active power,W,SHORT,,,R,,,power,measurement,
+66,inverter_reactive_power,Inverter reactive power,var,SHORT,,,R,,,reactive_power,measurement,
+67,ups_load_power,UPS active power,W,SHORT,,,R,,Positive flows to the load.,power,measurement,
+68,smart_load_power,SMARTLOAD active power,W,SHORT,,,R,,Positive flows to the load.,power,measurement,
+69,grid_active_power,Grid active power,W,SHORT,,,R,,"Positive is import, negative is export.",power,measurement,
+70,grid_reactive_power,Grid reactive power,var,SHORT,,,R,,,reactive_power,measurement,
+71,generator_active_power,Diesel generator active power,W,SHORT,,,R,,Positive flows to the inverter.,power,measurement,
+72,generator_reactive_power,Diesel generator reactive power,var,SHORT,,,R,,,reactive_power,measurement,
+73,ct_active_power,CT active power,W,SHORT,,,R,,,power,measurement,
+74,ct_reactive_power,CT reactive power,var,SHORT,,,R,,,reactive_power,measurement,
+75,home_load_power,Load active power,W,SHORT,,,R,,Positive flows to the load.,power,measurement,
+89,inverter_software_major_version,INV software version large version,,USHORT,,startup,R,,,,,diagnostic
+90,inverter_module_online,Module online status,,USHORT,@online_codes,,R,,,,,diagnostic
+2044,dc_software_minor_version,Slave MCU software minor version,,USHORT,,startup,R,,,,,diagnostic
+2045,dc_software_major_version,Slave MCU software large version,,USHORT,,startup,R,,,,,diagnostic
+2055,dc_radiator_temperature,Battery radiator temperature,°C,USHORT,,,R,,,temperature,measurement,diagnostic
+2056,inverter_radiator_temperature,Inverter radiator temperature,°C,USHORT,,,R,,The vendor table prints no unit; degrees C as for register 2055.,temperature,measurement,diagnostic
+2058,machine_status,Machine operating status,,USHORT,@machine_status_codes,,R,,,,,diagnostic
+2061,alarm_word_1,Alarm status word 1,,16BIT_FLAGS,"{""b0"": ""Insulation Low"", ""b1"": ""LCD Communication Lost"", ""b2"": ""Low Voltage Ride Through"", ""b3"": ""Fan Failure"", ""b4"": ""PV1 Voltage"", ""b5"": ""PV2 Voltage"", ""b6"": ""Battery Low Voltage"", ""b7"": ""Grid Low Voltage"", ""b8"": ""Generator Low Voltage"", ""b9"": ""AC Voltage Unbalance"", ""b10"": ""AC PLL Failed"", ""b11"": ""Power Derating"", ""b13"": ""Heatsink Temperature Low"", ""b14"": ""BMS Communication Lost"", ""b15"": ""Grid Voltage Fault""}",,R,,,,,diagnostic
+2062,alarm_word_2,Alarm status word 2,,16BIT_FLAGS,"{""b0"": ""Grid Phase Sequence"", ""b1"": ""Grid Frequency"", ""b2"": ""Generator Voltage"", ""b3"": ""Generator Phase Sequence"", ""b4"": ""Generator Frequency"", ""b6"": ""Load Low Voltage"", ""b7"": ""PV2 Overvoltage"", ""b8"": ""PV1 Overvoltage"", ""b9"": ""Battery Overvoltage""}",,R,,,,,diagnostic
+2063,fault_word_1,Fault status word 1,,16BIT_FLAGS,"{""b0"": ""Battery Reverse Connection"", ""b1"": ""Insulation Failure"", ""b2"": ""EEPROM Read Failure"", ""b3"": ""EEPROM Write Failure"", ""b4"": ""DC Soft Start Failure"", ""b5"": ""DC Hardware Overcurrent"", ""b6"": ""DC Software Overcurrent"", ""b7"": ""Auxiliary Supply Failure"", ""b8"": ""IGBT Failure"", ""b10"": ""AC Main Contactor"", ""b11"": ""AC Auxiliary Contactor"", ""b12"": ""AC Hardware Overcurrent"", ""b13"": ""AC Software Overcurrent"", ""b14"": ""GFCI Leakage"", ""b15"": ""Three Phase Overcurrent""}",,R,,,,,diagnostic
+2064,fault_word_2,Fault status word 2,,16BIT_FLAGS,"{""b0"": ""Bus Unbalance"", ""b1"": ""Load Voltage"", ""b7"": ""Grid Overload"", ""b8"": ""Generator Overload"", ""b9"": ""DC Bus Voltage High"", ""b10"": ""DC Bus Voltage Low"", ""b11"": ""AC Backfeed"", ""b12"": ""Heatsink Temperature High"", ""b13"": ""PV Arc"", ""b14"": ""PV1 Reverse Connection"", ""b15"": ""PV2 Reverse Connection""}",,R,,,,,diagnostic
+2065,pv_energy_today,Photovoltaic power generation on the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
+2066,pv_energy_total,Total photovoltaic power generation,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2068,battery_charge_energy_today,Battery charge level for the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
+2069,battery_charge_energy_total,Total battery charge,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2071,battery_discharge_energy_today,Battery discharge on the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
+2072,battery_discharge_energy_total,Total battery discharge,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2074,grid_import_energy_today,Grid purchased electricity on the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
+2075,grid_import_energy_total,Total grid purchase electricity,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2077,grid_export_energy_today,Grid sold electricity on the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
+2078,grid_export_energy_total,Total grid sold electricity,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2080,load_energy_today,Load power consumption on the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
+2081,load_energy_total,Total load power consumption,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2090,dc_module_online,Module online status,,USHORT,@online_codes,,R,,,,,diagnostic
+641,inverter_address,Communication address 1,,USHORT,,startup,R,,,,,config
+642,rated_output_voltage,Inverter rated voltage,0.1V,USHORT,,startup,R,,,,,config
+643,rated_output_frequency,Inverter rated frequency,0.01Hz,USHORT,,startup,R,,,,,config
+644,grid_connected_current_max,Maximum grid-connected current,0.01A,USHORT,,startup,R,,,,,config
+645,grid_voltage_max,Maximum grid voltage,0.1V,USHORT,,startup,R,,,,,config
+646,grid_voltage_min,Minimum grid voltage,0.1V,USHORT,,startup,R,,,,,config
+647,grid_frequency_max,Maximum grid frequency,0.01Hz,USHORT,,startup,R,,,,,config
+648,grid_frequency_min,Minimum grid frequency,0.01Hz,USHORT,,startup,R,,,,,config
+649,generator_frequency_max,Maximum frequency of generator,0.01Hz,USHORT,,startup,R,,,,,config
+650,generator_frequency_min,Minimum frequency of generator,0.01Hz,USHORT,,startup,R,,,,,config
+652,generator_voltage_max,Maximum voltage of generator,0.1V,USHORT,,startup,R,,,,,config
+653,generator_voltage_min,Minimum voltage of generator,0.1V,USHORT,,startup,R,,,,,config
+670,grid_reconnect_time,Grid reconnection time,s,USHORT,,startup,R,,,,,config
+700,sell_power_max,Maximum power selling,W,USHORT,,startup,R,,,,,config
+706,parallel_unit_count,Number of parallel units,,USHORT,,startup,R,,,,,config
+708,ct_ratio,External current Hall ratio,,USHORT,,startup,R,,,,,config
+701,generator_port_type,generator interface type,,USHORT,@generator_port_codes,startup,R,,,,,config
+2083,energy_work_mode,Sell First / Zero Export mode,,USHORT,@energy_work_mode_codes,startup,R,,,,,config
+2642,battery_voltage_max,Maximum battery voltage,0.01V,USHORT,,startup,R,,,,,config
+2643,battery_voltage_min,Minimum battery voltage,0.01V,USHORT,,startup,R,,,,,config
+2644,battery_charge_current_max,Maximum battery charging current,0.1A,USHORT,,startup,R,,,,,config
+2645,battery_discharge_current_max,Maximum battery discharge current,0.1A,SHORT,,startup,R,,Negative by convention.,,,config
+2646,battery_capacity,Battery capacity,Ah,USHORT,,startup,R,,,,,config
+2652,battery_type,Battery Type,,USHORT,@battery_type_codes,startup,R,,,,,config
+2655,grid_discharge_power_max,Maximum power of grid discharge,W,USHORT,,startup,R,,,,,config
+2656,grid_discharge_soc_min,Minimum grid discharge SOC,%,USHORT,,startup,R,,,,,config
+2657,grid_charge_soc_max,Grid charging maximum SOC,%,USHORT,,startup,R,,,,,config
+2660,grid_charge_current_max,Maximum charging current of the grid,0.1A,USHORT,,startup,R,,,,,config
+2661,generator_charge_current_max,Maximum generator charging current,0.1A,USHORT,,startup,R,,,,,config
+2669,tou_time_1,Power control time1,,USHORT,,startup,R,,Hours and minutes as HHMM.,,,config
+2670,tou_time_2,Power control time2,,USHORT,,startup,R,,Hours and minutes as HHMM.,,,config
+2671,tou_time_3,Power control time3,,USHORT,,startup,R,,Hours and minutes as HHMM.,,,config
+2672,tou_time_4,Power control time4,,USHORT,,startup,R,,Hours and minutes as HHMM.,,,config
+2673,tou_time_5,Power control time5,,USHORT,,startup,R,,Hours and minutes as HHMM.,,,config
+2674,tou_time_6,Power control time6,,USHORT,,startup,R,,Hours and minutes as HHMM.,,,config
+2675,tou_time_7,Power control time7,,USHORT,,startup,R,,Hours and minutes as HHMM.,,,config
+2676,tou_time_8,Power control time8,,USHORT,,startup,R,,Hours and minutes as HHMM.,,,config
+2677,tou_grid_charge_mask,Grid charging enable,,USHORT,,startup,R,,One bit per time slot.,,,config
+2678,tou_generator_charge_mask,Generator charging enable,,USHORT,,startup,R,,One bit per time slot.,,,config
+2683,tou_power_1,Time slot 1 power,W,USHORT,,startup,R,,,,,config
+2697,tou_soc_1,Time slot 1 SOC,%,USHORT,,startup,R,,,,,config
+2711,tou_voltage_1,Time slot 1 voltage,0.01V,USHORT,,startup,R,,,,,config
+2684,tou_power_2,Time slot 2 power,W,USHORT,,startup,R,,,,,config
+2698,tou_soc_2,Time slot 2 SOC,%,USHORT,,startup,R,,,,,config
+2712,tou_voltage_2,Time slot 2 voltage,0.01V,USHORT,,startup,R,,,,,config
+2685,tou_power_3,Time slot 3 power,W,USHORT,,startup,R,,,,,config
+2699,tou_soc_3,Time slot 3 SOC,%,USHORT,,startup,R,,,,,config
+2713,tou_voltage_3,Time slot 3 voltage,0.01V,USHORT,,startup,R,,,,,config
+2686,tou_power_4,Time slot 4 power,W,USHORT,,startup,R,,,,,config
+2700,tou_soc_4,Time slot 4 SOC,%,USHORT,,startup,R,,,,,config
+2714,tou_voltage_4,Time slot 4 voltage,0.01V,USHORT,,startup,R,,,,,config
+2687,tou_power_5,Time slot 5 power,W,USHORT,,startup,R,,,,,config
+2701,tou_soc_5,Time slot 5 SOC,%,USHORT,,startup,R,,,,,config
+2715,tou_voltage_5,Time slot 5 voltage,0.01V,USHORT,,startup,R,,,,,config
+2688,tou_power_6,Time slot 6 power,W,USHORT,,startup,R,,,,,config
+2702,tou_soc_6,Time slot 6 SOC,%,USHORT,,startup,R,,,,,config
+2716,tou_voltage_6,Time slot 6 voltage,0.01V,USHORT,,startup,R,,,,,config
+2689,tou_power_7,Time slot 7 power,W,USHORT,,startup,R,,,,,config
+2703,tou_soc_7,Time slot 7 SOC,%,USHORT,,startup,R,,,,,config
+2717,tou_voltage_7,Time slot 7 voltage,0.01V,USHORT,,startup,R,,,,,config
+2690,tou_power_8,Time slot 8 power,W,USHORT,,startup,R,,,,,config
+2704,tou_soc_8,Time slot 8 SOC,%,USHORT,,startup,R,,,,,config
+2718,tou_voltage_8,Time slot 8 voltage,0.01V,USHORT,,startup,R,,,,,config
+2691,tou_power_9,Time slot 9 power,W,USHORT,,startup,R,,,,,config
+2705,tou_soc_9,Time slot 9 SOC,%,USHORT,,startup,R,,,,,config
+2719,tou_voltage_9,Time slot 9 voltage,0.01V,USHORT,,startup,R,,,,,config
+2732,control_word_generator,GenChgEn and BatFirstEn,,USHORT,,startup,R,,"Nibble-coded word, published raw.",,,config
+2733,control_word_grid,"GridLitEn, GridChgEn and AcPeakShavingEn",,USHORT,,startup,R,,"Nibble-coded word, published raw.",,,config
+2734,tou_enable,Time of use enable,,USHORT,@enable_codes,startup,R,,,,,config
+2735,grid_power_max,Maximum power of the grid,0.1kW,USHORT,,startup,R,,,,,config
+3561,float_voltage,Float charge voltage,0.01V,USHORT,,startup,R,,,,,config
+3562,equalize_voltage,Equalizing charging voltage,0.01V,USHORT,,startup,R,,,,,config
+3566,shutdown_voltage,Inverter shutdown battery voltage,0.01V,USHORT,,startup,R,,,,,config
+3567,low_battery_voltage,Inverter warning battery voltage,0.01V,USHORT,,startup,R,,,,,config
+3568,restart_voltage,Inverter restores battery voltage,0.01V,USHORT,,startup,R,,,,,config
+3571,shutdown_soc,Inverter shutdown battery SOC,%,USHORT,,startup,R,,,,,config
+3572,low_battery_soc,Inverter alarm battery SOC,%,USHORT,,startup,R,,,,,config
+3573,restart_soc,Inverter recovery battery SOC,%,USHORT,,startup,R,,,,,config
+10004,bms_protocol,BMS Communication Protocol,,USHORT,@bms_protocol_codes,startup,R,,,,,config
+10005,bms_address,BMS Communication address,,USHORT,,startup,R,,,,,config
+10032,bms_interface,BMS Communication,,USHORT,@bms_interface_codes,startup,R,,,,,config
+10038,ct_meter_selection,CT&Meter select,,USHORT,@ct_meter_codes,startup,R,,,,,config

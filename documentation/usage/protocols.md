@@ -942,6 +942,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sofar_g3` | Sofar G3 / HYD 5-20KTL three-phase hybrid | Modbus RTU |
 | `sofar_hyd3000` | Sofar HYD 3000-6000 ES | Modbus RTU |
 | `chint_ddsu666` | Chint DDSU666 and DDSU666-CT single-phase meters | Modbus RTU |
+| `chisage_jup` | Chisage Jup single-phase hybrid inverter | Modbus RTU |
 | `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |
 | `daly_bms_x81` | Daly smart BMS, newer boards | Bluetooth LE |
 | `danfoss_slx` | Danfoss SLX inverters | ComLynx serial or EtherLynx |
@@ -980,6 +981,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `growatt_spa_series` | Growatt SPA AC-coupled storage | Modbus RTU |
 | `growatt_wit_series` | Growatt WIT / WIS commercial storage | Modbus RTU |
 | `growatt_ue_series` | Growatt UE grid-tied inverter | Modbus RTU |
+| `hypontech_pv_ongrid_inverter_1_phase` | Hypontech HPS, HPK and HPT on-grid inverters | Modbus RTU |
 | `hyxipower_all_in_one_ess` | HYXiPower HYX-H three-phase hybrid inverters | Modbus RTU |
 | `itho_daalderop` | Itho Daalderop WPU heat pumps (I²C Modbus Module) | Modbus RTU |
 | `janitza_rmu_301_cbm` | Janitza RMU 301-CBM meter | Modbus RTU |

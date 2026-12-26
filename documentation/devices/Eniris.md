@@ -55,8 +55,11 @@ Status means the state of the MPG protocol today: **Map** has register map CSV f
 | ABB (B-series meters) | [ABB.md](ABB.md) | `abb_b21` | Map | Meter wiring terminals and the factory serial settings (19200 baud, even parity, 2 stop bits) |
 | ABB / FIMER | [ABB_Fimer.md](ABB_Fimer.md) | `abb_fimer_*` | Map | The ABB-FIMER inverter page, as a source reference |
 | Ampowr | [Ampowr.md](Ampowr.md) | `ampowr_ampihome` | Stub | Default addresses (247 RTU, 255 TCP), the ESS Link app steps, and the listing next to Sofar |
+| Angile | [Angile.md](Angile.md) | `angile_angile` | Stub | RS485 port and pinout |
 | Autarco | [Autarco.md](Autarco.md) | `autarco_s2_mh3600` | Stub | OX-series ports, default address 1, LAN stick firmware, and the grid-tie meter page |
+| Cadis (AquaVision) | [Cadis.md](Cadis.md) | `cadis_aquavision` | Stub | Terminals and fixed address 1 |
 | Carlo Gavazzi (EM530, EM540) | [CarloGavazzi.md](CarloGavazzi.md) | `carlo_em530_em540` | Stub | Support over RS-485, named in the protocol note together with Teleport and Victron |
+| Chisage (Jup) | [Chisage.md](Chisage.md) | `chisage_jup` | Map | RS485 port. The registers come from the vendor protocol, not from Eniris |
 | Diehl AKO | [Diehl_AKO.md](Diehl_AKO.md) | `diehl_ako_platinum` | Stub | Confirmation that the protocol is not Modbus, with automatic device recognition |
 | EnBrilion (KorONE 233) | [Enbrilion.md](Enbrilion.md) | `enbrilion_korone_233` | Stub | Modbus TCP, RS485 and curtailment support, the RS485 wiring, and the addressing advice. No serial settings or registers are given |
 | Energreen Stor | [Energreen.md](Energreen.md) | `energreen_stor` | Stub | Supported interfaces (Modbus TCP and RS485) and the Eniris configuration steps. No serial settings or registers are given |

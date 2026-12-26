@@ -28,10 +28,10 @@
 | [A-Tronix](A_Tronix.md) | Hybridpower AX2 Gen3, AX / AX Plus hybrids | RS485 / Modbus TCP | Modbus RTU / TCP | [A_Tronix.md](A_Tronix.md) |
 | [ABB / FIMER](ABB_Fimer.md) | TRIO, REACT2, VSN300 / VSN700, legacy PVI / UNO | RS485 / Ethernet | Modbus RTU / TCP (SunSpec) | [ABB_Fimer.md](ABB_Fimer.md) |
 | [Afore](Afore.md) | AF-SL single-phase hybrids, BNT string inverters (two-MPPT) | RS485 | Modbus RTU | [Afore.md](Afore.md) |
-| [Angile](Angile.md) | AE10K-H-T, AESCB20, AES5.1-M | RS485 | Modbus (stub) | [Angile.md](Angile.md) |
-| [Cadis](Cadis.md) | AquaVision Control | RS485 / Ethernet | Modbus (stub) | [Cadis.md](Cadis.md) |
-| [Chisage](Chisage.md) | JUP hybrid inverters | RS485 | Modbus RTU | [Chisage.md](Chisage.md) |
-| [Hypontech](Hypontech.md) | HPK / HPS / HPT on-grid inverters | RS485 | Modbus RTU | [Hypontech.md](Hypontech.md) |
+| [Angile](Angile.md) | AE10K-H-T, AESCB20, AES5.1-M | RS485 | Modbus RTU (stub) | [Angile.md](Angile.md) |
+| [Cadis](Cadis.md) | AquaVision Control water module | RS485 / Ethernet | Modbus RTU / TCP (stub) | [Cadis.md](Cadis.md) |
+| [Chisage](Chisage.md) | Jup hybrid inverter | RS485 | Modbus RTU | [Chisage.md](Chisage.md) |
+| [Hypontech](Hypontech.md) | HPS, HPK, HPT on-grid inverters | RS485 | Modbus RTU | [Hypontech.md](Hypontech.md) |
 | [HYXiPower](Hyxipower.md) | HYX-H three-phase hybrid inverters | RS485 | Modbus RTU | [Hyxipower.md](Hyxipower.md) |
 | [Itho Daalderop](Itho_Daalderop.md) | WPU heat pumps with I²C Modbus Module | RS485 | Modbus RTU | [Itho_Daalderop.md](Itho_Daalderop.md) |
 | [Kehua](Kehua.md) | BCS1725K-B-HUD PCS | RS485 / Ethernet | Modbus (stub) | [Kehua.md](Kehua.md) |

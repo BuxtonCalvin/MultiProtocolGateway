@@ -1,46 +1,65 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-"# SOURCES: registers.py in Szajerxyz/ha-hypon-inverter (github.com), a community Home Assistant integration that cites Hypontech Modbus protocol V1.5. No vendor document was checked. Not tested against an inverter by MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU over RS485, 9600 8N1, address chosen on the inverter. FC03 reads. 32-bit values are high word first.",,,,,,,,,,,,
-"# SCOPE: Hypontech HPK, HPS and HPT on-grid inverters. A single-phase unit is expected to leave the L2 and L3 rows at zero. Read-only: the power-control registers are not mapped.",,,,,,,,,,,,
-"# STATIC: identity, versions and ratings are read once per connection (startup). Energy counters are read every 6th poll.",,,,,,,,,,,,
-30000,firmware_part_number,Firmware part number,,ASCII.14,,startup,R,,Firmware part number.,,,diagnostic
-30010,manufacturer_name,Manufacturer,,ASCII.16,,startup,R,,Manufacturer.,,,diagnostic
-30018,model_name,Model,,ASCII.16,,startup,R,,Model.,,,diagnostic
-30026,serial_number,Serial number,,ASCII.16,,startup,R,,Serial number.,,,diagnostic
-30034,device_type,Device type code,,USHORT,,startup,R,,Device type code.,,,diagnostic
-30035,grid_type,Grid type code,,USHORT,,startup,R,,Grid type code.,,,diagnostic
-30036,rated_power,Rated power,W,USHORT,,startup,R,,Rated power.,,,diagnostic
-30037,hardware_version,Hardware version,,ASCII.4,,startup,R,,Hardware version.,,,diagnostic
-30039,software_version,Software version,,ASCII.4,,startup,R,,Software version.,,,diagnostic
-30041,protocol_version,Modbus protocol version,,ASCII.4,,startup,R,,Modbus protocol version.,,,diagnostic
-30043,parameter_version,Parameter version,,ASCII.4,,startup,R,,Parameter version.,,,diagnostic
-30045,grid_standard,Grid standard code,,USHORT,,startup,R,,Grid standard code.,,,diagnostic
-30047,max_apparent_power,Maximum apparent power,VA,USHORT,,startup,R,,Maximum apparent power.,,,diagnostic
-30048,mppt_count,MPPT count,,USHORT,,startup,R,,MPPT count.,,,diagnostic
-30100_30101,output_active_power,Output active power,W,INT,,,R,,Output active power.,power,measurement,
-30102_30103,output_apparent_power,Output apparent power,VA,INT,,,R,,Output apparent power.,apparent_power,measurement,
-30104_30105,output_reactive_power,Output reactive power,var,INT,,,R,,Output reactive power.,reactive_power,measurement,
-30106,output_power_factor,Output power factor,0.01,USHORT,,,R,,Output power factor.,power_factor,measurement,
-30107,reactive_direction,Reactive power direction,,USHORT,"{""1"": ""Lag"", ""2"": ""Lead""}",,R,,Reactive power direction.,,,
-30110,today_energy,Energy today,0.1kWh,USHORT,,6x,R,,Energy today.,energy,total_increasing,
-30111_30112,total_energy,Total energy,kWh,UINT,,6x,R,,Total energy.,energy,total_increasing,
-30113_30114,total_operating_hours,Total operating hours,h,UINT,,6x,R,,Total operating hours.,duration,measurement,
-30115,inverter_state,Inverter state code,,USHORT,,,R,,Inverter state code.,,,
-30116,connection_wait_time,Waiting time to connect,s,USHORT,,,R,,Waiting time to connect.,,,
-30117,fault_code,Fault code,,USHORT,,,R,,Fault code.,,,
-30118,warning_code,Warning code,,USHORT,,,R,,Warning code.,,,
-30119,pv1_voltage,PV1 voltage,0.1V,USHORT,,,R,,PV1 voltage.,voltage,measurement,
-30120,pv1_current,PV1 current,0.1A,USHORT,,,R,,PV1 current.,current,measurement,
-30121,pv2_voltage,PV2 voltage,0.1V,USHORT,,,R,,PV2 voltage.,voltage,measurement,
-30122,pv2_current,PV2 current,0.1A,USHORT,,,R,,PV2 current.,current,measurement,
-30131,grid_l1_voltage,Grid L1 voltage,0.1V,USHORT,,,R,,Grid L1 voltage.,voltage,measurement,
-30132,grid_l1_current,Grid L1 current,0.1A,USHORT,,,R,,Grid L1 current.,current,measurement,
-30133,grid_l2_voltage,Grid L2 voltage,0.1V,USHORT,,,R,,Grid L2 voltage.,voltage,measurement,
-30134,grid_l2_current,Grid L2 current,0.1A,USHORT,,,R,,Grid L2 current.,current,measurement,
-30135,grid_l3_voltage,Grid L3 voltage,0.1V,USHORT,,,R,,Grid L3 voltage.,voltage,measurement,
-30136,grid_l3_current,Grid L3 current,0.1A,USHORT,,,R,,Grid L3 current.,current,measurement,
-30137,grid_l1_l2_voltage,Grid voltage L1-L2,0.1V,USHORT,,,R,,Grid voltage L1-L2.,voltage,measurement,
-30138,grid_l2_l3_voltage,Grid voltage L2-L3,0.1V,USHORT,,,R,,Grid voltage L2-L3.,voltage,measurement,
-30139,grid_l3_l1_voltage,Grid voltage L3-L1,0.1V,USHORT,,,R,,Grid voltage L3-L1.,voltage,measurement,
-30140,grid_frequency,Grid frequency,0.01Hz,USHORT,,,R,,Grid frequency.,frequency,measurement,
-30160,operating_substate,Operating substate,,USHORT,"{""0"": ""None"", ""1"": ""Grid tied"", ""2"": ""Backup""}",,R,,Operating substate.,,,
+"# SOURCES: github.com/Szajerxyz/ha-hypon-inverter (Home Assistant integration run on an HPT-10000, following HYPONTECH Modbus Protocol V1.5) and the AGG Software Hypontech register list. The vendor document was not obtained. Not tested from this repository.",,,,,,,,,,,,
+# PROTOCOL: Modbus RTU 9600 8N1. Addresses are decimal and sent as written (30100 = 0x7594). Read with function 03 as the integration does; AGG Software lists function 04.,,,,,,,,,,,,
+"# PHASES: one map serves HPS, HPK and HPT strings. Single-phase models leave the L2, L3 and line voltage rows at zero; disable them.",,,,,,,,,,,,
+"# STATIC: identification, versions, ratings and ramp rates are read once per connection (startup).",,,,,,,,,,,,
+30000~30006,firmware_part_number,Firmware part,,ASCII,,startup,R,,Two characters per register.,,,diagnostic
+30010~30017,manufacturer_name,Manufacturer name,,ASCII,,startup,R,,Two characters per register.,,,diagnostic
+30018~30025,model_name,Model name,,ASCII,,startup,R,,Two characters per register.,,,diagnostic
+30026~30033,serial_number,Serial number,,ASCII,,startup,R,,Two characters per register.,,,diagnostic
+30034,device_type_code,Device type,,USHORT,,startup,R,,,,,diagnostic
+30035,grid_type_code,Grid type,,USHORT,,startup,R,,,,,diagnostic
+30036,rated_power,Rated power,W,USHORT,,startup,R,,,power,,diagnostic
+30037~30038,hardware_version,Hardware version,,HEX,,startup,R,,"Four bytes, one per version part.",,,diagnostic
+30039~30040,software_version,Software version,,HEX,,startup,R,,"Four bytes, one per version part.",,,diagnostic
+30041~30042,protocol_version,Protocol version,,HEX,,startup,R,,"Four bytes, one per version part.",,,diagnostic
+30043~30044,parameter_version,Parameter version,,HEX,,startup,R,,"Four bytes, one per version part.",,,diagnostic
+30045,grid_standard_code,Grid standard,,USHORT,,startup,R,,,,,diagnostic
+30047,max_apparent_power,Max. apparent power,VA,USHORT,,startup,R,,,apparent_power,,diagnostic
+30048,mppt_count,No. MPPT,,USHORT,,startup,R,,,,,diagnostic
+30100,output_active_power,Output P,W,INT,,,R,,"32-bit signed, high word first.",power,measurement,
+30102,output_apparent_power,Output S,VA,INT,,,R,,,apparent_power,measurement,
+30104,output_reactive_power,Output Q,var,INT,,,R,,,reactive_power,measurement,
+30106,output_power_factor,Output PF,0.01,USHORT,,,R,,,power_factor,measurement,
+30107,reactive_direction,Q/PF direction,,USHORT,@reactive_direction_codes,,R,,,,,
+30108,meter_power,Meter power,W,INT,,,R,,Listed by one source only (AGG Software).,power,measurement,
+30110,energy_today,E-today,0.1kWh,USHORT,,,R,,,energy,total_increasing,
+30111,energy_total,E-total,kWh,UINT,,,R,,"32-bit, high word first.",energy,total_increasing,
+30113,operating_hours_total,H-total,h,UINT,,,R,,,duration,total_increasing,diagnostic
+30115,inverter_state,Inverter state,,USHORT,@inverter_state_codes,,R,,,,,diagnostic
+30116,waiting_time,Waiting time,s,USHORT,,,R,,,duration,,diagnostic
+30117,fault_code,Fault code,,USHORT,@fault_codes,,R,,One active code at a time.,,,diagnostic
+30118,warning_code,Warning code,,USHORT,@warning_codes,,R,,One active code at a time.,,,diagnostic
+30119,pv1_voltage,PV1 voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+30120,pv1_current,PV1 current,0.1A,USHORT,,,R,,,current,measurement,
+30121,pv2_voltage,PV2 voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+30122,pv2_current,PV2 current,0.1A,USHORT,,,R,,,current,measurement,
+30123,pv3_voltage,PV3 voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+30124,pv3_current,PV3 current,0.1A,USHORT,,,R,,,current,measurement,
+30125,pv4_voltage,PV4 voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+30126,pv4_current,PV4 current,0.1A,USHORT,,,R,,,current,measurement,
+30131,grid_l1_voltage,Grid R voltage,0.1V,USHORT,,,R,,Single-phase models use L1 only.,voltage,measurement,
+30132,grid_l1_current,Grid R current,0.1A,USHORT,,,R,,,current,measurement,
+30133,grid_l2_voltage,Grid S voltage,0.1V,USHORT,,,R,,Single-phase models use L1 only.,voltage,measurement,
+30134,grid_l2_current,Grid S current,0.1A,USHORT,,,R,,,current,measurement,
+30135,grid_l3_voltage,Grid T voltage,0.1V,USHORT,,,R,,Single-phase models use L1 only.,voltage,measurement,
+30136,grid_l3_current,Grid T current,0.1A,USHORT,,,R,,,current,measurement,
+30137,grid_l1_l2_voltage,Grid line voltage l1_l2,0.1V,USHORT,,,R,,Three-phase models.,voltage,measurement,
+30138,grid_l2_l3_voltage,Grid line voltage l2_l3,0.1V,USHORT,,,R,,Three-phase models.,voltage,measurement,
+30139,grid_l3_l1_voltage,Grid line voltage l3_l1,0.1V,USHORT,,,R,,Three-phase models.,voltage,measurement,
+30140,grid_frequency,Grid frequency,0.01Hz,USHORT,,,R,,,frequency,measurement,
+30154,energy_total_float,E-total (float),kWh,FLOAT32,,,R,,The same counter as energy_total with decimals.,energy,total_increasing,
+30156,energy_import_meter,Import energy from meter,kWh,FLOAT32,,,R,,Listed by one source only (AGG Software).,energy,total_increasing,
+30158,energy_export_meter,Export energy from meter,kWh,FLOAT32,,,R,,Listed by one source only (AGG Software).,energy,total_increasing,
+30160,operating_substate,Substate,,USHORT,@substate_codes,,R,,,,,diagnostic
+30161,battery_state_code,BatSt,,USHORT,,,RD,,Hybrid models only; one source (AGG Software).,,,diagnostic
+30162,battery_power,Wcha,W,INT,,,RD,,Hybrid models only; one source (AGG Software).,power,measurement,
+30164,battery_voltage,BatV,0.1V,USHORT,,,RD,,Hybrid models only; one source (AGG Software).,voltage,measurement,
+30165,battery_current,BatA,0.1A,SHORT,,,RD,,Hybrid models only; one source (AGG Software).,current,measurement,
+40400,power_control_mode,Active power control mode,,USHORT,@power_control_mode_codes,,RW,,,,,config
+40401,meter_limit_power,Meter power limit,W,INT,0-10000,,RW,,"32-bit, high word first.",,,config
+40403,meter_type,Meter type,,USHORT,@meter_type_codes,,RW,,,,,config
+40408,power_increase_rate,Power increase rate,0.1%,USHORT,,startup,R,,Percent of rated power per minute.,,,diagnostic
+40409,power_decrease_rate,Power decrease rate,0.1%,USHORT,,startup,R,,Percent of rated power per minute.,,,diagnostic
+40410,active_power_setpoint,Fixed active power,%,USHORT,0-100,,RW,,,,,config
+40819,run_command,Start/stop,,USHORT,@run_command_codes,,RW,,0 starts and 1 stops the inverter.,,,config
