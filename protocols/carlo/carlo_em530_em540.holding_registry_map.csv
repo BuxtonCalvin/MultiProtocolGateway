@@ -1,0 +1,13 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Carlo Gavazzi, 'EM530/EM540 Modbus Communication Protocol', public version 1.3 (13 February 2024), gavazziautomation.com. Not tested against a meter by MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, 9600 8N1 by default, address 1. FC04 and FC03 return the same values. 32-bit values are signed, low word first. The request table limits a read to 20 registers.",,,,,,,,,,,,
+"# SCOPE: EM530 and EM540. Read-only. THD, per-phase demand and 64-bit counters are not mapped.",,,,,,,,,,,,
+"# STATIC: identification code, firmware version and communication and input settings are read once per connection (startup). Energy counters are read every 6th poll.",,,,,,,,,,,,
+11,identification_code,Carlo Gavazzi Controls identification code,,USHORT,,startup,R,,Carlo Gavazzi Controls identification code. Read-only here.,,,diagnostic
+4098,measuring_system,Measuring system,,USHORT,"{""0"": ""3Pn"", ""1"": ""3P"", ""2"": ""2P""}",startup,R,,Measuring system. Read-only here.,,,diagnostic
+4099_4100,ct_ratio,Current transformer ratio,0.1,UINT,,startup,R,"{""Register_Endian"": ""little_endian-CDAB""}",Current transformer ratio. Read-only here.,,,diagnostic
+4355,measurement_mode,Measurement mode selection,,USHORT,"{""0"": ""A"", ""1"": ""B"", ""2"": ""C""}",startup,R,,Measurement mode selection. Read-only here.,,,diagnostic
+8192,modbus_address,RS485 instrument address,,USHORT,,startup,R,,RS485 instrument address. Read-only here.,,,diagnostic
+8193,baud_rate,RS485 baud rate,,USHORT,"{""1"": ""9600"", ""2"": ""19200"", ""3"": ""38400"", ""4"": ""57600"", ""5"": ""115200""}",startup,R,,RS485 baud rate. Read-only here.,,,diagnostic
+8194,parity,RS485 parity,,USHORT,"{""1"": ""None"", ""2"": ""Even""}",startup,R,,RS485 parity. Read-only here.,,,diagnostic
+8195,stop_bits,RS485 stop bits,,USHORT,"{""0"": ""1"", ""1"": ""2""}",startup,R,,RS485 stop bits. Read-only here.,,,diagnostic

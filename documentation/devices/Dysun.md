@@ -1,6 +1,6 @@
 # Dysun (Hybrid inverter) — MQTT Integration Guide
 
-> **Supported Models:** Dysun Hybrid inverters (`dysun_hybrid_inverter`); the FlexAmp One series has no protocol file  
+> **Supported Models:** Dysun Hybrid inverters (`dysun_hybrid_inverter`); FlexAmp One series (`dyson_flex_amp_one`, stub)  
 > **Protocol:** Modbus RTU over RS485 or Modbus TCP, as reported by integrators; the register layout is not public  
 > **Status:** Stub protocol only — **no register map is available**
 
@@ -23,7 +23,7 @@ Many Chinese hybrid inverters share a generic OEM Modbus document, but nothing f
 | Hybrid battery control | Charge mode takes a charge current in amperes; discharge mode takes a discharge power as a percentage; with control disabled the inverter returns to autonomous operation |
 | Control status | Eniris marks the Dysun Hybrid control features as experimental and not validated on live hardware |
 | PV curtailment | Not available on the Dysun Hybrid |
-| FlexAmp One 3.6K, 5K, 8K, 10K, 12K | RS485 only, 9600 baud, 8N1, with PV curtailment in 1 W steps; a separate series that the stub does not cover |
+| FlexAmp One 3.6K, 5K, 8K, 10K, 12K | RS485 only, 9600 baud, 8N1, with PV curtailment in 1 W steps; a separate series with its own stub, `dyson_flex_amp_one`; no register list was found for it |
 
 All of this comes from Eniris; none of it has been tested with MPG.
 

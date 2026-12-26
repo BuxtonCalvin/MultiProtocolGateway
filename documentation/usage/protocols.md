@@ -934,6 +934,13 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `bmr_pla33` | BMR PLA33RX and PLA33RX E DL network analyzers | Modbus RTU |
 | `carlo_em24_din` | Carlo Gavazzi EM24-DIN PFA / PFB / X (RS-485) | Modbus RTU |
 | `carlo_em300_et300` | Carlo Gavazzi EM330, EM340, ET330, ET340 three-phase meters | Modbus RTU |
+| `carlo_em111_et112` | Carlo Gavazzi EM111 / EM112 / ET111 / ET112 single-phase meters | Modbus RTU |
+| `carlo_em530_em540` | Carlo Gavazzi EM530 / EM540 three-phase meters | Modbus RTU |
+| `carlo_em24_e1` | Carlo Gavazzi EM24 E1 (Modbus TCP) | Modbus TCP |
+| `chisage_jup` | Chisage JUP hybrid inverter | Modbus RTU |
+| `hypontech_pv_ongrid_inverter_1_phase` | Hypontech HPK / HPS / HPT on-grid inverter | Modbus RTU |
+| `sofar_g3` | Sofar G3 / HYD 5-20KTL three-phase hybrid | Modbus RTU |
+| `sofar_hyd3000` | Sofar HYD 3000-6000 ES | Modbus RTU |
 | `chint_ddsu666` | Chint DDSU666 and DDSU666-CT single-phase meters | Modbus RTU |
 | `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |
 | `daly_bms_x81` | Daly smart BMS, newer boards | Bluetooth LE |

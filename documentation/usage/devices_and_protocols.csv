@@ -22,7 +22,11 @@ Autel,MaxiCharger DC (DH / DS / DT / Compact / Fast / HiPower),autel_maxicharger
 BMR,PLA33RX and PLA33RX E DL network analyzers,bmr_pla33,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/BMR.md
 Carlo Gavazzi,EM330 / EM340 / ET330 / ET340 three-phase meters,carlo_em300_et300,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/CarloGavazzi.md
 Carlo Gavazzi,EM24-DIN PFA / PFB / X (RS-485),carlo_em24_din,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/CarloGavazzi.md
+Carlo Gavazzi,EM111 / EM112 / ET111 / ET112 single-phase meters,carlo_em111_et112,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/CarloGavazzi.md
+Carlo Gavazzi,EM530 / EM540 three-phase meters,carlo_em530_em540,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/CarloGavazzi.md
+Carlo Gavazzi,EM24 E1 (Modbus TCP),carlo_em24_e1,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/CarloGavazzi.md
 Chint,DDSU666 and DDSU666-CT single-phase meters,chint_ddsu666,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Chint.md
+Chisage,JUP hybrid inverter,chisage_jup,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Chisage.md
 Daly,"Smart BMS, older boards (Bluetooth)",daly_bms_d2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Daly,"Smart BMS, newer boards (Bluetooth)",daly_bms_x81,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
 Danfoss,SLX inverters,danfoss_slx,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Danfoss.md
@@ -67,6 +71,7 @@ Growatt,UE grid-tied inverter,growatt_ue_series,ModBus,https://github.com/Buxton
 Hager,EC series (ECR / ECA) energy meters,hager_ec_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hager.md
 HDHK,16-channel AC power monitor,hdhk_16ch_ac_module,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/HDHK.md
 Huawei,SUN2000 inverter,huawei_sun2000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Huawei.md
+Hypontech,HPK / HPS / HPT on-grid inverter,hypontech_pv_ongrid_inverter_1_phase,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hypontech.md
 HYXiPower,HYX-H three-phase hybrid inverter,hyxipower_all_in_one_ess,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hyxipower.md
 Inepro,PRO380-Mod three-phase energy meter,inepro_inepro_pro380,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Inepro.md
 Itho Daalderop,WPU heat pump with I2C Modbus Module,itho_daalderop,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Itho_Daalderop.md
@@ -139,6 +144,8 @@ Socomec,"DIRIS A-40 and A-41 multifunction meters, firmware 1.7 and later",socom
 Socomec,DIRIS B-10 and B-30 multifunction meters,socomec_diris_b10,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,DIRIS Digiware S-135 multifunction meter,socomec_diris_digiware_s135,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,ATyS aM0 automatic transfer switch controller,socomec_atys_am,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Sofar,G3 / HYD 5-20KTL three-phase hybrid,sofar_g3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sofar.md
+Sofar,HYD 3000-6000 ES,sofar_hyd3000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sofar.md
 SOK,SK48V100 / PACE BMS,sok_sk48v100_pace_bms,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SOK.md
 SolarEdge,SunSpec inverter,solaredge_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SolarEdge.md
 SolarMax,SMT string inverters and SP series,solarmax,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Solarmax.md

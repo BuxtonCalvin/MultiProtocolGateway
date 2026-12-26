@@ -28,6 +28,10 @@
 | [A-Tronix](A_Tronix.md) | Hybridpower AX2 Gen3, AX / AX Plus hybrids | RS485 / Modbus TCP | Modbus RTU / TCP | [A_Tronix.md](A_Tronix.md) |
 | [ABB / FIMER](ABB_Fimer.md) | TRIO, REACT2, VSN300 / VSN700, legacy PVI / UNO | RS485 / Ethernet | Modbus RTU / TCP (SunSpec) | [ABB_Fimer.md](ABB_Fimer.md) |
 | [Afore](Afore.md) | AF-SL single-phase hybrids, BNT string inverters (two-MPPT) | RS485 | Modbus RTU | [Afore.md](Afore.md) |
+| [Angile](Angile.md) | AE10K-H-T, AESCB20, AES5.1-M | RS485 | Modbus (stub) | [Angile.md](Angile.md) |
+| [Cadis](Cadis.md) | AquaVision Control | RS485 / Ethernet | Modbus (stub) | [Cadis.md](Cadis.md) |
+| [Chisage](Chisage.md) | JUP hybrid inverters | RS485 | Modbus RTU | [Chisage.md](Chisage.md) |
+| [Hypontech](Hypontech.md) | HPK / HPS / HPT on-grid inverters | RS485 | Modbus RTU | [Hypontech.md](Hypontech.md) |
 | [HYXiPower](Hyxipower.md) | HYX-H three-phase hybrid inverters | RS485 | Modbus RTU | [Hyxipower.md](Hyxipower.md) |
 | [Itho Daalderop](Itho_Daalderop.md) | WPU heat pumps with I²C Modbus Module | RS485 | Modbus RTU | [Itho_Daalderop.md](Itho_Daalderop.md) |
 | [Kehua](Kehua.md) | BCS1725K-B-HUD PCS | RS485 / Ethernet | Modbus (stub) | [Kehua.md](Kehua.md) |
@@ -90,7 +94,7 @@
 | [Sunmart](Sunmart.md) | VMII, MKSII, Max, MPS, PS, VII (SRNE platform) | RS485 RJ45 | Modbus RTU | [Sunmart.md](Sunmart.md) |
 | [Sol-Ark](SolArk.md) | 5K, 8K, 12K, 15K-2P | RS485 RJ45 / terminal block | Modbus RTU | [SolArk.md](SolArk.md) |
 | [SolarEdge](SolarEdge.md) | HD-Wave SE series, StorEdge, Home Hub | Ethernet / RS485 terminal block | Modbus TCP / RTU (SunSpec) | [SolarEdge.md](SolarEdge.md) |
-| [Sofar](Sofar.md) | G3, HYD 3000–6000-ES | RS485 | Modbus RTU (stub) | [Sofar.md](Sofar.md) |
+| [Sofar](Sofar.md) | G3, HYD 3000–6000-ES | RS485 | Modbus RTU | [Sofar.md](Sofar.md) |
 | [SolaX](SolaX.md) | X1/X3 Hybrid G4-style inverters | Ethernet / RS485 | Modbus TCP / RTU | [SolaX.md](SolaX.md) |
 | [Solinteg](Solinteg.md) | INTEG MHT-(4–50)K | RS485 / Ethernet | Modbus RTU / TCP | [Solinteg.md](Solinteg.md) |
 | [Solis / Ginlong](Solis.md) | String and hybrid inverters | Ethernet logger / RS485 | Modbus TCP / RTU | [Solis.md](Solis.md) |
@@ -112,7 +116,7 @@
 | [Algodue](Algodue.md) | UPM209 three-phase DIN-rail network analyzer | RS485 terminal | Modbus RTU | [Algodue.md](Algodue.md) |
 | [Anexo](Anexo.md) | EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus | RS485 | Modbus RTU | [Anexo.md](Anexo.md) |
 | [BMR](BMR.md) | PLA33RX, PLA33RX E DL network analyzers | RS485 / Ethernet | Modbus RTU | [BMR.md](BMR.md) |
-| [Carlo Gavazzi](CarloGavazzi.md) | EM330 / EM340 / ET330 / ET340, EM24-DIN (maps); EM530 / EM540, EM111 / ET112, EM24 E1 (stubs) | RS485 / Ethernet | Modbus RTU | [CarloGavazzi.md](CarloGavazzi.md) |
+| [Carlo Gavazzi](CarloGavazzi.md) | EM330 / EM340 / ET330 / ET340, EM24-DIN (maps); EM530 / EM540, EM111 / ET112, EM24 E1 (maps) | RS485 / Ethernet | Modbus RTU | [CarloGavazzi.md](CarloGavazzi.md) |
 | [Chint](Chint.md) | DDSU666, DDSU666-CT single-phase meters | RS485 | Modbus RTU | [Chint.md](Chint.md) |
 | [Danfoss](Danfoss.md) | TripleLynx TLX, TLX Pro, TLX Pro+, FLX (uses the TLX map), SLX, UniLynx ULX (RS485 or, for TLX Pro, FLX and SLX, Ethernet) | RS485 | ComLynx (serial_comlynx) | [Danfoss.md](Danfoss.md) |
 | [Dornscheidt (KDK)](Dornscheidt.md) | PRO380 Modbus three-phase meters, KDK3D-100AM43 / KDK3D-06AM43 | RS485 terminal | Modbus RTU | [Dornscheidt.md](Dornscheidt.md) |
