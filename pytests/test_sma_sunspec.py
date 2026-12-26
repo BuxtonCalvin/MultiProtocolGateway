@@ -60,4 +60,4 @@ def test_state_and_event_codes_are_decoded() -> None:
     finally:
         logging.disable(logging.NOTSET)
     assert values["operating_state_desc"] == "Regulated"
-    assert values["alarm_1"] == "Grid disconnected"
+    assert values["alarm_1_desc"] == "Grid disconnected"

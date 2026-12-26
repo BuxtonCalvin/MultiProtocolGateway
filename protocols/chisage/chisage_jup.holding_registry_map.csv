@@ -66,17 +66,17 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 2063,fault_word_1,Fault status word 1,,16BIT_FLAGS,"{""b0"": ""Battery Reverse Connection"", ""b1"": ""Insulation Failure"", ""b2"": ""EEPROM Read Failure"", ""b3"": ""EEPROM Write Failure"", ""b4"": ""DC Soft Start Failure"", ""b5"": ""DC Hardware Overcurrent"", ""b6"": ""DC Software Overcurrent"", ""b7"": ""Auxiliary Supply Failure"", ""b8"": ""IGBT Failure"", ""b10"": ""AC Main Contactor"", ""b11"": ""AC Auxiliary Contactor"", ""b12"": ""AC Hardware Overcurrent"", ""b13"": ""AC Software Overcurrent"", ""b14"": ""GFCI Leakage"", ""b15"": ""Three Phase Overcurrent""}",,R,,,,,diagnostic
 2064,fault_word_2,Fault status word 2,,16BIT_FLAGS,"{""b0"": ""Bus Unbalance"", ""b1"": ""Load Voltage"", ""b7"": ""Grid Overload"", ""b8"": ""Generator Overload"", ""b9"": ""DC Bus Voltage High"", ""b10"": ""DC Bus Voltage Low"", ""b11"": ""AC Backfeed"", ""b12"": ""Heatsink Temperature High"", ""b13"": ""PV Arc"", ""b14"": ""PV1 Reverse Connection"", ""b15"": ""PV2 Reverse Connection""}",,R,,,,,diagnostic
 2065,pv_energy_today,Photovoltaic power generation on the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
-2066,pv_energy_total,Total photovoltaic power generation,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2066_2067,pv_energy_total,Total photovoltaic power generation,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
 2068,battery_charge_energy_today,Battery charge level for the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
-2069,battery_charge_energy_total,Total battery charge,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2069_2070,battery_charge_energy_total,Total battery charge,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
 2071,battery_discharge_energy_today,Battery discharge on the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
-2072,battery_discharge_energy_total,Total battery discharge,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2072_2073,battery_discharge_energy_total,Total battery discharge,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
 2074,grid_import_energy_today,Grid purchased electricity on the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
-2075,grid_import_energy_total,Total grid purchase electricity,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2075_2076,grid_import_energy_total,Total grid purchase electricity,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
 2077,grid_export_energy_today,Grid sold electricity on the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
-2078,grid_export_energy_total,Total grid sold electricity,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2078_2079,grid_export_energy_total,Total grid sold electricity,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
 2080,load_energy_today,Load power consumption on the day,0.1kWh,USHORT,,,R,,The vendor table prints kW; these are energy counters.,energy,total_increasing,
-2081,load_energy_total,Total load power consumption,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
+2081_2082,load_energy_total,Total load power consumption,0.1kWh,UINT,,,R,,"The vendor table prints kW; these are energy counters. 32-bit, high word first.",energy,total_increasing,
 2090,dc_module_online,Module online status,,USHORT,@online_codes,,R,,,,,diagnostic
 641,inverter_address,Communication address 1,,USHORT,,startup,R,,,,,config
 642,rated_output_voltage,Inverter rated voltage,0.1V,USHORT,,startup,R,,,,,config
