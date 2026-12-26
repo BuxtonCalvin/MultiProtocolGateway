@@ -1,9 +1,94 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "batch_size": 41,
+  "note": "Community-derived map for Hypontech HPS, HPK and HPT on-grid inverters. Set the address to the inverter's own (1 to 16). The inverter is powered from PV and does not answer at night.",
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "unreadable_registers": {
+    "holding": [
+      "30007-30009"
+    ]
+  },
+  "inverter_state_codes": {
+    "0": "Waiting",
+    "1": "Normal",
+    "2": "Fault"
+  },
+  "substate_codes": {
+    "0": "None",
+    "1": "Grid Tied",
+    "2": "Backup"
+  },
+  "reactive_direction_codes": {
+    "1": "Lagging",
+    "2": "Leading"
+  },
+  "power_control_mode_codes": {
+    "0": "Not Used",
+    "1": "Fixed Active Power",
+    "2": "DRED",
+    "3": "Meter",
+    "4": "Plant Control"
+  },
+  "meter_type_codes": {
+    "0": "SDM230",
+    "1": "SDM630"
+  },
+  "run_command_codes": {
+    "0": "Start",
+    "1": "Stop"
+  },
+  "fault_codes": {
+    "0": "No Fault",
+    "1": "MCU Fault",
+    "2": "Current sensor fault",
+    "3": "GFCI device fault",
+    "4": "Relay fault",
+    "5": "PV voltage high fault",
+    "6": "ISO fault",
+    "7": "GFCI fault",
+    "8": "Temperature over fault",
+    "9": "No utility fault",
+    "10": "Grid voltage over fault",
+    "11": "Grid frequency over fault",
+    "12": "DCI over fault",
+    "13": "EEPROM fault",
+    "14": "Main and voice MCU communication fault",
+    "15": "BUS voltage high fault",
+    "16": "BUS voltage low fault",
+    "17": "DRM S9 fault",
+    "18": "DRM S0 fault",
+    "19": "PE Connection missing",
+    "20": "Bus voltage unbalance",
+    "21": "BMS communication fail",
+    "22": "CT is not connected",
+    "23": "CT reverse connection",
+    "24": "Battery is not connected",
+    "25": "Backup load over voltage"
+  },
+  "warning_codes": {
+    "0": "No Warning",
+    "1": "PV1 over current",
+    "2": "PV2 over current",
+    "3": "PV3 over current",
+    "4": "PV4 over current",
+    "5": "PV1 under voltage",
+    "6": "PV2 under voltage",
+    "7": "PV3 under voltage",
+    "8": "PV4 under voltage",
+    "9": "BUS over voltage",
+    "10": "BUS under voltage",
+    "11": "INV over current",
+    "12": "ISO",
+    "13": "Grid peak over voltage",
+    "14": "FW update",
+    "15": "PE connection missing",
+    "16": "Grid voltage consistency warning",
+    "17": "Fan abnormal",
+    "18": "Backup load overload warning",
+    "19": "SPD failure warning"
+  }
 }

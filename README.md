@@ -313,7 +313,7 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **BMR** | PLA33RX and PLA33RX E DL network analyzers (`bmr_pla33` via Modbus RTU) | **[`View BMR`](documentation/devices/BMR.md)** |
 | **Carlo Gavazzi** | EM330 / EM340 / ET330 / ET340 (`carlo_em300_et300`) and EM24-DIN (`carlo_em24_din`) via Modbus RTU; EM530/EM540, EM111/ET112 (Modbus RTU) and EM24 E1 (Modbus TCP) | **[`View Carlo Gavazzi`](documentation/devices/CarloGavazzi.md)** |
 | **Chint** | DDSU666 and DDSU666-CT single-phase meters (`chint_ddsu666` via Modbus RTU) | **[`View Chint`](documentation/devices/Chint.md)** |
-| **Chisage** | JUP hybrid inverters (`chisage_jup` via Modbus RTU) | **[`View Chisage`](documentation/devices/Chisage.md)** |
+| **Chisage** | Jup hybrid inverter (`chisage_jup` via Modbus RTU) | **[`View Chisage`](documentation/devices/Chisage.md)** |
 | **Daly** | Daly smart BMS over Bluetooth Low Energy (`daly_bms_d2`, `daly_bms_x81` via Daly Bluetooth), or via a Wi-Fi / Ethernet serial server with `serial_network_daly` | **[`View Bluetooth batteries`](documentation/devices/Bluetooth.md)**, **[`View Wi-Fi and Ethernet batteries`](documentation/devices/Network.md)** |
 | **Danfoss** | TripleLynx TLX, TLX Pro and TLX Pro+ (`danfoss_tlx`, which FLX inverters also use), SLX (`danfoss_slx`) and UniLynx ULX (`danfoss_ulx`) solar inverters via the `serial_comlynx` transport (RS485, with a network scan to find the node) or, for TLX Pro, FLX and SLX, the `serial_network_etherlynx` transport (Ethernet, EtherLynx); ComLynx, not Modbus | **[`View Danfoss`](documentation/devices/Danfoss.md)** |
 | **Delta** | RPI M6 to M50A and H3 to H5A solar inverters (`delta_rpi_m_series`, `delta_rpi_h_series`, `delta_rpi_gen2` via the new `serial_delta` transport; Delta's own protocol, not Modbus; `delta_rpi_sunspec` for inverters switched to SunSpec, via Modbus RTU) | **[`View Delta`](documentation/devices/Delta.md)** |
@@ -333,7 +333,7 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **Hager** | EC series energy meters, ECR / ECA (`hager_ec_series` via Modbus RTU) | **[`View Hager`](documentation/devices/Hager.md)** |
 | **HDHK** | 16-channel AC Power Monitor (`hdhk_16ch_ac_module` via Modbus ) | **[`View HDHK`](documentation/devices/HDHK.md)** |
 | **Huawei** | Huawei SUN2000 Inverters (`huawei_sun2000` via Modbus ) | **[`View Huawei`](documentation/devices/Huawei.md)** |
-| **Hypontech** | HPK/HPS/HPT on-grid inverters (`hypontech_pv_ongrid_inverter_1_phase` via Modbus RTU) | **[`View Hypontech`](documentation/devices/Hypontech.md)** |
+| **Hypontech** | HPS, HPK and HPT on-grid inverters (`hypontech_pv_ongrid_inverter_1_phase` via Modbus RTU) | **[`View Hypontech`](documentation/devices/Hypontech.md)** |
 | **HYXiPower** | HYX-H three-phase hybrid inverters (`hyxipower_all_in_one_ess` via Modbus RTU) | **[`View HYXiPower`](documentation/devices/Hyxipower.md)** |
 | **Inepro** | PRO380-Mod three-phase energy meter (`inepro_inepro_pro380` via Modbus RTU) | **[`View Inepro`](documentation/devices/Inepro.md)** |
 | **Itho Daalderop** | WPU heat pumps with I²C Modbus Module (`itho_daalderop` via Modbus RTU) | **[`View Itho Daalderop`](documentation/devices/Itho_Daalderop.md)** |

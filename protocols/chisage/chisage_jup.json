@@ -1,9 +1,73 @@
 {
   "transport": "modbus_rtu",
-  "baud": "9600",
-  "batch_size": "40",
-  "send_holding_register": "true",
-  "send_input_register": "false",
-  "send_coil_register": "false",
-  "send_discrete_register": "false"
+  "baud": 9600,
+  "batch_size": 40,
+  "address": 1,
+  "note": "Chisage Jup single-phase hybrid, vendor protocol V1.0.5. Address 1 is what the community project uses. Read-only map.",
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "working_mode_codes": {
+    "0": "Standby",
+    "1": "DC Voltage Source",
+    "2": "AC Voltage Source",
+    "4": "Power Control",
+    "6": "Time Based Power Control",
+    "7": "PQ Run",
+    "8": "Auto On/Off Grid Power Control",
+    "10": "Time Based Auto On/Off Grid Power Control"
+  },
+  "machine_status_codes": {
+    "0": "Standby",
+    "1": "Self Test",
+    "2": "Normal",
+    "3": "Alarm",
+    "4": "Fault",
+    "5": "Shutdown"
+  },
+  "online_codes": {
+    "0": "Offline",
+    "1": "Online"
+  },
+  "enable_codes": {
+    "0": "Disabled",
+    "5": "Enabled"
+  },
+  "generator_port_codes": {
+    "0": "Generator",
+    "5": "Smart Load",
+    "10": "AC Couple"
+  },
+  "energy_work_mode_codes": {
+    "1": "Sell First",
+    "2": "Zero Export To Grid Port",
+    "3": "Zero Export To CT"
+  },
+  "battery_type_codes": {
+    "0": "Battery Voltage",
+    "5": "Lithium",
+    "80": "Battery Percent"
+  },
+  "bms_protocol_codes": {
+    "0": "Felicity",
+    "1": "Pylontech",
+    "2": "Chisage",
+    "3": "Unipower",
+    "4": "Renon",
+    "5": "CFE",
+    "6": "PACE",
+    "7": "TitanSolar",
+    "8": "Voltronic",
+    "9": "GsHub"
+  },
+  "bms_interface_codes": {
+    "0": "CAN",
+    "1": "RS485"
+  },
+  "ct_meter_codes": {
+    "0": "None",
+    "1": "CT",
+    "2": "Meter"
+  }
 }
