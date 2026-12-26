@@ -336,6 +336,19 @@ Key identifiers: `6100_40263F00` = current AC power (W); `6400_00260100` = total
 
 MPG connects to SMA inverters via Modbus TCP. Modbus must be enabled per Section 3 before configuration.
 
+MPG ships these SMA protocol files:
+
+| `protocol_version` | Use |
+| --- | --- |
+| `sma_sunnyboy_tripower` | Sunny Boy / Sunny Tripower |
+| `sma_tripower_storage_hybrid` | Tripower Storage Hybrid |
+| `sma_sunny_island` | Sunny Island |
+| `sma_sunny_island_canbus` | Sunny Island external-BMS CAN bus |
+| `sma_sunny_home_manager` | Sunny Home Manager |
+| `sma_modbus_rtu` | Modbus RTU map |
+| `sma_energy_meter_speedwire` | Energy Meter over Speedwire |
+| `sma_sunspec` | SunSpec over Modbus TCP, unit ID 126 (discovers the model chain on connect; not yet run against an inverter) |
+
 **Modbus TCP (recommended):**
 
 ``` ini
@@ -343,7 +356,7 @@ transport = modbus_tcp
 host = 192.168.1.xxx
 port = 502
 unit_id = 3
-protocol_version = sma_modbus_v1
+protocol_version = sma_sunnyboy_tripower
 ```
 
 **RS485 RTU (DM-485CB-10 module required):**
@@ -353,7 +366,7 @@ transport = modbus_rtu
 port = /dev/ttyUSB0
 baud = 9600
 unit_id = 3
-protocol_version = sma_modbus_v1
+protocol_version = sma_sunnyboy_tripower
 ```
 
 Configuration reference:

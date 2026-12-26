@@ -3,7 +3,7 @@
 > **What this is:** The device pages of the Eniris (SmartgridOne) controller documentation, which many MPG device guides and protocol files cite  
 > **Used for:** Device inventory, wiring, factory defaults, firmware minimums and white-label hints  
 > **Not used for:** Register maps. Eniris pages do not contain them  
-> **Covers:** 20 manufacturers in this repository
+> **Covers:** 35 manufacturers in this repository
 
 ---
 
@@ -55,10 +55,10 @@ Status means the state of the MPG protocol today: **Map** has register map CSV f
 | ABB (B-series meters) | [ABB.md](ABB.md) | `abb_b21` | Map | Meter wiring terminals and the factory serial settings (19200 baud, even parity, 2 stop bits) |
 | ABB / FIMER | [ABB_Fimer.md](ABB_Fimer.md) | `abb_fimer_*` | Map | The ABB-FIMER inverter page, as a source reference |
 | Ampowr | [Ampowr.md](Ampowr.md) | `ampowr_ampihome` | Stub | Default addresses (247 RTU, 255 TCP), the ESS Link app steps, and the listing next to Sofar |
-| Angile | [Angile.md](Angile.md) | `angile_angile` | Stub | RS485 port and pinout |
+| Angile | [Angile.md](Angile.md) | `angile` | Stub | RS485 port and pinout |
 | Autarco | [Autarco.md](Autarco.md) | `autarco_s2_mh3600` | Stub | OX-series ports, default address 1, LAN stick firmware, and the grid-tie meter page |
 | Cadis (AquaVision) | [Cadis.md](Cadis.md) | `cadis_aquavision` | Stub | Terminals and fixed address 1 |
-| Carlo Gavazzi (EM530, EM540) | [CarloGavazzi.md](CarloGavazzi.md) | `carlo_em530_em540` | Stub | Support over RS-485, named in the protocol note together with Teleport and Victron |
+| Carlo Gavazzi (EM530, EM540) | [CarloGavazzi.md](CarloGavazzi.md) | `carlo_em530_em540` | Map | Support over RS-485, named in the protocol note together with Teleport and Victron |
 | Chisage (Jup) | [Chisage.md](Chisage.md) | `chisage_jup` | Map | RS485 port. The registers come from the vendor protocol, not from Eniris |
 | Diehl AKO | [Diehl_AKO.md](Diehl_AKO.md) | `diehl_ako_platinum` | Stub | Confirmation that the protocol is not Modbus, with automatic device recognition |
 | EnBrilion (KorONE 233) | [Enbrilion.md](Enbrilion.md) | `enbrilion_korone_233` | Stub | Modbus TCP, RS485 and curtailment support, the RS485 wiring, and the addressing advice. No serial settings or registers are given |
@@ -72,7 +72,7 @@ Status means the state of the MPG protocol today: **Map** has register map CSV f
 | GoodWe | [GoodWe.md](GoodWe.md) | `goodwe_energy_storage` | Map | RS485 wiring for the Energy Storage line. The map itself comes from GoodWe's own protocol PDF |
 | Growatt (MID, MIN, MOD, SPA, SPH, UE, WIT) | [Growatt.md](Growatt.md) | `growatt_mid_series` and six more | Map | The list of RS485-capable series; registers come from Growatt documents |
 | Kostal (older PIKO / Pico) | [Kostal.md](Kostal.md) | `kostal_pico_inverters` | Stub | The page for older RS485 units. The Kostal SunSpec map comes from Kostal's own interface document |
-| KSTAR | [KSTAR.md](KSTAR.md) | `kstar_bluepulse_hybrid_inverter`, `kstar_blue_series`, `kstar_bluespark_series`, `kstar_ksg_series` | Stub | The four RS485 product lines |
+| KSTAR | [KSTAR.md](KSTAR.md) | `kstar_bluepulse_hybrid_inverter`, `kstar_blue_series`, `kstar_bluespark_series`, `kstar_ksg_series` | Partial | The four RS485 product lines |
 | Mastervolt (SunMaster ES4.6) | [Mastervolt.md](Mastervolt.md) | `mastervolt_sunmaster_es4_6` | Map | RS485 support. The registers come from the CEL-MAR converter manual, not from Eniris |
 | Metcom (MCS301) | [Metcom.md](Metcom.md) | `metcom_mcs301` | Stub | The COM350 (Modbus TCP) and COM450 (Modbus RTU) communication modules, recorded in the protocol note |
 | MidTeQ (PrimePower hybrid) | [MidTeQ.md](MidTeQ.md) | `midteq_primepower_hybrid` | Stub | Default addresses (247 RTU, 255 TCP), recorded in the protocol note |
@@ -81,7 +81,7 @@ Status means the state of the MPG protocol today: **Map** has register map CSV f
 | Ritar | [Ritar.md](Ritar.md) | `ritar_enercube` | Stub | Listing as a supported device |
 | SAV | [SAV.md](SAV.md) | `sav_storage_elf_l1` | Stub | Listing as a supported RS485 device |
 | Sigenergy | [Sigenergy.md](Sigenergy.md) | `sigenergy_plant`, `sigenergy_hybrid` | Map | A notes page, as a source reference. The maps come from Sigenergy's Modbus protocol document |
-| Sofar | [Sofar.md](Sofar.md) | `sofar_g3`, `sofar_hyd3000`, `sofar_sofar_ev11k_ac_02` | Stub | The three RS485 devices: G3 hybrids, HYD 3000 to 6000-ES, and the EV11k-AC-02 charger |
+| Sofar | [Sofar.md](Sofar.md) | `sofar_g3`, `sofar_hyd3000`, `sofar_sofar_ev11k_ac_02` | Partial | The three RS485 devices: G3 hybrids, HYD 3000 to 6000-ES, and the EV11k-AC-02 charger |
 | Solarwatt | [Solarwatt.md](Solarwatt.md) | `solarwatt_vision_one` | Map | Modbus TCP and RS485 support and the minimum firmware (master 1.62, manager 1.34). The map comes from the FoxESS H3-Smart register set |
 | Solinteg | [Solinteg.md](Solinteg.md) | `solinteg_integ_mht_25_50_k` | Partial | The statement that all Solinteg inverters share one protocol, and the default unit IDs |
 | Sungrow | [Sungrow.md](Sungrow.md) | `sungrow_hybrid`, `sungrow_sg` | Map | Connection notes, as a source reference |

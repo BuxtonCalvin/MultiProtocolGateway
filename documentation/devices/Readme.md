@@ -46,11 +46,11 @@
 | [Dyness](Dyness.md) | EnerCore EC100 commercial / industrial storage cabinet | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Dyness.md](Dyness.md) |
 | [Dysun](Dysun.md) | Dysun Hybrid inverters | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Dysun.md](Dysun.md) |
 | [EG4](EG4.md) | 6000XP, 12000XP, 18KPV, 3000EHV | RS485 RJ45 | Modbus RTU | [EG4.md](EG4.md) |
+| [ECO-WORTHY](EcoWorthy.md) | Synch 12KP, Liber 10KP / 18KT, ECO3000W / ECO5000W inverters; 48V rack and wall batteries | RS485 / Bluetooth | SRNE Modbus RTU / JBD serial | [EcoWorthy.md](EcoWorthy.md) |
 | [EnBrilion](Enbrilion.md) | KorONE 233 all-in-one 120 kW / 233 kWh storage cabinet | RS485 / Modbus TCP | Modbus RTU / TCP (stub) | [Enbrilion.md](Enbrilion.md) |
 | [Energreen](Energreen.md) | Stor (also PV Max and Hybrid listed) | RS485 / Modbus TCP | Modbus RTU / TCP (stub) | [Energreen.md](Energreen.md) |
 | [Enerlution](Enerlution.md) | HYTH 5-15 kW hybrid inverter | RS485 | Modbus RTU (stub) | [Enerlution.md](Enerlution.md) |
 | [Enjoypowers](Enjoypowers.md) | PCS cabinet | RS485 / Modbus TCP | Modbus RTU / TCP (stub) | [Enjoypowers.md](Enjoypowers.md) |
-| [EG4](EG4.md) | 6000XP, 12000XP, 18KPV, 3000EHV | RS485 RJ45 | Modbus RTU | [EG4.md](EG4.md) |
 | [Enphase](Enphase.md) | IQ7/IQ8 Microinverters, IQ Battery, IQ Gateway | Ethernet (LAN REST API) | HTTP JSON API | [Enphase.md](Enphase.md) |
 | [ESY](ESY.md) | Sunhome HM6 single-phase hybrid inverter (partial map) | RS485 RJ45 | Modbus RTU | [ESY.md](ESY.md) |
 | [Fairland](Fairland.md) | InverX / Inverter Plus pool heat pumps (Inverx Elite XLiT5, partial map) | RS485 header | Modbus RTU | [Fairland.md](Fairland.md) |
@@ -60,7 +60,7 @@
 | [GoodWe](GoodWe.md) | Energy storage / hybrid (Eniris RS485) | RS485 EMS | Modbus RTU | [GoodWe.md](GoodWe.md) |
 | [Growatt](Growatt.md) | SPF off-grid; MIN, MOD, MID, SPH, SPA, WIT and UE series; ESS battery BMS | USB / RS485 | Modbus RTU | [Growatt.md](Growatt.md) |
 | [Kostal](Kostal.md) | PIKO IQ, PLENTICORE plus / G3 / BI | Ethernet (port 1502) | Modbus TCP (SunSpec) | [Kostal.md](Kostal.md) |
-| [KSTAR](KSTAR.md) | BluePulse, BluE-S, BlueSpark, KSG | RS485 / TCP | Modbus RTU (stub) | [KSTAR.md](KSTAR.md) |
+| [KSTAR](KSTAR.md) | BluePulse, BluE-S, BlueSpark, KSG | RS485 / TCP | Modbus RTU (BluE-S map; other lines stub) | [KSTAR.md](KSTAR.md) |
 | [HDHK](HDHK.md) | 16-channel AC current/frequency module | RS485 terminal | Modbus RTU | [HDHK.md](HDHK.md) |
 | [Huawei](Huawei.md) | SUN2000 residential/commercial inverters | Ethernet / RS485 | Modbus TCP / RTU | [Huawei.md](Huawei.md) |
 | [Legrand](Legrand.md) | EMDX3 multifunction meter Cat. No. 046 76 | RS485 | Modbus RTU | [Legrand.md](Legrand.md) |

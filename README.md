@@ -131,7 +131,7 @@ The web UI is available at **`http://localhost:1717`** as soon as the gateway st
 | **Input transports** (scrapers) | Modbus RTU, Modbus TCP, Modbus TLS, Modbus UDP, CAN bus, PACE BMS serial, Pylon serial, EG4 LL-S RS-485, Enphase REST (local HTTPS API) |
 | **Output transports** (bridges) | MQTT, Timescale DB (PostgreSQL hypertable), InfluxDB, InfluxDB3, Prometheus, JSON file |
 | **Web UI** | Full browser-based configuration and live management on port **1717** |
-| **Protocol library** | 80 manufacturers with register maps; 23 more with device metadata stubbed in |
+| **Protocol library** | 88 manufacturers with register maps; 23 more with device metadata stubbed in |
 | **Config management** | SQLite staging database; changes are previewed and committed — no raw file editing required. |
 | **Python versions** | 3.11 – 3.15 |
 | **Deployment** | Script, systemd service, Docker container, Home Assistant add-on |
@@ -214,7 +214,7 @@ Protocols whose register layout depends on the attached equipment (SunSpec) can 
 
 ### Live Device Analysis
 
-The **Analyze** page is the tool for working with new or undocumented hardware — including any of the 66 [stub protocols](#community-help-wanted-stub-protocols) that don't have a register map yet. For a plain-language, no-prior-experience walkthrough of this whole workflow, see [**Analyze.md**](documentation/usage/Analyze.md).
+The **Analyze** page is the tool for working with new or undocumented hardware — including any of the 31 [stub protocols](#community-help-wanted-stub-protocols) that don't have a register map yet. For a plain-language, no-prior-experience walkthrough of this whole workflow, see [**Analyze.md**](documentation/usage/Analyze.md).
 
 Select a physical device from the scraper page. Then in the analysis page, select one or more reference protocol maps, then click **Run Analysis**. MPG then:
 
@@ -287,7 +287,7 @@ Here are overviews of two database bridges:
 Here are the overviews of the MQTT, Prometheus and JSON bridges:
 
 - MQTT [![Mosquitto](https://img.shields.io/badge/Eclipse-FE7A16?logo=Eclipse&logoColor=white)](https://mosquitto.org) — Readme: [`MQTT`](documentation/bridges/MQTT/MQTT_bridge.md)
-- Prometheus [![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](https://prometheus.io/) — Readme: [`Prometheus`](documentation/bridges/prometheus/prometheus.md)
+- Prometheus [![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=for-the-badge&logo=prometheus&logoColor=white)](https://prometheus.io/) — Readme: [`Prometheus`](documentation/bridges/Prometheus/prometheus.md)
 - JSON — Readme: [`JSON`](documentation/bridges/JSON/json_out_example.md)
 
 ---
@@ -311,7 +311,7 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **APsystems** | APsystems ECU SunSpec gateway (`apsystems_ecu_sunspec` via Modbus ) | **[`View APsystems`](documentation/devices/APsystems.md)** |
 | **Autel** | MaxiCharger AC Wallbox / Elite, AC Ultra and AC Single Charger (`autel_maxicharger` via Modbus TCP), DC chargers (`autel_maxicharger_dc` via Modbus TCP) | **[`View Autel`](documentation/devices/Autel.md)** |
 | **BMR** | PLA33RX and PLA33RX E DL network analyzers (`bmr_pla33` via Modbus RTU) | **[`View BMR`](documentation/devices/BMR.md)** |
-| **Carlo Gavazzi** | EM330 / EM340 / ET330 / ET340 (`carlo_em300_et300`) and EM24-DIN (`carlo_em24_din`) via Modbus RTU; EM530/EM540, EM111/ET112 (Modbus RTU) and EM24 E1 (Modbus TCP) | **[`View Carlo Gavazzi`](documentation/devices/CarloGavazzi.md)** |
+| **Carlo Gavazzi** | EM330 / EM340 / ET330 / ET340 (`carlo_em300_et300`) and EM24-DIN (`carlo_em24_din`) via Modbus RTU; EM530/EM540 (`carlo_em530_em540`), EM111/ET112 (`carlo_em111_et112`) via Modbus RTU and EM24 E1 (`carlo_em24_e1`) via Modbus TCP | **[`View Carlo Gavazzi`](documentation/devices/CarloGavazzi.md)** |
 | **Chint** | DDSU666 and DDSU666-CT single-phase meters (`chint_ddsu666` via Modbus RTU) | **[`View Chint`](documentation/devices/Chint.md)** |
 | **Chisage** | Jup hybrid inverter (`chisage_jup` via Modbus RTU) | **[`View Chisage`](documentation/devices/Chisage.md)** |
 | **Daly** | Daly smart BMS over Bluetooth Low Energy (`daly_bms_d2`, `daly_bms_x81` via Daly Bluetooth), or via a Wi-Fi / Ethernet serial server with `serial_network_daly` | **[`View Bluetooth batteries`](documentation/devices/Bluetooth.md)**, **[`View Wi-Fi and Ethernet batteries`](documentation/devices/Network.md)** |
@@ -397,7 +397,7 @@ MPG also supports any generic Modbus RTU or TCP device when given a register map
 
 ## Community Help Wanted: Stub Protocols
 
-Beyond the 80 manufacturers above, MPG has device metadata already stubbed in for **23 more manufacturers** — a JSON descriptor with the transport type and default settings, but no register map yet. These exist because someone requested or started the device but a full map hasn't been built. If you own one of these and can run the [Live Analysis tool](#live-device-analysis) against it, you can generate and commit a working register map directly from the web UI — no CSV editing required, and no need to already know the register layout. New to MPG? [**Analyze.md**](documentation/usage/Analyze.md) walks through this exact scenario (Create Protocol → Create Scraper → Analyze) start to finish for readers with no prior experience.
+Beyond the 88 manufacturers above, MPG has device metadata already stubbed in for **23 more manufacturers** — a JSON descriptor with the transport type and default settings, but no register map yet. These exist because someone requested or started the device but a full map hasn't been built. If you own one of these and can run the [Live Analysis tool](#live-device-analysis) against it, you can generate and commit a working register map directly from the web UI — no CSV editing required, and no need to already know the register layout. New to MPG? [**Analyze.md**](documentation/usage/Analyze.md) walks through this exact scenario (Create Protocol → Create Scraper → Analyze) start to finish for readers with no prior experience.
 
 A few of these already have a wiring/protocol reference guide to jump-start the work, even though the register map itself is still pending:
 **[Angile](documentation/devices/Angile.md)**, **[Cadis](documentation/devices/Cadis.md)**, **[Enbrilion](documentation/devices/Enbrilion.md)**, **[Energreen](documentation/devices/Energreen.md)**, **[Enerlution](documentation/devices/Enerlution.md)**, **[Enjoypowers](documentation/devices/Enjoypowers.md)**, **[Kehua](documentation/devices/Kehua.md)**, **[KSTAR](documentation/devices/KSTAR.md)** (BluePulse, BlueSpark, KSG), **[Metcom](documentation/devices/Metcom.md)**, **[MidTeQ](documentation/devices/MidTeQ.md)**, **[Motoma](documentation/devices/Motoma.md)**, **[Power-Sonic](documentation/devices/Power_Sonic.md)**, **[Regitec](documentation/devices/Regitec.md)**, **[Renon](documentation/devices/Renon.md)**, **[Ritar](documentation/devices/Ritar.md)**, **[SAV](documentation/devices/SAV.md)**, **[Schneider SunEzy](documentation/devices/Schneider.md#8-sunezy-inverters-no-register-map)** and **[Sofar](documentation/devices/Sofar.md)** (EV11k charger).

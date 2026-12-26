@@ -39,7 +39,7 @@ include_device_info = true
 ```ini
 [transport.modbus_input]
 # Modbus input transport
-protocol_version = v0.14
+protocol_version = growatt_v0.14
 address = 1
 port = /dev/ttyUSB0
 baudrate = 9600

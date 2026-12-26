@@ -52,7 +52,7 @@ Each protocol lives in its own subdirectory under `protocols/` and consists of u
 
 ``` ini
 protocols/
-└── accuenergy_acuvim/
+└── accuenergy/
     ├── accuenergy_acuvim.json
     ├── accuenergy_acuvim.input_registry_map.csv
     ├── accuenergy_acuvim.holding_registry_map.csv
@@ -967,6 +967,9 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `eg4_v58` | EG4 6000XP / 12000XP / 18KPV family | Modbus |
 | `enphase_iq_gateway_rest` | Enphase IQ Gateway local REST API | Enphase REST |
 | `enphase_iq_gateway_sunspec` | Enphase IQ Gateway SunSpec | Modbus TCP |
+| `esy_sunhome_hybrid_inverter_inverter_single_phase` | ESY Sunhome HM6 single-phase hybrid inverter (partial community-derived map) | Modbus RTU |
+| `fairland_inverx_elite_xlit5` | Fairland Inverx Elite XLiT5 pool heat pump (partial community-derived map) | Modbus RTU |
+| `fortona_48tl200_fzsonick` | Fortona FZSoNick 48TL200 sodium-nickel battery (partial community-derived map) | Modbus RTU |
 | `foxess_h1_lan` | FoxESS H1 LAN / KH / H3-style holding-register map | Modbus TCP |
 | `fronius_sunspec` | Fronius SunSpec inverters | Modbus TCP |
 | `goodwe_energy_storage` | GoodWe energy storage / hybrid inverters | Modbus RTU |
@@ -1008,6 +1011,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `pace_bms_v1.3` | PACE BMS RS-485 v1.3 | Modbus RTU |
 | `paceex_bms` | PACEEX smart BMS | Bluetooth LE |
 | `powmr_hvm` | PowMr POW-HVM inverters with the WIFI-VM dongle (RS-232) | Modbus RTU |
+| `powmr` | PowMr off-grid / hybrid inverters | Modbus RTU |
 | `pylon_can` | Pylon / Pylontech low-voltage CAN bus | CAN bus |
 | `pylon_hv_can` | Pylon / Pylontech high-voltage CAN bus v1.17 (Force H / Dyness) | CAN bus |
 | `pylon_rs485_v3.3` | Pylon / Pylontech low-voltage RS-485 v3.3 | Pylon serial |
@@ -1027,7 +1031,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sigenergy_plant` | Sigenergy SigenStor plant-level data (unit 247) | Modbus TCP |
 | `sigineer_v0.11` | Sigineer solar inverter / charger v0.11 | Modbus RTU |
 | `sinexcel_isuna` | Sinexcel Isuna single-phase hybrid inverters (partial community-derived map) | Modbus RTU |
-| `sma_energy_meter_speedwire` | SMA Energy Meter Speedwire | Modbus RTU |
+| `sma_energy_meter_speedwire` | SMA Energy Meter Speedwire | Speedwire (Ethernet) |
 | `sma_modbus_rtu` | SMA Modbus RTU map | Modbus RTU |
 | `sma_sunny_home_manager` | SMA Sunny Home Manager | Modbus RTU |
 | `sma_sunny_island` | SMA Sunny Island | Modbus RTU |
@@ -1075,6 +1079,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `srne_v3.9` | SRNE controller / inverter v3.9 | Modbus RTU |
 | `sungrow_hybrid` | Sungrow SH / RS / RT hybrid inverters | Modbus TCP |
 | `sungrow_sg` | Sungrow SG-series string inverters | Modbus TCP |
+| `sunmart` | Sunmart off-grid inverters (same map as `powmr`) | Modbus RTU |
 | `sunwaytech_inverters` | Sunways STH 4-12KTL-HT three-phase and WTS single-phase hybrid inverters | Modbus RTU |
 | `teltocharge` | Teltonika TeltoCharge EVC2 EV chargers | Modbus RTU / TCP |
 | `vacon_solar_8000_solar_inverter` | Vacon 8000 Solar NXV0010 to NXV1200 solar inverters | Modbus RTU / TCP |

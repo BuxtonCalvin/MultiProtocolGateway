@@ -41,10 +41,12 @@ EG4 inverters expose a Modbus RTU interface over RS485, allowing real-time monit
 | --- | --- | --- | --- |
 | EG4 6000XP | `eg4_v58` | 19200 | Use CT1 or INV485 RJ45 port |
 | EG4 12000XP | `eg4_v58` | 19200 | CT1 RJ45 port confirmed |
-| EG4 18KPV | `eg4_v58` | 19200 | Dedicated RS485 terminal block |
+| EG4 18KPV | `eg4_18kpv` | 19200 | Dedicated RS485 terminal block |
 | EG4 3000EHV | `eg4_3000ehv_v1` | 9600 | See model-specific notes below |
 
 > Protocols listed may not be limited to the models shown. Community reports indicate additional EG4 models respond correctly to `eg4_v58`.
+>
+> Two more EG4 files ship with MPG: `eg4_gridboss_re` (GridBOSS and related equipment) and `eg4_ll_s` (LL-S battery).
 
 ---
 

@@ -380,7 +380,7 @@ transport = modbus_tcp
 host = 192.168.1.xxx
 port = 1502
 unit_id = 1
-protocol_version = solaredge_sunspec_v1
+protocol_version = solaredge_sunspec
 ```
 
 **RS485 RTU:**
@@ -390,7 +390,7 @@ transport = modbus_rtu
 port = /dev/ttyUSB0
 baud = 115200
 unit_id = 1
-protocol_version = solaredge_sunspec_v1
+protocol_version = solaredge_sunspec
 ```
 
 Configuration reference:

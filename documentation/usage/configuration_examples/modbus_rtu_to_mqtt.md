@@ -1,7 +1,5 @@
 # ModBus RTU to MQTT# Modbus RTU
 
-![mpg modbus flow drawio](../../assets/ModbusRTUToMqtt.png)
-
 ``` ini
 [general]
 log_level = DEBUG
@@ -9,7 +7,7 @@ log_level = DEBUG
 [transport.0] #name must be unique, ie: transport.modbus
 #rs485 / modbus device
 #protocol config files are located in protocols/
-protocol_version = v0.14
+protocol_version = growatt_v0.14
 write = false
 
 #modbus address
