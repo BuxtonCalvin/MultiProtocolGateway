@@ -12,8 +12,8 @@ from classes.protocol_settings import (
 
 FLAG_TYPES: tuple[Data_Type, ...] = (Data_Type.BIT8_FLAGS, Data_Type.BIT16_FLAGS, Data_Type.BIT32_FLAGS)
 
-# No published bit table: Growatt V1.24 gives none for these addresses, and Sungrow reserves every bit of bms_fault_2.
-NO_TABLE: set[str] = {"fault_bitcode", "warning_bit_h", "bms_fault_2"}
+# Sungrow reserves every bit of bms_fault_2.
+NO_TABLE: set[str] = {"bms_fault_2"}
 
 PROTOCOLS: list[str] = [
     "growatt_2020_v1.24",
@@ -74,3 +74,15 @@ def test_a_published_flag_number_passes_validation() -> None:
 
     assert proto.validate_registry_entry(row, str(1 << 30)) == 1
     assert proto.validate_registry_entry(row, str(1 << 32)) == 0
+
+
+@pytest.mark.parametrize("name", ["growatt_2020_v1.24", "growatt_mid_series", "growatt_sph_series", "growatt_wit_series"])
+def test_growatt_fault_bitcode_is_read_from_registers_106_and_107(name: str) -> None:
+    proto: protocol_settings = load(name)
+    rows: list[registry_map_entry] = [
+        row for row in proto.get_registry_map(Registry_Type.INPUT) if row.variable_name.startswith("fault_bitcode")
+    ]
+
+    values: dict[str, int | float | str] = proto.process_registery({106: 0x0100, 107: 0x0002}, rows)
+
+    assert values == {"fault_bitcode": str(0x01000002), "fault_bitcode_desc": "Communication error,No Utility"}
