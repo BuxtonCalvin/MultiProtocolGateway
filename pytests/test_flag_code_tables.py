@@ -86,3 +86,27 @@ def test_growatt_fault_bitcode_is_read_from_registers_106_and_107(name: str) -> 
     values: dict[str, int | float | str] = proto.process_registery({106: 0x0100, 107: 0x0002}, rows)
 
     assert values == {"fault_bitcode": str(0x01000002), "fault_bitcode_desc": "Communication error,No Utility"}
+
+
+@pytest.mark.parametrize("name", ["sungrow_hybrid", "sungrow_sg"])
+def test_sungrow_uses_wire_addresses_and_low_word_first(name: str) -> None:
+    proto: protocol_settings = load(name)
+    rows: list[registry_map_entry] = proto.get_registry_map(Registry_Type.INPUT)
+    by_name: dict[str, registry_map_entry] = {row.variable_name: row for row in rows}
+
+    # Sungrow's document numbers, less one
+    assert by_name["device_type_code"].register == 4999
+    assert by_name["total_dc_power"].register == 5016
+
+    values: dict[str, int | float | str] = proto.process_registery({5016: 0x86A0, 5017: 0x0001}, [by_name["total_dc_power"]])
+    assert values["total_dc_power"] == 100000
+
+
+@pytest.mark.parametrize("variable", ["battery_current", "battery_power"])
+def test_sungrow_battery_values_are_signed(variable: str) -> None:
+    proto: protocol_settings = load("sungrow_hybrid")
+    row: registry_map_entry = next(
+        row for row in proto.get_registry_map(Registry_Type.INPUT) if row.variable_name == variable
+    )
+
+    assert row.data_type == Data_Type.SHORT

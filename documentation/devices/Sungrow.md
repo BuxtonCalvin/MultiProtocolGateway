@@ -29,6 +29,10 @@ MPG currently includes two read-only Sungrow input-register maps:
 - `sungrow_sg` for common SG-style string inverter telemetry
 - `sungrow_hybrid` for SH/RS/RT residential hybrid telemetry, including battery and grid-flow registers
 
+**Addressing and word order:** register numbers in both maps are one less than in Sungrow's protocol documents, and 32-bit values are read low word first. This follows Sungrow's hybrid protocol and community projects (mkaiser Sungrow-SHx, evcc); it has not been tested by MPG on an inverter.
+
+**Upgrading:** override files that name a register number must use the new number (one lower).
+
 ---
 
 ## 2. Supported Models & Protocol Status
@@ -146,7 +150,7 @@ Use `sungrow_sg` instead for SG string inverters. Both current protocol maps rea
 | RS485 timeouts | A/B reversed or wrong COM pins | Confirm Sungrow pinout and swap A/B if needed |
 | Reads work from another tool but not MPG | Unit ID mismatch | Match MPG `unit_id` to inverter communication address |
 | Values differ by model | Different Sungrow register map | Use the register map for the exact inverter family |
-| Register reads are shifted by one | Vendor document uses one-based addressing | Try a live scan or adjust the map by one address for that firmware |
+| Register reads are shifted by one | Sungrow's document numbers registers from 1; these maps already use the wire address (document number minus 1) | When adding a row or an override, subtract 1 from the document number |
 
 ---
 
