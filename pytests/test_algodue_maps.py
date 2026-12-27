@@ -181,6 +181,6 @@ def test_instrument_decoding() -> None:
     assert info["firmware_release"] == approx(1.12)
     assert info["model_desc"] == "80 A direct, ENH"
     assert info["communication_port_desc"] == "RS485 (Modbus RTU)"
-    assert info["error_code"] == "Wrong phase sequence,Date and time lost"
+    assert info["error_code_desc"] == "Wrong phase sequence,Date and time lost"
     assert info["baud_rate_desc"] == "9600"
     assert info["wiring_desc"] == "1 phase"

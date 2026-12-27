@@ -179,8 +179,8 @@ def test_status_words_decode_as_labels() -> None:
     registers: dict[int, int] = {}
     _put(registers, 203, (0x01000005).to_bytes(4, "big"))
     info: dict[str, int | float | str] = _decode(Registry_Type.HOLDING, registers)
-    assert info["limit_violations"] == "Limit 0,Limit 2,Limit logic result"
-    assert info["limit_violations_desc"] == info["limit_violations"]
+    assert info["limit_violations_desc"] == "Limit 0,Limit 2,Limit logic result"
+    assert info["limit_violations"] == "16777221"
 
 
 def test_identification_block_is_one_whole_request() -> None:

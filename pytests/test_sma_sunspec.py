@@ -72,10 +72,10 @@ def test_flag_words_get_a_description_from_either_decoder() -> None:
     rows: list[registry_map_entry] = proto.get_registry_map(Registry_Type.HOLDING)
     alarm: registry_map_entry = next(row for row in rows if row.variable_name == "alarm_1")
 
-    for low_word, expected in ((0x0010, "Grid disconnected"), (0x0000, "")):
-        raw: bytes = low_word.to_bytes(4, byteorder="big")
+    for number, expected in (("16", "Grid disconnected"), ("0", "")):
+        raw: bytes = int(number).to_bytes(4, byteorder="big")
         values: dict[str, int | float | str] = proto.process_registery({alarm.register: raw}, [row for row in rows if row.variable_name.startswith("alarm_1")])
-        assert values == {"alarm_1": expected, "alarm_1_desc": expected}
+        assert values == {"alarm_1": number, "alarm_1_desc": expected}
 
 
 def test_registry_entry_is_found_by_either_name() -> None:

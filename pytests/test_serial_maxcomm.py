@@ -382,11 +382,11 @@ def test_the_second_value_of_sys_and_the_alarm_flags(
     assert out["status"] == 20004
     assert out["status_desc"] == "Operation on MPP"
     assert out["status_detail"] == 2
-    assert out["alarm"] == "Earth leakage current too high,Fan failure", (
+    assert out["alarm_desc"] == "Earth leakage current too high,Fan failure", (
         "0x104 sets bits 2 and 8"
     )
-    assert transport._process_raw({0: b"SAL=200"})["alarm"] == "Fuse failure"
-    assert transport._process_raw({0: b"SAL=0"})["alarm"] == ""
+    assert transport._process_raw({0: b"SAL=200"})["alarm_desc"] == "Fuse failure"
+    assert transport._process_raw({0: b"SAL=0"})["alarm_desc"] == ""
 
 
 def test_nothing_is_decoded_without_replies_or_a_protocol(
@@ -417,7 +417,7 @@ def test_a_full_rs485_poll_of_a_simulated_inverter(
     assert approx(out["installed_power"], 3000.0)
     assert out["inverter_type"] == 20040
     assert out["inverter_type_desc"] == "SolarMax 6000S"
-    assert out["alarm"] == ""
+    assert out["alarm_desc"] == ""
     assert out["clock_hour"] == 9
     assert all(
         request.startswith(b"{FB;01;") and request.endswith(b"}")

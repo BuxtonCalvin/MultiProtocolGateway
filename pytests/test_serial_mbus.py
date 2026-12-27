@@ -546,7 +546,7 @@ def test_the_information_telegram_is_decoded_at_startup(
     assert out["ct_secondary"] == 5
     assert out["ct_primary"] == 100
     assert out["pt_primary"] == 400
-    assert out["current_direction"] == "I1 reversed,I3 reversed"
+    assert out["current_direction_desc"] == "I1 reversed,I3 reversed"
     assert out["demand_integration_time"] == 15
 
 

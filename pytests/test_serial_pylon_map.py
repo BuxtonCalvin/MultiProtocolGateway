@@ -185,13 +185,13 @@ def test_charge_discharge_management_from_a_real_us3000_capture() -> None:
     assert info["discharge_voltage_limit"] == approx(47.0)
     assert info["charge_current_limit"] == approx(3.7)
     assert info["discharge_current_limit"] == approx(-37.0)
-    assert info["charge_discharge_status"] == "Discharge enable,Charge enable"
+    assert info["charge_discharge_status_desc"] == "Discharge enable,Charge enable"
 
 
 def test_the_full_charge_request_bit() -> None:
     info: dict[str, Any] = _decoded({0x4692: _info("02", "D002", "B798", "0025", "FE8E", "88")})  # charge enable + full charge request
 
-    assert info["charge_discharge_status"] == "Full charge request,Charge enable"
+    assert info["charge_discharge_status_desc"] == "Full charge request,Charge enable"
 
 
 def test_system_parameters_skip_the_info_flag() -> None:
@@ -219,10 +219,10 @@ def test_alarm_response_states_and_status_bits() -> None:
     assert info["cell_15_alarm_state_desc"] == "above higher limit"
     assert info["cell_temperature_5_8_alarm_state_desc"] == "below lower limit"
     assert info["module_voltage_alarm_desc"] == "above higher limit"
-    assert info["alarm_status_1"] == "Module over voltage,Discharge over current"
-    assert info["alarm_status_2"] == "Charge MOSFET on,Discharge MOSFET on"
-    assert info["alarm_status_3"] == "Fully charged,Effective discharge current,Effective charge current"
-    assert info["alarm_status_4"] == "Cell 2 voltage error"
+    assert info["alarm_status_1_desc"] == "Module over voltage,Discharge over current"
+    assert info["alarm_status_2_desc"] == "Charge MOSFET on,Discharge MOSFET on"
+    assert info["alarm_status_3_desc"] == "Fully charged,Effective discharge current,Effective charge current"
+    assert info["alarm_status_4_desc"] == "Cell 2 voltage error"
 
 
 def test_manufacturer_serial_number_and_software_version() -> None:

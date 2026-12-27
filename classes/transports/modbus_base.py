@@ -2717,7 +2717,8 @@ class modbus_base(transport_base):
         current_value: str = str(info[entry.variable_name])
 
         #handle codes
-        if isinstance(value, str):
+        is_flags: bool = entry.data_type in (Data_Type.BIT16_FLAGS, Data_Type.BIT8_FLAGS, Data_Type.BIT32_FLAGS)
+        if isinstance(value, str) and not is_flags:
             value = self._protocol.get_code_by_value(entry, value, fallback=value)
             current_value = self._protocol.get_code_by_value(entry, current_value, fallback=current_value)
 
@@ -2833,14 +2834,13 @@ class modbus_base(transport_base):
 
         elif entry.data_type in (Data_Type.BIT16_FLAGS, Data_Type.BIT8_FLAGS, Data_Type.BIT32_FLAGS):
             flag_size: int = Data_Type.getSize(entry.data_type)
-            value_str: str = str(value)
+            flag_int: int | None = self._protocol.parse_flag_value(value, flag_size)
 
-            if not re.match(rf"^[0-1]{{{flag_size}}}$", value_str):
+            if flag_int is None:
                 self._log.error(
-                    f"WRITE_ERROR: Invalid new value for bitflags, '{value_str}'. Unsafe to write")
+                    f"WRITE_ERROR: Invalid new value for bitflags, '{value}'. Unsafe to write")
                 return
 
-            flag_int: int = int(value_str[::-1], 2)
             bit_index: int = entry.register_bit if entry.register_bit >= 0 else 0
             bit_mask: int = ((1 << flag_size) - 1) << bit_index
             clear_mask: int = ~bit_mask & ((1 << total_bits) - 1)

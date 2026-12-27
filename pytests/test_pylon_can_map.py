@@ -103,7 +103,7 @@ def test_0x356_matches_a_real_capture(bus: tuple[canbus, can.BusABC]) -> None:
 def test_0x359_protection_and_alarm_tables(bus: tuple[canbus, can.BusABC], frame: list[int], name: str, expected: str) -> None:
     info: dict[str, Any] = _decode(bus, 0x359, [*frame, 10, 0x50, 0x4E, 0])
 
-    assert info[name] == expected
+    assert info[name + "_desc"] == expected
     assert info["module_numbers"] == 10
     assert info["protocol_identifier"] == "PN"
 
@@ -112,7 +112,7 @@ def test_0x35c_request_flags_come_from_byte_0(bus: tuple[canbus, can.BusABC]) ->
     """These used to be read from byte 1."""
     info: dict[str, Any] = _decode(bus, 0x35C, [0xC8, 0, 0, 0, 0, 0, 0, 0])  # charge + discharge enable, request full charge
 
-    assert info["request_flag"] == "Request full charge,Discharge enable,Charge enable"
+    assert info["request_flag_desc"] == "Request full charge,Discharge enable,Charge enable"
 
 
 def test_0x35e_manufacturer(bus: tuple[canbus, can.BusABC]) -> None:

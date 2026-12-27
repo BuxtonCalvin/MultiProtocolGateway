@@ -102,7 +102,7 @@ def test_ascii_strings_have_one_character_per_register() -> None:
 def test_state_codes_and_flags() -> None:
     out: dict[str, float | int | str] = _decode("abb_fimer_trio_50_60", Registry_Type.INPUT, {1050: 38, 1053: 0b11, 1018: 78, 1021: 40, 1019: 101})
     assert out["alarm_state_desc"] == "Riso low (E025)"
-    assert out["derating_state"] == "Power curtailment from user setpoint,Grid over-frequency derating"
+    assert out["derating_state_desc"] == "Power curtailment from user setpoint,Grid over-frequency derating"
     assert out["inverter_type_desc"] == "Photovoltaic"
     assert out["model_type_desc"] == "TRIO-50-TL-OUTD-EU"
     assert out["grid_type_desc"] == "VDE 4105"

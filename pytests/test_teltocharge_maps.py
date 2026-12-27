@@ -123,8 +123,8 @@ def test_status_tables() -> None:
 
 def test_warning_and_error_flags() -> None:
     info: dict[str, int | float | str] = _decode({34: (1 << 0) | (1 << 2), 35: 1 << 4})
-    assert info["warning_code"] == "Midplate open,Current draw higher than allowed"
-    assert info["error_code"] == "Overcurrent"
+    assert info["warning_code_desc"] == "Midplate open,Current draw higher than allowed"
+    assert info["error_code_desc"] == "Overcurrent"
 
 
 def test_static_registers_are_startup_and_settings_are_slow() -> None:

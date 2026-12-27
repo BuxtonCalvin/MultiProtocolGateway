@@ -125,7 +125,7 @@ def test_error_pair_is_word_and_byte_swapped() -> None:
         112: _swap16((value >> 16) & 0xFFFF),
     }
     info: dict[str, int | float | str] = _decode(registers)
-    assert info["error_codes_4"] == "RCMB triggered,RCD triggered,No power"
+    assert info["error_codes_4_desc"] == "RCMB triggered,RCD triggered,No power"
     adjusted: dict[str, str] = {
         row["variable_name"]: row["adjustments"]
         for row in _rows()

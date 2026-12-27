@@ -300,7 +300,7 @@ def test_the_inverter_block_decodes_with_the_scale_factors_read_from_the_device(
 
 def test_the_event_bits_decode_to_their_sunspec_names() -> None:
     info: dict[str, int | float | str] = decode(discovered(), device())
-    assert info["alarm_1"] == "Grid disconnect"
+    assert info["alarm_1_desc"] == "Grid disconnect"
 
 
 def test_identity_nameplate_and_settings_decode() -> None:
@@ -324,8 +324,8 @@ def test_identity_nameplate_and_settings_decode() -> None:
 def test_status_and_controls_decode_read_only() -> None:
     info: dict[str, int | float | str] = decode(discovered(), device())
     assert (
-        info["pv_connection"] == "Connected,Available,Operating"
-        and info["ecp_connection"] == "Connected"
+        info["pv_connection_desc"] == "Connected,Available,Operating"
+        and info["ecp_connection_desc"] == "Connected"
     )
     assert (
         info["connect_control_desc"] == "Connect"

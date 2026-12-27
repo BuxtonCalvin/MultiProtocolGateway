@@ -202,10 +202,10 @@ def test_t4_state_and_fault_flags() -> None:
     info: dict[str, int | float | str] = _decode(
         T4, Registry_Type.INPUT, {0: 0x0700, 22: 0x0001, 24: 0x8000, 26: 0x0800}
     )
-    assert info["state"] == "Inverter working,Generating on grid,Grid normal"
-    assert info["fault_e01"] == "IntFaultE"
-    assert info["fault_e03"] == "IntProtectO"
-    assert info["fault_e05"] == "EepromErr"
+    assert info["state_desc"] == "Inverter working,Generating on grid,Grid normal"
+    assert info["fault_e01_desc"] == "IntFaultE"
+    assert info["fault_e03_desc"] == "IntProtectO"
+    assert info["fault_e05_desc"] == "EepromErr"
 
 
 def test_t4_static_registers_are_startup_rows_and_not_polled() -> None:

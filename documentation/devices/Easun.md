@@ -77,7 +77,7 @@ Be careful with the colors: T-568A and T-568B cables differ. **Never connect the
 
 | Group | Registers | Notes |
 | --- | --- | --- |
-| Faults and warnings | `100`, `108` | 32-bit bitmaps, published as the names of the bits that are set |
+| Faults and warnings | `100`, `108` | 32-bit bitmaps, published as numbers, with the set bits named in `_desc` |
 | State | `201`-`234` | Working mode, grid, inverter, output, battery and PV values, load, temperatures, battery state of charge |
 | Settings | `300`-`343`, `406`, `420` | Output mode and priority, input range, buzzer, backlight, battery type, voltage and current limits, equalization, SOC points, turn-on mode, remote switch (read/write, every 6th poll) |
 | Command | `426` | Exit the fault state, write-only and never polled |

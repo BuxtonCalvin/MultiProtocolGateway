@@ -1102,7 +1102,7 @@ class influxdb3_out(transport_base):
                             if getattr(e, "has_enum_mapping", False):
                                 is_enum = True
                             # pickup code descriptions here.
-                            if getattr(e, "data_type", None) == Data_Type.ASCII or getattr(e, 'data_type', None) == Data_Type.STRING:
+                            if getattr(e, "data_type", None) in (Data_Type.ASCII, Data_Type.STRING, Data_Type.BIT8_FLAGS, Data_Type.BIT16_FLAGS, Data_Type.BIT32_FLAGS):
                                 is_ascii = True
                             break
                     if should_force_float or is_enum or is_ascii:

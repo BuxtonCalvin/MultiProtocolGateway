@@ -152,8 +152,8 @@ def test_identity_network_setup_temperature_and_io() -> None:
     assert info["ct_secondary"] == 5
     assert info["ct_primary"] == 400
     assert info["module_temperature"] == 41
-    assert info["input_state"] == "Input 1,Input 3"
-    assert info["output_state"] == "Output 2"
+    assert info["input_state_desc"] == "Input 1,Input 3"
+    assert info["output_state_desc"] == "Output 2"
 
 
 def test_static_registers_are_startup_rows_and_everything_is_read_only() -> None:

@@ -462,3 +462,13 @@ def test_ascii_range_members_skip_nul_bytes() -> None:
     entries: list[registry_map_entry] = [e for e in proto.registry_map[Registry_Type.INPUT] if e.variable_name == "serial_number"]
     words: dict[int, int] = {1008 + i: ord(ch) for i, ch in enumerate("123789")}
     assert proto.process_registery(words, entries) == {"serial_number": "123789"}
+
+
+@pytest.mark.parametrize("value", ["5", 5, "1010000000000000"])
+def test_flag_write_takes_a_number_or_the_older_bit_string(abb: protocol_settings, value: int | str) -> None:
+    fake, write_registers = _writer(abb, current=0, register=100)
+    entry: registry_map_entry = _probe_entry(abb, data_type=Data_Type.BIT16_FLAGS, register=100, register_bit=-1, unit_mod=1.0)
+
+    modbus_base.write_variable(fake, entry, value)
+
+    assert write_registers.call_args.args[1] == [5]

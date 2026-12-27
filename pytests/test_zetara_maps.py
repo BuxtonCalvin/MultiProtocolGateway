@@ -159,7 +159,7 @@ def test_device_information_registers() -> None:
     assert info["rated_current"] == approx(100.0)
     assert info["rated_capacity"] == approx(100.0)
     assert info["rated_cell_voltage"] == approx(3.2)
-    assert info["function_support"] == "Wi-Fi AP,Bluetooth LE"
+    assert info["function_support_desc"] == "Wi-Fi AP,Bluetooth LE"
     assert info["build_year"] == 2026
     assert info["build_month"] == 11
     assert info["build_day"] == 30

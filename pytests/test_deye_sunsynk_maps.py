@@ -140,10 +140,10 @@ def test_bit_fields_do_not_leak_other_bits() -> None:
 def test_fault_flags_use_the_hybrid_alarm_list() -> None:
     """F13 = reg 103 bit 12, F58 (BMS communication) = reg 106 bit 9, F62 (DRMs0 stop) = reg 106 bit 13."""
     info: dict[str, int | float | str] = _decode("deye_sunsynk_hybrid", {103: 1 << 12, 106: (1 << 9) | (1 << 13)})
-    assert info["fault_1"] == "Grid_Mode_changed - F13"
-    assert info["fault_4"] == "BMS_Communication_Fault - F58,DRMs0_Stop - F62"
+    assert info["fault_1_desc"] == "Grid_Mode_changed - F13"
+    assert info["fault_4_desc"] == "BMS_Communication_Fault - F58,DRMs0_Stop - F62"
     three: dict[str, int | float | str] = _decode("deye_sunsynk_3ph_hv", {558: 1 << 14})
-    assert three["fault_4"] == "Arc_Fault - F63"
+    assert three["fault_4_desc"] == "Arc_Fault - F63"
 
 
 def test_high_voltage_map_scales_pv_and_battery_power_by_ten() -> None:

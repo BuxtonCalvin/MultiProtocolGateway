@@ -202,7 +202,7 @@ def test_enum_and_flag_descriptions() -> None:
     assert info["force_mode_desc"] == "Discharge"
     assert info["user_work_mode_desc"] == "AI optimization"
     assert info["grid_standard_desc"] == "United Kingdom"
-    assert info["schedule_1_days"] == "Monday,Saturday,Sunday"
+    assert info["schedule_1_days_desc"] == "Monday,Saturday,Sunday"
     assert info["schedule_2_enabled_desc"] == "Enabled"
 
 
