@@ -234,12 +234,16 @@ _NOISE_RULES: tuple[NoiseRule, ...] = (
     # The changed-properties dictionary must hold RSSI and nothing else, so a signal that also carries a
     # connection or service-data change is still logged.
     NoiseRule(
-        description="BlueZ RSSI-only PropertiesChanged signal",
-        needle="RSSI",
-        pattern=re.compile(r"PropertiesChanged\b.*\{\s*'RSSI'\s*:\s*<[^>]*>\s*\}"),
+        description="BlueZ passive BLE advertisement PropertiesChanged signal",
+        needle="PropertiesChanged",
+        logger_prefix="bleak.backends.bluezdbus.manager",
+        pattern=re.compile(
+            r"PropertiesChanged\b.*'org\.bluez\.Device1',\s*\{"
+            r"(?:\s*'(?:RSSI|ServiceData|ManufacturerData|TxPower)'\s*:\s*<.*?>\s*,?)+"
+            r"\s*\},\s*\[\s*\]\s*\]$"
+        ),
     ),
 )
-
 
 class NoiseFilter(logging.Filter):
     """Handler filter that drops every record matched by one of the ``NoiseRule`` entries."""
