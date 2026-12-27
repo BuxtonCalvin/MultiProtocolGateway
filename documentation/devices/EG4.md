@@ -48,6 +48,15 @@ EG4 inverters expose a Modbus RTU interface over RS485, allowing real-time monit
 >
 > Two more EG4 files ship with MPG: `eg4_gridboss_re` (GridBOSS and related equipment) and `eg4_ll_s` (LL-S battery).
 
+### LL-S and LifePower4 batteries
+
+The `eg4_ll_s` map reads EG4 LL, LL-S and LifePower4 batteries, read-only, directly from the battery rather than through the inverter. Choose the transport that matches the connection:
+
+- **RS485:** `modbus_eg4_ll_s_rtu`.
+- **Modbus TCP gateway:** `modbus_eg4_ll_s_tcp`.
+- **Wi-Fi / Ethernet serial server:** `serial_network_eg4`, described in [Network.md](Network.md).
+- **Bluetooth:** `serial_bluetooth_eg4`, described in [Bluetooth.md](Bluetooth.md).
+
 ---
 
 ## 3. Hardware Requirements
