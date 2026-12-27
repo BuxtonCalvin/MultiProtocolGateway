@@ -24,6 +24,8 @@
 
 PACE BMS units expose battery telemetry using Modbus RTU over RS485. MPG can publish pack voltage, pack current, SOC, cell voltages, temperatures, warning flags, protection flags, fault flags, MOSFET status, and battery serial/register information.
 
+PACEEX smart BMS boards speak a different protocol, `paceex_bms`, over [Bluetooth](Bluetooth.md) or a [serial server](Network.md).
+
 This is the generic PACE guide. For SOK-specific wiring and configuration notes, see [SOK.md](SOK.md).
 
 ---

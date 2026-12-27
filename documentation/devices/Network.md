@@ -36,13 +36,15 @@ Each manufacturer speaks its own protocol, so each has a transport of its own on
 ## 2. Supported Devices
 
 | Device | Transport | `protocol_version` | `address` | Map shared with |
-| --- | --- | --- | --- | --- |
-| JBD / Xiaoxiang / Overkill Solar and other JBD white-labels | `serial_network_jbd` | `jbd_bms` | none | `serial_jbd`, `serial_bluetooth_jbd` |
-| EG4 LL, LL-S and LifePower4 | `serial_network_eg4` | `eg4_ll_s` | Modbus unit id `1` to `247` | `modbus_eg4_ll_s_rtu`, `serial_bluetooth_eg4` |
-| PACEEX smart BMS | `serial_network_pace` | `paceex_bms` | none | `serial_bluetooth_pace` |
-| JK (Jikong) BMS, JK-B / JK-BD and JK-PB (UART protocol `000`) | `serial_network_jk` | `jk_bms_4g_gps_serial` | terminal number | `serial_jk` |
-| Daly smart BMS, older boards | `serial_network_daly` | `daly_bms_d2` | none | `serial_bluetooth_daly` |
+| Per-brand guides: [Daly.md](Daly.md), [Renogy.md](Renogy.md), [Seplos.md](Seplos.md).
+
+--- | --- | --- | --- | --- |
 | Daly smart BMS, newer boards | `serial_network_daly` | `daly_bms_x81` | none | `serial_bluetooth_daly` |
+| Daly smart BMS, older boards | `serial_network_daly` | `daly_bms_d2` | none | `serial_bluetooth_daly` |
+| EG4 LL, LL-S and LifePower4 | `serial_network_eg4` | `eg4_ll_s` | Modbus unit id `1` to `247` | `modbus_eg4_ll_s_rtu`, `serial_bluetooth_eg4` |
+| JBD / Xiaoxiang / Overkill Solar and other JBD white-labels | `serial_network_jbd` | `jbd_bms` | none | `serial_jbd`, `serial_bluetooth_jbd` |
+| JK (Jikong) BMS, JK-B / JK-BD and JK-PB (UART protocol `000`) | `serial_network_jk` | `jk_bms_4g_gps_serial` | terminal number | `serial_jk` |
+| PACEEX smart BMS | `serial_network_pace` | `paceex_bms` | none | `serial_bluetooth_pace` |
 | Renogy Smart Lithium | `serial_network_renogy` | `renogy_bms` | none | `serial_bluetooth_renogy` |
 | Seplos V2 BMS (`BP02` to `BP29`) | `serial_network_seplos` | `seplos_bms_v2` | none | `serial_bluetooth_seplos` |
 

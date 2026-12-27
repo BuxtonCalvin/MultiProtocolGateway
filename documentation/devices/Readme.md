@@ -25,29 +25,26 @@
 
 | Manufacturer | Key Models | Interface | Protocol | Guide |
 | --- | --- | --- | --- | --- |
-| [A-Tronix](A_Tronix.md) | Hybridpower AX2 Gen3, AX / AX Plus hybrids | RS485 / Modbus TCP | Modbus RTU / TCP | [A_Tronix.md](A_Tronix.md) |
 | [ABB / FIMER](ABB_Fimer.md) | TRIO, REACT2, VSN300 / VSN700, legacy PVI / UNO | RS485 / Ethernet | Modbus RTU / TCP (SunSpec) | [ABB_Fimer.md](ABB_Fimer.md) |
 | [Afore](Afore.md) | AF-SL single-phase hybrids, BNT string inverters (two-MPPT) | RS485 | Modbus RTU | [Afore.md](Afore.md) |
-| [Angile](Angile.md) | AE10K-H-T, AESCB20, AES5.1-M | RS485 | Modbus RTU (stub) | [Angile.md](Angile.md) |
-| [Cadis](Cadis.md) | AquaVision Control water module | RS485 / Ethernet | Modbus RTU / TCP (stub) | [Cadis.md](Cadis.md) |
-| [Chisage](Chisage.md) | Jup hybrid inverter | RS485 | Modbus RTU | [Chisage.md](Chisage.md) |
-| [Hypontech](Hypontech.md) | HPS, HPK, HPT on-grid inverters | RS485 | Modbus RTU | [Hypontech.md](Hypontech.md) |
-| [HYXiPower](Hyxipower.md) | HYX-H three-phase hybrid inverters | RS485 | Modbus RTU | [Hyxipower.md](Hyxipower.md) |
-| [Itho Daalderop](Itho_Daalderop.md) | WPU heat pumps with I²C Modbus Module | RS485 | Modbus RTU | [Itho_Daalderop.md](Itho_Daalderop.md) |
-| [Kehua](Kehua.md) | BCS1725K-B-HUD PCS | RS485 / Ethernet | Modbus (stub) | [Kehua.md](Kehua.md) |
 | [AlphaESS](AlphaESS.md) | SMILE-G3, S5 / SMILE5, Hi, M5, T10 hybrids and batteries | RS485 / Modbus TCP | Modbus RTU / TCP | [AlphaESS.md](AlphaESS.md) |
 | [Ampowr](Ampowr.md) | AmpiHome single-phase, three-phase, hybrid | RS485 / TCP | Modbus RTU (stub) | [Ampowr.md](Ampowr.md) |
+| [Angile](Angile.md) | AE10K-H-T, AESCB20, AES5.1-M | RS485 | Modbus RTU (stub) | [Angile.md](Angile.md) |
 | [APsystems](APsystems.md) | ECU-R, ECU-C gateways | Ethernet / RS485 | SunSpec Modbus | [APsystems.md](APsystems.md) |
+| [A-Tronix](A_Tronix.md) | Hybridpower AX2 Gen3, AX / AX Plus hybrids | RS485 / Modbus TCP | Modbus RTU / TCP | [A_Tronix.md](A_Tronix.md) |
 | [Autarco](Autarco.md) | OX-series on-grid, S2 hybrids (S2.MH3600 to S2.LQH20000) | RS485 / Modbus TCP (LAN stick) | Modbus RTU (stub; reported Solis-based) | [Autarco.md](Autarco.md) |
 | [Autel](Autel.md) | MaxiCharger AC Wallbox / Elite, AC Ultra, AC Single Charger; DC chargers (DH, DS, DT, DC Compact, DC Fast, DC HiPower) | Ethernet / Wi-Fi | Modbus TCP | [Autel.md](Autel.md) |
+| [Cadis](Cadis.md) | AquaVision Control water module | RS485 / Ethernet | Modbus RTU / TCP (stub) | [Cadis.md](Cadis.md) |
+| [Chisage](Chisage.md) | Jup hybrid inverter | RS485 | Modbus RTU | [Chisage.md](Chisage.md) |
+| [Danfoss](Danfoss.md) | TripleLynx TLX, TLX Pro, TLX Pro+, FLX (uses the TLX map), SLX, UniLynx ULX (RS485 or, for TLX Pro, FLX and SLX, Ethernet) | RS485 | ComLynx (serial_comlynx) | [Danfoss.md](Danfoss.md) |
 | [Delta](Delta.md) | RPI M6 to M50A, H3 to H5A | RS485 | Delta protocol (serial_delta), SunSpec Modbus RTU | [Delta.md](Delta.md) |
 | [Deye / Sunsynk](Deye_Sunsynk.md) | SUN-xK-SG04LP3, SG05LP3, Sunsynk 5–16kW | RS485 RJ45 / Solarman TCP 8899 | Modbus RTU | [Deye_Sunsynk.md](Deye_Sunsynk.md) |
 | [Diehl AKO](Diehl_AKO.md) | Platinum string inverters (2100 S to 4601 S, TL, TLD, TL3, R3-S, C) | RS485 | Proprietary DIEHL_AKO, not Modbus (stub) | [Diehl_AKO.md](Diehl_AKO.md) |
 | [Dyness](Dyness.md) | EnerCore EC100 commercial / industrial storage cabinet | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Dyness.md](Dyness.md) |
 | [Dysun](Dysun.md) | Dysun Hybrid inverters | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Dysun.md](Dysun.md) |
 | [EASUN / ISolar](Easun.md) | SMG II inverters and compatible white-label units | RS-232 RJ45 port | Modbus RTU | [Easun.md](Easun.md) |
-| [EG4](EG4.md) | 6000XP, 12000XP, 18KPV, 3000EHV | RS485 RJ45 | Modbus RTU | [EG4.md](EG4.md) |
 | [ECO-WORTHY](EcoWorthy.md) | Synch 12KP, Liber 10KP / 18KT, ECO3000W / ECO5000W inverters; 48V rack and wall batteries | RS485 / Bluetooth | SRNE Modbus RTU / JBD serial | [EcoWorthy.md](EcoWorthy.md) |
+| [EG4](EG4.md) | 6000XP, 12000XP, 18KPV, 3000EHV | RS485 RJ45 | Modbus RTU | [EG4.md](EG4.md) |
 | [EnBrilion](Enbrilion.md) | KorONE 233 all-in-one 120 kW / 233 kWh storage cabinet | RS485 / Modbus TCP | Modbus RTU / TCP (stub) | [Enbrilion.md](Enbrilion.md) |
 | [Energreen](Energreen.md) | Stor (also PV Max and Hybrid listed) | RS485 / Modbus TCP | Modbus RTU / TCP (stub) | [Energreen.md](Energreen.md) |
 | [Enerlution](Enerlution.md) | HYTH 5-15 kW hybrid inverter | RS485 | Modbus RTU (stub) | [Enerlution.md](Enerlution.md) |
@@ -60,10 +57,14 @@
 | [Fronius](Fronius.md) | Primo GEN24, Symo GEN24, Symo, Primo | Ethernet / RS485 (GEN24) | Modbus TCP / JSON API | [Fronius.md](Fronius.md) |
 | [GoodWe](GoodWe.md) | Energy storage / hybrid (Eniris RS485) | RS485 EMS | Modbus RTU | [GoodWe.md](GoodWe.md) |
 | [Growatt](Growatt.md) | SPF off-grid; MIN, MOD, MID, SPH, SPA, WIT and UE series; ESS battery BMS | USB / RS485 | Modbus RTU | [Growatt.md](Growatt.md) |
-| [Kostal](Kostal.md) | PIKO IQ, PLENTICORE plus / G3 / BI | Ethernet (port 1502) | Modbus TCP (SunSpec) | [Kostal.md](Kostal.md) |
-| [KSTAR](KSTAR.md) | BluePulse, BluE-S, BlueSpark, KSG | RS485 / TCP | Modbus RTU (BluE-S map; other lines stub) | [KSTAR.md](KSTAR.md) |
 | [HDHK](HDHK.md) | 16-channel AC current/frequency module | RS485 terminal | Modbus RTU | [HDHK.md](HDHK.md) |
 | [Huawei](Huawei.md) | SUN2000 residential/commercial inverters | Ethernet / RS485 | Modbus TCP / RTU | [Huawei.md](Huawei.md) |
+| [Hypontech](Hypontech.md) | HPS, HPK, HPT on-grid inverters | RS485 | Modbus RTU | [Hypontech.md](Hypontech.md) |
+| [HYXiPower](Hyxipower.md) | HYX-H three-phase hybrid inverters | RS485 | Modbus RTU | [Hyxipower.md](Hyxipower.md) |
+| [Itho Daalderop](Itho_Daalderop.md) | WPU heat pumps with I²C Modbus Module | RS485 | Modbus RTU | [Itho_Daalderop.md](Itho_Daalderop.md) |
+| [Kehua](Kehua.md) | BCS1725K-B-HUD PCS | RS485 / Ethernet | Modbus (stub) | [Kehua.md](Kehua.md) |
+| [Kostal](Kostal.md) | PIKO IQ, PLENTICORE plus / G3 / BI | Ethernet (port 1502) | Modbus TCP (SunSpec) | [Kostal.md](Kostal.md) |
+| [KSTAR](KSTAR.md) | BluePulse, BluE-S, BlueSpark, KSG | RS485 / TCP | Modbus RTU (BluE-S map; other lines stub) | [KSTAR.md](KSTAR.md) |
 | [LitiOT](LitiOT.md) | LHE34D three-phase meter | RS485 | Modbus RTU (stub, no confirmed register map) | [LitiOT.md](LitiOT.md) |
 | [LuxPower](LuxPower.md) | LXP-LB 12K and related hybrids | RS485 RJ45 | Modbus RTU | [LuxPower.md](LuxPower.md) |
 | [Marstek](Marstek.md) | Venus C, Venus E v1/v2 (generation 2) batteries | RS485 / Modbus TCP gateway | Modbus RTU / TCP | [Marstek.md](Marstek.md) |
@@ -81,25 +82,25 @@
 | [Ritar](Ritar.md) | EnerCube storage cabinets | RS485 / Ethernet | Stub, no public register map | [Ritar.md](Ritar.md) |
 | [SAV](SAV.md) | Storage Elf L1 | RS485 / Ethernet | Stub, no public register map | [SAV.md](SAV.md) |
 | [Schneider](Schneider.md) | ComPacT NSX100-630 circuit breakers with MicroLogic 5/6/7 trip units (SunEzy inverters: no register map) | RS485 (IFM / BSCM) or Ethernet (IFE) | Modbus RTU / TCP | [Schneider.md](Schneider.md) |
-| [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
 | [Schüco](Schuco.md) | SGI string inverters (SMA-built units use the SMA maps) | RS485 | Kaco serial | [Schuco.md](Schuco.md) |
+| [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
 | [Sigenergy](Sigenergy.md) | SigenStor EC, Sigen Hybrid, Sigen PV Max | Ethernet / RS485 | Modbus TCP / RTU | [Sigenergy.md](Sigenergy.md) |
 | [Sigineer](Sigineer.md) | Sigineer inverter/charger series | USB | Modbus RTU | [Sigineer.md](Sigineer.md) |
 | [Sinexcel](Sinexcel.md) | Isuna single-phase hybrid inverters (partial map) | RS485 | Modbus RTU | [Sinexcel.md](Sinexcel.md) |
 | [SMA](SMA.md) | Sunny Boy, Sunny Tripower, Sunny Island | Ethernet / RS485 (add-on) | Modbus TCP | [SMA.md](SMA.md) |
 | [Socomec](Socomec.md) | DIRIS A-10, A-20, A14, A-40, A-100 (also with SunSpec), B-10 and Digiware S-135 multifunction meters, ATyS aM0 transfer switch controller; Countis E-series, ECi2 and P-series meters | RS485 / Ethernet / M-Bus | Modbus RTU / TCP, M-Bus | [Socomec.md](Socomec.md) |
+| [Sofar](Sofar.md) | G3, HYD 3000–6000-ES | RS485 | Modbus RTU | [Sofar.md](Sofar.md) |
+| [SolarEdge](SolarEdge.md) | HD-Wave SE series, StorEdge, Home Hub | Ethernet / RS485 terminal block | Modbus TCP / RTU (SunSpec) | [SolarEdge.md](SolarEdge.md) |
+| [Sol-Ark](SolArk.md) | 5K, 8K, 12K, 15K-2P | RS485 RJ45 / terminal block | Modbus RTU | [SolArk.md](SolArk.md) |
 | [SolarMax](Solarmax.md) | SMT 6-15, SP 5000SP string inverters | Wi-Fi / LAN | Modbus TCP | [Solarmax.md](Solarmax.md) |
 | [Solarwatt](Solarwatt.md) | Inverter vision one (VSN ONE) | RS485 / Ethernet | Modbus RTU / TCP | [Solarwatt.md](Solarwatt.md) |
-| [Solplanet](Solplanet.md) | ASW 110-125K-LT string inverters | RS485 | Modbus RTU | [Solplanet.md](Solplanet.md) |
-| [Sunmart](Sunmart.md) | VMII, MKSII, Max, MPS, PS, VII (SRNE platform) | RS485 RJ45 | Modbus RTU | [Sunmart.md](Sunmart.md) |
-| [Sol-Ark](SolArk.md) | 5K, 8K, 12K, 15K-2P | RS485 RJ45 / terminal block | Modbus RTU | [SolArk.md](SolArk.md) |
-| [SolarEdge](SolarEdge.md) | HD-Wave SE series, StorEdge, Home Hub | Ethernet / RS485 terminal block | Modbus TCP / RTU (SunSpec) | [SolarEdge.md](SolarEdge.md) |
-| [Sofar](Sofar.md) | G3, HYD 3000–6000-ES | RS485 | Modbus RTU | [Sofar.md](Sofar.md) |
 | [SolaX](SolaX.md) | X1/X3 Hybrid G4-style inverters | Ethernet / RS485 | Modbus TCP / RTU | [SolaX.md](SolaX.md) |
 | [Solinteg](Solinteg.md) | INTEG MHT-(4–50)K | RS485 / Ethernet | Modbus RTU / TCP | [Solinteg.md](Solinteg.md) |
 | [Solis / Ginlong](Solis.md) | String and hybrid inverters | Ethernet logger / RS485 | Modbus TCP / RTU | [Solis.md](Solis.md) |
+| [Solplanet](Solplanet.md) | ASW 110-125K-LT string inverters | RS485 | Modbus RTU | [Solplanet.md](Solplanet.md) |
 | [SRNE](SRNE.md) | ASF/ASP, HYP, HESP, HF/HFP | RS485 | Modbus RTU | [SRNE.md](SRNE.md) |
 | [Sungrow](Sungrow.md) | SG Series, SHxxRT, SG350HX | RS485 / Ethernet | Modbus RTU / TCP | [Sungrow.md](Sungrow.md) |
+| [Sunmart](Sunmart.md) | VMII, MKSII, Max, MPS, PS, VII (SRNE platform) | RS485 RJ45 | Modbus RTU | [Sunmart.md](Sunmart.md) |
 | [Sunwaytech](Sunwaytech.md) | STH 4-12KTL-HT hybrid inverters | RS485 | Modbus RTU | [Sunwaytech.md](Sunwaytech.md) |
 | [Sunwoda](Sunwoda.md) | SunESS-5H, 10H, 15H, 20H hybrid energy storage | RS485 | Modbus RTU (stub) | [Sunwoda.md](Sunwoda.md) |
 | [Teltonika](Teltonika.md) | TeltoCharge EVC2 EV chargers | RS485 / Ethernet | Modbus RTU / TCP | [Teltonika.md](Teltonika.md) |
@@ -118,7 +119,6 @@
 | [BMR](BMR.md) | PLA33RX, PLA33RX E DL network analyzers | RS485 / Ethernet | Modbus RTU | [BMR.md](BMR.md) |
 | [Carlo Gavazzi](CarloGavazzi.md) | EM330 / EM340 / ET330 / ET340, EM24-DIN (maps); EM530 / EM540, EM111 / ET112, EM24 E1 (maps) | RS485 / Ethernet | Modbus RTU | [CarloGavazzi.md](CarloGavazzi.md) |
 | [Chint](Chint.md) | DDSU666, DDSU666-CT single-phase meters | RS485 | Modbus RTU | [Chint.md](Chint.md) |
-| [Danfoss](Danfoss.md) | TripleLynx TLX, TLX Pro, TLX Pro+, FLX (uses the TLX map), SLX, UniLynx ULX (RS485 or, for TLX Pro, FLX and SLX, Ethernet) | RS485 | ComLynx (serial_comlynx) | [Danfoss.md](Danfoss.md) |
 | [Dornscheidt (KDK)](Dornscheidt.md) | PRO380 Modbus three-phase meters, KDK3D-100AM43 / KDK3D-06AM43 | RS485 terminal | Modbus RTU | [Dornscheidt.md](Dornscheidt.md) |
 | [Eastron](Eastron.md) | SDM120M single-phase energy meter | RS485 terminal | Modbus RTU | [Eastron.md](Eastron.md) |
 | [Hager](Hager.md) | EC series: ECR / ECA single-phase, three-phase, CT and triple single-phase meters | RS485 terminal / RJ45 | Modbus RTU | [Hager.md](Hager.md) |
@@ -132,18 +132,23 @@
 
 | Manufacturer | Key Models | Interface | Protocol | Guide |
 | --- | --- | --- | --- | --- |
+| [ANT BMS](ANT.md) | ANT BMS | Bluetooth | `serial_bluetooth_ant` (read-only) | [ANT.md](ANT.md) |
 | [AOLithium](AOLithium.md) | AOLithium 48V rack batteries | RS485A RJ45 / CAN RJ45 | Voltronic RS485 / Victron CAN | [AOLithium.md](AOLithium.md) |
+| [Bluetooth batteries](Bluetooth.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, LiTime, ANT (Bluetooth Low Energy) | Bluetooth | `serial_bluetooth_*` transports (read-only) | [Bluetooth.md](Bluetooth.md) |
+| [Daly](Daly.md) | Daly smart BMS, older and newer boards | Bluetooth / serial server | Daly Modbus RTU (read-only) | [Daly.md](Daly.md) |
 | [Gotion](Gotion.md) | ESC-R100-211-CE 100 kW / 211 kWh storage cabinet | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Gotion.md](Gotion.md) |
 | [JBD / Xiaoxiang / Overkill](JBD.md) | JBD smart BMS (UART / RS232 / RS485) | UART / RS485 | JBD serial protocol (read-only) | [JBD.md](JBD.md) |
-| [Bluetooth batteries](Bluetooth.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, LiTime, ANT (Bluetooth Low Energy) | Bluetooth | `serial_bluetooth_*` transports (read-only) | [Bluetooth.md](Bluetooth.md) |
-| [Power-Sonic](Power_Sonic.md) | PSL-CP, PSL-ES, PSL-HV | RS485 (model-specific) | Stub, no public register map | [Power_Sonic.md](Power_Sonic.md) |
-| [Renon Power](Renon.md) | Xcellent, Xtreme HV | CAN / RS485 | Stub, no public register map | [Renon.md](Renon.md) |
-| [Wi-Fi and Ethernet batteries](Network.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, Seplos (behind a Wi-Fi or Ethernet serial server) | TCP / UDP | `serial_network_*` transports (read-only) | [Network.md](Network.md) |
 | [JK (Jikong) BMS](JK.md) | JK-B / JK-BD / JK-PB | UART1 / RS485 | Modbus RTU / JK 4G-GPS serial | [JK.md](JK.md) |
+| [LiTime](LiTime.md) | LiTime, Redodo, ECO-WORTHY T-series, Starry Sea | Bluetooth | `serial_bluetooth_litime` (read-only) | [LiTime.md](LiTime.md) |
 | [PACE BMS](PACE.md) | PACE RS485 v1.3 compatible batteries | RS485 | PACE BMS Modbus RTU | [PACE.md](PACE.md) |
+| [Power-Sonic](Power_Sonic.md) | PSL-CP, PSL-ES, PSL-HV | RS485 (model-specific) | Stub, no public register map | [Power_Sonic.md](Power_Sonic.md) |
 | [Pylon / Pylontech](Pylon.md) | Low-voltage (US2000 / US3000 / US5000) and high-voltage (Force H, Dyness) batteries | RS485 / CAN | Pylon serial / CAN | [Pylon.md](Pylon.md) |
+| [Renogy](Renogy.md) | Smart Lithium with BT-1 / BT-2 | Bluetooth / serial server | Renogy Modbus RTU (read-only) | [Renogy.md](Renogy.md) |
+| [Renon Power](Renon.md) | Xcellent, Xtreme HV | CAN / RS485 | Stub, no public register map | [Renon.md](Renon.md) |
+| [Seplos](Seplos.md) | Seplos V2 BMS | Bluetooth / serial server | Seplos V2 serial (read-only) | [Seplos.md](Seplos.md) |
 | [SOK / PACE BMS](SOK.md) | SOK 48V 100AH, Jakiper 48V 100AH | RS485A RJ45 | PACE BMS Modbus RTU | [SOK.md](SOK.md) |
 | [Voltronic](Voltronic.md) | Axpert, Infinisolar, VM II/III/IV compatible BMS | RS485 | Voltronic BMS Modbus RTU | [Voltronic.md](Voltronic.md) |
+| [Wi-Fi and Ethernet batteries](Network.md) | JBD, EG4, PACEEX, JK-PB, Daly, Renogy, Seplos (behind a Wi-Fi or Ethernet serial server) | TCP / UDP | `serial_network_*` transports (read-only) | [Network.md](Network.md) |
 | [Zetara](Zetara.md) | 48V (15S/16S) battery modules, Inspiration-T hybrid inverter | RS485 / Ethernet | Modbus RTU / TCP | [Zetara.md](Zetara.md) |
 
 ---
@@ -232,9 +237,8 @@ Every manufacturer is listed. ✅ means the guide describes the interface; ❌ m
 
 | Brand | RS485 Direct | Modbus TCP (LAN) | Native MQTT | Local REST API |
 | --- | --- | --- | --- | --- |
-| [A-Tronix](A_Tronix.md) | ✅ | ✅ (via bridge or inverter Ethernet) | ❌ | ❌ |
-| [ABB / FIMER](ABB_Fimer.md) | ✅ | ✅ (REACT2, VSN300 / VSN700) | ❌ | ❌ |
 | [ABB B-series meter](ABB.md) | ✅ | ❌ | ❌ | ❌ |
+| [ABB / FIMER](ABB_Fimer.md) | ✅ | ✅ (REACT2, VSN300 / VSN700) | ❌ | ❌ |
 | [Accuenergy](Accuenergy.md) | ✅ | ❌ (AXM-WEB2 module, not mapped) | ❌ | ❌ |
 | [Acrel](Acrel.md) | ✅ | ❌ | ❌ | ❌ |
 | [Afore](Afore.md) | ✅ | ❌ (bridge needed) | ❌ | ❌ |
@@ -243,9 +247,10 @@ Every manufacturer is listed. ✅ means the guide describes the interface; ❌ m
 | [Ampowr (stub)](Ampowr.md) | ✅ | ✅ (hybrids) | ❌ | ❌ |
 | [Anexo](Anexo.md) | ✅ | ❌ | ❌ | ❌ |
 | [Angile (stub)](Angile.md) | ✅ | ❌ | ❌ | ❌ |
-| [ANT BMS](Bluetooth.md) | ❌ (Bluetooth) | ❌ | ❌ | ❌ |
+| [ANT BMS](ANT.md) | ❌ (Bluetooth) | ❌ | ❌ | ❌ |
 | [AOLithium](AOLithium.md) | ✅ RS485 + CAN | ❌ | ❌ | ❌ |
 | [APsystems](APsystems.md) | ✅ | ✅ | ❌ | ❌ |
+| [A-Tronix](A_Tronix.md) | ✅ | ✅ (via bridge or inverter Ethernet) | ❌ | ❌ |
 | [Autarco (stub)](Autarco.md) | ✅ | ✅ (hybrids, LAN stick) | ❌ | ❌ |
 | [Autel](Autel.md) | ❌ | ✅ (enable the EMS Modbus server, port 502) | ❌ | ❌ |
 | [BMR](BMR.md) | ✅ | ✅ (E DL) | ❌ | ❌ |
@@ -253,7 +258,7 @@ Every manufacturer is listed. ✅ means the guide describes the interface; ❌ m
 | [Carlo Gavazzi](CarloGavazzi.md) | ✅ | ✅ (EM24 E1) | ❌ | ❌ |
 | [Chint](Chint.md) | ✅ | ❌ | ❌ | ❌ |
 | [Chisage](Chisage.md) | ✅ | ❌ | ❌ | ❌ |
-| [Daly](Network.md) | ❌ (Bluetooth or serial server) | ❌ | ❌ | ❌ |
+| [Daly](Daly.md) | ❌ (Bluetooth or serial server) | ❌ | ❌ | ❌ |
 | [Danfoss](Danfoss.md) | ✅ (ComLynx, not Modbus) | ❌ (EtherLynx over UDP) | ❌ | ❌ |
 | [Delta](Delta.md) | ✅ (Delta protocol or SunSpec) | ❌ | ❌ | ❌ |
 | [Deye / Sunsynk](Deye_Sunsynk.md) | ✅ | ❌ (bridge needed) | ❌ | ❌ |
@@ -292,7 +297,7 @@ Every manufacturer is listed. ✅ means the guide describes the interface; ❌ m
 | [Kostal](Kostal.md) | ❌ | ✅ (port 1502) | ❌ | ❌ |
 | [KSTAR](KSTAR.md) | ✅ | ✅ (some models) | ❌ | ❌ |
 | [Legrand EMDX3](Legrand.md) | ✅ | ❌ | ❌ | ❌ |
-| [LiTime](Bluetooth.md) | ❌ (Bluetooth) | ❌ | ❌ | ❌ |
+| [LiTime](LiTime.md) | ❌ (Bluetooth) | ❌ | ❌ | ❌ |
 | [LitiOT (stub)](LitiOT.md) | ✅ | ❌ | ❌ | ❌ |
 | [LuxPower](LuxPower.md) | ✅ | ❌ | ❌ | ❌ |
 | [Marstek](Marstek.md) | ✅ | ✅ (via an RS485 to TCP gateway) | ❌ | ❌ |
@@ -311,13 +316,13 @@ Every manufacturer is listed. ✅ means the guide describes the interface; ❌ m
 | [RAEDIAN](Raedian.md) | ✅ | ❌ | ❌ | ❌ |
 | [Regitec (stub)](Regitec.md) | ✅ | ✅ | ❌ | ❌ |
 | [Remeha](Remeha.md) | ✅ | ❌ | ❌ | ❌ |
-| [Renogy](Network.md) | ❌ (Bluetooth or serial server) | ❌ | ❌ | ❌ |
+| [Renogy](Renogy.md) | ❌ (Bluetooth or serial server) | ❌ | ❌ | ❌ |
 | [Renon Power (stub)](Renon.md) | ✅ RS485 / CAN | ❌ | ❌ | ❌ |
 | [Ritar (stub)](Ritar.md) | ✅ | ✅ | ❌ | ❌ |
 | [SAV (stub)](SAV.md) | ✅ | ✅ | ❌ | ❌ |
 | [Schneider](Schneider.md) | ✅ (IFM or BSCM Modbus SL, even parity) | ✅ (IFE interface) | ❌ | ❌ |
 | [Schüco](Schuco.md) | ✅ (Kaco serial) | ❌ (serial server only) | ❌ | ❌ |
-| [Seplos](Network.md) | ❌ (Bluetooth or serial server) | ❌ | ❌ | ❌ |
+| [Seplos](Seplos.md) | ❌ (Bluetooth or serial server) | ❌ | ❌ | ❌ |
 | [Siemens](Siemens.md) | ❌ | ✅ (switch the meter from SEAbus TCP to Modbus TCP) | ❌ | ❌ |
 | [Sigenergy](Sigenergy.md) | ✅ | ✅ | ❌ | ❌ |
 | [Sigineer](Sigineer.md) | ✅ USB | ❌ | ❌ | ❌ |
@@ -326,8 +331,8 @@ Every manufacturer is listed. ✅ means the guide describes the interface; ❌ m
 | [Socomec](Socomec.md) | ✅ | ✅ (some models) | ❌ | ❌ |
 | [Sofar](Sofar.md) | ✅ | ❌ | ❌ | ❌ |
 | [SOK](SOK.md) | ✅ | ❌ | ❌ | ❌ |
-| [Sol-Ark](SolArk.md) | ✅ | ❌ | ❌ | ❌ |
 | [SolarEdge](SolarEdge.md) | ✅ | ✅ (port 1502) | ❌ | ❌ |
+| [Sol-Ark](SolArk.md) | ✅ | ❌ | ❌ | ❌ |
 | [SolarMax](Solarmax.md) | ✅ (MaxComm) | ✅ | ❌ | ❌ |
 | [Solarwatt](Solarwatt.md) | ✅ | ✅ | ❌ | ❌ |
 | [SolaX](SolaX.md) | ✅ | ✅ | ❌ | ❌ |
