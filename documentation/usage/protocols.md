@@ -17,10 +17,15 @@ A **protocol** is the map between raw register addresses on a hardware device an
     - [Template Rows (dynamic register maps)](#template-rows-dynamic-register-maps)
   - [Byte and Word Order](#byte-and-word-order)
   - [Adjustments](#adjustments)
+    - [Order of operations](#order-of-operations)
+    - [Syntax](#syntax)
     - [Endian Order](#endian-order)
     - [Value Formulas](#value-formulas)
+    - [Offset](#offset)
     - [Context (values that depend on another register)](#context-values-that-depend-on-another-register)
     - [Bit Flag Codes](#bit-flag-codes)
+    - [Writing adjusted values](#writing-adjusted-values)
+    - [Troubleshooting adjustments](#troubleshooting-adjustments)
   - [Write Mode](#write-mode)
   - [Value Ranges and Codes](#value-ranges-and-codes)
     - [Where Code Tables Live, and Which One Wins](#where-code-tables-live-and-which-one-wins)
@@ -329,7 +334,44 @@ These two axes are completely independent. The protocol-wide default is `big_end
 
 ### Adjustments
 
-The `adjustments` column holds a JSON object that can contain one or more directives. Values must be valid JSON — string values must be quoted, and the outer object must use `{` `}`.
+A register holds only raw bits. The `adjustments` column tells MPG how to turn them into the number you want to see, for the cases that the `data type` and `unit` columns cannot express: a different byte order, a constant bias, a formula that depends on the size of the value, or a scale that another register reports.
+
+The logic is in the `DataAdjustments` class in [`classes/protocol_settings.py`](../../classes/protocol_settings.py). It reads four keys:
+
+| Key | What it does | Runs | Can the row be written? |
+| --- | --- | --- | --- |
+| `Register_Endian` | Sets the byte and word order | Before decoding | Yes |
+| `High_Low` | Picks a formula by the size of the value | After decoding | No |
+| `Offset` | Adds a constant | After decoding | Yes |
+| `Context` | Picks or applies a formula using other variables | After the whole read is decoded | No |
+
+#### Order of operations
+
+``` ini
+raw register(s)
+  -> Register_Endian         assemble the bytes
+  -> data type               decode to a number, text or flags
+  -> High_Low                if present, it is the whole scaling step
+     or unit x, then Offset  otherwise
+  -> Context                 uses the result of the step above as x
+  -> published value
+```
+
+For example, a raw value of 500 with `unit` = `0.1A` and `{"Offset": -40, "Context": {"formula": "x*{ct_ratio}"}}` becomes 500 x 0.1 = 50, then 50 - 40 = 10, and with a `ct_ratio` of 20 is published as 200.
+
+`High_Low`, `Offset` and `Context` change numbers only. Text values pass through unchanged. A whole-number result is published as an integer.
+
+#### Syntax
+
+The cell holds one JSON object. Keys are matched without regard to case, and several keys may be combined:
+
+```json
+{"Register_Endian": "little_endian-CDAB", "Offset": -40}
+```
+
+A single setting may also be written as `Key:value`, for example `Offset:-40`. MPG ignores any other key. Invalid JSON is logged as a warning, and the whole cell is then ignored.
+
+Inside a CSV file the cell is quoted and each quote mark is doubled: `"{""Offset"":-40}"`. The protocol editor does this for you.
 
 #### Endian Order
 
@@ -337,19 +379,32 @@ The `adjustments` column holds a JSON object that can contain one or more direct
 {"Register_Endian": "little_endian-CDAB"}
 ```
 
-Sets the word and byte order for this register. Valid values are the four canonical names from the table above. Overrides the protocol-wide `byteorder` setting for this register only.
+Sets the order for this row, overriding the protocol-wide `byteorder` setting. The four orders are listed under [Byte and Word Order](#byte-and-word-order). The aliases `big`, `be` (ABCD), `little`, `le` (CDAB), `abcd`, `badc`, `cdab` and `dcba` are also accepted. An unknown name logs a warning and uses the protocol default.
 
-For multi-register values, this is the most important field to get right. EG4 18KPV input registers, for example, require `little_endian-CDAB` for all 32-bit energy counters.
+Word order matters only for values that span several registers. Byte swapping (`BADC` and `DCBA`) also applies to single registers.
+
+For multi-register values, this is the most important setting to get right. EG4 18KPV input registers, for example, require `little_endian-CDAB` for all 32-bit energy counters.
 
 #### Value Formulas
 
-Applies a conditional formula to scale or transform the raw register value before publishing:
+`High_Low` holds one or more `x?(low,high]->formula` blocks. `x` is the decoded value, and the first block with `low < x <= high` wins:
 
 ```json
-{"High_Low": "x?(0,1000]->x/1000 x?(1000,2000)->(1000-x)/1000"}
+{"High_Low": "x?(0,32767]->x x?(32767,65535]->x-65536"}
 ```
 
-The `x` variable holds the raw decoded value. Each condition uses interval notation (`(` exclusive, `]` inclusive). Conditions are evaluated left to right; the first match wins.
+- The lower bound is always excluded and the upper bound always included. A `)` is accepted in place of `]`, but means the same.
+- The formula replaces both the `unit` multiplier and `Offset`, so include any scaling in it, for example `x/10`.
+- A value that matches no block is published as decoded, **without** the `unit` multiplier. A block that starts at `(0` does not match 0.
+- `{name}` variables cannot be used here. Use `Context` for that.
+
+#### Offset
+
+```json
+{"Offset": -40}
+```
+
+Adds a constant after the `unit` multiplier: `value = raw x unit + Offset`. Use it for a fixed bias, such as a temperature stored with 40 added to it. The offset is in published units. It is ignored when `High_Low` is present.
 
 #### Context (values that depend on another register)
 
@@ -363,7 +418,8 @@ The `x` variable holds the raw decoded value. Each condition uses interval notat
 - `cases` maps a value of that variable (written as text, `"-2"`) to a formula in `x`, the raw value of this row. Formulas are the same arithmetic expressions as in [Value Formulas](#value-formulas).
 - `range` is a shortcut for power-of-ten scale factors: `[low, high]` (or the text `"low~high"`, each bound within +/-50). When the key variable's value is a whole number inside the range, the formula is `x/10**n` for negative `n`, `x` for 0 and `x*10**n` for positive `n`. `cases` is checked first, so an explicit case overrides the range for that value. It can be used with or without `cases`.
 - `default` is optional and is used when no case (and no range) matches. Without it the raw value is published unchanged. SunSpec marks "scale factor not implemented" as `0x8000` (-32768), so those readings are published raw.
-- The adjustment runs after every value in the read has been decoded, so the order of rows in the CSV does not matter. The key variable must be read in the same polling pass.
+- The adjustment runs after every value in the read has been decoded, so a key row may come anywhere in the CSV. The key variable must be read in the same polling pass, or once at [startup](#startup-rows-read-once-per-connection).
+- Give a row that is used as a `key` or `{name}` no `Context` of its own. `Context` rows are adjusted in map order, so the result would depend on which row comes first.
 
 For SunSpec, use `"range": [-10, 10]` (the range the standard allows) instead of writing a case for every value. Negative factors divide (`x/100`, not `x*0.01`) so results such as 12.5 stay exact, and the range does this for you:
 
@@ -382,7 +438,8 @@ A formula may name other decoded variables with `{name}`, which is replaced by t
 
 - `key` is optional when the adjustment has a single `formula`, as above. With a `key`, `cases`, `range` and `default` choose the formula as before, and the chosen formula may use `{name}` too.
 - Only numeric variables work. If a named variable was not read in the same polling pass (or is text), the raw value is published unchanged, exactly as for a missing `key`. Give the rows you reference no `read interval` of their own (or the same interval as the rows that use them) so they are present in every pass.
-- Arithmetic is limited to `+ - * / // % **` and parentheses; there are no comparisons. A mode switch can be written arithmetically: `x*({mode}+(1-{mode})*{ratio})` is `x` when `mode` is 1 and `x*ratio` when it is 0. Alternatively use `key`/`cases` for a branch on one variable.
+- Arithmetic is limited to `+ - * / // % **`, parentheses and unary minus; there are no comparisons or functions.
+- `x` is inserted without parentheses. If it can be negative, write `(x)**2`, not `x**2`, which gives -9 for an `x` of -3. A mode switch can be written arithmetically: `x*({mode}+(1-{mode})*{ratio})` is `x` when `mode` is 1 and `x*ratio` when it is 0. Alternatively use `key`/`cases` for a branch on one variable.
 - Each substituted value is wrapped in parentheses, so negative values keep their sign. A division by zero leaves the raw value and logs a warning.
 - `unit` multipliers are applied before `Context`, so `x` already includes them.
 
@@ -405,7 +462,7 @@ A row then carries only `{"Context": {"formula": "x*{current_scale}"}}`.
 
 The Accuenergy Acuvim II map uses this to follow the meter's Primary/Secondary parameter mode and its PT/CT ratios; see [Accuenergy.md](../devices/Accuenergy.md).
 
-`Context` is applied when reading only. It cannot be inverted, so a **writable** row that carries one would send the user's value unscaled. Leave writable SunSpec points raw (no `Context`) and publish their scale-factor register beside them, as the ABB/FIMER SunSpec maps do.
+`Context` and `High_Low` apply when reading only. They cannot be reversed, so MPG refuses to write a numeric row that carries either one. To keep a setting writable, leave the point raw and publish its scale-factor register beside it, as the ABB/FIMER SunSpec maps do.
 
 The same mechanism handles a sign or direction register: `{"Context": {"key": "direction", "cases": {"1": "-x", "0": "x"}}}` makes a power value negative while `direction` is 1.
 
@@ -413,13 +470,9 @@ It also covers a scale the meter selects with a setting register. Accuenergy's A
 
 #### Bit Flag Codes
 
-Inline flag definitions as an alternative to defining them in the JSON descriptor:
+Flag and enum names are **not** adjustments. Put them in the `values` column or in the protocol JSON; see [Value Ranges and Codes](#value-ranges-and-codes). MPG ignores them in the `adjustments` column.
 
-```json
-{"b0": "StandBy", "b1": "On", "b2": "Fault"}
-```
-
-Multi-bit flags. A key that joins bits with `&` matches when **all** the named bits are set, and its label **replaces** the labels of those single bits:
+In a flag table, a key that joins bits with `&` matches when **all** the named bits are set, and its label **replaces** the labels of those single bits:
 
 ```json
 {"b0": "StandBy", "b0&b1": "Operational", "b1": "Error"}
@@ -433,19 +486,21 @@ Multi-bit flags. A key that joins bits with `&` matches when **all** the named b
 
 Other set bits are still listed, so `b0`, `b1` and `b2` with a `"b2": "Hot"` entry gives `Hot,Operational`. If one combination contains another (`b0&b1` and `b0&b1&b2`), only the larger one is published. Combinations work in the JSON descriptor and inline, on every transport.
 
-Numeric value mappings (for `USHORT` or similar types):
+#### Writing adjusted values
 
-```json
-{"75": "Error", "50": "Warning", "0": "Normal"}
-```
+For a row with a `unit` multiplier or an `Offset`, MPG reverses the decode before writing: `raw = (value - Offset) / unit`, rounded to a whole number for integer types. The `values` range is checked in published units.
 
-Multiple adjustment directives can be combined in a single JSON object:
+#### Troubleshooting adjustments
 
-```json
-{"Register_Endian": "little_endian-CDAB", "High_Low": "x?(0,32768]->x x?(32768,65535)->x-65536"}
-```
+| Symptom | Likely cause |
+| --- | --- |
+| Value is unscaled | The `key` or a `{name}` was not read in that pass, or no case or `default` matched |
+| Value is unscaled and has a `High_Low` | The value matched no block |
+| A warning names the cell | Invalid JSON, a bad `Offset` or `Register_Endian`, or a formula that failed (such as division by zero) |
+| A large 32-bit number looks wrong | Wrong word order; try `little_endian-CDAB` |
+| Writing is refused | The row has a `High_Low` or `Context` adjustment |
 
----
+To test a cell before saving it, use **Try it on a sample value** in the editor popup, described below.
 
 #### Editing adjustments in the web UI
 
