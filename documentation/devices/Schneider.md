@@ -119,7 +119,7 @@ What is documented:
 
 - The inverter has an **RS232** port as standard, used by Schneider's *SunEzy Control* PC software.
 - An optional **SunEzy RS485 communication card** connects the inverter to the *SunEzy Logger* data recorder and its monitoring service. The manuals describe that link only as the logger's interface and give no protocol.
-- The Eniris controller documentation lists SunEzy 2000, 2800 and 4000 (and 400E and 600E) as RS485 devices, gives the A/B terminal mapping, and says RS232 units need an RS232-to-RS485 converter. It publishes no registers.
+- Documentation lists SunEzy 2000, 2800 and 4000 (and 400E and 600E) as RS485 devices, gives the A/B terminal mapping, and says RS232 units need an RS232-to-RS485 converter. It publishes no registers.
 - The stub's `modbus_rtu`, 9600 baud settings are placeholders and are not confirmed against any inverter.
 
 A map can only be built from a protocol document supplied by Schneider or an installer, or from a capture against a real inverter. To capture one, see [Analyze.md](../usage/Analyze.md).
@@ -139,5 +139,4 @@ A map can only be built from a protocol document supplied by Schneider or an ins
 
 - Schneider Electric, *ComPacT NSX – Modbus Communication User Guide*, DOCA0213EN-02 (06/2024), and the online edition of DOCA0091EN (Modbus Registers Tables, Standard Dataset Common Registers, Measurement Parameters).
 - Schneider Electric, *SunEzy 2000, 2800, 3000, 4000 and 400E* and *SunEzy 600E* instruction manuals (communication chapter).
-- Eniris, [SunEzy controller guide](https://docs.eniris.be/en/Controller/Devices/PV-hybrid-and-battery-inverters/Schneider%20sunezy).
 - `protocols/schneider/schneider_compact_nsxe.json` and `schneider_compact_nsxe.holding_registry_map.csv`.

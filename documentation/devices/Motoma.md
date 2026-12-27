@@ -18,7 +18,7 @@
 ## 1. What Was Found
 
 - Motoma's own manuals cover rebadged Voltronic products (Axpert MAX Twin, InfiniSolar V IV WP Elite, InfiniSolar WP II).
-- Eniris lists the Elite inverter with RS485 and says a Modbus Card in the intelligent slot is required.
+- Documentation lists the Elite inverter with RS485 and says a Modbus Card in the intelligent slot is required.
 - Voltronic describes the Modbus Card as Modbus RTU with read and write holding registers, 2400 to 19200 baud and selectable parity. No register table is published with it.
 - The RS485 pins on the inverter's BMS port are for the battery, not for monitoring.
 
@@ -39,6 +39,5 @@ If you own one, follow [Analyze.md](../usage/Analyze.md): create a protocol and 
 ## 4. Source Documents
 
 - [Motoma InfiniSolar V IV WP Elite manual](https://motoma.cn/wp-content/uploads/2025/10/MOTOMA-Infinisolar-V-IV-WP-ELITE.pdf)
-- [Eniris, Motoma](https://docs.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Motoma)
 - [Voltronic Power Modbus Card](https://voltronicpower.com/en-US/Product/Detail/Modbus-Card)
 - `protocols/motoma/motoma_elite_inverter.json`

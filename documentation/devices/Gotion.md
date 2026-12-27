@@ -42,5 +42,4 @@ The stub reads no registers. To investigate a real unit, see `documentation/usag
 - Gotion, [ESC-R100-211-CE series datasheet](https://pimassetsprdst.blob.core.windows.net/assets/apc_Original/30/71/113353071.pdf)
 - Gotion, [ESC-R100-211-CE product page](https://gotion.asia/product/esc-r100-211-ce/)
 - Teleport, [Gotion installation guide](https://teleport.withthegrid.com/installation-guide/asset-library/battery/gotion/)
-- Eniris, [Gotion PCS cabinets](https://docs2.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Gotion)
 - `protocols/gotion/gotion_esc_r100_211_ce.json`

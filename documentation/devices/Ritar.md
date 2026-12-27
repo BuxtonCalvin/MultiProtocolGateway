@@ -8,7 +8,7 @@
 
 ## What was found
 
-Ritar publishes datasheets for its EnerCube cabinets, and Eniris lists Ritar as a supported device. No public register table was found.
+Ritar publishes datasheets for its EnerCube cabinets, and Documentation lists Ritar as a supported device. No public register table was found.
 
 ## How to help
 
@@ -19,4 +19,3 @@ Run [Analyze](../usage/Analyze.md) against the device, and compare the results w
 ## Sources
 
 - [Ritar EnerCube 100 kWh datasheet](https://www.ritarpower.com/uploads/file/20260410/enercube-all-in-one-air-cooling-ess-cabinet-100kwh.pdf)
-- [Eniris: Ritar](https://docs.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Ritar)

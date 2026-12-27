@@ -18,14 +18,14 @@
 ## 1. What Was Found
 
 - The LHE34D is an energy meter, not a battery.
-- Eniris states that the Litiot LHE34D is a white label of the Chint DTSU666 for Afore, with RS485 A on terminal 24 and B on terminal 25.
+- Documentation states that the Litiot LHE34D is a white label of the Chint DTSU666 for Afore, with RS485 A on terminal 24 and B on terminal 25.
 - Livoltek sells a meter with the same model number and lists 1200 to 38400 baud.
 
 ---
 
 ## 2. Why No Map Is Reused
 
-MPG reuses another vendor's map only when a second source confirms the register layout. Only Eniris states the equivalence, and MPG has no DTSU666 for Afore map (`chint_ddsu666` is the single-phase DDSU666, a different layout).
+MPG reuses another vendor's map only when a second source confirms the register layout. Only the controller documentation states the equivalence, and MPG has no DTSU666 for Afore map (`chint_ddsu666` is the single-phase DDSU666, a different layout).
 
 ---
 
@@ -37,6 +37,5 @@ If you own one, follow [Analyze.md](../usage/Analyze.md): create a protocol and 
 
 ## 4. Source Documents
 
-- [Eniris, Litiot](https://docs.eniris.io/en/Controller/Devices/Energy-meter/Litiot)
 - [Livoltek LHE34D](https://cl.livoltek.com/en/product/new-energy-meter-three-phase-2/)
 - `protocols/litiot/litiot_lhe34d.json`

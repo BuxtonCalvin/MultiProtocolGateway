@@ -2,16 +2,16 @@
 
 > **Supported Models:** BluePulse hybrid, BluE-S (1st gen), BlueSpark (2nd gen), KSG grid-tied  
 > **Protocol:** Modbus RTU over RS485 · Modbus TCP on supported models  
-> **Interface:** RS485 per Eniris device pages  
+> **Interface:** RS485 per third-party controller device pages  
 > **Status:** `kstar_blue_series` has a community-derived map; the other three are stubs
 
 ---
 
 ## Overview
 
-[Eniris KSTAR documentation](https://docs.eniris.io/en/Controller/Devices/PV-hybrid-and-battery-inverters/KSTAR) lists four RS485-capable product lines:
+Documentation for KSTAR lists four RS485-capable product lines:
 
-| Series | Eniris device type | MPG protocol_version |
+| Series | Controller documentation device type | MPG protocol_version |
 | --- | --- | --- |
 | BluePulse | BluePulse Hybrid Inverter | `kstar_bluepulse_hybrid_inverter` |
 | BluE-S (1st gen) | BluE-S Single-Phase | `kstar_blue_series` |
@@ -36,6 +36,5 @@ No register source was confirmed for BluePulse, BlueSpark or KSG, so those proto
 
 ## Sources
 
-- Eniris KSTAR device pages under PV/Hybrid Inverters
 - `protocols/kstar/` stub JSON files
 - [kstar_hybrid.yaml in home_assistant_solarman](https://github.com/StephanJoubert/home_assistant_solarman/blob/main/custom_components/solarman/inverter_definitions/kstar_hybrid.yaml), which follows KSTAR Modbus protocol V2.5

@@ -191,5 +191,4 @@ Set the TRIO slave ID (`address`) to the value programmed in Aurora Manager Lite
 - FIMER VSN300 user manual (Modbus TCP gateway and SunSpec adapter)
 - FIMER Aurora Manager LITE product manual: <https://www.fimer.com/sites/default/files/FIMER_AURORA-Manager-LITE-ProductManual_Rev_A_EN_0.pdf>
 - Home Assistant integration for ABB/Power-One/FIMER inverters: <https://github.com/alexdelprete/ha-abb-powerone-pvi-sunspec>
-- Eniris SmartgridOne ABB/FIMER page: <https://docs.eniris.be/en/Controller/Devices/PV-hybrid-and-battery-inverters/ABB-FIMER>
 - [SunSpec dynamic register discovery](../architecture/dynamic_register_discovery.md)

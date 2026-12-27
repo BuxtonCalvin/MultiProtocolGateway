@@ -12,8 +12,8 @@ Dyness does not publish the Modbus register table for its commercial and industr
 
 A register map written without that document would be guesswork, and the public fragments that do exist describe other cabinets and are not safe to reuse:
 
-- Eniris lists the EC100 (100 kWh) as supported over Modbus TCP and RS485 with curtailment, but publishes no register addresses for it. Its port and serial table covers only the LS, HT-A and DH800Y models, and states that the cabinet models "are not interchangeable merely because both are Dyness systems".
-- Eniris describes a custom V7.1 driver for the DH200Y. The only addresses it names are reserved holding registers 140, 706 and 707 and a cabinet on/off register at 700 that is never written, and it says operating mode 4 means Remote. It adds that the DH200Y C260 / DH261Y uses a different protocol. None of this is tied to the EC100.
+- Documentation lists the EC100 (100 kWh) as supported over Modbus TCP and RS485 with curtailment, but publishes no register addresses for it. Its port and serial table covers only the LS, HT-A and DH800Y models, and states that the cabinet models "are not interchangeable merely because both are Dyness systems".
+- The same documentation describes a custom V7.1 driver for the DH200Y. The only addresses it names are reserved holding registers 140, 706 and 707 and a cabinet on/off register at 700 that is never written, and it says operating mode 4 means Remote. It adds that the DH200Y C260 / DH261Y uses a different protocol. None of this is tied to the EC100.
 - Teleport supports the DH200F, DH100F and DH200Y but not the EC100, and refers to the same unpublished manual.
 
 MPG therefore does not guess. A map can be built from the Dyness EMS Modbus protocol document supplied by Dyness or your installer, or from register dumps taken from a real cabinet with the [Live Analysis tool](../usage/Analyze.md).
@@ -22,10 +22,10 @@ MPG therefore does not guess. A map can be built from the Dyness EMS Modbus prot
 
 | Item | Value | Source |
 | --- | --- | --- |
-| Interfaces | Modbus TCP and RS485 | Eniris (EC100) |
-| Remote control | Set Setting > EMS > RunSet > Control mode to **Remote**; the cabinet does not switch itself | Teleport, Eniris, DH100F manual |
+| Interfaces | Modbus TCP and RS485 | Controller documentation (EC100) |
+| Remote control | Set Setting > EMS > RunSet > Control mode to **Remote**; the cabinet does not switch itself | Teleport, controller documentation, DH100F manual |
 | RS485 defaults on DH-series cabinets | Address 1, 8 data bits, 1 stop bit, no parity, **115200 bps** | Teleport (DH200F, DH100F, DH200Y) |
-| Modbus TCP port | 502 on the DH800Y | Eniris |
+| Modbus TCP port | 502 on the DH800Y | Controller documentation |
 | Active power setpoint resolution | 100 W | Teleport |
 | Energy reporting | State of charge in percent; no available-energy value in kWh | Teleport |
 
@@ -53,7 +53,6 @@ Adjust the baud rate and address to the values on the cabinet's HMI. To capture 
 
 ## Sources
 
-- Eniris, [Dyness](https://docs.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Dyness)
 - Teleport, [Dyness](https://teleport.withthegrid.com/installation-guide/asset-library/battery/dyness/)
 - Dyness, [DH100F User Manual V1.1](https://dyness.com/Public/Uploads/uploadfile/files/20241023/DynessDH100FUserManualV1.120240918EN.pdf)
 - `protocols/dyness/dyness_ec100.json`

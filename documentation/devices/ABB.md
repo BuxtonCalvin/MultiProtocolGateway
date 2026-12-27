@@ -53,7 +53,7 @@ The address layout is the ABB A/B-series layout (voltage at `0x5B00`, current at
 
 ## 4. Wiring
 
-The meter uses three RS485 terminals (per the SmartgridOne / Eniris wiring guide):
+The meter uses three RS485 terminals (per a third-party controller wiring guide):
 
 | Signal | Meter terminal |
 | --- | --- |
@@ -71,7 +71,7 @@ The sources disagree about the factory serial settings, so **check the meter**:
 
 | Source | Baud | Parity | Stop bits |
 | --- | --- | --- | --- |
-| Eniris / SmartgridOne B-series guide | 19200 | Even | 2 |
+| Third-party controller B-series guide | 19200 | Even | 2 |
 | ABB Terra AC charger load-management guide (factory defaults) | 19200 | Even | 1 |
 | ABB EV-meter document used for the map | 9600 | Even | 1 |
 | Victron (parity only) | - | Even (factory) | - |
@@ -149,7 +149,6 @@ On B23 / B24: L2 and L3 voltage (`0x5B02`, `0x5B04`), current (`0x5B0E`, `0x5B10
 
 - ABB, EV-meter Modbus map 9AKK107991A9529 Rev B
 - Victron Energy, [ABB B21, B23 and B24 energy meter](https://www.victronenergy.com/media/pg/Energy_Meter_ABB_B21_B23_and_B24/sv/abb-b21,-b23-and-b24-energy-meter.html) and the `dbus-modbus-client` `abb.py` driver
-- Eniris / SmartgridOne, [ABB energy meters](https://docs.eniris.com/en/Controller/Devices/Energy-meter/Abb) (terminals and default serial settings)
 - Teltonika Energy Wiki, [ABB settings](https://wiki.teltonika-energy.com/view/ABB_settings)
 - ABB, Terra AC load-management quick installation guide
 - `protocols/abb/abb_b21.json`

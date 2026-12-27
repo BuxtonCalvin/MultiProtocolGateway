@@ -1,7 +1,7 @@
 # Energreen Stor - MQTT Integration Guide
 
-> **Supported Models:** Energreen Stor (`energreen_stor`); the Eniris page also lists PV Max and Hybrid types, without interface ticks
-> **Protocol:** Modbus TCP or RS485 (per the Eniris documentation)
+> **Supported Models:** Energreen Stor (`energreen_stor`); the controller documentation also lists PV Max and Hybrid types, without interface ticks
+> **Protocol:** Modbus TCP or RS485 (per Documentation)
 > **Status:** **Stub only.** No register map is included yet: none is published. This page records what is publicly known so the device can be probed and a map built
 
 ---
@@ -18,7 +18,7 @@
 
 ## 1. Overview
 
-Energreen is listed by Eniris as a maker of PV hybrid and battery inverters with three device types: Stor, PV Max and Hybrid. Only Stor has its interfaces ticked (Modbus TCP, RS485 and curtailment); PV Max and Hybrid have no ticks. No register document, manual or datasheet for any of them turned up, and no vendor site with Modbus information was found, so the manufacturer behind the brand is not identified here. The Eniris wiring sentence on this page names Dyness inverters, which looks like a copy from the Dyness page, so it is not used.
+Energreen is listed by Documentation as a maker of PV hybrid and battery inverters with three device types: Stor, PV Max and Hybrid. Only Stor has its interfaces ticked (Modbus TCP, RS485 and curtailment); PV Max and Hybrid have no ticks. No register document, manual or datasheet for any of them turned up, and no vendor site with Modbus information was found, so the manufacturer behind the brand is not identified here. The wiring sentence on this page names Dyness inverters, which looks like a copy from the Dyness page, so it is not used.
 
 ---
 
@@ -26,12 +26,12 @@ Energreen is listed by Eniris as a maker of PV hybrid and battery inverters with
 
 | Setting | Value |
 | --- | --- |
-| Modbus TCP (Ethernet) | Supported, per the Eniris documentation |
-| RS485 | Supported, per the Eniris documentation |
-| Curtailment | Supported, per the Eniris documentation |
+| Modbus TCP (Ethernet) | Supported, per the controller documentation |
+| RS485 | Supported, per the controller documentation |
+| Curtailment | Supported, per the controller documentation |
 | Baud, parity, stop bits, slave ID | Not published. The protocol file carries 9600 baud as a placeholder that no source confirms |
 
-Eniris gives these settings for the Stor:
+The controller documentation gives these settings for the Stor:
 
 1. Device > Powerhouse Settings: enable "Modbus TCP Server Enable".
 2. System > the three dots next to the installation namespace > System Settings > Operational Mode: select "Remote EMS Mode".
@@ -45,7 +45,7 @@ There is no common industry convention for naming RS485 A and B, so if the unit 
 
 ## 3. Why There Is No Register Map
 
-No public register document exists for this device. The searches covered the manufacturer, the Eniris and Sofar EMS controller documentation, community forums and general Modbus map repositories. The Eniris pages are written for installers and give no register addresses (see [Eniris.md](Eniris.md)). MPG does not guess at a layout.
+No public register document exists for this device. The searches covered the manufacturer, the third-party and Sofar EMS controller documentation, community forums and general Modbus map repositories. The controller documentation pages are written for installers and give no register addresses. MPG does not guess at a layout.
 
 ---
 
@@ -60,6 +60,5 @@ No public register document exists for this device. The searches covered the man
 
 ## 5. Source Documents
 
-- Eniris controller documentation, [Energreen Inverters](https://docs.eniris.be/en/Controller/Devices/PV-hybrid-and-battery-inverters/Energreen) (supported device types, interfaces, curtailment, the Powerhouse and Remote EMS Mode settings)
-- Sofar EMS manual, [Energreen](https://manual-sofar.eniris.be/en/Controller/Devices/PV-hybrid-and-battery-inverters/Energreen) (the same device list and settings)
+- Sofar EMS manual, Energreen page (the same device list and settings)
 - `protocols/energreen/energreen_stor.json`

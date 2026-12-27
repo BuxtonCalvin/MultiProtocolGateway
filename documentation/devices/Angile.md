@@ -16,13 +16,13 @@
 
 ## 1. What Was Found
 
-| Item | Value (Eniris) |
+| Item | Value |
 | --- | --- |
 | Port | D-B/485 on the inverter |
 | Pinout | Pin 5 (blue-white) A, pin 4 (blue) B |
 | Modbus TCP | Not supported |
 
-Eniris gives no baud rate, address or registers.
+Documentation gives no baud rate, address or registers.
 
 ---
 
@@ -34,5 +34,4 @@ If you own one, follow [Analyze.md](../usage/Analyze.md): create a protocol and 
 
 ## 3. Source Documents
 
-- [Eniris: Angile](https://docs.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Angile)
 - [Angile Energy](https://www.angile-energy.com/products/single-phase-residential-hybrid-inverter.html)

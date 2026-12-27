@@ -94,6 +94,5 @@ Keep Modbus TCP on a trusted local network. Do not expose port `502` to the inte
 
 - Sigenergy Modbus Protocol V1.7, release 2024-04-09: <https://pdf.tritec.info/pdf/produkte/Sigenergy_Modbus_Protocol_20240409_EN.pdf>
 - Sunergy Sigenergy integration notes: <https://docs.dashboard.sunergy.nl/brands/sigenergy/sigstor.html>
-- Eniris SmartgridOne Sigenergy notes: <https://docs.eniris.io/en/Controller/Devices/PV-hybrid-and-battery-inverters/Sigenergy>
 - `protocols/sigenergy/sigenergy_plant.json`
 - `protocols/sigenergy/sigenergy_hybrid.json`

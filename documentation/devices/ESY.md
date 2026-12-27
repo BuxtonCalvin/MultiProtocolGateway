@@ -24,7 +24,7 @@
 
 ## 1. Overview
 
-The Sunhome HM6 is ESY's single-phase residential hybrid inverter with a stackable battery. ESY does not publish a Modbus register document. In August 2025 its support team told a customer that the residential products have no Modbus or RS485 data interface, and that the ESYsunhome mobile app is the supported way to read and configure the system. The RS485 port exists on the unit, though, and the Eniris controller documentation lists the HM6 as readable over RS485 (curtailment supported, Modbus TCP not supported).
+The Sunhome HM6 is ESY's single-phase residential hybrid inverter with a stackable battery. ESY does not publish a Modbus register document. In August 2025 its support team told a customer that the residential products have no Modbus or RS485 data interface, and that the ESYsunhome mobile app is the supported way to read and configure the system. The RS485 port exists on the unit, though, and Documentation lists the HM6 as readable over RS485 (curtailment supported, Modbus TCP not supported).
 
 Two community projects have read the port and published what they found:
 
@@ -143,7 +143,6 @@ ESY does not publish a register document and the map has not been confirmed on a
 - wes314, [ESY-Sunhome-MODBUS](https://github.com/wes314/ESY-Sunhome-MODBUS) (RS485 pinout, input register scan, first register names; public domain)
 - Branko Lazarevic, [esy_sunhome_modbus](https://github.com/branko-lazarevic/esy_sunhome_modbus) (ESPHome configuration, register names, battery power sign, daily generation)
 - Home Assistant community, [ESY Sunhome Integration](https://community.home-assistant.io/t/esy-sunhome-integration/918634) (ESY's reply on Modbus access, August 2025)
-- Eniris controller documentation, [ESY Residential Hybrid Inverters](https://docs.eniris.be/en/Controller/Devices/PV-hybrid-and-battery-inverters/ESY) (supported device HM6, RS485 only, curtailment)
 - `protocols/esy/esy_sunhome_hybrid_inverter_inverter_single_phase.json`
 - `protocols/esy/esy_sunhome_hybrid_inverter_inverter_single_phase.input_registry_map.csv`
 - `protocols/esy/esy_sunhome_hybrid_inverter_inverter_single_phase.holding_registry_map.csv`

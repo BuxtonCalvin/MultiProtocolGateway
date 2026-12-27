@@ -18,7 +18,7 @@
 
 - This is a water monitoring module, not an energy device. It reads up to 5 pulse water meters and controls 3 valves.
 - Cadis publishes a "Modbus v.1.4.0" document on the product page, but downloading it requires submitting an e-mail address.
-- Eniris states that the RTU address is fixed at 1, with Modbus A on terminal D29 and B on D30.
+- Documentation states that the RTU address is fixed at 1, with Modbus A on terminal D29 and B on D30.
 
 ---
 
@@ -31,4 +31,3 @@ Request the Modbus v1.4.0 document from the product page. With it, a register ma
 ## 3. Source Documents
 
 - [Cadis AquaVision Control](https://www.cadis.eu/en/product/cadis-aquavision-control/)
-- [Eniris, Cadis](https://docs.eniris.be/da/Controller/Devices/Water-meter/Cadis)

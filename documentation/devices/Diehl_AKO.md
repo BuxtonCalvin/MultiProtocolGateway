@@ -12,7 +12,7 @@ Diehl does not publish a protocol description for the Platinum inverters, and no
 
 What is publicly known:
 
-- Eniris states that Diehl AKO uses a non-Modbus protocol with automatic device recognition, so no per-inverter address is set. It lists RS485 and curtailment as supported, and Modbus TCP as not supported.
+- Documentation states that Diehl AKO uses a non-Modbus protocol with automatic device recognition, so no per-inverter address is set. It lists RS485 and curtailment as supported, and Modbus TCP as not supported.
 - Solar-Log lists the family as "Platinum (formerly Diehl Ako)" (firmware 3.1.2 and later) and notes that older inverters need a retrofit RS485 interface board.
 - A user-supplied bus summary reports the protocol name `DIEHL_AKO`, 19200 bps, 8N1, default address 0 and a maximum of 31 devices per bus. This comes from a single forum post, not from Diehl.
 - A 2026 reverse-engineering write-up of the Platinum 3100S captured the RS485 frames and could not crack the checksum (byte 15 of the response matches no standard sum, XOR or CRC). Its author concluded the protocol is deliberately obscure and fell back to the RS-232 service port, which an older community file (`RS_diehl.c`) describes. That file is a service-port decoder and is not a register table.
@@ -48,7 +48,6 @@ The stub reads no registers, and a Modbus RTU transport will not get a valid rep
 
 ## Sources
 
-- Eniris, [Diehl-Ako](https://docs.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Diehl-Ako)
 - Solar-Log, [Components Connection Manual FW6.x](http://components.solar-log.com/api/documents/EN/SolarLog_Components_connection_manual.pdf), Platinum (formerly Diehl Ako)
 - steeman.be, [Reverse-Engineering the Platinum 3100S solar inverter's RS485 Protocol](https://www.steeman.be/posts/reverse-engineering-platinum-inverter-rs485/)
 - Solaranzeige forum, [Diehl Platinum Wechselrichter](https://solaranzeige.de/phpBB3/viewtopic.php?t=1459)

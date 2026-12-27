@@ -12,7 +12,7 @@ Autarco does not publish a Modbus register map, and no community project documen
 
 - A Dutch distributor told a Home Assistant user that an Autarco inverter "is simply a Solis inverter" and pointed to the Solis Modbus register documentation. A second user confirmed the unit appears to be a rebadged Solis with a standard Modbus interface.
 - A public bridge project reads an Autarco-branded inverter over RS485 using Solis register 3004 (active power) and describes it as speaking Solis/Ginlong Modbus RTU.
-- Eniris lists the Autarco grid-tie meter beside the Solis one.
+- Documentation lists the Autarco grid-tie meter beside the Solis one.
 
 None of this comes from Autarco, and it has not been checked model by model. MPG therefore does not copy a Solis map into the Autarco folder yet. MPG already ships `solis_string` and `solis_hybrid` maps (see [Solis.md](Solis.md)); a first reading of an Autarco unit with the Analyze page would show whether either one matches.
 
@@ -20,11 +20,11 @@ None of this comes from Autarco, and it has not been checked model by model. MPG
 
 | Item | Value | Source |
 | --- | --- | --- |
-| Interface | RS485, Modbus RTU | Eniris |
-| Default address | 1 (changeable on the inverter display) | Eniris |
+| Interface | RS485, Modbus RTU | Controller documentation |
+| Default address | 1 (changeable on the inverter display) | Controller documentation |
 | Factory baud rate | 9600 bps | Solar-Log |
-| OX-series ports | COM2 and COM3 behind the cover: two RJ45 sockets and one RS485 terminal block | Eniris |
-| Hybrid Modbus TCP | Needs the S2.LAN.STICK.D with firmware 100101B0 | Eniris |
+| OX-series ports | COM2 and COM3 behind the cover: two RJ45 sockets and one RS485 terminal block | Controller documentation |
+| Hybrid Modbus TCP | Needs the S2.LAN.STICK.D with firmware 100101B0 | Controller documentation |
 
 One user reports that the single proprietary 4-pin COM port on an older unit is shared with the WiFi stick, so the stick must be removed to free it (RS485 A and B on pins 3 and 4, ground on pin 2). Give every device on the bus a unique address and keep the factory baud rate, parity and stop bits.
 
@@ -43,9 +43,6 @@ The stub reads no registers. To compare an Autarco unit against the Solis maps, 
 
 ## Sources
 
-- Eniris, [Autarco OX-series RS485 wiring](https://docs.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Autarco/On-grid/OX-series)
-- Eniris, [Autarco Hybrid Inverters](https://docs.eniris.be/en/Controller/Devices/PV-hybrid-and-battery-inverters/Autarco/Hybrid)
-- Eniris, [Solis Grid-Tied Energy Meter](https://docs.eniris.com/en/Controller/Devices/Energy-meter/Solis/grid%20tie)
 - Home Assistant Community, [Extract data from Autarco Solar panels](https://community.home-assistant.io/t/extract-data-from-autarco-solar-panels/326955?page=4)
 - spacebabies, [lametric-autarco-bridge](https://github.com/spacebabies/lametric-autarco-bridge)
 - Solar-Log, [Components Connection Manual FW6.x](http://components.solar-log.com/api/documents/EN/SolarLog_Components_connection_manual.pdf), Autarco section

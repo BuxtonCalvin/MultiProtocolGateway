@@ -156,7 +156,6 @@ Please report which model and firmware you used if you try it.
 
 - KOSTAL Solar Electric, *PIKO IQ / PLENTICORE Interface description MODBUS (TCP) & SunSpec with control information*, revision 2.9: <https://www.kostal-solar-electric.com/fileadmin/downloadcenter/kse/BA/Protokollbeschreibung/BA_KOSTAL_Interface_MODBUS-TCP_SunSpec_with_Control.pdf>
 - KOSTAL PLENTICORE G3 operating instructions, Modbus/SunSpec (TCP) settings: <https://documents.kostal.com/PLENTICORE-G3/BA/en-GB/473015051.html>
-- Eniris Kostal page (older PIKO / Pico RS485 units): <https://docs.eniris.io/en/Controller/Devices/PV-hybrid-and-battery-inverters/Kostal>
 - [Dynamic register discovery](../architecture/dynamic_register_discovery.md)
 - `protocols/kostal/kostal_sunspec.json`
 - `protocols/kostal/kostal_sunspec.holding_registry_map.csv`

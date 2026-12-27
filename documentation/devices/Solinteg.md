@@ -9,9 +9,9 @@
 
 ## Overview
 
-Eniris documents Solinteg as using a **standardized protocol across all inverters** with both Modbus TCP and Modbus RTU ([Solinteg page](https://docs.eniris.io/en/Controller/Devices/PV-hybrid-and-battery-inverters/Solinteg)).
+Documentation describes Solinteg as using a **standardized protocol across all inverters** with both Modbus TCP and Modbus RTU.
 
-| Parameter | Default (Eniris) |
+| Parameter | Default |
 | --- | --- |
 | Modbus RTU unit ID | 247 |
 | Modbus TCP unit ID | 255 |
@@ -21,7 +21,7 @@ Eniris documents Solinteg as using a **standardized protocol across all inverter
 | Model Family | Protocol Version | Notes |
 | --- | --- | --- |
 | INTEG MHT-(25–50)K | `solinteg_integ_mht_25_50_k` | Partial holding map |
-| INTEG MHT-(4–20)K | `solinteg_integ_mht_25_50_k` | Same protocol family per Eniris |
+| INTEG MHT-(4–20)K | `solinteg_integ_mht_25_50_k` | Same protocol family per the controller documentation |
 
 ## MPG Configuration
 
@@ -35,7 +35,6 @@ protocol_version = solinteg_integ_mht_25_50_k
 
 ## Sources
 
-- Eniris Solinteg page: <https://docs.eniris.io/en/Controller/Devices/PV-hybrid-and-battery-inverters/Solinteg>
 - Solinteg hybrid Modbus RTU protocol PDF: <https://eshop.helion.cz/user/related_files/solinteg_modbus_protocol_mht-25-50.pdf>
 - `protocols/solinteg/solinteg_integ_mht_25_50_k.json`
 - `protocols/solinteg/solinteg_integ_mht_25_50_k.holding_registry_map.csv`

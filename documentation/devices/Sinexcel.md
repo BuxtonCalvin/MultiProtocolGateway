@@ -24,7 +24,7 @@
 
 ## 1. Overview
 
-The Isuna is Sinexcel's residential single-phase hybrid inverter. Sinexcel does not publish a Modbus register document for it. The Eniris controller documentation lists a driver named "Isuna Hybrid V2 RS485 Protocol" but gives no registers. The addresses in this map come from a single community guide written for a FEB PowerX inverter, which a Home Assistant community reply identifies as a probable rebadged Isuna. No Sinexcel document confirms that.
+The Isuna is Sinexcel's residential single-phase hybrid inverter. Sinexcel does not publish a Modbus register document for it. Documentation lists a driver named "Isuna Hybrid V2 RS485 Protocol" but gives no registers. The addresses in this map come from a single community guide written for a FEB PowerX inverter, which a Home Assistant community reply identifies as a probable rebadged Isuna. No Sinexcel document confirms that.
 
 The map is deliberately small: thirteen rows that the guide reports as working. It is a starting point for the **Analyze** page, not a full register set.
 
@@ -40,13 +40,13 @@ The map is deliberately small: thirteen rows that the guide reports as working. 
 | Slave address | 1 |
 | Inverter setting | RS485 mode Slave, set in the inverter app or on its display |
 
-The earlier stub used 9600 baud. Both the Eniris documentation and the community guide report 115200, so the protocol file now uses that.
+The earlier stub used 9600 baud. Both the controller documentation and the community guide report 115200, so the protocol file now uses that.
 
 ---
 
 ## 3. Wiring
 
-The inverter has one RS485 pair on its RJ45 battery port that the battery normally uses (BMS channel). The community guide splits pins 7 and 8 of that cable to an RS485 USB adapter and sets the slave channel in the app, while pins 1 to 6 still run to the battery. If there is no answer, swap the A and B wires. Never use the meter port: the Eniris documentation warns against it.
+The inverter has one RS485 pair on its RJ45 battery port that the battery normally uses (BMS channel). The community guide splits pins 7 and 8 of that cable to an RS485 USB adapter and sets the slave channel in the app, while pins 1 to 6 still run to the battery. If there is no answer, swap the A and B wires. Never use the meter port: the controller documentation warns against it.
 
 ---
 
@@ -117,8 +117,8 @@ Sinexcel does not publish a register document. The map is derived from one commu
 ## 10. Not Mapped
 
 - Everything outside the thirteen rows above: voltages, currents, frequency, temperatures, per-string PV values, fault and status words, battery BMS values
-- Writable controls: working mode, remote control, charge and discharge limits, solar curtailment (the Eniris documentation says the Isuna cannot be curtailed over RS485)
-- The second battery input (the Eniris documentation says the Isuna always reports two battery inputs)
+- Writable controls: working mode, remote control, charge and discharge limits, solar curtailment (the controller documentation says the Isuna cannot be curtailed over RS485)
+- The second battery input (the controller documentation says the Isuna always reports two battery inputs)
 - A BMS state of charge at address 1007 that a community reply mentions for a different Sinexcel map; it is unverified
 
 ---
@@ -127,6 +127,5 @@ Sinexcel does not publish a register document. The map is derived from one commu
 
 - tuttoilmondo.it, "Come collegare un inverter FEB PowerX o simile a Raspberry Pi tramite Modbus RS485" (July 2026)
 - Home Assistant community, "Connect inverter to HA with modbus", reply #3 (October 2026)
-- Eniris controller documentation, Sinexcel page (supported devices, RS485 settings, two battery inputs)
 - `protocols/sinexcel/sinexcel_isuna.json`
 - `protocols/sinexcel/sinexcel_isuna.holding_registry_map.csv`
