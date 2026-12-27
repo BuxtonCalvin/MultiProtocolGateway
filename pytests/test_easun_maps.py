@@ -229,19 +229,19 @@ def test_fault_and_warning_words_are_high_word_first_flags() -> None:
             109: warning & 0xFFFF,
         }
     )
-    assert info["fault_code"] == (
+    assert info["fault_code_desc"] == (
         "Over temperature of inverter module,Output over load,"
         "Parallel versions are incompatible"
     )
-    assert info["warning_code"] == (
+    assert info["warning_code_desc"] == (
         "Mains waveform abnormal,Overload,"
         "Battery voltage difference of parallel system is too large"
     )
     reserved: dict[str, int | float | str] = _decode(
         {100: 0, 101: (1 << 14) | (1 << 16), 108: 0, 109: 1 | (1 << 2)}
     )
-    assert reserved["fault_code"] == "", "reserved bits are not published"
-    assert reserved["warning_code"] == ""
+    assert reserved["fault_code_desc"] == "", "reserved bits are not published"
+    assert reserved["warning_code_desc"] == ""
 
 
 def test_serial_number_is_one_twelve_register_block() -> None:

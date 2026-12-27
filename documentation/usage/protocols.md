@@ -478,7 +478,7 @@ In a flag table, a key that joins bits with `&` matches when **all** the named b
 {"b0": "StandBy", "b0&b1": "Operational", "b1": "Error"}
 ```
 
-| Bits set | Published |
+| Bits set | `_desc` |
 | --- | --- |
 | `b0` | `StandBy` |
 | `b1` | `Error` |
@@ -600,7 +600,9 @@ Define code tables in the JSON descriptor. The protocol editor in the web UI can
 What a table produces does not depend on where it was defined:
 
 - **Enum rows** (numeric keys such as `{"0": "Idle", "1": "Charging"}`) publish the raw number under the variable name and the label under a companion `<variable_name>_desc` variable.
-- **Flag rows** (`8BIT_FLAGS`, `16BIT_FLAGS` and the other flag types, with `bN` keys) publish the names of the set bits, comma separated, as the variable's value. Bits with no name in the table are ignored. A companion `_desc` entry exists for these rows but no text is published for it.
+- **Flag rows** (`8BIT_FLAGS`, `16BIT_FLAGS` and the other flag types, with `bN` keys) publish the field's number as decimal text under the variable name, and the names of the set bits, comma separated, under `<variable_name>_desc`. Bits with no name in the table are left out of `_desc`. A flag row without a table publishes the number alone.
+- **Writing a flag row** takes the decimal number. The older form, a string with one `0` or `1` for every bit, bit 0 first, is still accepted.
+- **Upgrading:** flag variables used to hold the names (or a bit string when there was no table). Point anything that matches on names at `<variable_name>_desc`. Stored history keeps the old values.
 - A `_desc` entry is added for every row that has a table, unless a variable of that name already exists or is hidden by the variable screen.
 
 #### Shared Code Tables

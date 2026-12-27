@@ -176,7 +176,7 @@ def test_settings_block_scales_and_names() -> None:
     assert info["battery_eq_time"] == 60
     assert info["battery_eq_timeout"] == 120
     assert info["battery_eq_interval"] == 30
-    assert info["settings2"] == (
+    assert info["settings2_desc"] == (
         "Alarm,Backlight,Beep On Primary Source Fail,Return To Default Screen,"
         "Overload Bypass,Record Fault Code"
     )
@@ -184,13 +184,13 @@ def test_settings_block_scales_and_names() -> None:
 
 def test_status_flags_follow_the_power_source() -> None:
     grid: dict[str, int | float | str] = _decode(_registers(4546, BLOCK_GRID))
-    assert grid["operation_mode"] == "AC Active,AC Active 2,Load Enabled"
-    assert grid["power_source_flags"] == "AC Active,Grid Active"
+    assert grid["operation_mode_desc"] == "AC Active,AC Active 2,Load Enabled"
+    assert grid["power_source_flags_desc"] == "AC Active,Grid Active"
     assert grid["charger_state_desc"] == "Charging"
     assert grid["temperature"] == 75
     battery: dict[str, int | float | str] = _decode(_registers(4546, BLOCK_BATTERY))
-    assert battery["operation_mode"] == "On Battery,Load Enabled"
-    assert battery["power_source_flags"] == "On Battery"
+    assert battery["operation_mode_desc"] == "On Battery,Load Enabled"
+    assert battery["power_source_flags_desc"] == "On Battery"
     assert battery["charger_state_desc"] == "Off"
     assert battery["temperature"] == 68
     assert battery["bulk_charge_voltage"] == approx(25.0)

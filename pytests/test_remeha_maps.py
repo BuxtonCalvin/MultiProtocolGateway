@@ -68,7 +68,7 @@ def test_status_and_output_bits() -> None:
 
     assert values["status_desc"] == "Generator CH"
     assert values["sub_status_desc"] == "Normal internal setpoint"
-    assert "Heat pump on" in str(values["output_status_1"])
+    assert "Heat pump on" in str(values["output_status_1_desc"])
 
 
 def test_zone_2_is_512_above_zone_1() -> None:

@@ -99,7 +99,7 @@ There are no identity registers in this family (no serial number, firmware or mo
 Other points:
 
 - Voltages and frequencies are in 0.1 units, battery and charge currents are whole amps, and the output voltage setting is whole volts.
-- The two status flag registers (`4553`, `4554`) and the settings flag register (`4535`) are published as the names of the bits that are set; bits with no known name are not published.
+- The two status flag registers (`4553`, `4554`) and the settings flag register (`4535`) publish their number; the matching `_desc` field names the bits that are set. Bits with no known name are not named.
 - **Load power and VA** (`4512`, `4513`): the community configuration calls them watts and VA, but in every captured frame `4512` was the larger one, which is only possible for apparent power. The labels are kept as they were; check them against a known resistive load.
 - The temperature (`4557`) is confirmed on the HVM3.6M only, and which sensor it is has not been confirmed.
 

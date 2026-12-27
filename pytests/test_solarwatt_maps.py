@@ -130,11 +130,11 @@ def test_status_bits_and_faults() -> None:
             39069: (1 << 10),
         }
     )
-    assert info["inverter_status"] == "Operation"
+    assert info["inverter_status_desc"] == "Operation"
     assert info["off_grid_desc"] == "Off grid"
-    assert info["fault_1"] == "PV over-voltage,Grid lost fault"
-    assert info["fault_2"] == "Inverter over-temperature fault"
-    assert info["fault_3"] == "BMS lost fault"
+    assert info["fault_1_desc"] == "PV over-voltage,Grid lost fault"
+    assert info["fault_2_desc"] == "Inverter over-temperature fault"
+    assert info["fault_3_desc"] == "BMS lost fault"
 
 
 def test_versions_are_startup_rows_and_everything_is_read_only() -> None:

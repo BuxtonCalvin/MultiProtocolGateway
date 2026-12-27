@@ -54,4 +54,23 @@ def test_sungrow_flag_words_are_read_low_word_first() -> None:
     # 0x4000 in the second (high) word is bit 30
     values: dict[str, int | float | str] = proto.process_registery({rows[0].register: b"\x00\x00\x40\x00"}, rows)
 
-    assert values == {"inverter_alarm": "Meter Communication Alarm", "inverter_alarm_desc": "Meter Communication Alarm"}
+    assert values == {"inverter_alarm": str(1 << 30), "inverter_alarm_desc": "Meter Communication Alarm"}
+
+
+@pytest.mark.parametrize(
+    ("value", "bits", "expected"),
+    [("16", 8, 16), (16, 8, 16), (16.0, 8, 16), ("00001000", 8, 16), ("0", 16, 0), ("255", 8, 255),
+     ("256", 8, None), ("-1", 8, None), ("1.5", 8, None), ("Grid disconnected", 32, None)],
+)
+def test_parse_flag_value(value: int | float | str, bits: int, expected: int | None) -> None:
+    assert protocol_settings.parse_flag_value(value, bits) == expected
+
+
+def test_a_published_flag_number_passes_validation() -> None:
+    proto: protocol_settings = load("sungrow_hybrid")
+    row: registry_map_entry = next(
+        row for row in proto.get_registry_map(Registry_Type.INPUT) if row.variable_name == "inverter_alarm"
+    )
+
+    assert proto.validate_registry_entry(row, str(1 << 30)) == 1
+    assert proto.validate_registry_entry(row, str(1 << 32)) == 0

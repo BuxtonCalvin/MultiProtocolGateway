@@ -2031,6 +2031,36 @@ class protocol_settings:
                 return code_dict
         return {}
 
+    @staticmethod
+    def parse_flag_value(value: int | float | str, bit_size: int) -> int | None:
+        """Return the number held by a flag value, or ``None`` if it is not valid for ``bit_size`` bits.
+
+        A string of exactly ``bit_size`` 0s and 1s is the older bit-string form, bit 0 first.
+        Anything else must be a decimal integer.
+        """
+        text: str = str(int(value)) if isinstance(value, float) and value.is_integer() else str(value).strip()
+        if len(text) == bit_size and set(text) <= {"0", "1"}:
+            return int(text[::-1], 2)
+        if not (text.isascii() and text.isdigit()):
+            return None
+        number: int = int(text)
+        return number if number < (1 << bit_size) else None
+
+    def _flag_description(self, entry: registry_map_entry, value: int | float | str) -> str | None:
+        """Return the names of the set bits of a flag ``value``, or ``None`` when ``entry`` has no code table.
+
+        Table keys count bits from the start of the register, so a field that begins at
+        ``register_bit`` is offset by it.  No set bits gives ``""``, which clears an old description.
+        """
+        code_dict: dict[str, str] = self.get_entry_code_dict(entry)
+        bit_size: int = Data_Type.getSize(entry.data_type)
+        number: int | None = self.parse_flag_value(value, bit_size)
+        if not code_dict or number is None:
+            return None
+        start_bit: int = max(entry.register_bit, 0)
+        set_indexes: list[str] = [f"b{start_bit + i}" for i in range(bit_size) if (number >> i) & 1]
+        return ",".join(self._flag_labels(code_dict, set_indexes))
+
     def _code_description_for_value(self, entry: registry_map_entry, value: int | float | str) -> str | None:
         """Return the human-readable description for ``value`` from ``entry``'s code dict, or ``None``.
 
@@ -3206,13 +3236,8 @@ class protocol_settings:
             start_bit: int = entry.register_bit if entry.register_bit >= 0 else 0
             end_bit: int = start_bit + flag_size
 
-            code_dict: dict[str, str] = self.get_entry_code_dict(entry)
-
-            if code_dict:
-                set_indexes: list[str] = ["b" + str(i) for i in range(start_bit, end_bit) if (val >> i) & 1]
-                value = ",".join(self._flag_labels(code_dict, set_indexes))
-            else:
-                value = "".join("1" if (val >> i) & 1 else "0" for i in range(start_bit, end_bit))
+            # The field's own number, as text; the names of its set bits go to the _desc field.
+            value = str((val >> start_bit) & ((1 << (end_bit - start_bit)) - 1))
 
         elif entry.data_type.value > 400:  # signed-magnitude bit types
             bit_size: int = Data_Type.getSize(entry.data_type)
@@ -3566,13 +3591,8 @@ class protocol_settings:
             start_bit: int = entry.register_bit if entry.register_bit >= 0 else 0
             end_bit: int = start_bit + bit_size
 
-            code_dict: dict[str, str] = self.get_entry_code_dict(entry)
-
-            if code_dict:
-                set_indexes: list[str] = ["b" + str(i) for i in range(start_bit, end_bit) if (val >> i) & 1]
-                value = ",".join(self._flag_labels(code_dict, set_indexes))
-            else:
-                value = "".join("1" if (val >> i) & 1 else "0" for i in range(start_bit, end_bit))
+            # The field's own number, as text; the names of its set bits go to the _desc field.
+            value = str((val >> start_bit) & ((1 << (end_bit - start_bit)) - 1))
 
         elif entry.data_type.value > 400:  # signed-magnitude bit types
             bit_size = Data_Type.getSize(entry.data_type)
@@ -3756,9 +3776,7 @@ class protocol_settings:
                 continue
             description: str | None
             if source_entry.data_type in (Data_Type.BIT8_FLAGS, Data_Type.BIT16_FLAGS, Data_Type.BIT32_FLAGS):
-                # A flag word is decoded to its labels already, so there is no code left to look up.
-                # An empty string is kept so that a cleared alarm also clears its description.
-                description = str(info[source_name]) if self.get_entry_code_dict(source_entry) else None
+                description = self._flag_description(source_entry, info[source_name])
             else:
                 description = self._code_description_for_value(source_entry, info[source_name])
             if description is not None:
@@ -3807,6 +3825,10 @@ class protocol_settings:
         value_max]``; without one, its encoded form must fit the data type.  Logs a warning for non-convertible values and an error
         for out-of-range integers; never raises.
         """
+        if entry.data_type in (Data_Type.BIT8_FLAGS, Data_Type.BIT16_FLAGS, Data_Type.BIT32_FLAGS):
+            # A flag table is keyed by bit, not by value, so check the number fits the field.
+            return int(self.parse_flag_value(val, Data_Type.getSize(entry.data_type)) is not None)
+
         code_dict: dict[str, str] = self.get_entry_code_dict(entry)
         if code_dict:
             lookup_keys: list[str] = [str(val)]

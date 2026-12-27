@@ -225,7 +225,7 @@ def test_the_documents_narrative_example_decodes_to_its_stated_values(monkeypatc
     assert out["cell_1_voltage"] == approx(3.784)
     assert out["cell_4_voltage"] == approx(3.791)
     assert out["cell_17_voltage"] == approx(3.785)
-    assert out["mosfet_status"] == "charging MOSFET on,discharging MOSFET on"
+    assert out["mosfet_status_desc"] == "charging MOSFET on,discharging MOSFET on"
     assert out["hardware_version"] == "0123456789"
 
 
@@ -250,25 +250,25 @@ def test_protection_flags_are_named(monkeypatch: pytest.MonkeyPatch) -> None:
     data: bytearray = bytearray(payload_of(NARRATIVE_03))
     data[16:18] = (0b0000_0000_0000_0101).to_bytes(2, "big")  # cell block over voltage, battery over voltage
     out: dict[str, Any] = make(monkeypatch)._process_raw({3: bytes(data)})
-    assert out["protection_status"] == "cell block over voltage,battery over voltage"
+    assert out["protection_status_desc"] == "cell block over voltage,battery over voltage"
 
 
 def test_a_clean_pack_reports_no_protection(monkeypatch: pytest.MonkeyPatch) -> None:
-    assert make(monkeypatch)._process_raw({3: payload_of(NARRATIVE_03)})["protection_status"] == ""
+    assert make(monkeypatch)._process_raw({3: payload_of(NARRATIVE_03)})["protection_status_desc"] == ""
 
 
 def test_balancing_cells_are_named(monkeypatch: pytest.MonkeyPatch) -> None:
     data: bytearray = bytearray(payload_of(NARRATIVE_03))
     data[12:14] = (0b0000_0000_0000_0110).to_bytes(2, "big")  # cells 2 and 3
     out: dict[str, Any] = make(monkeypatch)._process_raw({3: bytes(data)})
-    assert out["balance_status_1_16"] == "cell 2 balancing,cell 3 balancing"
+    assert out["balance_status_1_16_desc"] == "cell 2 balancing,cell 3 balancing"
 
 
 @pytest.mark.parametrize(("flags", "expected"), [(0b00, ""), (0b01, "charging MOSFET on"), (0b10, "discharging MOSFET on")])
 def test_each_mosfet_is_reported_on_its_own(monkeypatch: pytest.MonkeyPatch, flags: int, expected: str) -> None:
     data: bytearray = bytearray(payload_of(NARRATIVE_03))
     data[20] = flags
-    assert make(monkeypatch)._process_raw({3: bytes(data)})["mosfet_status"] == expected
+    assert make(monkeypatch)._process_raw({3: bytes(data)})["mosfet_status_desc"] == expected
 
 
 def test_a_charging_pack_reports_a_positive_current(monkeypatch: pytest.MonkeyPatch) -> None:

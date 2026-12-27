@@ -189,7 +189,7 @@ def test_identity_loads_and_hour_counters_are_read_at_startup() -> None:
     )
     assert info["product_order_id"] == 400
     assert info["loads_number"] == 2
-    assert info["loads_available"] == "Load 1,Load 2"
+    assert info["loads_available_desc"] == "Load 1,Load 2"
     assert info["serial_aa_ss"] == "1a2b"
     assert info["serial_order"] == 77
     assert info["operating_time_total"] == 3600

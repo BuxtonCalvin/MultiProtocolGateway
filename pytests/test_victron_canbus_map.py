@@ -118,9 +118,9 @@ def test_0x378_energy_is_in_units_of_100_wh(bus: tuple[canbus, can.BusABC]) -> N
 def test_0x35a_four_alarm_bytes_then_four_warning_bytes(bus: tuple[canbus, can.BusABC]) -> None:
     info: dict[str, Any] = _decode(bus, 0x35A, [0xAA, 0xAA, 0xAA, 0b00000001, 0b10101001, 0xAA, 0xAA, 0xAA])
 
-    assert info["external_alarm_4"] == "Cell imbalance alarm"
-    assert info["external_warning_1"] == "General warning"
-    assert info["external_alarm_1"] == info["external_warning_4"] == ""
+    assert info["external_alarm_4_desc"] == "Cell imbalance alarm"
+    assert info["external_warning_1_desc"] == "General warning"
+    assert info["external_alarm_1_desc"] == info["external_warning_4_desc"] == ""
 
 
 def test_0x35e_is_the_manufacturer(bus: tuple[canbus, can.BusABC]) -> None:

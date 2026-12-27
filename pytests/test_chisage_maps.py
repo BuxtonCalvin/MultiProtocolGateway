@@ -92,7 +92,7 @@ def test_signed_values_and_totals() -> None:
 
 
 def test_status_bits_are_named() -> None:
-    assert "Over Temperature" in str(_decode({0: 1 << 4})["inverter_status"])
+    assert "Over Temperature" in str(_decode({0: 1 << 4})["inverter_status_desc"])
 
 
 def test_settings_are_read_at_startup() -> None:

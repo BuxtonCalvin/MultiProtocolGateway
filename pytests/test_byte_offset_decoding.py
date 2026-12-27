@@ -44,7 +44,10 @@ def _ushort(entry_overrides: dict[str, Any], register_value: int, codes: dict[st
     settings.codes.update(codes or {})
     entry: registry_map_entry = make_entry(register=7, **entry_overrides)
     entry.register_byte_explicit = bool(entry_overrides.get("register_byte_explicit", False))  # make_entry predates the field
-    return settings.process_register_ushort({7: register_value}, entry)
+    value: Any = settings.process_register_ushort({7: register_value}, entry)
+    # Flag rows are checked by the names their number stands for
+    names: str | None = settings._flag_description(entry, value) if "FLAGS" in entry.data_type.name else None
+    return value if names is None else names
 
 
 def _frame(entry_overrides: dict[str, Any], frame: bytes, codes: dict[str, dict[str, str]] | None = None) -> Any:
@@ -52,7 +55,10 @@ def _frame(entry_overrides: dict[str, Any], frame: bytes, codes: dict[str, dict[
     settings.codes.update(codes or {})
     entry: registry_map_entry = make_entry(register=0x311, **entry_overrides)
     entry.register_byte_explicit = bool(entry_overrides.get("register_byte_explicit", False))  # make_entry predates the field
-    return settings.process_register_bytes({0x311: frame}, entry)
+    value: Any = settings.process_register_bytes({0x311: frame}, entry)
+    # Flag rows are checked by the names their number stands for
+    names: str | None = settings._flag_description(entry, value) if "FLAGS" in entry.data_type.name else None
+    return value if names is None else names
 
 
 # --- Modbus register (integer) path ---------------------------------------------------------------------------

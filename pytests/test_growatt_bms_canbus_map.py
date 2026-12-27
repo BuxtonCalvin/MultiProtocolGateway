@@ -76,7 +76,7 @@ def test_0x311_limits_and_enable_bits_match_the_verified_capture(bus: tuple[canb
     assert info["battery_charge_voltage"] == approx(57.6)
     assert info["charge_current_limit"] == approx(100.0)
     assert info["discharge_current_limit"] == approx(100.0)
-    assert info["status_flags"] == "Output discharge enabled,Output charge enabled"
+    assert info["status_flags_desc"] == "Output discharge enabled,Output charge enabled"
 
 
 @pytest.mark.parametrize(
@@ -115,7 +115,7 @@ def test_0x312_protection_and_alarm_bytes(
 ) -> None:
     info: dict[str, Any] = _decode(bus, 0x312, [*frame_bytes, 2, 0, 0, 16])
 
-    assert info[name] == expected
+    assert info[name + "_desc"] == expected
 
 
 def test_0x312_pack_and_cell_counts(bus: tuple[canbus, can.BusABC]) -> None:
@@ -149,7 +149,7 @@ def test_0x314_rows_use_the_hex_can_id(bus: tuple[canbus, can.BusABC]) -> None:
 def test_0x319_request_flags_and_battery_type_come_from_byte_0(bus: tuple[canbus, can.BusABC]) -> None:
     info: dict[str, Any] = _decode(bus, 0x319, [0xC1, 0x0E, 0x10, 0x0C, 0x80, 5, 6, 7])
 
-    assert info["request_flags"] == "Discharge enable,Charge enable"
+    assert info["request_flags_desc"] == "Discharge enable,Charge enable"
     assert info["battery_type"] == 1
     assert info["battery_type_desc"] == "Nickel Cobalt Manganese (NCM)"
     assert info["maximum_cell_voltage"] == 3600  # bytes 1-2 are untouched by byte 0's flags

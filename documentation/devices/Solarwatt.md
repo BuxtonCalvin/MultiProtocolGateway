@@ -45,7 +45,7 @@ The Inverter vision one is a rebadged FoxESS hybrid inverter: the foxess_modbus 
 
 | Group | Registers | Notes |
 | --- | --- | --- |
-| Status and faults | 39063-39069 | Standby, operation and fault bits; the off-grid flag; three fault words decoded to names |
+| Status and faults | 39063-39069 | Standby, operation and fault bits; the off-grid flag; three fault words, named in their `_desc` fields |
 | PV | 39070-39073, 39279-39282 | PV1 and PV2 voltage, current and power |
 | Grid and inverter | 39123-39141, 39264-39265, 38814-38815 | Grid voltage, inverter current, power, reactive and apparent power, frequency, temperature and the grid CT power |
 | EPS and load | 39201-39226 | EPS voltage, current, power and frequency; load power |

@@ -166,12 +166,12 @@ def test_flag_registers_decode_to_labels() -> None:
     registers[_address(32023)] = 0b0000_0000_0000_1000
     registers[_address(32341)] = 0b10
     info: dict[str, int | float | str] = _decode(registers)
-    assert info["circuit_breaker_status"] == (
+    assert info["circuit_breaker_status_desc"] == (
         "OF contact closed,SDE electrical fault trip,Data not available"
     )
-    assert info["trip_cause"] == "Long-time protection Ir,Short-time protection Isd"
-    assert info["user_alarms"] == "User-defined alarm 204"
-    assert info["inhibit_close"] == "Close inhibited by communication"
+    assert info["trip_cause_desc"] == "Long-time protection Ir,Short-time protection Isd"
+    assert info["user_alarms_desc"] == "User-defined alarm 204"
+    assert info["inhibit_close_desc"] == "Close inhibited by communication"
 
 
 def test_enum_descriptions() -> None:

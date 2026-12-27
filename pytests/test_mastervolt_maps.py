@@ -103,7 +103,7 @@ def test_energy_and_operating_time_are_high_word_first() -> None:
 
 
 def test_status_bits_are_named() -> None:
-    status: str = str(_decode({1: (1 << 15) | (1 << 2)})["inverter_status"])
+    status: str = str(_decode({1: (1 << 15) | (1 << 2)})["inverter_status_desc"])
     assert "Inverter On" in status
     assert "No Grid or ENS Shutdown" in status
     assert "Insulation Fault" not in status

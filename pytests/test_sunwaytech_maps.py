@@ -146,12 +146,12 @@ def test_fault_and_bms_flags() -> None:
             43019: (1 << 1) | (1 << 14),
         }
     )
-    assert info["inverter_fault_1"] == "Mains lost,Inverter over temperature"
-    assert info["inverter_fault_2"] == "Relay check fail"
-    assert info["arm_fault_1"] == "Meter communication fault"
-    assert info["bms_error_code"] == "Cells damage fault"
+    assert info["inverter_fault_1_desc"] == "Mains lost,Inverter over temperature"
+    assert info["inverter_fault_2_desc"] == "Relay check fail"
+    assert info["arm_fault_1_desc"] == "Meter communication fault"
+    assert info["bms_error_code_desc"] == "Cells damage fault"
     assert (
-        info["bms_warning_code"]
+        info["bms_warning_code_desc"]
         == "Cells high voltage warning,Ambient over temperature warning"
     )
 

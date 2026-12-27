@@ -276,8 +276,8 @@ def test_the_sample_reply_decodes_to_its_values(monkeypatch: pytest.MonkeyPatch)
         "cycle_count": 10, "total_cycle_capacity": 100, "cell_count": 4, "protocol_version": 1,
     })
     assert out["software_version"] == "NW_1_0_0_200428"
-    assert out["warning_status"] == "low capacity alarm,charge overvoltage alarm"
-    assert out["battery_status"] == "charging MOSFET on,discharging MOSFET on,balancing on"
+    assert out["warning_status_desc"] == "low capacity alarm,charge overvoltage alarm"
+    assert out["battery_status_desc"] == "charging MOSFET on,discharging MOSFET on,balancing on"
 
 
 def test_cells_the_pack_does_not_have_are_not_published(monkeypatch: pytest.MonkeyPatch) -> None:

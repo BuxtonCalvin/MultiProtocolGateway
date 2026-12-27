@@ -201,7 +201,7 @@ def test_the_eci2_counts_pulses_per_input_and_reports_states() -> None:
     assert info["input_1_unit_desc"] == "Wh"
     assert _decode(ECI2, {36867: 10})["input_1_unit_desc"] == "kWh"
     assert info["input_1_weight"] == approx(10.0)
-    assert info["input_state"] == "Input 1,Input 3"
+    assert info["input_state_desc"] == "Input 1,Input 3"
     assert info["clock_day"] == 3
     assert info["clock_second"] == 15
 

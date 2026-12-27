@@ -213,11 +213,11 @@ def test_0x4250_status_flags_cycle_period_and_error_words(bus: tuple[canbus, can
     info: dict[str, Any] = _decode(bus, 0x4250, [0x1A, *_le(300), 0b00001100, *_le(0x0803), *_le(0x0201)])
 
     assert info["battery_state"] == 2
-    assert info["basic_status_flags"] == "forced charge request,balance charge request"
+    assert info["basic_status_flags_desc"] == "forced charge request,balance charge request"
     assert info["cycle_period"] == 300
-    assert info["fault"] == "internal communication error,input over voltage"
-    assert info["alarm"] == "BLV: single cell low voltage,BHV: single cell high voltage,MHV: module high voltage"
-    assert info["protection"] == "BUV: single cell under voltage,DOC: discharge over current"
+    assert info["fault_desc"] == "internal communication error,input over voltage"
+    assert info["alarm_desc"] == "BLV: single cell low voltage,BHV: single cell high voltage,MHV: module high voltage"
+    assert info["protection_desc"] == "BUV: single cell under voltage,DOC: discharge over current"
 
 
 def test_0x4260_0x4270_module_extremes(bus: tuple[canbus, can.BusABC]) -> None:
@@ -235,7 +235,7 @@ def test_0x4280_forbidden_marks_and_0x4290_fault_extension(bus: tuple[canbus, ca
     assert marks["charge_forbidden_mark"] == 170
     assert marks["charge_forbidden_mark_desc"] == "charge forbidden"
     assert marks["discharge_forbidden_mark"] == 0
-    assert extension["fault_extension"] == "BMIC error,self-test error"
+    assert extension["fault_extension_desc"] == "BMIC error,self-test error"
 
 
 def test_serial_number_and_manufacturer(bus: tuple[canbus, can.BusABC]) -> None:

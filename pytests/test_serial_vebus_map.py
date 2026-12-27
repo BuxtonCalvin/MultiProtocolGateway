@@ -206,8 +206,8 @@ def test_the_sub_state_says_not_charging_outside_the_charge_state() -> None:
 
 def test_led_status_names_the_lit_and_blinking_leds() -> None:
     data, _, _ = read_cycle(full_device(), led=(0b00010001, 0b00000001))
-    assert data["led_on"] == "Mains,Inverter"
-    assert data["led_blink"] == "Mains"
+    assert data["led_on_desc"] == "Mains,Inverter"
+    assert data["led_blink_desc"] == "Mains"
 
 
 def test_the_software_version_is_the_decimal_number() -> None:
@@ -219,9 +219,9 @@ def test_settings_are_scaled_and_flags_are_named() -> None:
     assert data["setting_absorption_voltage"] == approx(56.4)
     assert data["setting_repeated_absorption_time"] == approx(7)
     assert data["setting_special_three_phase_desc"] == "Split phase 180"
-    assert data["setting_flags0"] == "60 Hz,Assist enabled"
-    assert data["setting_flags1"] == "VS on bulk protection,Accept wide input frequency"
-    assert data["setting_flags2"] == "VS2 off when AC1 available,VS set inverter period time"
+    assert data["setting_flags0_desc"] == "60 Hz,Assist enabled"
+    assert data["setting_flags1_desc"] == "VS on bulk protection,Accept wide input frequency"
+    assert data["setting_flags2_desc"] == "VS2 off when AC1 available,VS set inverter period time"
 
 
 def test_unsupported_values_are_simply_absent() -> None:
@@ -257,7 +257,7 @@ def test_the_ac_state_byte_and_the_phase_info_are_described() -> None:
 def test_the_switch_register_added_in_3_14_is_published_when_sent() -> None:
     frame = ve_bus("41" "10090000" "00" "3E00" "E803" "F401" "14")  # 12th data byte: bits 2 and 4
     data, _, _ = read_cycle(full_device(), system_frames={**FakeInterface().system_frames, 5: [frame]})
-    assert data["switch_register"] == "Front switch up,Switch charge (current state)"
+    assert data["switch_register_desc"] == "Front switch up,Switch charge (current state)"
 
 
 def test_the_ac_input_count_and_remote_panel_bits_decode() -> None:

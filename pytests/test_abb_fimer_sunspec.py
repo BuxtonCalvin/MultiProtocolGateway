@@ -160,8 +160,8 @@ def test_flag_bits_are_named(proto: protocol_settings, variable: str, bit: int, 
     entry: registry_map_entry = next(e for e in proto.registry_map[Registry_Type.HOLDING] if e.variable_name == variable)
     size: int = proto.entry_word_count(entry)
     raw: bytes = (1 << bit).to_bytes(size * 2, "big")
-    result = proto.process_registery({entry.register: raw}, [entry])
-    assert text in str(result[variable])
+    result = proto.process_registery({entry.register: raw}, proto.registry_map[Registry_Type.HOLDING])
+    assert text in str(result[variable + "_desc"])
 
 
 def test_alarm_words_cover_the_workbook_table(entries: dict[str, registry_map_entry]) -> None:
