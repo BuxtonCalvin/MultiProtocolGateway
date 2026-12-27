@@ -8,7 +8,7 @@
 
 ## What was found
 
-SAV Digital Power Technologies sells the Storage Elf L1 compact storage series with RS485 and Ethernet. Eniris lists SAV as a supported RS485 device but publishes no registers, and no public protocol document was found.
+SAV Digital Power Technologies sells the Storage Elf L1 compact storage series with RS485 and Ethernet. Documentation lists SAV as a supported RS485 device but publishes no registers, and no public protocol document was found.
 
 ## How to help
 
@@ -19,5 +19,4 @@ Run [Analyze](../usage/Analyze.md) against the device, and compare the results w
 ## Sources
 
 - [SAV Storage Elf L1](https://en.sav-digitalpower.com/cpxq/22.html)
-- [Eniris: SAV](https://docs.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Sav)
 - [Speichercampus: Storage Elf L1](https://speichercampus.com/en/manufacturers/sav/storage-elf-l1/)

@@ -3,7 +3,7 @@
   "baud": 9600,
   "batch_size": 3,
   "address": 1,
-  "note": "Partial community-derived map for Fairland InverX and Inverter Plus pool heat pumps (MWH216 / MWH298 control board). Fairland does not publish the RS485 table; it comes from the table that owners circulate and from the King007t ESPHome package. RS485 is 9600 baud, 8N1, slave address 1, with at least 60 ms between frames. Eniris lists the Inverx Elite XLiT5 with RS485 only; the XLiT5 is assumed to share the board's table.",
+  "note": "Partial community-derived map for Fairland InverX and Inverter Plus pool heat pumps (MWH216 / MWH298 control board). Fairland does not publish the RS485 table; it comes from the table that owners circulate and from the King007t ESPHome package. RS485 is 9600 baud, 8N1, slave address 1, with at least 60 ms between frames. Documentation lists the Inverx Elite XLiT5 with RS485 only; the XLiT5 is assumed to share the board's table.",
   "send_holding_register": true,
   "send_input_register": true,
   "send_coil_register": true,

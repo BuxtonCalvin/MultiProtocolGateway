@@ -16,7 +16,7 @@
 
 ## 1. What Was Found
 
-| Setting | Value (Eniris) |
+| Setting | Value |
 | --- | --- |
 | Interfaces | RS485 and Ethernet |
 | Modbus RTU address | 247 |
@@ -35,5 +35,4 @@ If you own one, follow [Analyze.md](../usage/Analyze.md): create a protocol and 
 
 ## 3. Source Documents
 
-- [Eniris, MidTeQ](https://docs2.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/MidTeQ)
 - `protocols/midteq/midteq_primepower_hybrid.json`

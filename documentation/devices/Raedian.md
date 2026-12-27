@@ -38,4 +38,4 @@ Firmware may differ. An evcc user with a NEO reported an illegal data address wh
 ## Sources
 
 - [evcc RAEDIAN driver](https://github.com/evcc-io/evcc/blob/master/charger/raedian.go), which cites *Modbus Protocol RAEDIAN AC Wallbox v0.3* (the document could not be retrieved)
-- [mbmap-library NEO map](https://github.com/nobrega8/mbmap-library/blob/main/maps/raedian/neo.mbmap.json), [evcc discussion 28261](https://github.com/evcc-io/evcc/discussions/28261), [Eniris](https://docs.eniris.com/en/Controller/Devices/EV-charging-station/Raedian)
+- [mbmap-library NEO map](https://github.com/nobrega8/mbmap-library/blob/main/maps/raedian/neo.mbmap.json), [evcc discussion 28261](https://github.com/evcc-io/evcc/discussions/28261)

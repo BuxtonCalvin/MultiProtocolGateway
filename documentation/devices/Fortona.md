@@ -24,7 +24,7 @@
 
 ## 1. Overview
 
-The FZSoNick 48TL200 is a 48 V sodium-nickel ("salt") battery with a built-in BMS that Eniris lists under the Fortona name. Its internal temperature is hundreds of degrees; the thresholds in the Victron driver put the warning at 340 C and the alarm at 350 C. The battery has a USB service port and an RS485 Modbus port, with CAN or Ethernet as options.
+The FZSoNick 48TL200 is a 48 V sodium-nickel ("salt") battery with a built-in BMS that Documentation lists under the Fortona name. Its internal temperature is hundreds of degrees; the thresholds in the Victron driver put the warning at 340 C and the alarm at 350 C. The battery has a USB service port and an RS485 Modbus port, with CAN or Ethernet as options.
 
 The vendor's Modbus document (TB_48TL200_ModBus-protocol, Rev. 7) is not public. Victron ships a Venus OS driver, `dbus-fzsonick-48tl`, that reads the battery over RS485 and cites that document, and a copy of it is on GitHub. The MPG map follows the driver: 38 read-only rows, all input registers.
 
@@ -41,7 +41,7 @@ The vendor's Modbus document (TB_48TL200_ModBus-protocol, Rev. 7) is not public.
 | Addressing | 0-based, registers 999 to 1054 |
 | Block size | The driver reads 56 registers in one frame, so `batch_size` is 56 |
 
-The earlier stub used 9600 baud. The Eniris page does not state the serial settings in the part that could be read, so the 115200 8N2 settings come from the driver alone. The MPG transport needs `stopbits = 2` in its section.
+The earlier stub used 9600 baud. The controller documentation page does not state the serial settings in the part that could be read, so the 115200 8N2 settings come from the driver alone. The MPG transport needs `stopbits = 2` in its section.
 
 ---
 
@@ -49,7 +49,7 @@ The earlier stub used 9600 baud. The Eniris page does not state the serial setti
 
 Per the 48TL200 manual, the RS485 port is an RJ45 socket: pin 6 is RS485 ground, pin 7 is D+ and pin 8 is D-. The same pins carry CAN on the optional CAN version. The battery has an output and an input RJ45 port so that several batteries can be daisy-chained on one RS485 bus.
 
-| Battery | Eniris controller OM1 / IG8 | RS485-USB converter | RS485-Ethernet converter |
+| Battery | Controller OM1 / IG8 | RS485-USB converter | RS485-Ethernet converter |
 | --- | --- | --- | --- |
 | RS485 D+ | RS485 A / RS485_POS | RS485 A | TX+ |
 | RS485 D- | RS485 B / RS485_NEG | RS485 B | TX- |
@@ -144,6 +144,5 @@ The Victron driver has run on real FZSoNick systems and publishes this data to V
 - Victron Venus OS driver `dbus-fzsonick-48tl` (copy: [stanhausc/fzsonic-48tl](https://github.com/stanhausc/fzsonic-48tl), no licence file) for the registers, scales, offsets, serial settings and alarm bits, citing the FZSoNick Modbus protocol Rev. 7.1
 - Victron community, [Integration between Victron and Sodium Battery 48TL200](https://community.victronenergy.com/t/integration-between-victron-and-sodium-battery-48tl200/6089) (the driver ships with Venus OS)
 - FZSoNick 48TL200 Installation and Operating Instructions, July 2017 (default Modbus address 0x02, RJ45 pinout, daisy-chain wiring)
-- Eniris controller documentation, [Fortona](https://docs2.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Fortona) (supported device, RS485 only, RJ45 wiring, unique addresses)
 - `protocols/fortona/fortona_48tl200_fzsonick.json`
 - `protocols/fortona/fortona_48tl200_fzsonick.input_registry_map.csv`

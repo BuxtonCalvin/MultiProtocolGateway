@@ -37,7 +37,7 @@ The Inverter vision one is a rebadged FoxESS hybrid inverter: the foxess_modbus 
 | Baud | 9600 for RS485 |
 | Slave address | Not documented; other integrations use 247 on FoxESS units |
 | Inverter setting | SunSpec mode must be off (PROT-F, not PROT-S) |
-| Firmware | The Eniris controller documentation lists master 1.62 and manager 1.34 as the minimum |
+| Firmware | Documentation lists master 1.62 and manager 1.34 as the minimum |
 
 ---
 
@@ -127,6 +127,5 @@ Solarwatt does not publish a register document. The map is derived from the merg
 ## 11. Source Documents
 
 - nathanmarlor/foxess_modbus: `entities/entity_descriptions.py` and `entities/modbus_fault_sensor.py` (H3-Smart definitions) and pull request #979 (SOLARWATT Inverter vision one and three)
-- Eniris controller documentation, Solarwatt page (supported devices and firmware)
 - `protocols/solarwatt/solarwatt_vision_one.json`
 - `protocols/solarwatt/solarwatt_vision_one.holding_registry_map.csv`

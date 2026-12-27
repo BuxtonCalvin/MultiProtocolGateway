@@ -3,7 +3,7 @@
   "baud": "9600",
   "batch_size": "40",
   "address": 247,
-  "note": "Stub only: Ampowr does not publish a Modbus register map. Default bus address is 247 for Modbus RTU (the address setting above) and 255 for Modbus TCP, per the Eniris documentation.",
+  "note": "Stub only: Ampowr does not publish a Modbus register map. Default bus address is 247 for Modbus RTU (the address setting above) and 255 for Modbus TCP, per Documentation.",
   "send_holding_register": "true",
   "send_input_register": "false",
   "send_coil_register": "false",

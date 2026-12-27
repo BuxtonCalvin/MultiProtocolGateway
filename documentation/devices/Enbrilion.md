@@ -1,7 +1,7 @@
 # EnBrilion KorONE 233 - MQTT Integration Guide
 
 > **Supported Models:** EnBrilion KorONE 233 all-in-one liquid-cooled commercial and industrial energy storage cabinet (`enbrilion_korone_233`, stub)
-> **Protocol:** Modbus RTU over RS485 or Modbus TCP over Ethernet (per the Eniris documentation)
+> **Protocol:** Modbus RTU over RS485 or Modbus TCP over Ethernet (per Documentation)
 > **Status:** **Stub only.** No register map is included yet: EnBrilion does not publish one. This page records what is publicly known so the device can be probed and a map built
 
 ---
@@ -30,7 +30,7 @@ EnBrilion AB is a Swedish company based in Stockholm that builds battery energy 
 
 The KorONE 233 is a single-PCS unit; the sister model KorONE 466 doubles the PCS and battery cluster. Up to ten PCS modules can be paralleled, which gives a stated maximum of 1.2 MW and 2.3 MWh per site. The unit also has a cloud server with an app and web portal.
 
-Eniris and the Sofar EMS manual list the KorONE 233 under "PV hybrid and battery inverters". The product is an energy storage cabinet, so the stub name `enbrilion_korone_233` and the Eniris wording both refer to the cabinet's PCS and EMS interface.
+Documentation and the Sofar EMS manual list the KorONE 233 under "PV hybrid and battery inverters". The product is an energy storage cabinet, so the stub name `enbrilion_korone_233` and the controller documentation wording both refer to the cabinet's PCS and EMS interface.
 
 EnBrilion's 2025 product catalogue no longer lists the KorONE name. It lists the EnFlow and EnAqua 130 kW / 261 kWh cabinets, which have a similar layout, and the catalogue gives their communication protocols as IEC 61850, Modbus and TCP. Whether those are renamed successors to the KorONE 233 is not stated anywhere, so MPG does not assume that their register layout is the same.
 
@@ -40,19 +40,19 @@ EnBrilion's 2025 product catalogue no longer lists the KorONE name. It lists the
 
 | Setting | Value |
 | --- | --- |
-| Interfaces | Modbus TCP (Ethernet) and RS485, per the Eniris documentation |
-| Curtailment | Supported, per the Eniris documentation. The Sofar EMS manual shows no support for reactive power control |
+| Interfaces | Modbus TCP (Ethernet) and RS485, per the controller documentation |
+| Curtailment | Supported, per the controller documentation. The Sofar EMS manual shows no support for reactive power control |
 | Baud | Not published. The protocol file carries 9600 as a placeholder that no source confirms |
 | Data bits, parity, stop bits | Not published |
 | Slave ID | Not published |
 
-Eniris advises keeping the factory-default baud rate, parity and stop bits, and giving every device on the RS485 bus a unique address, starting at 1. Because none of these values is published for the KorONE, read them from the unit's display or commissioning tool before polling. If the first combination gets no reply, try 9600, 19200 and 115200 baud with each parity setting.
+The controller documentation advises keeping the factory-default baud rate, parity and stop bits, and giving every device on the RS485 bus a unique address, starting at 1. Because none of these values is published for the KorONE, read them from the unit's display or commissioning tool before polling. If the first combination gets no reply, try 9600, 19200 and 115200 baud with each parity setting.
 
 ---
 
 ## 3. Wiring
 
-Eniris documents a three-wire RS485 connection to its controller:
+The controller documentation shows a three-wire RS485 connection to the controller:
 
 | Device terminal | Role |
 | --- | --- |
@@ -66,7 +66,7 @@ There is no common industry convention for naming RS485 A and B, so if the unit 
 
 ## 4. Why There Is No Register Map
 
-No public register document exists for the KorONE. The searches covered EnBrilion's own site, its 2025 catalogue and 2025 KorONE brochure, the Eniris and Sofar EMS controller documentation, community forums and general Modbus map repositories. Every source confirms that Modbus is available, and none lists a register address, data type, scale or access mode. The Eniris pages are written for installers and do not give register addresses either (see [Eniris.md](Eniris.md)).
+No public register document exists for the KorONE. The searches covered EnBrilion's own site, its 2025 catalogue and 2025 KorONE brochure, the third-party and Sofar EMS controller documentation, community forums and general Modbus map repositories. Every source confirms that Modbus is available, and none lists a register address, data type, scale or access mode. The controller documentation pages are written for installers and do not give register addresses either.
 
 MPG does not guess at a layout. The register map has to come from a document supplied by EnBrilion or the installer (EnBrilion's published contact is `info@enbrilion.com`), or from a scan of a real unit.
 
@@ -83,8 +83,7 @@ MPG does not guess at a layout. The register map has to come from a document sup
 
 ## 6. Source Documents
 
-- Eniris (SmartgridOne) controller documentation, [Enbrilion Inverters](https://docs.eniris.io/en/Controller/Devices/PV-hybrid-and-battery-inverters/Enbrilion) (supported interfaces, curtailment, RS485 wiring)
-- Sofar EMS manual, [Enbrilion Inverters](https://manual-sofar.eniris.be/en/Controller/Devices/PV-hybrid-and-battery-inverters/Enbrilion) (the same device list, with reactive power control shown as not supported and the RS485 addressing advice)
+- Sofar EMS manual, Enbrilion Inverters page (the same device list, with reactive power control shown as not supported and the RS485 addressing advice)
 - EnBrilion, [KorONE 233 / 466 brochure](https://easyfairsassets.com/sites/139/2025/01/EnBrilion-KorONE233-466-final.pdf) (system architecture, 120 kW PCS, 233 kWh cluster, scalability)
 - EnBrilion, [Product catalogue 2025](https://www.enbrilion.com/_files/ugd/2c4e33_baf030b536bd48ef921bcc97b158e2b5.pdf?index=true) (current cabinets and their communication protocols)
 - EnBrilion, [Energy Storage Systems](https://www.enbrilion.com/products/energystoragesystems) (company and product overview)

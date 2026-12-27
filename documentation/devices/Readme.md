@@ -26,8 +26,6 @@
 
 ## Supported Devices
 
-> **Eniris / SmartgridOne cross-reference:** [Eniris.md](Eniris.md) explains how the [Eniris controller documentation](https://docs.eniris.io/en/Controller/Devices) is used across these guides, lists every manufacturer whose guide or protocol file cites it, and records the defaults and disagreements that come from it.
-
 ### Batteries
 
 | Manufacturer | Key Models | Interface | Protocol | Guide |
@@ -114,7 +112,7 @@
 | [ESY](ESY.md) | Sunhome HM6 single-phase hybrid inverter (partial map) | RS485 RJ45 | Modbus RTU | [ESY.md](ESY.md) |
 | [FoxESS](FoxESS.md) | H1, KH, H3-style inverters | LAN / RS485 | Modbus TCP / RTU | [FoxESS.md](FoxESS.md) |
 | [Fronius](Fronius.md) | Primo GEN24, Symo GEN24, Symo, Primo | Ethernet / RS485 (GEN24) | Modbus TCP / JSON API | [Fronius.md](Fronius.md) |
-| [GoodWe](GoodWe.md) | Energy storage / hybrid (Eniris RS485) | RS485 EMS | Modbus RTU | [GoodWe.md](GoodWe.md) |
+| [GoodWe](GoodWe.md) | Energy storage / hybrid (controller documentation RS485) | RS485 EMS | Modbus RTU | [GoodWe.md](GoodWe.md) |
 | [Growatt](Growatt.md) | SPF off-grid; MIN, MOD, MID, SPH, SPA, WIT and UE series | USB / RS485 | Modbus RTU | [Growatt.md](Growatt.md) |
 | [Huawei](Huawei.md) | SUN2000 residential/commercial inverters | Ethernet / RS485 | Modbus TCP / RTU | [Huawei.md](Huawei.md) |
 | [Hypontech](Hypontech.md) | HPS, HPK, HPT on-grid inverters | RS485 | Modbus RTU | [Hypontech.md](Hypontech.md) |

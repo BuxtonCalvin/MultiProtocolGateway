@@ -29,7 +29,7 @@ The vendor's Jup Modbus protocol is published in a community ESPHome project tha
 
 | Setting | Value |
 | --- | --- |
-| Port | D-B/485 (Eniris) |
+| Port | D-B/485 |
 | Baud / format | 9600, 8N1 |
 | Address | 1 (community project) |
 | Function codes | 03 read, 16 write |
@@ -78,4 +78,3 @@ bridge = transport.mqtt
 ## 8. Source Documents
 
 - [chisage-jup-esphome](https://github.com/SipT1k/chisage-jup-esphome), including `TI_20250306_Jup Modbus Protocol_V1.0.5_EN.xlsx`
-- [Eniris, Chisage](https://docs.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Chisage)

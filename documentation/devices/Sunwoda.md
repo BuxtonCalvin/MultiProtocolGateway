@@ -29,7 +29,7 @@ SunESS-H systems expose an external EMS port, the PCS communication port, that c
 | Setting | Value |
 | --- | --- |
 | Protocol | Modbus RTU |
-| Baud | Sources disagree: 9600 or 19200 in one revision of the Eniris documentation, 57600 in another. The protocol file keeps 9600 |
+| Baud | Sources disagree: 9600 or 19200 in one revision of the Documentation, 57600 in another. The protocol file keeps 9600 |
 | Data bits, parity, stop bits | 8, none, 1 |
 | Slave ID | 1 |
 
@@ -58,7 +58,7 @@ In the PowerLite app (Bluetooth or Wi-Fi), open the device settings, then PCS Se
 
 ## 5. Why There Is No Register Map
 
-The Eniris documentation states that the actual SunESS register maps are not included in the manufacturer manual and must be requested from Sunwoda or from the inverter or EMS vendor. I could not find a public register document, and the register layout is not guessed here.
+The controller documentation states that the actual SunESS register maps are not included in the manufacturer manual and must be requested from Sunwoda or from the inverter or EMS vendor. I could not find a public register document, and the register layout is not guessed here.
 
 ---
 
@@ -72,5 +72,4 @@ The Eniris documentation states that the actual SunESS register maps are not inc
 
 ## 7. Source Documents
 
-- Eniris (SmartgridOne) controller documentation, Sunwoda SunESS page (connection settings, RJ45 pinout, PCS protocol setting)
 - `protocols/sunwoda/sunwoda_energy_meter.json`

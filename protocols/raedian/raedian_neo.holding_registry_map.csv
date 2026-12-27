@@ -1,5 +1,5 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-"# SOURCES: evcc charger/raedian.go, which cites Raedian's 'Modbus Protocol RAEDIAN AC Wallbox v0.3' (the document itself could not be retrieved); nobrega8/mbmap-library maps/raedian/neo.mbmap.json; evcc discussion 28261; docs.eniris.com. Not tested by the maintainer.",,,,,,,,,,,,
+"# SOURCES: evcc charger/raedian.go, which cites Raedian's 'Modbus Protocol RAEDIAN AC Wallbox v0.3' (the document itself could not be retrieved); nobrega8/mbmap-library maps/raedian/neo.mbmap.json; evcc discussion 28261; Documentation. Not tested by the maintainer.",,,,,,,,,,,,
 "# TRANSPORT: Modbus RTU over RS485, 9600 8N1, unit ID set on the charger (1 by default). Enable Modbus RTU in the charger settings. Holding registers (FC03); writes FC16.",,,,,,,,,,,,
 "# SCOPE: RAEDIAN NEO AC wallbox. 32-bit values are two registers, high word at the lower address. The start/stop register 33029 (0x8105) is not mapped: sources disagree on whether 1 starts or stops a session.",,,,,,,,,,,,
 "# STATIC: serial number, firmware version and rated current are read once per connection (startup). Everything else is polled.",,,,,,,,,,,,

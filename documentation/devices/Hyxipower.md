@@ -35,4 +35,3 @@ Input registers (FC04) hold measurements, BMS and meter data and energy counters
 ## Sources
 
 - [MEOoms/Hyxi-all-in-one-HA-local-modbus-integration](https://github.com/MEOoms/Hyxi-all-in-one-HA-local-modbus-integration), which follows HYXiPower `RS485_MODBUS_Three-phase` V4.1
-- [Eniris HYXiPower hybrid inverter page](https://docs.eniris.be/en/Controller/Devices/PV-hybrid-and-battery-inverters/HYXiPOWER/Hybrid%20Inverters)

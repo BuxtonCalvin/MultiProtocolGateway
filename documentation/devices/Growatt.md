@@ -62,7 +62,7 @@ Growatt SPF-series inverters expose a Modbus RTU interface via USB (and RS485 on
 
 Prefer the series map: the combined map also asks for blocks your device may not have.
 
-`growatt_min_series` and `growatt_mod_series` use the same register ranges today. Eniris also lists MID 11-30K-TL3-XH; V1.24 places TL3-XH storage in the 3000 range, so if `growatt_mid_series` shows no battery data on an XH unit, try `growatt_mod_series`.
+`growatt_min_series` and `growatt_mod_series` use the same register ranges today. Documentation also lists MID 11-30K-TL3-XH; V1.24 places TL3-XH storage in the 3000 range, so if `growatt_mid_series` shows no battery data on an XH unit, try `growatt_mod_series`.
 
 ### Battery (BMS) maps
 

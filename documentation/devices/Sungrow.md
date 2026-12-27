@@ -158,7 +158,6 @@ Use `sungrow_sg` instead for SG string inverters. Both current protocol maps rea
 
 - Sungrow third-party compatibility overview: <https://ger.sungrowpower.com/upload/file/20250212/EN_Third-party_Compatibility_Overview.pdf>
 - Sungrow SG350HX product documentation: <https://en.sungrowpower.com/productDetail/2305/string-inverter-sg350hx>
-- SmartgridOne Sungrow connection notes: <https://docs.eniris.io/en/Controller/Devices/PV-hybrid-and-battery-inverters/Sungrow/Sungrow%20Inverters>
 - OpenHAB Sungrow binding documentation: <https://www.openhab.org/addons/bindings/modbus.sungrow/>
 - Public Sungrow SH10RT Modbus register list: <https://gist.github.com/janispritzkau/277f94f28421e60308c9f99a736621fa>
 - Public Sungrow inverter mapping notes: <https://studylib.net/doc/28009104/sg3125hv-20---inverter-mapping-details>

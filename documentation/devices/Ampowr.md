@@ -10,7 +10,7 @@
 
 Ampowr does not publish a Modbus register map for the AmpiHome. Public searches found only marketing material and a datasheet, and no community project (evcc, Home Assistant, ioBroker) has one. Ampowr's API appears to be under NDA and tightly controlled, so a map can only be built from a document supplied by Ampowr or an installer.
 
-The Eniris documentation lists the AmpiHome next to Sofar hybrids, which suggests a Sofar-based design, but no source confirms that the register layouts match, so MPG does not reuse a Sofar map.
+Documentation lists the AmpiHome next to Sofar hybrids, which suggests a Sofar-based design, but no source confirms that the register layouts match, so MPG does not reuse a Sofar map.
 
 ## Default bus addresses
 
@@ -23,7 +23,7 @@ The `address` value is informational for now: the Modbus transports take the uni
 
 ## Connecting a unit
 
-Eniris documents this for the single-phase AmpiHome. In the ESS Link app open My, My Device, the device's Comm No. and Parameter Settings, set Working Mode to "Timed Charge Mode (C&D)", then under Advanced set "BMS1 RS485 Multiplexing" to "Slave Secondary Port". Give every device on the RS485 bus a unique address and keep the factory baud rate, parity and stop bits.
+Documentation describes this for the single-phase AmpiHome. In the ESS Link app open My, My Device, the device's Comm No. and Parameter Settings, set Working Mode to "Timed Charge Mode (C&D)", then under Advanced set "BMS1 RS485 Multiplexing" to "Slave Secondary Port". Give every device on the RS485 bus a unique address and keep the factory baud rate, parity and stop bits.
 
 ## MPG Configuration (stub)
 
@@ -40,5 +40,4 @@ The stub reads no registers. To use the Analyze page against a real unit, see th
 
 ## Sources
 
-- Eniris, [Ampowr inverters](https://docs.eniris.be/Devices/PV-hybrid-and-battery-inverters/Ampowr/)
 - `protocols/ampowr/ampowr_ampihome.json`

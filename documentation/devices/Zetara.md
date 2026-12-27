@@ -166,7 +166,7 @@ For the inverter's RS485 port use `transport = modbus_rtu` with `port`, `baudrat
 ## 11. Source Documents
 
 - *The Communication Protocol Between 48V-15S/16S Lithium Battery Module and Inverter (RS485)*, 48V SLPO series BMS
-- Sofar EMS manual, Zetara Inspiration-T page (<https://manual-sofar.eniris.be/en/Controller/Devices/PV-hybrid-and-battery-inverters/Zetara>)
+- Sofar EMS manual, Zetara Inspiration-T page
 - [AlphaESS.md](AlphaESS.md) and its source documents, for the Smile register layout
 - `protocols/zetara/zetara_bms_slpo.json`
 - `protocols/zetara/zetara_bms_slpo.holding_registry_map.csv`

@@ -19,12 +19,10 @@ address = 1
 
 ## What is known
 
-A third-party compatibility list names Modbus RTU and TCP for the BCS1250K to BCS1725K-B-HUD range. It gives no registers. Eniris gives serial settings for Kehua string inverters, which may not apply to this product.
+A third-party compatibility list names Modbus RTU and TCP for the BCS1250K to BCS1725K-B-HUD range. It gives no registers. Documentation gives serial settings for Kehua string inverters, which may not apply to this product.
 
 The stub reads no registers. Ask Kehua or your integrator for the PCS Modbus document, or see [Analyze](../usage/Analyze.md). Do not use a string inverter register list on this PCS.
-
 
 ## Sources
 
 - [Elum compatibility list](https://3981853.fs1.hubspotusercontent-na1.net/hubfs/3981853/Website%20resources%20downloads/Elum_Compatibility-List_ENG_V05.04.2023.pdf)
-- [Eniris Kehua page](https://docs.eniris.com/en/Controller/Devices/PV-hybrid-and-battery-inverters/Kehua)
