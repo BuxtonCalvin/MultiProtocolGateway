@@ -1,4 +1,4 @@
-# Bluetooth Batteries (JBD, EG4, PACE, JK-PB, Daly, Renogy, LiTime, ANT) - MQTT Integration Guide
+# Bluetooth Batteries (JBD, EG4, PACE, JK-PB, Daly, Renogy, LiTime, ANT, Seplos) - MQTT Integration Guide
 
 > **Supported Models:** JBD / Xiaoxiang / Overkill Solar, EG4 LL / LL-S / LifePower4, PACEEX smart BMS, JK (Jikong) BMS including the JK-PB series, Daly smart BMS, Renogy (BT-1 / BT-2), LiTime and its rebrands, ANT BMS, Seplos V2
 > **Protocols:** `jbd_bms`, `eg4_ll_s`, `paceex_bms`, `jk_bms_ble`, `daly_bms_d2`, `daly_bms_x81`, `renogy_bms`, `litime_bms`, `ant_bms`, `seplos_bms_v2`
@@ -34,16 +34,18 @@ Each manufacturer speaks its own protocol, so each has a transport of its own on
 ## 2. Supported Devices
 
 | Device | Transport | `protocol_version` | Service / notify / write | Map |
-| --- | --- | --- | --- | --- |
-| JBD / Xiaoxiang / Overkill Solar / SBL / Supervolt and other JBD white-labels (12V and 48V) | `serial_bluetooth_jbd` | `jbd_bms` | `ff00` / `ff01` / `ff02` | shared with the UART transport |
-| EG4 LL, LL-S and LifePower4 with the Bluetooth module (Modbus RTU over BLE) | `serial_bluetooth_eg4` | `eg4_ll_s` | `1000` / `1002` / `1001` | shared with `modbus_eg4_ll_s_rtu` |
-| PACEEX smart BMS (advertises as `PC-xxxx`) | `serial_bluetooth_pace` | `paceex_bms` | `fff0` / `fff1` / `fff2` | new |
-| JK (Jikong) BMS, JK-PB series and other firmware 11 or later | `serial_bluetooth_jk` | `jk_bms_ble` | `ffe0` / `ffe1` / `ffe1` | new |
-| Daly smart BMS, older boards (advertises as `DL-xxxx`) | `serial_bluetooth_daly` | `daly_bms_d2` | `fff0` / `fff1` / `fff2` | new |
-| Daly smart BMS, newer boards | `serial_bluetooth_daly` | `daly_bms_x81` | `fff0` / `fff1` / `fff2` | new |
-| Renogy Smart Lithium with a BT-1 / BT-2 module (`BT-TH-xxxx`) | `serial_bluetooth_renogy` | `renogy_bms` | `ffd0`+`fff0` / `fff1` / `ffd1` | new |
-| LiTime, Redodo, ECO-WORTHY T-series, Starry Sea (`L-12...`, `LT-...`, `P-...`, `R-...`, `T-...`, `S-...`) | `serial_bluetooth_litime` | `litime_bms` | `ffe0` / `ffe1` / `ffe2` | new |
+| Per-brand guides: [ANT.md](ANT.md), [Daly.md](Daly.md), [LiTime.md](LiTime.md), [Renogy.md](Renogy.md), [Seplos.md](Seplos.md).
+
+--- | --- | --- | --- | --- |
 | ANT BMS (`ANT-BLE24...`, `ANT-BLE3...`) | `serial_bluetooth_ant` | `ant_bms` | `ffe0` / `ffe1` / `ffe1` | new |
+| Daly smart BMS, newer boards | `serial_bluetooth_daly` | `daly_bms_x81` | `fff0` / `fff1` / `fff2` | new |
+| Daly smart BMS, older boards (advertises as `DL-xxxx`) | `serial_bluetooth_daly` | `daly_bms_d2` | `fff0` / `fff1` / `fff2` | new |
+| EG4 LL, LL-S and LifePower4 with the Bluetooth module (Modbus RTU over BLE) | `serial_bluetooth_eg4` | `eg4_ll_s` | `1000` / `1002` / `1001` | shared with `modbus_eg4_ll_s_rtu` |
+| JBD / Xiaoxiang / Overkill Solar / SBL / Supervolt and other JBD white-labels (12V and 48V) | `serial_bluetooth_jbd` | `jbd_bms` | `ff00` / `ff01` / `ff02` | shared with the UART transport |
+| JK (Jikong) BMS, JK-PB series and other firmware 11 or later | `serial_bluetooth_jk` | `jk_bms_ble` | `ffe0` / `ffe1` / `ffe1` | new |
+| LiTime, Redodo, ECO-WORTHY T-series, Starry Sea (`L-12...`, `LT-...`, `P-...`, `R-...`, `T-...`, `S-...`) | `serial_bluetooth_litime` | `litime_bms` | `ffe0` / `ffe1` / `ffe2` | new |
+| PACEEX smart BMS (advertises as `PC-xxxx`) | `serial_bluetooth_pace` | `paceex_bms` | `fff0` / `fff1` / `fff2` | new |
+| Renogy Smart Lithium with a BT-1 / BT-2 module (`BT-TH-xxxx`) | `serial_bluetooth_renogy` | `renogy_bms` | `ffd0`+`fff0` / `fff1` / `ffd1` | new |
 | Seplos V2 BMS (`BP02...` to `BP29...`) | `serial_bluetooth_seplos` | `seplos_bms_v2` | `ff00` / `ff01` / `ff02` | new |
 
 `paceex_bms` is not the Modbus protocol of the PACE RS485 batteries (see [PACE.md](PACE.md)) and `jk_bms_ble` is not the RS485 protocol of [JK.md](JK.md); they are the protocols those manufacturers' Bluetooth modules speak.

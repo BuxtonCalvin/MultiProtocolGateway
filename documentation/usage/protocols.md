@@ -911,7 +911,6 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 
 | Protocol Name | Device | Transport |
 | --- | --- | --- |
-| `a_tronix` | A-Tronix Hybridpower AX2 Gen3 hybrid inverters (Solinteg / Wattsonic layout) | Modbus RTU |
 | `abb_b21` | ABB B21 / B23 / B24 energy meters | Modbus RTU |
 | `abb_fimer_react2_sunspec` | ABB / FIMER REACT2 SunSpec | Modbus TCP |
 | `abb_fimer_sunspec` | ABB / FIMER legacy SunSpec inverters | Modbus RTU |
@@ -929,18 +928,15 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `anexo_energy_meter` | Anexo (EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus) | Modbus RTU |
 | `ant_bms` | ANT BMS | Bluetooth LE |
 | `apsystems_ecu_sunspec` | APsystems ECU SunSpec gateway | Modbus TCP |
+| `a_tronix` | A-Tronix Hybridpower AX2 Gen3 hybrid inverters (Solinteg / Wattsonic layout) | Modbus RTU |
 | `autel_maxicharger` | Autel MaxiCharger AC Wallbox / Elite, AC Ultra and AC Single Charger | Modbus TCP |
 | `autel_maxicharger_dc` | Autel MaxiCharger DC chargers (DH, DS, DT, DC Compact, DC Fast, DC HiPower) | Modbus TCP |
 | `bmr_pla33` | BMR PLA33RX and PLA33RX E DL network analyzers | Modbus RTU |
-| `carlo_em24_din` | Carlo Gavazzi EM24-DIN PFA / PFB / X (RS-485) | Modbus RTU |
-| `carlo_em300_et300` | Carlo Gavazzi EM330, EM340, ET330, ET340 three-phase meters | Modbus RTU |
 | `carlo_em111_et112` | Carlo Gavazzi EM111 / EM112 / ET111 / ET112 single-phase meters | Modbus RTU |
-| `carlo_em530_em540` | Carlo Gavazzi EM530 / EM540 three-phase meters | Modbus RTU |
+| `carlo_em24_din` | Carlo Gavazzi EM24-DIN PFA / PFB / X (RS-485) | Modbus RTU |
 | `carlo_em24_e1` | Carlo Gavazzi EM24 E1 (Modbus TCP) | Modbus TCP |
-| `chisage_jup` | Chisage JUP hybrid inverter | Modbus RTU |
-| `hypontech_pv_ongrid_inverter_1_phase` | Hypontech HPK / HPS / HPT on-grid inverter | Modbus RTU |
-| `sofar_g3` | Sofar G3 / HYD 5-20KTL three-phase hybrid | Modbus RTU |
-| `sofar_hyd3000` | Sofar HYD 3000-6000 ES | Modbus RTU |
+| `carlo_em300_et300` | Carlo Gavazzi EM330, EM340, ET330, ET340 three-phase meters | Modbus RTU |
+| `carlo_em530_em540` | Carlo Gavazzi EM530 / EM540 three-phase meters | Modbus RTU |
 | `chint_ddsu666` | Chint DDSU666 and DDSU666-CT single-phase meters | Modbus RTU |
 | `chisage_jup` | Chisage Jup single-phase hybrid inverter | Modbus RTU |
 | `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |
@@ -953,9 +949,9 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `delta_rpi_m_series` | Delta RPI M6 to M30 solar inverters (variants 200-206) | Delta serial |
 | `delta_rpi_sunspec` | Delta RPI inverters switched to SunSpec (models 103, 120-123, 160) | Modbus RTU |
 | `deye_sunsynk` | Deye / Sunsynk single-phase hybrid inverters, core monitoring subset | Modbus |
-| `deye_sunsynk_hybrid` | Deye / Sunsynk single-phase hybrid inverters (SG01/02/03/04/05LP1 and US split-phase SG01LP1-US), full map | Modbus |
-| `deye_sunsynk_3ph_lv` | Deye / Sunsynk three-phase low-voltage hybrid inverters (SG04LP3 / SG05LP3) | Modbus |
 | `deye_sunsynk_3ph_hv` | Deye / Sunsynk three-phase high-voltage hybrid inverters (SG01HP3 / SG02HP3) | Modbus |
+| `deye_sunsynk_3ph_lv` | Deye / Sunsynk three-phase low-voltage hybrid inverters (SG04LP3 / SG05LP3) | Modbus |
+| `deye_sunsynk_hybrid` | Deye / Sunsynk single-phase hybrid inverters (SG01/02/03/04/05LP1 and US split-phase SG01LP1-US), full map | Modbus |
 | `deye_sunsynk_micro_ess` | Deye hybrid microinverter / ESS units | Modbus |
 | `dornscheidt_pro380` | KDK Dornscheidt PRO380 Modbus three-phase energy meters (same map as Inepro) | Modbus RTU |
 | `eastron_eastron_sdm120m` | Eastron SDM120M single-phase energy meter | Modbus RTU |
@@ -976,30 +972,29 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `growatt_2020_v1.24` | Growatt inverter protocol v1.24 | Modbus RTU |
 | `growatt_bms_canbus_v1.04` | Growatt BMS CAN bus v1.04 | CAN bus |
 | `growatt_bms_rs485_1xsxxp_ess_v2.01` | Growatt BMS RS-485 ESS v2.01 | Modbus RTU |
-| `growatt_v0.14` | Growatt SPF / off-grid inverter v0.14 | Modbus RTU |
+| `growatt_mid_series` | Growatt MID / MAC / MAX TL3-X inverter | Modbus RTU |
 | `growatt_min_series` | Growatt MIN / TL-X / TL-XH inverter | Modbus RTU |
 | `growatt_mod_series` | Growatt MOD TL3-XH inverter | Modbus RTU |
-| `growatt_mid_series` | Growatt MID / MAC / MAX TL3-X inverter | Modbus RTU |
-| `growatt_sph_series` | Growatt SPH single-phase hybrid | Modbus RTU |
 | `growatt_spa_series` | Growatt SPA AC-coupled storage | Modbus RTU |
-| `growatt_wit_series` | Growatt WIT / WIS commercial storage | Modbus RTU |
+| `growatt_sph_series` | Growatt SPH single-phase hybrid | Modbus RTU |
 | `growatt_ue_series` | Growatt UE grid-tied inverter | Modbus RTU |
-| `hypontech_pv_ongrid_inverter_1_phase` | Hypontech HPS, HPK and HPT on-grid inverters | Modbus RTU |
-| `hyxipower_all_in_one_ess` | HYXiPower HYX-H three-phase hybrid inverters | Modbus RTU |
-| `itho_daalderop` | Itho Daalderop WPU heat pumps (I²C Modbus Module) | Modbus RTU |
-| `janitza_rmu_301_cbm` | Janitza RMU 301-CBM meter | Modbus RTU |
-| `kstar_blue_series` | KSTAR BluE-S single-phase hybrid inverters | Modbus RTU |
-| `legrand_emdx3` | Legrand EMDX3 multifunction meter 146 69 | Modbus RTU |
+| `growatt_v0.14` | Growatt SPF / off-grid inverter v0.14 | Modbus RTU |
+| `growatt_wit_series` | Growatt WIT / WIS commercial storage | Modbus RTU |
 | `hager_ec_series` | Hager EC series (ECR / ECA) energy meters | Modbus RTU |
 | `hdhk_16ch_ac_module` | HDHK 16-channel AC power monitor | Modbus RTU |
 | `huawei_sun2000` | Huawei SUN2000 inverters | Modbus TCP |
+| `hypontech_pv_ongrid_inverter_1_phase` | Hypontech HPS, HPK and HPT on-grid inverters | Modbus RTU |
+| `hyxipower_all_in_one_ess` | HYXiPower HYX-H three-phase hybrid inverters | Modbus RTU |
 | `inepro_inepro_pro380` | Inepro PRO380-Mod three-phase energy meter | Modbus RTU |
+| `itho_daalderop` | Itho Daalderop WPU heat pumps (I²C Modbus Module) | Modbus RTU |
+| `janitza_rmu_301_cbm` | Janitza RMU 301-CBM meter | Modbus RTU |
 | `jbd_bms` | JBD / Xiaoxiang / Overkill Solar smart BMS | JBD serial |
 | `jk_bms_4g_gps_serial` | JK (Jikong) JK-B / JK-BD / JK-PB BMS, 4G-GPS serial (UART protocol 000) | JK serial |
 | `jk_bms_ble` | JK (Jikong) BMS, JK-PB series and other firmware 11 or later | Bluetooth LE |
 | `jk_bms_modbus_rtu` | JK (Jikong) JK-PB / JK-B / JK-BD BMS, RS485 (UART protocol 001/013) | Modbus RTU |
 | `kostal_sunspec` | Kostal PLENTICORE / PIKO IQ SunSpec inverters | Modbus TCP |
-| `legrand_emdx3` | Legrand EMDX3 multifunction meter Cat. No. 046 76 | Modbus RTU |
+| `kstar_blue_series` | KSTAR BluE-S single-phase hybrid inverters | Modbus RTU |
+| `legrand_emdx3` | Legrand EMDX3 multifunction meter 146 69 | Modbus RTU |
 | `litime_bms` | LiTime, Redodo, ECO-WORTHY T-series and Starry Sea BMS | Bluetooth LE |
 | `lxp_12k_hybrid` | LuxPower LXP-LB 12K hybrid inverters | Modbus RTU |
 | `marstek_venus_c` | Marstek Venus C battery (generation 2 layout, shared with the Venus E v1/v2) | Modbus RTU / TCP |
@@ -1008,20 +1003,20 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `mennekes_amtron_charge_control` | Mennekes AMTRON Charge Control, Professional and AMEDIO Professional wallboxes (ECU controller) | Modbus TCP |
 | `mennekes_amtron_hcc3` | Mennekes AMTRON Xtra and Premium wallboxes (HCC3 controller) | Modbus TCP |
 | `next_power_victor_nm_re` | Next Power Victor NM RE | Modbus RTU |
+| `nibe_f_series_heatpump` | NIBE F-series heat pumps (MODBUS 40) | Modbus RTU |
 | `pace_bms_v1.3` | PACE BMS RS-485 v1.3 | Modbus RTU |
 | `paceex_bms` | PACEEX smart BMS | Bluetooth LE |
-| `powmr_hvm` | PowMr POW-HVM inverters with the WIFI-VM dongle (RS-232) | Modbus RTU |
+| `pilot_spm33` | Pilot SPM33 three-phase meter | Modbus RTU |
 | `powmr` | PowMr off-grid / hybrid inverters | Modbus RTU |
+| `powmr_hvm` | PowMr POW-HVM inverters with the WIFI-VM dongle (RS-232) | Modbus RTU |
 | `pylon_can` | Pylon / Pylontech low-voltage CAN bus | CAN bus |
 | `pylon_hv_can` | Pylon / Pylontech high-voltage CAN bus v1.17 (Force H / Dyness) | CAN bus |
 | `pylon_rs485_v3.3` | Pylon / Pylontech low-voltage RS-485 v3.3 | Pylon serial |
-| `renogy_bms` | Renogy Smart Lithium with a BT-1 / BT-2 module | Bluetooth LE |
-| `schuco_whitelabeled` | Schüco SGI string inverters (Kaco standard protocol) | Kaco serial (RS485) |
-| `nibe_f_series_heatpump` | NIBE F-series heat pumps (MODBUS 40) | Modbus RTU |
-| `pilot_spm33` | Pilot SPM33 three-phase meter | Modbus RTU |
 | `raedian_neo` | RAEDIAN NEO AC wallbox | Modbus RTU |
 | `remeha_heatpump` | Remeha appliances (GTW-08 gateway) | Modbus RTU |
+| `renogy_bms` | Renogy Smart Lithium with a BT-1 / BT-2 module | Bluetooth LE |
 | `schneider_compact_nsxe` | Schneider Electric ComPacT NSX circuit breakers with MicroLogic 5/6/7 trip units | Modbus RTU / TCP |
+| `schuco_whitelabeled` | Schüco SGI string inverters (Kaco standard protocol) | Kaco serial (RS485) |
 | `seplos_bms_v2` | Seplos V2 BMS | Bluetooth LE |
 | `siemens_pac2200` | Siemens SENTRON PAC2200 power monitoring device | Modbus TCP |
 | `siemens_pac3200` | Siemens SENTRON PAC3200 power monitoring device | Modbus TCP |
@@ -1033,12 +1028,13 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sinexcel_isuna` | Sinexcel Isuna single-phase hybrid inverters (partial community-derived map) | Modbus RTU |
 | `sma_energy_meter_speedwire` | SMA Energy Meter Speedwire | Speedwire (Ethernet) |
 | `sma_modbus_rtu` | SMA Modbus RTU map | Modbus RTU |
+| `sma_sunnyboy_tripower` | SMA Sunny Boy / Tripower | Modbus RTU |
 | `sma_sunny_home_manager` | SMA Sunny Home Manager | Modbus RTU |
 | `sma_sunny_island` | SMA Sunny Island | Modbus RTU |
 | `sma_sunny_island_canbus` | SMA Sunny Island external-BMS CAN | CAN bus |
-| `sma_sunnyboy_tripower` | SMA Sunny Boy / Tripower | Modbus RTU |
 | `sma_sunspec` | SMA Sunny Boy / Tripower / Highpower SunSpec inverters | Modbus TCP |
 | `sma_tripower_storage_hybrid` | SMA Tripower Storage Hybrid | Modbus RTU |
+| `socomec_atys_am` | Socomec ATyS aM0 automatic transfer switch controller | Modbus RTU |
 | `socomec_countis_e03` | Socomec Countis E03 single-phase active energy meter | Modbus RTU |
 | `socomec_countis_e04` | Socomec Countis E04 single-phase active energy meter | Modbus RTU |
 | `socomec_countis_e13` | Socomec Countis E13 and E14 single-phase active energy meters | Modbus RTU |
@@ -1061,15 +1057,16 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `socomec_diris_a40` | Socomec DIRIS A-40 and A-41 multifunction meters, firmware 1.7 and later | Modbus RTU |
 | `socomec_diris_b10` | Socomec DIRIS B-10 and B-30 multifunction meters | Modbus RTU |
 | `socomec_diris_digiware_s135` | Socomec DIRIS Digiware S-135 multifunction meter | Modbus RTU |
-| `socomec_atys_am` | Socomec ATyS aM0 automatic transfer switch controller | Modbus RTU |
+| `sofar_g3` | Sofar G3 / HYD 5-20KTL three-phase hybrid | Modbus RTU |
+| `sofar_hyd3000` | Sofar HYD 3000-6000 ES | Modbus RTU |
 | `sok_sk48v100_pace_bms` | SOK SK48V100 / PACE BMS | Modbus RTU |
 | `solaredge_sunspec` | SolarEdge SunSpec inverters | Modbus TCP |
+| `solark_hybrid` | Sol-Ark hybrid inverter | Modbus RTU |
+| `solark_v1.1` | Sol-Ark Modbus v1.1 | Modbus RTU |
 | `solarmax` | SolarMax SMT string inverters and SP series | Modbus TCP |
 | `solarmax_maxcomm` | SolarMax S, P and MT series inverters (MaxComm text protocol) | MaxComm serial / TCP |
 | `solarwatt_vision_one` | Solarwatt Inverter vision one (FoxESS H3-Smart registers) | Modbus RTU / TCP |
 | `solax_hybrid_g4` | SolaX X1/X3 Hybrid G4-style inverters | Modbus TCP |
-| `solark_hybrid` | Sol-Ark hybrid inverter | Modbus RTU |
-| `solark_v1.1` | Sol-Ark Modbus v1.1 | Modbus RTU |
 | `solinteg_integ_mht_25_50_k` | Solinteg INTEG MHT 25-50K inverters | Modbus RTU |
 | `solis_hybrid` | Solis / Ginlong hybrid inverters | Modbus TCP |
 | `solis_string` | Solis / Ginlong string inverters | Modbus TCP |

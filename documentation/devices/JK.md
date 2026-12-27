@@ -1,9 +1,9 @@
 # JK (Jikong) BMS - MQTT Integration Guide
 
 > **Supported Models:** Jikong JK-B / JK-BD series and JK-PB inverter / server-rack BMS
-> **Protocols:** two wired protocols, selected by the BMS UART setting: **`jk_bms_modbus_rtu`** (RS485 Modbus RTU) and **`jk_bms_4g_gps_serial`** (JK's 4G-GPS `4E 57` binary protocol)
+> **Protocols:** two wired protocols, selected by the BMS UART setting: **`jk_bms_modbus_rtu`** (RS485 Modbus RTU) and **`jk_bms_4g_gps_serial`** (JK's 4G-GPS `4E 57` binary protocol), plus **`jk_bms_ble`** over Bluetooth
 > **Interface:** UART1 / RS485 port on the BMS through a USB serial adapter
-> **Status:** both protocols available in MPG, read-only. **Bluetooth is not yet supported**
+> **Status:** both protocols available in MPG, read-only. Bluetooth (`jk_bms_ble`, firmware 11 or later) is described in [Bluetooth.md](Bluetooth.md)
 > **Wi-Fi / Ethernet:** the `4E 57` protocol (`jk_bms_4g_gps_serial`) through a transparent serial server is read by `serial_network_jk`; see [Network.md](Network.md).
 
 ---
@@ -26,13 +26,13 @@
 
 ## 1. Overview
 
-A JK BMS can be read three different ways, and each uses a **different protocol with different data**. MPG supports the first two and names each protocol after the interface it reads, so you can pick the right one from your BMS settings:
+A JK BMS can be read three different ways, and each uses a **different protocol with different data**. MPG supports all three. The wired ones are covered here and Bluetooth in [Bluetooth.md](Bluetooth.md). MPG names each protocol after the interface it reads, so you can pick the right one from your BMS settings:
 
 | Interface | JK name in the BMS settings | MPG protocol | MPG transport |
 | --- | --- | --- | --- |
 | RS485 Modbus RTU | **JK BMS RS485 Modbus V1.0** (UART protocol `001`, or `013` at 9600 baud) | `jk_bms_modbus_rtu` | `modbus_rtu` |
 | 4G-GPS binary serial | **4G-GPS Remote Module Common Protocol** (UART protocol `000`) | `jk_bms_4g_gps_serial` | `serial_jk` |
-| Bluetooth (BLE) | The phone-app link | supported via `serial_bluetooth_jk` | - |
+| Bluetooth (BLE) | The phone-app link | `jk_bms_ble` | `serial_bluetooth_jk` |
 
 > **Upgrade note:** the 4G-GPS protocol was previously called `jk_bms_rs485`. That name suggested RS485 Modbus, which it is not, so it was renamed `jk_bms_4g_gps_serial` (files `jk_bms_4g_gps_serial.json` and `jk_bms_4g_gps_serial.registry_map.csv`). If you already use it, change `protocol_version` in your configuration.
 
@@ -45,7 +45,7 @@ A JK BMS can be read three different ways, and each uses a **different protocol 
 | `001` JK BMS RS485 Modbus V1.0 | `jk_bms_modbus_rtu` | `modbus_rtu` | 115200 |
 | `013` (9600) JK BMS RS485 Modbus V1.0 | `jk_bms_modbus_rtu` | `modbus_rtu` | **9600** (set `baudrate = 9600`) |
 | `000` 4G-GPS Remote Module Common Protocol V4.2 | `jk_bms_4g_gps_serial` | `serial_jk` | 115200 |
-| Bluetooth only | `serial_bluetooth_jk` | - | - |
+| Bluetooth only | `jk_bms_ble` | `serial_bluetooth_jk` | - |
 
 **Recommendation:** use `jk_bms_modbus_rtu` whenever your BMS supports it (JK-PB and newer boards). It is a standard Modbus protocol, exposes far more data (per-cell balance-line resistance, balancing current and state, state of health, remaining and full capacity, runtime, five temperature sensors, 24 alarm bits and the protection settings) and can serve several packs on one bus. Use `jk_bms_4g_gps_serial` for older JK-B / JK-BD boards, or where the port cannot be set to Modbus.
 
@@ -214,7 +214,7 @@ Pick one protocol per BMS. Running both against the same pack would publish dupl
 | 4G-GPS: no reply on JK-PB | The port is not set to protocol `000` | Set 4G-GPS / GPS Remote Module Common Protocol, or use Modbus |
 | 4G-GPS: current sign looks wrong | Older firmware protocol version | The transport normalizes this using the protocol version byte; update the BMS firmware if values still look wrong |
 | 4G-GPS: no reply with `address = 0` | BMS uses another terminal number | Set `address` to the device address configured on the BMS |
-| Looking for a Bluetooth connection | MPG has no Bluetooth support for JK | Use a wired port |
+| Looking for a Bluetooth connection | Wired transports cannot read the Bluetooth link | Use `serial_bluetooth_jk` with `jk_bms_ble`; see [Bluetooth.md](Bluetooth.md) |
 
 ---
 
@@ -226,4 +226,4 @@ Pick one protocol per BMS. Running both against the same pack would publish dupl
 - Multiple JK-BMS over Modbus RS485, with the "JK BMS RS485 Modbus Universal Protocol V1.1" register table, UART1/UART2 protocol lists and wiring: <https://github.com/phinix-org/Multiple-JK-BMS-by-Modbus-RS485>
 - ESPHome JK-BMS component (RS485 Modbus and BLE), the source of the tested JK-PB register addresses: <https://github.com/syssi/esphome-jk-bms>
 - JK-PB Modbus support discussion: <https://github.com/syssi/esphome-jk-bms/issues/390>
-- JK BLE protocol implementation, for the future Bluetooth map: <https://github.com/patman15/BMS_BLE-HA>
+- JK BLE protocol implementation, a reference for the Bluetooth protocol: <https://github.com/patman15/BMS_BLE-HA>
