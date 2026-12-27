@@ -255,5 +255,39 @@
     "b0": "Turn off order",
     "b1": "PV low",
     "b2": "AC voltage or frequency out of scope"
+  },
+
+  "fault_bitcode_codes": {
+    "b1": "Communication error",
+    "b3": "StrReverse or StrShort fault",
+    "b4": "Model Init fault",
+    "b5": "Grid Volt Sample different",
+    "b6": "ISO Sample different",
+    "b7": "GFCI Sample different",
+    "b12": "AFCI Fault",
+    "b14": "AFCI Module fault",
+    "b17": "Relay check fault",
+    "b21": "Communication error",
+    "b22": "Bus Voltage error",
+    "b23": "AutoTest fail",
+    "b24": "No Utility",
+    "b25": "PV Isolation Low",
+    "b26": "Residual I High",
+    "b27": "Output High DCI",
+    "b28": "PV Voltage high",
+    "b29": "AC V Outrange",
+    "b30": "AC F Outrange",
+    "b31": "Temperature High"
+  },
+
+  "warning_bit_h_codes": {
+    "b0": "Fan warning",
+    "b1": "String communication abnormal",
+    "b2": "StrPIDconfig Warning",
+    "b4": "DSP and COM firmware unmatch",
+    "b6": "SPD abnormal",
+    "b7": "GND and N connect abnormal",
+    "b8": "PV1 or PV2 circuit short",
+    "b9": "PV1 or PV2 boost driver broken"
   }
 }

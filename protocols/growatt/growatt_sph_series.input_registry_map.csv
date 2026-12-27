@@ -75,7 +75,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 102,opfullwatt,opfullwatt,0.1W,UINT,,,R,,,power,measurement,
 104,deratingmode,deratingmode,,,,,R,,,,,
 105,fault_maincode,fault maincode,,,,,R,,,,,
-107,fault_bitcode,fault bitcode,,32BIT_FLAGS,,,R,,,,,
+106,fault_bitcode,fault bitcode,,32BIT_FLAGS,,,R,,,,,
 109,remotectrlpower,remotectrlpower,,,,,R,,Vendor register; scaling not field-verified,,,
 110,warning_bit_h,warning bit h,,16BIT_FLAGS,,,R,,,,,
 111,warn_subcode,warn subcode,,,,,R,,,,,
