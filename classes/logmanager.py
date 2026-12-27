@@ -236,11 +236,9 @@ _NOISE_RULES: tuple[NoiseRule, ...] = (
     NoiseRule(
         description="BlueZ passive BLE advertisement PropertiesChanged signal",
         needle="PropertiesChanged",
-        logger_prefix="bleak.backends.bluezdbus.manager",
         pattern=re.compile(
             r"PropertiesChanged\b.*'org\.bluez\.Device1',\s*\{"
-            r"\s*'(?:RSSI|ServiceData|ManufacturerData|TxPower)'\s*:\s*<[^>]*>"
-            r"(?:\s*,\s*'(?:RSSI|ServiceData|ManufacturerData|TxPower)'\s*:\s*<[^>]*>)*"
+            r"(?:\s*'(?:RSSI|ServiceData|ManufacturerData|TxPower)'\s*:\s*<[^>]*>\s*,?)+"
             r"\s*\},\s*\[\s*\]\s*\]$"
         ),
     ),
