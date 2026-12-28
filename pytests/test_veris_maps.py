@@ -135,3 +135,30 @@ def test_startup_rows() -> None:
         "veris_e51", Registry_Type.INPUT
     )
     assert not _startup("veris_h8035_h8036", Registry_Type.HOLDING)
+
+
+@pytest.mark.parametrize(
+    ("name", "registry", "address", "variable"),
+    [
+        ("veris_e23", Registry_Type.HOLDING, 1536, "energy_real"),
+        ("veris_e23", Registry_Type.HOLDING, 1648, "current_neutral"),
+        ("veris_e34", Registry_Type.INPUT, 10100, "total_energy_real"),
+        ("veris_e34", Registry_Type.INPUT, 10544, "block3_voltage_ll"),
+    ],
+)
+def test_supplied_list_anchor(
+    name: str, registry: Registry_Type, address: int, variable: str
+) -> None:
+    values: dict[str, int | float | str] = _decode(
+        name, registry, _float(address, 230.5)
+    )
+    assert values[variable] == 230.5
+
+
+@pytest.mark.parametrize("name", ["veris_e23", "veris_e34"])
+def test_unconfirmed_map_keeps_attribution_and_warning(name: str) -> None:
+    text: str = next(PROTOCOLS.glob(f"{name}.*_registry_map.csv")).read_text(
+        encoding="utf-8"
+    )
+    assert f"qbs-attribution:{name}" in text
+    assert "UNCONFIRMED" in text

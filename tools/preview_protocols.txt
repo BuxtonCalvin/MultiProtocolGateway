@@ -1,5 +1,17 @@
 # Preview-only protocols still waiting for research, one per line, in alphabetical order.
 # Remove a protocol once it has been researched, whatever the outcome.
+acrel_acr10r
+acrel_adl100
+acrel_adl300
+acrel_pz300
+acrel_pz72_e3_p80_e3_pz96_e3
+acrel_pz80
+allen_bradley_powermonitor_3000
+baker_hughes_suresens_sda
+bytronic_by4100
+bytronic_by6150
+bytronic_by8700
+cewe_cdm
 cewe_prometer
 cewe_prometer_100
 chint_cps
@@ -156,10 +168,3 @@ trinity_infinity
 trinity_nf29
 trinity_powerpro
 trinity_xpert
-veris_e23
-veris_e34
-veris_e50
-veris_e51
-veris_h8035_h8036
-ytl_5300
-ytl_dds353h_5281_5282_5283
