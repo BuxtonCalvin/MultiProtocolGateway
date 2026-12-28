@@ -1,18 +1,48 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:bytronic_by6150 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (bytronic/by6150), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-512,family_instrument_type_instrument,Family instrument type instrument,,UINT,,,R,,Preview row.,,,
-513,version,Version,,UINT,,startup,R,,Preview row.,,,diagnostic
-521,frequencymeter_calibration_value,Frequencymeter calibration value,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
-523,medium_measurement_frequencymeter,Medium measurement frequencymeter,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
-526,voltage_v1_volt,Voltage V1 Volt,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-527,voltage_v2_volt,Voltage V2 Volt,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-528,voltage_v3_volt,Voltage V3 Volt,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-529,voltage_v12_volt,Voltage V12 Volt,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-530,voltage_v23_volt,Voltage V23 Volt,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-534,current_i1_amp,Current I1 Amp,,UINT,,,R,,Preview row.,,,
-541,power_factor_phase_1_cos,Power factor phase 1 Cos,,UINT,,,R,,Preview row.,,,
-570,consumed_active_energy_kwh,Consumed active energy kWh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+"# SOURCES: AGG Software, Bytronic (By6150) MODBUS Registers Map (third-party transcription).",,,,,,,,,,,,
+# PROTOCOL: Modbus RTU. FC03. Listed addresses are used as wire addresses. 32-bit values are high word first.,,,,,,,,,,,,
+# SCOPE: The registers listed by the source. The maker's own register map could not be fetched. Not hardware tested.,,,,,,,,,,,,
+"# STATIC: identity, calibration and full-scale rows are read once at startup; all others are polled.",,,,,,,,,,,,
+512,instrument_family_type,Famiglia / tipo strumento,,USHORT,,startup,R,,,,,diagnostic
+513,version_revision,Versione / revisione,,USHORT,,startup,R,,,,,diagnostic
+514,k_rms_factor,K_RMS_FACTOR,,USHORT,,startup,R,,,,,diagnostic
+515,full_scale_calibration_i1,Valore calibrazione fondoscala I1,,USHORT,,startup,R,,Raw calibration value; the source does not give the formula.,,,diagnostic
+516,full_scale_calibration_i2,Valore calibrazione fondoscala I2,,USHORT,,startup,R,,Raw calibration value; the source does not give the formula.,,,diagnostic
+517,full_scale_calibration_i3,Valore calibrazione fondoscala I3,,USHORT,,startup,R,,Raw calibration value; the source does not give the formula.,,,diagnostic
+518,full_scale_calibration_v1,Valore calibrazione fondoscala V1,,USHORT,,startup,R,,Raw calibration value; the source does not give the formula.,,,diagnostic
+519,full_scale_calibration_v2,Valore calibrazione fondoscala V2,,USHORT,,startup,R,,Raw calibration value; the source does not give the formula.,,,diagnostic
+520,full_scale_calibration_v3,Valore calibrazione fondoscala V3,,USHORT,,startup,R,,Raw calibration value; the source does not give the formula.,,,diagnostic
+521,frequency_meter_calibration,Valore calibrazione frequenzimetro,,USHORT,,startup,R,,,,,diagnostic
+523,frequency_meter_average,Media misura frequenzimetro,,USHORT,,,R,,Raw value; no scale is published.,,,
+526,voltage_v1,Tensione V1,V,USHORT,,,R,,,voltage,measurement,
+527,voltage_v2,Tensione V2,V,USHORT,,,R,,,voltage,measurement,
+528,voltage_v3,Tensione V3,V,USHORT,,,R,,,voltage,measurement,
+529,voltage_v12,Tensione V12,V,USHORT,,,R,,,voltage,measurement,
+530,voltage_v23,Tensione V23,V,USHORT,,,R,,,voltage,measurement,
+531,voltage_v31,Tensione V31,V,USHORT,,,R,,,voltage,measurement,
+534,current_i1,Corrente I1,0.1A,USHORT,,,R,,,current,measurement,
+535,current_i2,Corrente I2,0.1A,USHORT,,,R,,,current,measurement,
+536,current_i3,Corrente I3,0.1A,USHORT,,,R,,,current,measurement,
+538,current_neutral,Corrente nel neutro,0.1A,USHORT,,,R,,,current,measurement,
+540,frequency,Misura frequenza,0.01Hz,USHORT,,,R,,,frequency,measurement,
+541,power_factor_l1,Fattore di potenza l1,0.01,USHORT,,,R,,,power_factor,measurement,
+542,power_factor_l2,Fattore di potenza l2,0.01,USHORT,,,R,,,power_factor,measurement,
+543,power_factor_l3,Fattore di potenza l3,0.01,USHORT,,,R,,,power_factor,measurement,
+544,power_factor_total,Fattore di potenza total,0.01,USHORT,,,R,,,power_factor,measurement,
+552,active_power_total,Total active power,W,INT,,,R,,,power,measurement,
+554,reactive_power_l1,Reactive power phase 1,var,INT,,,R,,"The source merges the L1, L2, L3 and total labels on this row; only the first is mapped.",reactive_power,measurement,
+562,apparent_power_l1,Apparent power l1,VA,UINT,,,R,,,apparent_power,measurement,
+564,apparent_power_l2,Apparent power l2,VA,UINT,,,R,,,apparent_power,measurement,
+566,apparent_power_l3,Apparent power l3,VA,UINT,,,R,,,apparent_power,measurement,
+568,apparent_power_total,Apparent power total,VA,UINT,,,R,,,apparent_power,measurement,
+570,consumed_active_energy,Energia attiva consumata,kWh,UINT,,,R,,,energy,total_increasing,
+572,produced_active_energy,Energia attiva prodotta,kWh,UINT,,,R,,,energy,total_increasing,
+574,total_reactive_energy,Energia reattiva totale,kvarh,UINT,,,R,,,,total_increasing,
+576,hour_counter_total_hours,Ore del contaore totale,h,UINT,,,R,,,duration,total_increasing,
+578,hour_counter_total_minutes,Minuti del contaore totale,min,USHORT,,,R,,,,measurement,
+579,hour_counter_partial_hours,Ore del contaore parziale,h,UINT,,,R,,,duration,measurement,
+581,hour_counter_partial_minutes,Minuti del contaore parziale,min,USHORT,,,R,,,,measurement,
+582,hour_counter_seconds,Secondi dei contaore,s,USHORT,,,R,,,,measurement,
+584,threshold_1_activation_delay,Timer delay of activation threshold 1,,USHORT,,,R,,,,,
+586,display_mode,Display: 0=Nor 1=Cover 2=ProgMode,,USHORT,,,R,,,,,
+587,display_page,Display: number of displayed page,,USHORT,,,R,,,,,

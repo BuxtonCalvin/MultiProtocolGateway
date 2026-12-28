@@ -171,9 +171,9 @@
 | --- | --- | --- | --- | --- |
 | [ABB B-series](ABB.md) | B21 (`abb_b21`), B23 and B24 (`abb_b23`) energy meters; A41 / A42 (`abb_a41_a42`) and M4M (`abb_m4m`) | RS485 terminal | Modbus RTU | [ABB.md](ABB.md) |
 | [Accuenergy](Accuenergy.md) | Acuvim II, IIR, IIE, IIW power quality meters | RS485 terminal / AXM-WEB2 Ethernet | Modbus RTU | [Accuenergy.md](Accuenergy.md) |
-| [Acrel](Acrel.md) | DTSD1352-C three-phase DIN-rail energy meter; ACR10R, ADL100, PZ72-E3,P80-E3,PZ96-E3; PZ300 (third-party table); preview-based maps for ADL300, PZ80 | RS485 terminal | Modbus RTU | [Acrel.md](Acrel.md) |
+| [Acrel](Acrel.md) | DTSD1352-C three-phase DIN-rail energy meter; ACR10R, ADL100, PZ72-E3,P80-E3,PZ96-E3; PZ300 (third-party table); PZ80 single phase; preview-based map for ADL300 | RS485 terminal | Modbus RTU | [Acrel.md](Acrel.md) |
 | [Algodue](Algodue.md) | UPM209 three-phase DIN-rail network analyzer | RS485 terminal | Modbus RTU | [Algodue.md](Algodue.md) |
-| [Allen-Bradley](Allen_Bradley.md) | PowerMonitor 3000 | RS485 | Modbus RTU (not hardware tested) | [Allen_Bradley.md](Allen_Bradley.md) |
+| [Allen-Bradley](Allen_Bradley.md) | PowerMonitor 3000 (partial map) | RS485 | Modbus RTU (not hardware tested) | [Allen_Bradley.md](Allen_Bradley.md) |
 | [Anexo](Anexo.md) | EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus | RS485 | Modbus RTU | [Anexo.md](Anexo.md) |
 | [Baker Hughes](Baker_Hughes.md) | SureSens SDA | RS485 | Modbus RTU (not hardware tested) | [Baker_Hughes.md](Baker_Hughes.md) |
 | [BMR](BMR.md) | PLA33RX, PLA33RX E DL network analyzers | RS485 / Ethernet | Modbus RTU | [BMR.md](BMR.md) |

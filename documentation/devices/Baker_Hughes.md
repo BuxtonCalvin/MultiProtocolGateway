@@ -2,7 +2,7 @@
 
 > **Supported Models:** SureSens SDA
 > **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Status:** Maps from a third-party register list. Not confirmed on hardware
 
 ---
 
@@ -21,7 +21,7 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `baker_hughes_suresens_sda` | SureSens SDA | Preview only (partial) | 12 input | 0 | 0 |
+| `baker_hughes_suresens_sda` | SureSens SDA | Third-party register list | 48 input | 0 | 0 |
 
 ---
 
@@ -60,16 +60,15 @@ device_model = SureSens SDA
 
 ## Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **Not confirmed on hardware.** No Baker Hughes register manual was found.
+- Gauges 1-16, each with pressure (psia, published with unit `psi`), temperature (°F) and status. Function 04, 32-bit float, ABCD, wire address 17 upward.
+- Status values are published as read; their codes are not given.
+- Rows for gauges that are not installed carry no meaning. Read-disable them in the protocol editor.
+- Baud rate and unit ID are assumptions.
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:baker_hughes_suresens_sda Register preview from Quantum Bit Solutions 'Modbus Device Maps' (baker-hughes/suresens-sda), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:baker_hughes_suresens_sda -->
-- `protocols/baker_hughes/baker_hughes_suresens_sda.json` and its CSV map(s)
+- AGG Software, *Baker Hughes (SureSens SDA) MODBUS Registers Map*, <https://www.aggsoft.com/modbus-data-logging/baker-hughes.htm> (opened).
+- `protocols/baker_hughes/baker_hughes_suresens_sda.json` and `.input_registry_map.csv`

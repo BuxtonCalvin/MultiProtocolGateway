@@ -1,12 +1,5 @@
 # Preview-only protocols still waiting for research, one per line, in alphabetical order.
 # Remove a protocol once it has been researched, whatever the outcome.
-acrel_pz80
-allen_bradley_powermonitor_3000
-baker_hughes_suresens_sda
-bytronic_by4100
-bytronic_by6150
-bytronic_by8700
-cewe_cdm
 cewe_prometer
 cewe_prometer_100
 chint_cps

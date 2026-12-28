@@ -162,3 +162,44 @@ def test_reads_skip_gaps_and_keep_wide_values_whole(name: str) -> None:
     for start, count in ranges:
         for low, high in protocol.unreadable_registers.get(Registry_Type.HOLDING, []):
             assert start + count - 1 < low or start > high
+
+
+PZ80: str = "acrel_pz80"
+
+
+@pytest.mark.parametrize(
+    ("variable", "address"),
+    [("voltage", 0), ("active_power", 8), ("active_energy", 12), ("pt_ratio", 16), ("alarm_and_io", 18)],
+)
+def test_pz80_anchor_addresses(variable: str, address: int) -> None:
+    assert _entries(_load(PZ80))[variable].register == address
+
+
+@pytest.mark.parametrize(
+    ("variable", "raw", "exponent", "expected"),
+    [("current", 946, 0, 0.946), ("voltage", 2301, 2, 230.1), ("voltage", 1050, 4, 10500.0)],
+)
+def test_pz80_exponent_scaling(variable: str, raw: int, exponent: int, expected: float) -> None:
+    values = _decode(PZ80, {variable: _u16(raw), f"{variable}_exponent": _u16(exponent)})
+    assert _number(values[variable]) == pytest.approx(expected)
+
+
+def test_pz80_signed_power_and_energy_in_kwh() -> None:
+    values = _decode(
+        PZ80,
+        {
+            "active_power": struct.pack(">h", -1500),
+            "active_power_exponent": _u16(3),
+            "active_energy": _u32(12326),
+        },
+    )
+    assert _number(values["active_power"]) == pytest.approx(-1500)
+    assert _number(values["active_energy"]) == pytest.approx(12.326)
+
+
+def test_pz80_no_attribution_and_ratios_are_startup() -> None:
+    text: str = (PROTOCOLS / f"{PZ80}.holding_registry_map.csv").read_text(encoding="utf-8")
+    assert "qbs" not in text.lower()
+    assert "PARTIAL MAP" not in text
+    assert text.count(",startup,R,") == 2
+
