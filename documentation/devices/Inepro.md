@@ -1,6 +1,6 @@
-# Inepro PRO380-Mod - MQTT Integration Guide
+# Inepro PRO380-Mod - Scraper Setup Guide
 
-> **Supported Models:** PRO380-Mod three-phase DIN-rail energy meter, direct (100 A) and CT versions (`inepro_inepro_pro380`)
+> **Supported Models:** PRO380-Mod three-phase DIN-rail energy meter PRO1, PRO2, direct (100 A) and CT versions (`inepro_inepro_pro380`)
 > **Protocol:** Modbus RTU over RS485
 > **Status:** Protocol available in MPG. The map follows the manufacturer's manual and has **not** been confirmed on hardware
 

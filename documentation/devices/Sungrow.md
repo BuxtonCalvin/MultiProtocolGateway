@@ -1,4 +1,4 @@
-# Sungrow Inverter - MQTT Integration Guide
+# Sungrow Inverter - Scraper Setup Guide
 
 > **Supported Models:** SG Series string inverters, SH5.0/6.0/8.0/10RT hybrids, SG350HX and related Sungrow families
 > **Protocol:** Modbus RTU over RS485 or Modbus TCP over Ethernet, model dependent

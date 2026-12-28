@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:eaton_bladeups Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/bladeups), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+1033,vendor_name_vendornamevalue,Vendor Name VendorNameValue:32,,ASCII.64,,,R,,Preview row. 32 registers.,,,
+1129,device_type_idevicetypevalue,Device Type iDeviceTypeValue:32,,ASCII.64,,startup,R,,Preview row. 32 registers.,,,diagnostic
+1358,nominal_input_voltage_idevicevoltsinratingvalue,Nominal Input Voltage iDeviceVoltsInRatingValue,,UINT,,startup,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,diagnostic
+1360,nominal_output_voltage_idevicevoltsoutratingvalue,Nominal Output Voltage iDeviceVoltsOutRatingValue,,UINT,,startup,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,diagnostic
+1670,nominal_input_frequency_inominalinputfrequencyvalue,Nominal Input Frequency iNominalInputFrequencyValue,,USHORT,,startup,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,diagnostic
+1671,nominal_output_frequency_inominaloutputfrequencyvalue,Nominal Output Frequency iNominalOutputFrequencyValue,,USHORT,,startup,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,diagnostic
+1676,low_runtime_alarm_setpoint_ilowruntimesetpointvalue,Low Runtime Alarm Setpoint iLowRuntimeSetpointValue,,USHORT,,,R,,Preview row.,,,
+1811,output_current_rating_ideviceampsratingvalue,Output Current Rating iDeviceAmpsRatingValue,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in A).",,,
+3004,power_strategy_spowerstrategyvalue,Power Strategy sPowerStrategyValue,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+7003,output_kw_hours_moutputkwhourvalue,Output KW Hours mOutputKWHourValue,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+12001,ambient_temperature_mtempambientvalue,Ambient Temperature mTempAmbientValue,°C,FLOAT32,,,R,,Preview row.,temperature,measurement,
+18490,min_battery_capacity_for_return_iminbattcapforreturnvalue,Min Battery Capacity for Return iMinBattCapforReturnValue,,USHORT,,,R,,Preview row.,,,

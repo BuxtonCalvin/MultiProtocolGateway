@@ -1,4 +1,4 @@
-# SolarEdge — MQTT Integration Guide
+# SolarEdge — Scraper Setup Guide
 
 > **Supported Models:** HD-Wave SE Series (residential) · StorEdge · Home Hub · Synergy Tri-Phase · Commercial Gateway (CCG)
 > **Protocol:** Modbus TCP (primary, via Ethernet) · Modbus RTU over RS485 (RS485-1, RS485-2, RS485-E terminals) · SolarEdge Monitoring API (cloud + local)

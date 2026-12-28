@@ -1,4 +1,4 @@
-# Sinexcel Isuna - MQTT Integration Guide
+# Sinexcel Isuna - Scraper Setup Guide
 
 > **Supported Models:** Sinexcel Isuna single-phase hybrid inverters (`sinexcel_isuna`), and the FEB PowerX, a probable rebadged Isuna
 > **Protocol:** Modbus RTU over the RS485 EMS port, holding registers

@@ -1,4 +1,4 @@
-# RAEDIAN — MQTT Integration Guide
+# RAEDIAN — Scraper Setup Guide
 
 > **Supported Models:** NEO AC wallbox  
 > **Protocol:** `raedian_neo` (Modbus RTU)  

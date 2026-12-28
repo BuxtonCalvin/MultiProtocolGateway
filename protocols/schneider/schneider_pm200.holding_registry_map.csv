@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:schneider_pm200 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/pm200), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+1000,signed_real_energy_consumption,Signed Real Energy Consumption,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+4105,scale_factor_i_current,Scale Factor I current,,SHORT,,,R,,Preview row.,,,
+4106,scale_factor_v_voltage,Scale Factor V voltage,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+4107,scale_factor_w_power,Scale Factor W power,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+4108,scale_factor_e_energy,Scale Factor E energy,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+4112,error_bitmap,Error Bitmap,,SHORT,,,R,,Preview row.,,,
+4117,thermal_demand_interval,Thermal Demand Interval,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+4118,power_block_demand_interval,Power Block Demand Interval,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+4119,power_block_demand_number_of_subintervals,Power Block Demand Number of SubIntervals,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+4125,service_frequency,Service Frequency,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+7002,serial_number,Serial Number,,USHORT,,startup,R,,Preview row.,,,diagnostic
+7005,modbus_address,Modbus Address,,SHORT,,startup,R,,Preview row.,,,diagnostic

@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:power_one_pvi_aurora Register preview from Quantum Bit Solutions 'Modbus Device Maps' (power-one-inverter/pvi-aurora-central), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+129,pn5_module_01,PN5 module 01,,SHORT,,,R,,Preview row.,,,
+131,status0_module_01_global_state,Status0 module 01 Global state,,SHORT,,,R,,Preview row.,,,
+148,3_phases_grid_voltage_module_01_slave_volt_rms,3 phases grid voltage module 01 Slave Volt Rms,V,FLOAT32,,startup,R,,Preview row.,,,diagnostic
+150,3_phases_grid_current_module_01_slave_ampere_rms,3 phases grid current module 01 Slave Ampere Rms,A,FLOAT32,,startup,R,,Preview row.,,,diagnostic
+152,3_phases_grid_power_module_01_slave_kwatt,3 phases grid power module 01 Slave KWatt,kW,FLOAT32,,startup,R,,Preview row.,,,diagnostic
+154,3_phases_frequence_module_01_slave_hz,3 phases frequence module 01 Slave Hz,Hz,FLOAT32,,startup,R,,Preview row.,,,diagnostic
+162,supervisor_temperature_module_01_celsius_degree,Supervisor temperature module 01 Celsius Degree,°C,FLOAT32,,,R,,Preview row.,temperature,measurement,
+3650,modbus_interface_type,Modbus interface type,,SHORT,,,R,,Preview row.,,,
+3700,collection_daily_energy_of_all_modules_kwatthour,Collection daily energy of all modules KWattHour,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+3702,collection_total_energy_of_all_modules_kwatthour,Collection total energy of all modules KWattHour,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+3704,collection_partial_energy_of_all_modules_kwatthour,Collection partial energy of all modules KWattHour,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+3706,collection_week_energy_of_all_modules_kwatthour,Collection week energy of all modules KWattHour,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,

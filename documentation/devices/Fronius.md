@@ -1,4 +1,4 @@
-# Fronius — MQTT Integration Guide
+# Fronius — Scraper Setup Guide
 
 > **Supported Models:** Primo GEN24 · Primo GEN24 Plus · Symo GEN24 · Symo GEN24 Plus · Tauro · Galvo · Symo (legacy) · Primo (legacy)
 > **Protocol:** Modbus TCP · Modbus RTU over RS485 (GEN24 models) · Fronius Solar API v1 (JSON REST — all models)

@@ -1,4 +1,4 @@
-# Zetara Batteries and Inspiration-T Inverters - MQTT Integration Guide
+# Zetara Batteries and Inspiration-T Inverters - Scraper Setup Guide
 
 > **Supported Models:** Zetara 48V (15S/16S) lithium battery modules with the RS485 Modbus port (`zetara_bms_slpo`), and the Zetara Inspiration-T hybrid inverter (`zetara_inspiration`)
 > **Protocol:** Modbus RTU over RS485 for the battery; Modbus RTU over RS485, or Modbus TCP, for the inverter

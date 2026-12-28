@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:forlong_drt_301c_ii Register preview from Quantum Bit Solutions 'Modbus Device Maps' (forlong/drt-301c-ii), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+16,voltage_l1_v,Voltage L1 V,V,FLOAT32,,,R,,Preview row.,voltage,measurement,
+18,voltage_l2_v,Voltage L2 V,V,FLOAT32,,,R,,Preview row.,voltage,measurement,
+20,voltage_l3_v,Voltage L3 V,V,FLOAT32,,,R,,Preview row.,voltage,measurement,
+78,frequency_hz,Frequency Hz,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
+80,current_l1_a,Current L1 A,A,FLOAT32,,,R,,Preview row.,current,measurement,
+82,current_l2_a,Current L2 A,A,FLOAT32,,,R,,Preview row.,current,measurement,
+84,current_l3_a,Current L3 A,A,FLOAT32,,,R,,Preview row.,current,measurement,
+86,current_neutral_a,Current neutral A,,FLOAT32,,,R,,Preview row.,,,
+144,power_l1_kw,Power L1 kW,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+358,export_energy_kw,Export energy KW,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+1316,modbus_slave_address_number_a,Modbus slave address number a,,USHORT,,startup,R,,Preview row.,,,diagnostic
+1318,serial_number,Serial number,,SHORT,,startup,R,,Preview row.,,,diagnostic

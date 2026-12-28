@@ -1,4 +1,4 @@
-# Danfoss Inverters (ComLynx) - MQTT Integration Guide
+# Danfoss Inverters (ComLynx) - Scraper Setup Guide
 
 > **Supported Models:** Danfoss TripleLynx TLX, TLX Pro and TLX Pro+ (`danfoss_tlx`), FLX (also `danfoss_tlx`), SLX (`danfoss_slx`) and UniLynx ULX (`danfoss_ulx`) solar inverters
 > **Protocol:** Danfoss ComLynx over RS485, or EtherLynx over the inverter's Ethernet port. **Neither is Modbus.**

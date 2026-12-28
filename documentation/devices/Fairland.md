@@ -1,4 +1,4 @@
-# Fairland InverX Pool Heat Pumps - MQTT Integration Guide
+# Fairland InverX Pool Heat Pumps - Scraper Setup Guide
 
 > **Supported Models:** Fairland Inverx Elite XLiT5 (`fairland_inverx_elite_xlit5`); the same map should fit other InverX and Inverter Plus pool heat pumps and rebadged units that use the MWH216 or MWH298 control board
 > **Protocol:** Modbus RTU over the RS485 header of the control board, with input, holding, coil and discrete input registers

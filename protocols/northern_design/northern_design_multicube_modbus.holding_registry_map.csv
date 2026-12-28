@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:northern_design_multicube_modbus Register preview from Quantum Bit Solutions 'Modbus Device Maps' (northern-design/multicube-modbus), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+512,escale,eScale,,UINT,,,R,,Preview row.,,,
+514,kwh_kwh,kWh kWh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+516,kvah_kvah,kVAh kVAh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kVAh).",,,
+518,kvarh_inductive_kvarh,Kvarh inductive kvarh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
+520,kvarh_capacitive_kvarh,Kvarh capacitive kvarh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
+2819,system_pf,System PF,,USHORT,,,R,,Preview row.,,,
+2820,frequency,Frequency,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+2822,phase_1_amps_amps,Phase 1 amps Amps,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in A).",,,
+3588,baud,Baud,,USHORT,,startup,R,,Preview row.,,,diagnostic
+3590,meter_model,Meter model,,USHORT,,startup,R,,Preview row.,,,diagnostic
+3843,peak_ph1_volts_demand_volts,Peak ph1 volts demand Volts,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+4352,v1_thd,V1 THD,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in %).",,,

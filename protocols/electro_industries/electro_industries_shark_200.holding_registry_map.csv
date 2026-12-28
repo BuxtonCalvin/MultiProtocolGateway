@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:electro_industries_shark_200 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electro-industries/shark-200), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,meter_name,Meter Name:8,,ASCII.16,,startup,R,,Preview row. 8 registers.,,,diagnostic
+16,meter_type,Meter Type,,USHORT,,,R,,Preview row.,,,
+1023,pf_total,PF Total,,FLOAT32,,,R,,Preview row.,,,
+1025,frequency,Frequency,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
+1062,voltage_unbalance_zero_sequence_component_component,Voltage Unbalance zero sequence component component,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+1064,current_unbalance,Current Unbalance,,USHORT,,,R,,Preview row.,,,
+1996,demand_interval_end_timestamp,Demand Interval End Timestamp,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+4500,meter_status,Meter Status,,USHORT,,,R,,Preview row.,,,
+4536,unit_lifetime_data_maxtemperature,Unit Lifetime Data MaxTemperature,°C,FLOAT32,,,R,,Preview row.,temperature,measurement,
+8077,v_a_n_thd_minimum,V A N THD Minimum,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in %).",,,
+10074,pulse_output_test_power,Pulse Output Test Power,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+13993,save_energy_to_file,Save Energy to File,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,

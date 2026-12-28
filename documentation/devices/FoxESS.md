@@ -1,4 +1,4 @@
-# FoxESS - MQTT Integration Guide
+# FoxESS - Scraper Setup Guide
 
 > **Supported Models:** H1 LAN / KH / H3-style Modbus maps
 > **Protocol:** FoxESS Modbus TCP or RTU, model dependent

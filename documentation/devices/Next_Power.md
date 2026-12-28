@@ -1,4 +1,4 @@
-# Next Power Victor NM RE - MQTT Integration Guide
+# Next Power Victor NM RE - Scraper Setup Guide
 
 > **Supported Models:** Victor NM-ECO-LV 3.6KW Plus, Victor NM-ECO-LV 6.2KW Plus, related Next Power NM ECO models
 > **Protocol:** Modbus RTU over serial (the PowMr WIFI-VM register family)

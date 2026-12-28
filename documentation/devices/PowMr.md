@@ -1,4 +1,4 @@
-# PowMr Hybrid Inverter - MQTT Integration Guide
+# PowMr Hybrid Inverter - Scraper Setup Guide
 
 > **Supported Models:** PowMr POW-SunSmart and related off-grid / hybrid inverters built on SRNE hardware (single-phase, and the three-phase 12KL3 variant for L2 / L3 values)
 > **Protocols:** `powmr` (SRNE-style, Modbus RTU over RS485) and `powmr_hvm` (POW-HVM units on the WIFI-VM dongle, Modbus RTU over RS-232, see [section 12](#12-powmr-pow-hvm-wifi-vm-inverters-powmr_hvm))

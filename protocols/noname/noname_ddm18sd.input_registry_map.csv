@@ -1,0 +1,13 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Register addresses and function code: the open-source mbmd meter driver (github.com/volkszaehler/mbmd, BSD-3-Clause), which names the manufacturer manual it was written from (ddm18sd.go).",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP, high word first. Not confirmed on hardware.",,,,,,,,,,,,
+# SCOPE: core measurement block only.,,,,,,,,,,,,
+"# STATIC: identity, serial number and transformer-ratio rows (where listed) are read once at startup.",,,,,,,,,,,,
+0,voltage,voltage,V,FLOAT32,,,R,,,voltage,measurement,
+8,current,current,A,FLOAT32,,,R,,,current,measurement,
+18,active_power,active power,kW,FLOAT32,,,R,,,power,measurement,
+26,reactive_power,reactive power,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+42,power_factor,power factor,,FLOAT32,,,R,,,power_factor,measurement,
+54,frequency,frequency,Hz,FLOAT32,,,R,,,frequency,measurement,
+256,active_energy_total,active energy total,kWh,FLOAT32,,,R,,,energy,total_increasing,
+1024,reactive_energy_total,reactive energy total,kvarh,FLOAT32,,,R,,,,total_increasing,

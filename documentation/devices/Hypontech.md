@@ -1,4 +1,4 @@
-# Hypontech Inverters - MQTT Integration Guide
+# Hypontech Inverters - Scraper Setup Guide
 
 > **Supported Models:** HPS, HPK and HPT on-grid string inverters (`hypontech_pv_ongrid_inverter_1_phase`)  
 > **Protocol:** Modbus RTU over RS485  

@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:herholdt_ecsem Register preview from Quantum Bit Solutions 'Modbus Device Maps' (herholdt-control/ecsem-ecsan-ecspm), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+4101,range_overflow_alarm,Range overflow alarm,,USHORT,,,R,,Preview row.,,,
+4112,speed,Speed,,USHORT,,,R,,Preview row.,,,
+4115,modbus_address,Modbus address,,USHORT,,startup,R,,Preview row.,,,diagnostic
+4119,active_energy_1st_phase_t1_imp_kwh,Active energy 1st phase T1 imp kWh,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+4123,active_energy_2nd_phase_t1_imp_kwh,Active energy 2nd phase T1 imp kWh,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+4127,active_energy_3rd_phase_t1_imp_kwh,Active energy 3rd phase T1 imp kWh,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+4131,active_energy_sum_t1_imp_kwh,Active energy sum T1 imp kWh,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+4151,active_power_1st_phase_kw,Active power 1st phase kW,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+4267,l1_n_voltage_v,L1-N voltage V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+4279,phase1_current_a,Phase1 current A,,UINT,,,R,,Preview row.,,,
+4303,frequency_hz,Frequency Hz,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+4305,total_harmonic_distortion_in,Total harmonic distortion in,,UINT,,,R,,Preview row.,,,

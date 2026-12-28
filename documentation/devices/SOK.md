@@ -1,4 +1,4 @@
-# SOK Battery — MQTT Integration Guide
+# SOK Battery — Scraper Setup Guide
 
 > **Supported Models:** SOK 48V 100AH · Jakiper 48V 100AH · Other PACE BMS-based batteries
 > **Protocol:** PACE BMS Modbus RTU over RS485

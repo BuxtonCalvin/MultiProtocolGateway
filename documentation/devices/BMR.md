@@ -1,4 +1,4 @@
-# BMR PLA33RX Network Analyzer - MQTT Integration Guide
+# BMR PLA33RX Network Analyzer - Scraper Setup Guide
 
 > **Supported Models:** BMR PLA33RX and PLA33RX E DL (`bmr_pla33`), firmware 1.00.00 and newer
 > **Protocol:** Modbus RTU over RS485 (the E DL also speaks Modbus TCP and Modbus RTU over TCP)

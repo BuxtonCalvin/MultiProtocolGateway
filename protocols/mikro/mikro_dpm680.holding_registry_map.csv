@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:mikro_dpm680 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (mikro/dpm680), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+3,device_type_sub_x0000,Device type sub x0000,,USHORT,,startup,R,,Preview row.,,,diagnostic
+4,version_number_main_x0000_0x0002,Version number main x0000 0x0002,,USHORT,,startup,R,,Preview row.,,,diagnostic
+1002,baudrate_selection_300_2600_31200_42400_54800_69600_719200_838400,Baudrate selection 300 2600 31200 42400 54800 69600 719200 838400,,USHORT,,startup,R,,Preview row.,,,diagnostic
+4000,real_energy_wh,Real energy Wh,,INT64,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Wh).",,,
+4004,apparent_energy_vah,Apparent energy VAh,,INT64,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+4008,reactive_energy_varh,Reactive energy VArh,,INT64,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in varh).",,,
+4012,total_real_power_w,Total real power W,,INT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+4014,total_apparent_power_va,Total apparent power VA,,INT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in VA).",,,
+4016,total_reactive_power_var,Total reactive power VAr,,INT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in var).",,,
+4019,frequency_hz,Frequency Hz,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+4020,instantaneous_current_a_a,Instantaneous current A A,,UINT,,,R,,Preview row.,,,
+4028,voltage_line_ab_v,Voltage line ab V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,

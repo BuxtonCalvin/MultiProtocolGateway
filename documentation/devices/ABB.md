@@ -1,9 +1,9 @@
-# ABB B21 / B23 / B24 Energy Meter - MQTT Integration Guide
+# ABB B21 / B23 / B24 Energy Meter - Scraper Setup Guide
 
 > **Supported Models:** ABB B21 (single phase), B23 and B24 (three phase) energy meters with RS485 Modbus
-> **Protocol:** Modbus RTU over RS485 (`abb_b21`)
+> **Protocol:** Modbus RTU over RS485 (`abb_b21` for B21, `abb_b23` for B23 / B24)
 > **Interface:** 3-pole RS485 terminal block on the meter
-> **Status:** Protocol available in MPG. Single-phase (L1) values only; some addresses are inferred (section 8)
+> **Status:** Protocol available in MPG. `abb_b23` follows the manufacturer manual; neither map has been confirmed on hardware (section 8)
 > ABB inverters (TRIO, REACT2, VSN300) are a separate protocol family. See [ABB_Fimer.md](ABB_Fimer.md).
 
 ---
@@ -37,7 +37,7 @@ Meters sold for Victron systems must be of the "Silver" class (or better) **with
 | Model | Protocol Version | Notes |
 | --- | --- | --- |
 | ABB B21 | `abb_b21` | Single phase. Fully covered by the map |
-| ABB B23 / B24 | `abb_b21` | Three phase. Totals and L1 only; L2 / L3 are not mapped (section 10) |
+| ABB B23 / B24 | `abb_b23` | Three phase. All phases, per-phase energy, identity rows read at startup |
 
 The address layout is the ABB A/B-series layout (voltage at `0x5B00`, current at `0x5B0C`, power at `0x5B14`, frequency at `0x5B2C`, energies at `0x5000` onward), cross-checked against the Victron `dbus-modbus-client` driver, which has been validated on B21, B23 and B24 hardware.
 
@@ -122,7 +122,7 @@ Add `stopbits = 2` if the meter is set to two stop bits.
 
 ## 8. Verification Status
 
-The map was built from ABB's EV-meter Modbus map (9AKK107991A9529 Rev B, the same A/B-series layout), the energy-register offsets listed by AggSoft and Quantum Bit Solutions, and the Victron driver. **ABB's own B-series product manual (2CDC512084D0101, chapter 4) could not be retrieved.**
+The map was built from ABB's EV-meter Modbus map (9AKK107991A9529 Rev B, the same A/B-series layout), the energy-register offsets listed by AggSoft and Quantum Bit Solutions, and the Victron driver. The `abb_b23` map was built from ABB's *B23/B24 User Manual* 2CMC485003M0201, section 9.3, which also confirms the `abb_b21` addresses marked INFERRED. The manual does not state factory serial settings.
 
 Rows marked INFERRED in the CSV were placed by layout contiguity and should be confirmed on a meter: **reactive power at `0x5B1C` and apparent power at `0x5B24`**. The power factor register is read as signed so that a negative value (export) is not lost; ABB's EV-meter document shows it unsigned.
 
@@ -135,21 +135,56 @@ Rows marked INFERRED in the CSV were placed by layout contiguity and should be c
 | No response | Baud or parity mismatch, A/B swapped, wrong address | Match `baudrate`, `parity`, `stopbits` to the meter menu; swap A and B |
 | Values of `65535` / `-1` / `32767` | Register not supported by this meter | Expected for tariff or reactive/apparent rows on some models |
 | Reactive or apparent power looks wrong | Inferred addresses | Compare with the meter display and report back |
-| L2 / L3 missing on a B23 / B24 | Not mapped | See section 10 |
+| L2 / L3 missing on a B23 / B24 | Using `abb_b21` | Change `protocol_version` to `abb_b23` |
 
 ---
 
 ## 10. Not Mapped
 
-On B23 / B24: L2 and L3 voltage (`0x5B02`, `0x5B04`), current (`0x5B0E`, `0x5B10`), power (`0x5B18`, `0x5B1A`), power factor (`0x5B3C`, `0x5B3D`) and per-phase energy from `0x5460`. These can be added as rows if you need them.
+In `abb_b23`: CO2 and currency counters, resettable energies, inputs and outputs, event logs and the DMTME-compatible registers.
 
 ---
 
 ## 11. Source Documents
 
+- ABB, [B23/B24 User Manual 2CMC485003M0201](https://library.e.abb.com/public/6d7783fdb45ace75c1257c3f00474022/B23_B24_User_Manual.pdf.pdf) (`abb_b23`)
 - ABB, EV-meter Modbus map 9AKK107991A9529 Rev B
 - Victron Energy, [ABB B21, B23 and B24 energy meter](https://www.victronenergy.com/media/pg/Energy_Meter_ABB_B21_B23_and_B24/sv/abb-b21,-b23-and-b24-energy-meter.html) and the `dbus-modbus-client` `abb.py` driver
 - Teltonika Energy Wiki, [ABB settings](https://wiki.teltonika-energy.com/view/ABB_settings)
 - ABB, Terra AC load-management quick installation guide
 - `protocols/abb/abb_b21.json`
 - `protocols/abb/abb_b21.holding_registry_map.csv`
+
+---
+
+## Additional ABB Protocols
+
+| Protocol | Model | Basis | Rows | Read disabled | Startup |
+| --- | --- | --- | --- | --- | --- |
+| `abb_a41_a42` | A41 / A42 | Transcription of ABB manual 2CMC484002M0201 | 48 holding | 0 | 9 |
+| `abb_m4m` | M4M 20 / M4M 30 | Transcription of ABB mapping table 9AKK107492A7627 | 126 holding | 0 | 9 |
+
+Configuration follows the usual form; change `protocol_version` to the protocol you need.
+
+``` ini
+[transport.abb]
+transport = modbus_rtu
+protocol_version = abb_a41_a42
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = ABB
+device_model = A41 / A42
+```
+
+### Accuracy and Limits
+
+Neither map has been confirmed on hardware. Both were transcribed by a third party from ABB documents, which were not opened directly (the M4M Modbus manual was, for addressing and flag registers).
+
+### Sources for These Protocols
+
+- Easy Modbus, [ABB A41 / A42](https://easymodbus.com/modbus-register-maps/abb/a41-a42)
+- Easy Modbus, [ABB M4M 20 / M4M 30](https://easymodbus.com/modbus-register-maps/abb/m4m-20-30)
+- ABB, [M4M Modbus manual 2CSG445050D0201](https://library.e.abb.com/public/ca20a071b8514cc484e55c46ac191436/Modbus%20manual%20v.%201.05.pdf)

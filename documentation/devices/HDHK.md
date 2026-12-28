@@ -1,4 +1,4 @@
-# HDHK AC Module - MQTT Integration Guide
+# HDHK AC Module - Scraper Setup Guide
 
 > **Supported Models:** HDHK / HDXXAXXA16GK 16-channel AC current and frequency module
 > **Protocol:** Modbus RTU over RS485

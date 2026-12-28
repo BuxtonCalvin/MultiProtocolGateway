@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:ytl_5300 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (ytl/5300), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,serial_number,Serial number,,FLOAT32,,startup,R,,Preview row.,,,diagnostic
+2,meter_id,Meter ID,,FLOAT32,,,R,,Preview row.,,,
+3,baud_rate,Baud rate,,FLOAT32,,startup,R,,Preview row.,,,diagnostic
+14,l1_voltage,L1 voltage,V,FLOAT32,,,R,,Preview row.,voltage,measurement,
+16,l2_voltage,L2 voltage,V,FLOAT32,,,R,,Preview row.,voltage,measurement,
+18,l3_voltage,L3 voltage,V,FLOAT32,,,R,,Preview row.,voltage,measurement,
+20,grid_frequency,Grid frequency,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
+22,l1_current,L1 current,,FLOAT32,,,R,,Preview row.,,,
+24,l2_current,L2 current,,FLOAT32,,,R,,Preview row.,,,
+26,l3_current,L3 current,,FLOAT32,,,R,,Preview row.,,,
+28,total_active_power,Total active power,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+256,total_active_energy,Total active energy,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,

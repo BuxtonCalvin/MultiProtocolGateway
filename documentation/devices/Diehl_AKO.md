@@ -1,4 +1,4 @@
-# Diehl AKO (Platinum) — MQTT Integration Guide
+# Diehl AKO (Platinum) — Scraper Setup Guide
 
 > **Supported Models:** Platinum string inverters (formerly sold as Diehl AKO)  
 > **Protocol:** Proprietary `DIEHL_AKO` serial protocol over RS485 — **not Modbus**  

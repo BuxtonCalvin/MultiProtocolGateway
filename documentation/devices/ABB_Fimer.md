@@ -1,4 +1,4 @@
-# ABB / FIMER Solar Inverters - MQTT Integration Guide
+# ABB / FIMER Solar Inverters - Scraper Setup Guide
 
 > **Supported Models:** ABB/FIMER TRIO-5.8/8.5, TRIO-20.0/27.6, TRIO-50.0/60.0 (TL and TM), legacy ABB/Power-One SunSpec inverters (PVI, UNO, TRIO, Central, Ultra), FIMER REACT2, VSN300/VSN700 logger cards
 > **Protocol:** Modbus RTU over RS485 (native TRIO / legacy SunSpec) · Modbus TCP (REACT2, VSN300/VSN700)

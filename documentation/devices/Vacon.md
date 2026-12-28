@@ -1,4 +1,4 @@
-# Vacon 8000 Solar Inverter - MQTT Integration Guide
+# Vacon 8000 Solar Inverter - Scraper Setup Guide
 
 > **Supported Models:** Vacon 8000 Solar NXV0010 to NXV1200 solar inverter units (`vacon_solar_8000_solar_inverter`)
 > **Protocol:** Vacon NX fieldbus over Modbus RTU (OPTC2 RS485 board) or Modbus TCP (OPTCI Ethernet board)

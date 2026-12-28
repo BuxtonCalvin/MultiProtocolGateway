@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:smartprocess_smartrail_x835 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (smartprocess/smartrail-x835), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,demand_time_00,Demand time 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+2,demand_period_00,Demand period 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+6,system_volts_00,System volts 00,,UINT,,,R,,Preview row.,,,
+8,system_current_00,System current 00,,UINT,,,R,,Preview row.,,,
+10,system_type_00,System type 00,,UINT,,,R,,Preview row.,,,
+12,relay_pulse_width_00,Relay pulse width 00,,UINT,,,R,,Preview row.,,,
+28,network_baud_rate_00,Network baud rate 00,,UINT,,startup,R,,Preview row.,,,diagnostic
+30,energy_units_prefix_00,Energy units prefix 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+36,system_power_00,System power 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+42,serial_number_hi_00,Serial number hi 00,,UINT,,startup,R,,Preview row.,,,diagnostic
+86,relayl_energy_type_00,Relayl energy type 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+88,relay2_energy_type_00,Relay2 energy type 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,

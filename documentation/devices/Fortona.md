@@ -1,4 +1,4 @@
-# Fortona 48TL200 (FZSoNick) Battery - MQTT Integration Guide
+# Fortona 48TL200 (FZSoNick) Battery - Scraper Setup Guide
 
 > **Supported Models:** Fortona FZSoNick 48TL200 sodium-nickel battery (`fortona_48tl200_fzsonick`)
 > **Protocol:** Modbus RTU over the RJ45 RS485 port, input registers (function 04)

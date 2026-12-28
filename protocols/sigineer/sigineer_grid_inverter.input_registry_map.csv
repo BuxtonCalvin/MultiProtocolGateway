@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:sigineer_grid_inverter Register preview from Quantum Bit Solutions 'Modbus Device Maps' (sigineer/grid-inverter), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,ambient_temperature_c,Ambient temperature C,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in °C).",,,
+1,master_version,Master version,,USHORT,,startup,R,,Preview row.,,,diagnostic
+2,year_month_39,Year month 39,,USHORT,,,R,,Preview row.,,,
+5,battery_status,Battery status,,USHORT,,,R,,Preview row.,,,
+6,battery_voltage_v,Battery voltage V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+7,battery_current_a,Battery current A,,USHORT,,,R,,Preview row.,,,
+8,input_frequency_hz,Input frequency Hz,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+9,input_voltage_v,Input voltage V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+12,inverter_frequency_hz,Inverter frequency Hz,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+13,inverter_voltage_v,Inverter voltage V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+18,pv_power_w,Pv power W,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+20,system_geneeraating_capacity_low_kwh,System geneeraating capacity low KWH,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,

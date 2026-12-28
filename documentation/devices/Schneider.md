@@ -1,4 +1,4 @@
-# Schneider Electric — MQTT Integration Guide
+# Schneider Electric — Scraper Setup Guide
 
 > **Supported Models:** ComPacT NSX100–630 circuit breakers with a MicroLogic 5, 6 or 7 trip unit (`schneider_compact_nsxe`)  
 > **Protocol:** Modbus RTU (IFM interface or BSCM Modbus SL/ULP module), or Modbus TCP (IFE interface)  
@@ -140,3 +140,88 @@ A map can only be built from a protocol document supplied by Schneider or an ins
 - Schneider Electric, *ComPacT NSX – Modbus Communication User Guide*, DOCA0213EN-02 (06/2024), and the online edition of DOCA0091EN (Modbus Registers Tables, Standard Dataset Common Registers, Measurement Parameters).
 - Schneider Electric, *SunEzy 2000, 2800, 3000, 4000 and 400E* and *SunEzy 600E* instruction manuals (communication chapter).
 - `protocols/schneider/schneider_compact_nsxe.json` and `schneider_compact_nsxe.holding_registry_map.csv`.
+
+---
+
+## Additional Schneider Electric Protocols From Public Previews
+
+| Protocol | Model | Basis | Rows | Read disabled | Startup |
+| --- | --- | --- | --- | --- | --- |
+| `schneider_cm2000` | CM2000 | Preview only (partial) | 12 holding | 0 | 0 |
+| `schneider_em4800` | EM4800 | Preview only (partial) | 12 holding | 0 | 1 |
+| `schneider_em6400` | EM6400 | Preview only (partial) | 12 holding | 0 | 5 |
+| `schneider_em7290` | EM7290 | Preview only (partial) | 12 holding | 0 | 3 |
+| `schneider_iem3000` | iEM3000 | Secondary-source block | 38 holding | 5 | 4 |
+| `schneider_ion7400` | ION7400 / ION9000 | Preview only (partial) | 12 holding | 0 | 2 |
+| `schneider_ion7500_ion7550` | ION7500 / ION7550 | Preview only (partial) | 12 holding | 0 | 0 |
+| `schneider_ion8800` | ION8800 | Preview only (partial) | 12 holding | 0 | 0 |
+| `schneider_pm200` | PM200 / PM200P | Preview only (partial) | 12 holding | 0 | 2 |
+| `schneider_pm210` | PM210 | Preview only (partial) | 6 holding | 0 | 0 |
+| `schneider_pm5000_pm5100_pm5300` | PM5000 / PM5100 / PM5300 | Secondary-source block | 43 holding | 10 | 8 |
+| `schneider_pm5500_pm5560_pm5580` | PM5500 / PM5560 / PM5580 | Secondary-source block | 43 holding | 10 | 7 |
+| `schneider_pm5650_pm5760` | PM5650 / PM5760 | Secondary-source block | 43 holding | 10 | 7 |
+| `schneider_pm8000` | PM8000 | Preview only (partial) | 11 holding | 1 | 2 |
+| `schneider_symmetra_px` | Symmetra PX | Preview only (partial) | 12 holding | 0 | 1 |
+
+- `schneider_iem3000`: Schneider's common PowerLogic block (current, voltage, power, energy); core addresses cross-checked against the open-source mbmd meter driver (github.com/volkszaehler/mbmd, BSD-3-Clause), which names the manufacturer manual it was written from (iem3000.go); identity rows and the remaining rows follow Schneider's register list as recalled and are not independently confirmed.
+- `schneider_pm5000_pm5100_pm5300`: Schneider's common PowerLogic block (current, voltage, power, energy); core addresses cross-checked against the open-source mbmd meter driver (github.com/volkszaehler/mbmd, BSD-3-Clause), which names the manufacturer manual it was written from (iem3000.go); identity rows and the remaining rows follow Schneider's register list as recalled and are not independently confirmed.
+- `schneider_pm5500_pm5560_pm5580`: Schneider's common PowerLogic block (current, voltage, power, energy); core addresses cross-checked against the open-source mbmd meter driver (github.com/volkszaehler/mbmd, BSD-3-Clause), which names the manufacturer manual it was written from (iem3000.go); identity rows and the remaining rows follow Schneider's register list as recalled and are not independently confirmed.
+- `schneider_pm5650_pm5760`: Schneider's common PowerLogic block (current, voltage, power, energy); core addresses cross-checked against the open-source mbmd meter driver (github.com/volkszaehler/mbmd, BSD-3-Clause), which names the manufacturer manual it was written from (iem3000.go); identity rows and the remaining rows follow Schneider's register list as recalled and are not independently confirmed.
+- `schneider_pm8000`: Not mapped because the preview address cannot be interpreted: Over Demand Act Pwr Last (14320).
+
+Configuration follows the usual form; change `protocol_version` to the protocol you need.
+
+``` ini
+[transport.schneider]
+transport = modbus_rtu
+protocol_version = schneider_cm2000
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = Schneider Electric
+device_model = CM2000
+```
+
+### Accuracy and Limits
+
+- **No map here has been confirmed on hardware.**
+- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
+- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
+- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
+- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
+- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+
+### Sources for These Protocols
+
+- qbs-attribution:schneider_cm2000 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/cm2000), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_cm2000 -->
+- qbs-attribution:schneider_em4800 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/em4800), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_em4800 -->
+- qbs-attribution:schneider_em6400 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/em6400), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_em6400 -->
+- qbs-attribution:schneider_em7290 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/em7290), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_em7290 -->
+- qbs-attribution:schneider_iem3000 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/iem3000), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_iem3000 -->
+- qbs-attribution:schneider_ion7400 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/ion7400), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_ion7400 -->
+- qbs-attribution:schneider_ion7500_ion7550 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/ion7500-ion7550), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_ion7500_ion7550 -->
+- qbs-attribution:schneider_ion8800 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/ion8800), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_ion8800 -->
+- qbs-attribution:schneider_pm200 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/pm200), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_pm200 -->
+- qbs-attribution:schneider_pm210 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/pm210), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_pm210 -->
+- qbs-attribution:schneider_pm5000_pm5100_pm5300 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/pm5000-pm5100-pm5300), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_pm5000_pm5100_pm5300 -->
+- qbs-attribution:schneider_pm5500_pm5560_pm5580 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/pm5500-pm5560-pm5580), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_pm5500_pm5560_pm5580 -->
+- qbs-attribution:schneider_pm5650_pm5760 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/pm5650-pm5760), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_pm5650_pm5760 -->
+- qbs-attribution:schneider_pm8000 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/pm8000), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_pm8000 -->
+- qbs-attribution:schneider_symmetra_px Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/symmetra-px), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:schneider_symmetra_px -->
+- `protocols/schneider/schneider_cm2000.json` and its CSV map(s)
+- `protocols/schneider/schneider_em4800.json` and its CSV map(s)
+- `protocols/schneider/schneider_em6400.json` and its CSV map(s)
+- `protocols/schneider/schneider_em7290.json` and its CSV map(s)
+- `protocols/schneider/schneider_iem3000.json` and its CSV map(s)
+- `protocols/schneider/schneider_ion7400.json` and its CSV map(s)
+- `protocols/schneider/schneider_ion7500_ion7550.json` and its CSV map(s)
+- `protocols/schneider/schneider_ion8800.json` and its CSV map(s)
+- `protocols/schneider/schneider_pm200.json` and its CSV map(s)
+- `protocols/schneider/schneider_pm210.json` and its CSV map(s)
+- `protocols/schneider/schneider_pm5000_pm5100_pm5300.json` and its CSV map(s)
+- `protocols/schneider/schneider_pm5500_pm5560_pm5580.json` and its CSV map(s)
+- `protocols/schneider/schneider_pm5650_pm5760.json` and its CSV map(s)
+- `protocols/schneider/schneider_pm8000.json` and its CSV map(s)
+- `protocols/schneider/schneider_symmetra_px.json` and its CSV map(s)

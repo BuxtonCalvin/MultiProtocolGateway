@@ -1,4 +1,4 @@
-# Schüco — MQTT Integration Guide
+# Schüco — Scraper Setup Guide
 
 > **Supported Models:** Schüco SGI string inverters that answer the Kaco standard RS485 protocol  
 > **Protocol:** `schuco_whitelabeled` (Kaco standard protocol, series "00", ASCII, 9600 8N1)  

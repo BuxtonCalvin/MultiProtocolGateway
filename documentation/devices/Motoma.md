@@ -1,4 +1,4 @@
-# Motoma Inverters - MQTT Integration Guide
+# Motoma Inverters - Scraper Setup Guide
 
 > **Supported Models:** Motoma Elite 8 kW / 12 kW, Axpert-based inverters (`motoma_elite_inverter`)  
 > **Protocol:** Modbus RTU through the optional Voltronic Modbus Card  

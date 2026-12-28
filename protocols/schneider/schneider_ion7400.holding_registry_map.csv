@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:schneider_ion7400 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/ion7400), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+31,meter_name,Meter Name :20,,ASCII.40,,startup,R,,Preview row. 20 registers.,,,diagnostic
+1838,year_year,Year year,,USHORT,,,R,,Preview row.,,,
+2401,digital_input_status_validity_base_unit,Digital Input Status Validity Base Unit,,USHORT,,,R,,Preview row.,,,
+2403,digital_output_status_validity_base_unit,Digital Output Status Validity Base Unit,,USHORT,,,R,,Preview row.,,,
+2421,setpoint_status_validity,Setpoint Status Validity,,USHORT,,,R,,Preview row.,,,
+2701,active_energy_delivered_into_load_kwh,Active Energy Delivered Into Load kWh,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+3001,current_a_a,Current A A,,FLOAT32,,,R,,Preview row.,,,
+3021,voltage_a_b_v,Voltage A B V,V,FLOAT32,,,R,,Preview row.,voltage,measurement,
+3055,active_power_a_w,Active Power A W,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+3111,frequency_hz,Frequency Hz,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
+40029,thd_v1_10m_mean,THD V1 10m Mean,%,FLOAT32,,,R,,Preview row.,,measurement,
+54393,com1_baud_rate,COM1 Baud Rate,,USHORT,,startup,R,,Preview row.,,,diagnostic

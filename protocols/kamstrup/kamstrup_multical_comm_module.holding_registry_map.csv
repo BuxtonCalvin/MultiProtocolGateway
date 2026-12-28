@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:kamstrup_multical_comm_module Register preview from Quantum Bit Solutions 'Modbus Device Maps' (kamstrup/multical-comm-module), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,heat_energy_e1,Heat energy E1,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+4,actual_flow,Actual flow,,FLOAT32,,,R,,Preview row.,,,
+8,volume_v1,Volume V1,,FLOAT32,,,R,,Preview row.,,,
+12,actual_power,Actual power,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+16,inlet_temperature_t1,Inlet temperature T1,°C,FLOAT32,,,R,,Preview row.,temperature,measurement,
+20,outlet_temperature_t2,Outlet temperature T2,°C,FLOAT32,,,R,,Preview row.,temperature,measurement,
+24,pulse_input_a,Pulse input A,,FLOAT32,,,R,,Preview row.,,,
+32,heat_energy_e1_2,Heat energy E1,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+84,version,Version,,USHORT,,startup,R,,Preview row.,,,diagnostic
+92,cooling_energy_e3,Cooling energy E3,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+100,temperature_t3,Temperature T3,°C,FLOAT32,,,R,,Preview row.,temperature,measurement,
+124,max_power,Max power,kW,FLOAT32,,,R,,Preview row.,power,measurement,

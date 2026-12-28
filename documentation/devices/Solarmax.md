@@ -1,4 +1,4 @@
-# SolarMax Inverters - MQTT Integration Guide
+# SolarMax Inverters - Scraper Setup Guide
 
 > **Supported Models:** SolarMax SMT string inverters (6SMT to 15SMT) and SP series (5000SP) over Modbus TCP (`solarmax`); the older S, P and MT series over the MaxComm protocol (`solarmax_maxcomm`)
 > **Protocol:** Modbus TCP over the inverter's Wi-Fi or LAN interface (port 502), or MaxComm over RS485 or TCP port 12345

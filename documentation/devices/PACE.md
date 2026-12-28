@@ -1,4 +1,4 @@
-# PACE BMS - MQTT Integration Guide
+# PACE BMS - Scraper Setup Guide
 
 > **Supported Models:** PACE BMS RS485 v1.3 compatible rack and battery-pack BMS units
 > **Protocol:** PACE BMS Modbus RTU over RS485

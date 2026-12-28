@@ -1,4 +1,4 @@
-# Ampowr — MQTT Integration Guide
+# Ampowr — Scraper Setup Guide
 
 > **Supported Models:** AmpiHome (single-phase, three-phase and hybrid)  
 > **Protocol:** Modbus RTU over RS485 (hybrid also Modbus TCP)  

@@ -1,4 +1,4 @@
-# Kostal PIKO IQ / PLENTICORE - MQTT Integration Guide
+# Kostal PIKO IQ / PLENTICORE - Scraper Setup Guide
 
 > **Supported Models:** PIKO IQ, PLENTICORE plus (G1/G2), PLENTICORE G3, PLENTICORE BI and PLENTICORE MP G3 (hybrid and battery-ready inverters)
 > **Protocol:** Modbus TCP, SunSpec (`kostal_sunspec`)

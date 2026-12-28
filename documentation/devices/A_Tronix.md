@@ -1,4 +1,4 @@
-# A-Tronix AX Hybrid Inverter - MQTT Integration Guide
+# A-Tronix AX Hybrid Inverter - Scraper Setup Guide
 
 > **Supported Models:** a-TroniX Hybridpower AX2 Gen3 (Solinteg / Wattsonic Gen3 register layout); a-TroniX AX 1ph, AX 3ph and AX Plus hybrids are reported to be related units (see section 2)
 > **Protocol:** Modbus RTU over RS485 · Modbus TCP (`a_tronix`)

@@ -1,4 +1,4 @@
-# Teltonika TeltoCharge EV Chargers - MQTT Integration Guide
+# Teltonika TeltoCharge EV Chargers - Scraper Setup Guide
 
 > **Supported Models:** TeltoCharge EVC2 EV chargers (`teltocharge`)
 > **Protocol:** Modbus RTU over RS485, or Modbus TCP, with the charger set up as a secondary (server) device

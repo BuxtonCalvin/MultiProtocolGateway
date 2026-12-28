@@ -1,4 +1,4 @@
-# LitiOT Meters - MQTT Integration Guide
+# LitiOT Meters - Scraper Setup Guide
 
 > **Supported Models:** LHE34D three-phase direct-connect meter, 3x230/400 V, 5(80) A (`litiot_lhe34d`)  
 > **Protocol:** Modbus RTU over RS485  

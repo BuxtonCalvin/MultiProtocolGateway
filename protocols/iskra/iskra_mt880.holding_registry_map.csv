@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:iskra_mt880 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (kra/mt880-cm-f3e), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,device_id_1_manufacturing_number,Device id 1 manufacturing number,,INT,,startup,R,,Preview row.,,,diagnostic
+2,current_system_time,Current system time,,INT,,,R,,Preview row.,,,
+5,current_system_date,Current system date,,INT,,,R,,Preview row.,,,
+8,active_energy_import_a,Active energy import a,kWh,FLOAT64,,,R,,Preview row.,energy,total_increasing,
+12,active_energy_export_a,Active energy export a,kWh,FLOAT64,,,R,,Preview row.,energy,total_increasing,
+16,reactive_energy_import_r,Reactive energy import r,kvarh,FLOAT64,,,R,,Preview row.,,total_increasing,
+20,reactive_energy_export_r,Reactive energy export r,kvarh,FLOAT64,,,R,,Preview row.,,total_increasing,
+24,reactive_energy_q1_ri,Reactive energy Q1 ri,kvarh,FLOAT64,,,R,,Preview row.,,total_increasing,
+28,reactive_energy_q2_rc,Reactive energy Q2 rc,kvarh,FLOAT64,,,R,,Preview row.,,total_increasing,
+168,instantaneous_active_power_a_a,Instantaneous active power a a,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+250,instantaneous_net_frequency,Instantaneous net frequency,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
+296,instantaneous_voltage_l1,Instantaneous voltage L1,V,FLOAT32,,,R,,Preview row.,voltage,measurement,

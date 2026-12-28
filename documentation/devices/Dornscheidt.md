@@ -1,4 +1,4 @@
-# KDK Dornscheidt PRO380 - MQTT Integration Guide
+# KDK Dornscheidt PRO380 - Scraper Setup Guide
 
 > **Supported Models:** KDK3D-100AM43 (PRO380 Modbus, 100 A direct) and KDK3D-06AM43 (PRO380 Modbus, CT) three-phase DIN-rail energy meters (`dornscheidt_pro380`)
 > **Protocol:** Modbus RTU over RS485

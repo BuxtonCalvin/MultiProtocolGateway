@@ -1,4 +1,4 @@
-# Sunwoda SunESS-H - MQTT Integration Guide
+# Sunwoda SunESS-H - Scraper Setup Guide
 
 > **Supported Models:** Sunwoda SunESS-5H, 10H, 15H and 20H hybrid energy storage systems (`sunwoda_energy_meter`, stub)
 > **Protocol:** Modbus RTU over RS485 (PCS communication port)

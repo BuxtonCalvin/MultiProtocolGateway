@@ -1,4 +1,4 @@
-# ESY Sunhome HM6 - MQTT Integration Guide
+# ESY Sunhome HM6 - Scraper Setup Guide
 
 > **Supported Models:** ESY Sunhome HM6 single-phase residential hybrid inverter (`esy_sunhome_hybrid_inverter_inverter_single_phase`)
 > **Protocol:** Modbus RTU over the RS485 RJ45 port, input registers (function 04) and one holding register (function 03)

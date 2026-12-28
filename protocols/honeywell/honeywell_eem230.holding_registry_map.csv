@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:honeywell_eem230 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (honeywell/eem230), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = display number's last five digits minus 1 (1-based list). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,number_of_supported_registers,Number of supported registers,,USHORT,,,R,,Preview row.,,,
+1,number_of_supported_flags,Number of supported flags,,USHORT,,,R,,Preview row.,,,
+2,baud_rate,Baud rate,,UINT,,startup,R,,Preview row.,,,diagnostic
+13,hw_vers_modif,Hw vers Modif,,USHORT,,,R,,Preview row.,,,
+14,serial_number_low,Serial number low,,UINT,,startup,R,,Preview row.,,,diagnostic
+20,status_protect,Status protect,,USHORT,,,R,,Preview row.,,,
+26,wt1_total_counter_energy_total_tariff_1,WT1 total counter energy total tariff 1,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+28,wt1_partial_counter_energy_partial_tariff_1,WT1 partial counter energy partial tariff 1,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+34,urms_effective_voltage,Urms effective voltage,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+35,irms_effective_current,Irms effective current,,USHORT,,,R,,Preview row.,,,
+36,prms_effective_active_power,Prms effective active power,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+37,qrms_effective_reactive_power,Qrms effective reactive power,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvar).",,,

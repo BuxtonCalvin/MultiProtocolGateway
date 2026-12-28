@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:veris_e51 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (veris/e51), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = display number's last five digits minus 1 (1-based list). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,real_energy_diet_import_export_kwh,Real energy diet import-export kWh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+2,real_energy_q1_4_import_kwh,Real energy Q1-4 import kWh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+4,real_energy_q2_3_import_kwh,Real energy Q2-3 import kWh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+6,reactive_energy_q1_kvarh,Reactive energy Q1 kVARh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
+8,reactive_energy_q2_kvarh,Reactive energy Q2 kVARh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
+10,reactive_energy_q3_kvarh,Reactive energy Q3 kVARh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
+12,reactive_energy_q4_kvarh,Reactive energy Q4 kVARh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
+16,apparent_q1_4_import_kvah,Apparent Q1-4 import kVAh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kVAh).",,,
+24,voltage_l_l_average_of_active_phases_yolt,Voltage L-L average of active phases yolt,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+26,current_average_of_active_phases_amp,Current average of active phases Amp,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in A).",,,
+27,frequency_hz,Frequency Hz,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+131,ct_ratio_secondary,Ct ratio secondary,,USHORT,,startup,R,,Preview row.,,,diagnostic

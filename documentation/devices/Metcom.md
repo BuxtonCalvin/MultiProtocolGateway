@@ -1,4 +1,4 @@
-# Metcom Meters - MQTT Integration Guide
+# Metcom Meters - Scraper Setup Guide
 
 > **Supported Models:** MCS301 (`metcom_mcs301`)  
 > **Protocol:** DLMS/COSEM natively; Modbus through the COM350 or COM450 module  

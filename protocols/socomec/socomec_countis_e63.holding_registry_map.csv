@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:socomec_countis_e63 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/countis-e63), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+38919,communication_board_vlo,Communication board VLO,,ASCII.2,,,RD,,"Preview row. String length not published, so it is read disabled.",,,
+50000,product_name,Product name,,ASCII.2,,startup,RD,,"Preview row. String length not published, so it is read disabled.",,,diagnostic
+50004,product_order_id_countis100_protection200_atys300_diris400,Product order ID Countis100 protection200 atys300 diris400,,USHORT,,,R,,Preview row.,,,
+50514,phase_to_phase_voltage_u12,Phase to phase voltage U12,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+50516,phase_to_phase_voltage_u23,Phase to phase voltage U23,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+50518,phase_to_phase_voltage_u31,Phase to phase voltage U31,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+50520,simple_voltage_v1,Simple voltage V1,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+50522,simple_voltage_v2,Simple voltage V2,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+50526,frequency_f,Frequency F,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+50536,active_power_p,Active power - P,,INT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+50780,partial_positive_active_energy_ea,Partial positive active energy ea,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+57346,current_transformer_primary,Current transformer primary,,USHORT,,startup,R,,Preview row.,,,diagnostic

@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:edmi_atlas_mk10 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (edmi/atlas-mk10), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = display number's last five digits minus 1 (1-based list). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,serial_number,Serial number,,INT,,startup,R,,Preview row.,,,diagnostic
+2,export_wh_total_ch0,Export wh total ch0,Wh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+4,import_wh_total_ch1,Import wh total ch1,Wh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+6,export_varh_total_ch2,Export varh total ch2,varh,FLOAT32,,,R,,Preview row.,,total_increasing,
+8,import_varh_total_ch3,Import varh total ch3,varh,FLOAT32,,,R,,Preview row.,,total_increasing,
+10,va,Va,VA,FLOAT32,,,R,,Preview row.,apparent_power,measurement,
+12,vb,Vb,,FLOAT32,,,R,,Preview row.,,,
+14,vc,Vc,,FLOAT32,,,R,,Preview row.,,,
+16,ia,Ia,,FLOAT32,,,R,,Preview row.,,,
+18,ib,Ib,,FLOAT32,,,R,,Preview row.,,,
+58,frequency,Frequency,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
+60,power_factor,Power factor,,FLOAT32,,,R,,Preview row.,,,

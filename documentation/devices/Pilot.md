@@ -1,4 +1,4 @@
-# Pilot — MQTT Integration Guide
+# Pilot — Scraper Setup Guide
 
 > **Supported Models:** SPM33 three-phase multifunction power meter  
 > **Protocol:** `pilot_spm33` (Modbus RTU)  

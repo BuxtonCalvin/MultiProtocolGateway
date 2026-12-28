@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:schneider_em7290 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/em7290), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+29,meter_name,Meter Name:20,,ASCII.40,,startup,R,,Preview row. 20 registers.,,,diagnostic
+69,manufacturer,Manufacturer:20,,ASCII.40,,startup,R,,Preview row. 20 registers.,,,diagnostic
+94,supported_features,Supported Features,,USHORT,,,R,,Preview row.,,,
+999,starting_current,Starting current,,USHORT,,,R,,Preview row.,,,
+1000,pf_standard,PF standard,,USHORT,,,R,,Preview row.,,,
+1002,pf_lock,PF Lock,,USHORT,,,R,,Preview row.,,,
+1006,demand_method,Demand Method,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+1828,number_of_control_power_failures,Number of Control Power Failures,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+1920,revenue_security_status,Revenue Security Status,,USHORT,,,R,,Preview row.,,,
+2016,nominal_frequency,Nominal Frequency,,USHORT,,startup,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,diagnostic
+2125,energy_led_mode,Energy LED Mode,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+2309,max_voltage_l_l_avg,Max Voltage L L Avg,V,FLOAT32,,,R,,Preview row.,voltage,measurement,

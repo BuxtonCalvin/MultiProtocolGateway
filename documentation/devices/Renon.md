@@ -1,4 +1,4 @@
-# Renon Power — MQTT Integration Guide
+# Renon Power — Scraper Setup Guide
 
 > **Supported Models:** Xcellent and Xtreme HV batteries  
 > **Protocol:** `renon_hv` (descriptor only)  

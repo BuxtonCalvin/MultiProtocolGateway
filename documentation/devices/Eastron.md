@@ -1,4 +1,4 @@
-# Eastron SDM120M - MQTT Integration Guide
+# Eastron SDM120M - Scraper Setup Guide
 
 > **Supported Models:** Eastron SDM120M single-phase DIN-rail energy meter (also sold under the B+G e-tech name); the same map should apply to the other SDM120 Modbus variants (see section 2)
 > **Protocol:** Modbus RTU over RS485 (`eastron_eastron_sdm120m`)

@@ -1,4 +1,4 @@
-# Voltronic BMS - MQTT Integration Guide
+# Voltronic BMS - Scraper Setup Guide
 
 > **Supported Models:** Voltronic-compatible BMS integrations for Axpert Max, Axpert King, Infinisolar, VM II/III/IV Series and compatible batteries
 > **Protocol:** Voltronic BMS Modbus RTU over RS485

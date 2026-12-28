@@ -1,4 +1,4 @@
-# Wi-Fi and Ethernet Batteries (JBD, EG4, PACEEX, JK-PB, Daly, Renogy, Seplos) - MQTT Integration Guide
+# Wi-Fi and Ethernet Batteries (JBD, EG4, PACEEX, JK-PB, Daly, Renogy, Seplos) - Scraper Setup Guide
 
 > **Supported Models:** JBD / Xiaoxiang / Overkill Solar, EG4 LL / LL-S / LifePower4, PACEEX smart BMS, JK (Jikong) BMS including the JK-PB series, Daly smart BMS, Renogy Smart Lithium, Seplos V2
 > **Protocols:** `jbd_bms`, `eg4_ll_s`, `paceex_bms`, `jk_bms_4g_gps_serial`, `daly_bms_d2`, `daly_bms_x81`, `renogy_bms`, `seplos_bms_v2`

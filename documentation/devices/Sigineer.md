@@ -1,4 +1,4 @@
-# Sigineer Power — MQTT Integration Guide
+# Sigineer Power — Scraper Setup Guide
 
 > **Supported Models:** Sigineer Power inverter/charger series
 > **Protocol:** Modbus RTU over USB
@@ -224,3 +224,40 @@ cards:
 | Intermittent connection drops | USB port instability | Try a different USB port on the host; use a powered USB hub |
 | Correct port but no data | Protocol version mismatch | Confirm `sigineer_v0.11` is specified exactly in MPG config |
 | Entity values look wrong in Home Assistant | MQTT topic mismatch | Verify entity names match your MPG MQTT topic configuration |
+
+---
+
+## Additional Sigineer Protocols From Public Previews
+
+| Protocol | Model | Basis | Rows | Read disabled | Startup |
+| --- | --- | --- | --- | --- | --- |
+| `sigineer_grid_inverter` | Grid Inverter | Preview only (partial) | 12 input | 0 | 1 |
+
+Configuration follows the usual form; change `protocol_version` to the protocol you need.
+
+``` ini
+[transport.sigineer]
+transport = modbus_rtu
+protocol_version = sigineer_grid_inverter
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = Sigineer
+device_model = Grid Inverter
+```
+
+### Accuracy and Limits
+
+- **No map here has been confirmed on hardware.**
+- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
+- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
+- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
+- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
+- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+
+### Sources for These Protocols
+
+- qbs-attribution:sigineer_grid_inverter Register preview from Quantum Bit Solutions 'Modbus Device Maps' (sigineer/grid-inverter), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:sigineer_grid_inverter -->
+- `protocols/sigineer/sigineer_grid_inverter.json` and its CSV map(s)

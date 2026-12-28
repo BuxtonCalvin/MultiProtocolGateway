@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:omega_cn7000 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (mega/cn7200-cn7500-cn7600-cn7800), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+4095,process_value_pv,Process value pv,,USHORT,,,R,,Preview row.,,,
+4097,upper_limit_of_temperature_range,Upper limit of temperature range,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in °C).",,,
+4098,lower_limit_of_temperature_range,Lower limit of temperature range,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in °C).",,,
+4099,input_temperature_sensor_type,Input temperature sensor type,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in °C).",,,
+4104,pb_proportional_band,Pb proportional band,,USHORT,,,R,,Preview row.,,,
+4117,temperature_regulation_value,Temperature regulation value,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in °C).",,,
+4127,alarm_1_type,Alarm 1 type,,USHORT,,,R,,Preview row.,,,
+4128,alarm_2_type,Alarm 2 type,,USHORT,,,R,,Preview row.,,,
+4129,alarm_3_type,Alarm 3 type,,USHORT,,,R,,Preview row.,,,
+4131,upper_limit_alarm_1,Upper limit alarm 1,,USHORT,,,R,,Preview row.,,,
+4132,lower_limit_alarm_1,Lower limit alarm 1,,USHORT,,,R,,Preview row.,,,
+4142,software_version,Software version,,USHORT,,startup,R,,Preview row.,,,diagnostic

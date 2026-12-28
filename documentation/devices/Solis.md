@@ -1,4 +1,4 @@
-# Solis / Ginlong - MQTT Integration Guide
+# Solis / Ginlong - Scraper Setup Guide
 
 > **Supported Models:** Solis string and hybrid inverters with Modbus enabled
 > **Protocol:** Solis Modbus TCP or RTU

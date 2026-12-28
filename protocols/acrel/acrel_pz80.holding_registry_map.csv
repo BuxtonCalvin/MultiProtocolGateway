@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:acrel_pz80 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/pz80), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,voltage_effective_value_v,Voltage effective value V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+1,voltage_index,Voltage index,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+2,current_effective_value_a,Current effective value A,,USHORT,,,R,,Preview row.,,,
+3,current_index,Current index,,USHORT,,,R,,Preview row.,,,
+4,frequency_effective_value_hz,Frequency effective value Hz,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+5,frequency_index,Frequency index,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+6,power_factor_effective_value,Power factor effective value,,USHORT,,,R,,Preview row.,,,
+7,power_factor_index,Power factor index,,USHORT,,,R,,Preview row.,,,
+8,active_power_effective_value_w,Active power effective value W,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+12,active_energy_wh,Active energy Wh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Wh).",,,
+16,pt_ratio_pt,Pt ratio pt,,USHORT,,startup,R,,Preview row.,,,diagnostic
+18,alarm_and_io,Alarm and IO,,USHORT,,,R,,Preview row.,,,

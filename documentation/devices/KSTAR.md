@@ -1,4 +1,4 @@
-# KSTAR — MQTT Integration Guide
+# KSTAR — Scraper Setup Guide
 
 > **Supported Models:** BluePulse hybrid, BluE-S (1st gen), BlueSpark (2nd gen), KSG grid-tied  
 > **Protocol:** Modbus RTU over RS485 · Modbus TCP on supported models  

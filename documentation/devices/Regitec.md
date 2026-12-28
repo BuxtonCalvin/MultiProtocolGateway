@@ -1,4 +1,4 @@
-# Regitec — MQTT Integration Guide
+# Regitec — Scraper Setup Guide
 
 > **Supported Models:** Hybrid inverters  
 > **Protocol:** `regitec_hybrid_inverter` (descriptor only)  

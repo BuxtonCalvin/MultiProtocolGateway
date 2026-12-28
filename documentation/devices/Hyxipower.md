@@ -1,4 +1,4 @@
-# HYXiPower — MQTT Integration Guide
+# HYXiPower — Scraper Setup Guide
 
 > **Supported Models:** HYX-H three-phase hybrid inverters (all-in-one ESS)  
 > **Protocol:** Modbus RTU over RS485  
@@ -30,7 +30,6 @@ Input registers (FC04) hold measurements, BMS and meter data and energy counters
 - Baud rate and Modbus address are read-only, because a wrong value ends communication.
 - Several units and value tables are not published. The affected rows say so in their note.
 - Check signs and scales against the inverter display before you automate anything or enable writes.
-
 
 ## Sources
 

@@ -1,4 +1,4 @@
-# Gotion (ESC-R100-211-CE) — MQTT Integration Guide
+# Gotion (ESC-R100-211-CE) — Scraper Setup Guide
 
 > **Supported Models:** ESC-R100-211-CE commercial and industrial storage cabinet (100 kW / 211 kWh, LFP)  
 > **Protocol:** Modbus RTU over RS485 or Modbus TCP over Ethernet  

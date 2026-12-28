@@ -1,4 +1,4 @@
-# Mastervolt SunMaster Inverters - MQTT Integration Guide
+# Mastervolt SunMaster Inverters - Scraper Setup Guide
 
 > **Supported Models:** SunMaster ES 2.2TL to 5.0TL (including ES4.6), XS, WM, XL, QS and CS TL (`mastervolt_sunmaster_es4_6`)  
 > **Protocol:** SunMaster protocol converted to Modbus RTU by a CEL-MAR ADA-4040PC3  

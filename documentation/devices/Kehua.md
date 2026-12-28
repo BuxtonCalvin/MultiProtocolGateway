@@ -1,4 +1,4 @@
-# Kehua — MQTT Integration Guide
+# Kehua — Scraper Setup Guide
 
 > **Supported Models:** BCS1725K-B-HUD power conversion system  
 > **Protocol:** Modbus RTU / TCP  

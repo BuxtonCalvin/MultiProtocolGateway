@@ -1,4 +1,4 @@
-# Sol-Ark Inverter — MQTT Integration Guide
+# Sol-Ark Inverter — Scraper Setup Guide
 
 > **Supported Models:** Sol-Ark 5K · 8K · 12K (Indoor & Outdoor) · 15K-2P · 15K-2P-N
 > **Protocol:** Modbus RTU over RS485 · Solarman V5 TCP (port 8899 via dongle)

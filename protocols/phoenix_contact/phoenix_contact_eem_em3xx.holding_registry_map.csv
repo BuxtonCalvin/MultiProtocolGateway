@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:phoenix_contact_eem_em3xx Register preview from Quantum Bit Solutions 'Modbus Device Maps' (phoenix-contact/eem-em3xx-em325-em355-em375-em327-em357-em377), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+1280,serial_number_10_ascii_digitsexample_read_ascii_0_0000_1_4152_ar_2_5456_tv_3_3130_10_4_3030_00_5_3032_02example_serial_number_artv100002,Serial number 10 ASCII digitsExample read ASCII 0 0000 1 4152 AR 2 5456 TV 3 3130 10 4 3030 00 5 3032 02Example serial number ARTV100002:6,,ASCII.12,,startup,R,,Preview row. 6 registers.,,,diagnostic
+1310,modbus_address_0x01_to_0xf7_with_ethernet_255,Modbus address 0x01 to 0xF7 with Ethernet 255,,UINT,,startup,R,,Preview row.,,,diagnostic
+50512,hour_operating_hours_counter,Hour Operating hours counter,,UINT,,,R,,Preview row.,,,
+50514,u12_conductor_voltage_1_2,U12 Conductor voltage 1 2,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+50516,u23_conductor_voltage_2_3,U23 Conductor voltage 2 3,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+50518,u31_conductor_voltage_3_1,U31 Conductor voltage 3 1,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+50520,v1_conductor_voltage_to_n,V1 Conductor voltage to N,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+50522,v2_conductor_voltage_to_n,V2 Conductor voltage to N,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+50526,f_frequency,F Frequency,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+50528,i1_current,I1 Current,,UINT,,,R,,Preview row.,,,
+50536,sum_p_total_active_power_p,SUM P Total active power P,,INT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+50770,total_active_energy_procurement_system,Total active energy procurement system,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,

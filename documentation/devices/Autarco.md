@@ -1,4 +1,4 @@
-# Autarco — MQTT Integration Guide
+# Autarco — Scraper Setup Guide
 
 > **Supported Models:** OX-series on-grid inverters; S2 hybrid inverters (S2.MH3600, S2.LH6000, S2.LH6000-MII, S2.LH10000-MI, S2.LQH15000, S2.LQH20000)  
 > **Protocol:** Modbus RTU over RS485 (hybrids also Modbus TCP through the Autarco LAN stick)  

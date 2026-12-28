@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:schneider_symmetra_px Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/symmetra-px), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,ups_status,UPS Status,,USHORT,,,R,,"Preview row listed as BIT; the bit position is not published, so the whole register is read.",,,
+2,alarm_register,Alarm Register,,SHORT,,,R,,Preview row.,,,
+3,alarm_register_2,Alarm Register,,SHORT,,,R,,Preview row.,,,
+4,alarm_register_3,Alarm Register,,SHORT,,,R,,Preview row.,,,
+4145,ups_serial_number,UPS Serial Number:6,,ASCII.12,,startup,R,,Preview row. 6 registers.,,,diagnostic
+4352,time_on_battery,Time on battery,,UINT,,,R,,Preview row.,,,
+4359,battery_voltage,Battery Voltage,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+4361,battery_current,Battery Current,,USHORT,,,R,,Preview row.,,,
+4367,batterysystem_temperature,BatterySystem Temperature,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in °C).",,,
+4369,battery_power,Battery Power,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+4608,frequency,Frequency,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+5167,energy_meter_kwh,Energy Meter kwH,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,

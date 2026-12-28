@@ -1,4 +1,4 @@
-# GoodWe — MQTT Integration Guide
+# GoodWe — Scraper Setup Guide
 
 > **Supported Models:** GoodWe energy storage / hybrid inverters (Documentation: Energy Storage family)  
 > **Protocol:** Modbus RTU over RS485 · Modbus TCP on supported firmware  

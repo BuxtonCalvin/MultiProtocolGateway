@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:northern_design_cube_350_400 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (northern-design/cube-350-cube-400-rail-350-modbus), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+512,energy_scaling_cube_350_only_escale,Energy scaling cube 350 only eScale,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+514,kwh_cube_350_only_kwh,kWh cube 350 only kWh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+516,kvah_cube_350_only_kvah,kVAh cube 350 only kVAh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kVAh).",,,
+528,hours_run_cube_350_only,Hours run cube 350 only,,UINT,,,R,,Preview row.,,,
+2819,system_pf_cube_350_only,System PF cube 350 only,,USHORT,,,R,,Preview row.,,,
+2820,frequency_cube_350_only,Frequency cube 350 only,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+2822,phase_1_amps_cube_350_only_amps,Phase 1 amps cube 350 only Amps,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in A).",,,
+3588,baud_cube_350_only,Baud cube 350 only,,USHORT,,startup,R,,Preview row.,,,diagnostic
+3590,meter_model_cube_cube_350_only,Meter model cube cube 350 only,,USHORT,,startup,R,,Preview row.,,,diagnostic
+3843,peak_ph1_volts_demand_cube_350_only_volts,Peak ph1 volts demand cube 350 only Volts,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+4352,v1_thd_cube_350_only,V1 THD cube 350 only,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in %).",,,
+6912,combined_contact_status,Combined contact status,,USHORT,,,R,,Preview row.,,,

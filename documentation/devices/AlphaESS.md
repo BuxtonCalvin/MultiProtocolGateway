@@ -1,4 +1,4 @@
-# AlphaESS SMILE Inverters - MQTT Integration Guide
+# AlphaESS SMILE Inverters - Scraper Setup Guide
 
 > **Supported Models:** AlphaESS SMILE household hybrid inverters and batteries: SMILE-G3, SMILE-S5 / SMILE5, SMILE-Hi, SMILE-M5, SMILE-T10 and Storion (`alphaess_smile_series`)
 > **Protocol:** Modbus RTU over RS485, or Modbus TCP when enabled in the AlphaESS app

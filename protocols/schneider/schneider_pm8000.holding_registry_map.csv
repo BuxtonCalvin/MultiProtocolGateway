@@ -1,0 +1,17 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:schneider_pm8000 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/pm8000), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+30,meter_name,Meter name,,ASCII.2,,startup,RD,,"Preview row. String length not published, so it is read disabled.",,,diagnostic
+1837,year_year,Year year,,USHORT,,,R,,Preview row.,,,
+2400,digital_input_status_validity_base_unit,Digital input status validity base unit,,USHORT,,,R,,Preview row.,,,
+2402,digital_output_status_validity_base_unit,Digital output status validity base unit,,USHORT,,,R,,Preview row.,,,
+2700,active_energy_delivered_into_load_kwh,Active energy delivered into load kWh,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+3000,current_a_a,Current A A,,FLOAT32,,,R,,Preview row.,,,
+3020,voltage_a_b_v,Voltage A B V,V,FLOAT32,,,R,,Preview row.,voltage,measurement,
+3054,active_power_a_w,Active power A W,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+3110,frequency_hz,Frequency Hz,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
+40028,thd_v1_10m_mean,Thd V1 10m mean,%,FLOAT32,,,R,,Preview row.,,measurement,
+54392,com1_baud_rate,Com1 baud rate,,USHORT,,startup,R,,Preview row.,,,diagnostic

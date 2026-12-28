@@ -1,4 +1,4 @@
-# SMA Solar — MQTT Integration Guide
+# SMA Solar — Scraper Setup Guide
 
 > **Supported Models:** Sunny Boy (all generations) · Sunny Tripower · Sunny Island · Sunny Boy Storage · Sunny Boy TL-US
 > **Protocol:** Modbus TCP (primary) · Modbus RTU over RS485 (select models via add-on module) · Speedwire JSON API (Data Manager M)
