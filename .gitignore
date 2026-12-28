@@ -62,3 +62,5 @@ pytests/test_fix_commit_messages.py
 /tools/grafana_secrets.txt
 /tools/grafana_alert_rules_updated.json
 /tools/update_grafana_rules.py
+tools/remove_preview_attribution.py
+tools/delete_these_files.txt
