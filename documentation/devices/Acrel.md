@@ -200,7 +200,7 @@ Time-zone and tariff-period tables (`0x0041`-`0x00C3` and the second block at `0
 | `acrel_adl300` | ADL300 | Preview only (partial) | 12 holding | 0 | 0 |
 | `acrel_pz300` | PZ300 | Third-party register table | 35 holding | 0 | 2 |
 | `acrel_pz72_e3_p80_e3_pz96_e3` | PZ72-E3, P80-E3, PZ96-E3 | Maker's manual | 45 holding | 0 | 5 |
-| `acrel_pz80` | PZ80 | Preview only (partial) | 12 holding | 0 | 1 |
+| `acrel_pz80` | PZ80 single phase | Maker's manual | 17 holding | 0 | 2 |
 
 ### ACR10R
 
@@ -237,6 +237,15 @@ Still a preview map. Searched for an ADL300, ADL300-E or ADL300-ET register manu
 - Units: the manual gives Wh and varh for the energy registers, while the AGG Software table says kWh and kvarh. The manual is followed.
 - The manual's baud rate codes (0 = 38400 ... 3 = 4800) are used; its menu also offers other rates.
 
+### PZ80 (single phase)
+
+- Source: Acrel, *PZ Series programmable intelligent meters, single phase meters (AI, AV, E, DI, DV), Installation and Operation Instruction V1.8* (manual 003), section 6.4, <https://www.jsacrel.cn/uploads/soft/220927/2-22092G22H6.pdf> (opened).
+- Each measurement has its own exponent register: reading = value x 10^(exponent - 3). The map applies it. P, Q and power factor are signed.
+- Energy registers are in Wh and varh and are published in kWh and kvarh. **The manual disagrees with itself:** the word table says energy is the primary side and needs no ratio, while the worked example calls it secondary. The map applies no ratio. Compare with the display (menu `EP.EqE` selects the side shown).
+- PT and CT ratios are published and applied to nothing. The manual shows voltage and current on the display as primary values.
+- The manual lists PZ80-AI and PZ80-AV as current and voltage meters. Energy, power and frequency rows may not be meaningful on them.
+- Default serial settings are 9600 8N1. Three-phase PZ80-E3 meters use `acrel_pz72_e3_p80_e3_pz96_e3` instead.
+
 Configuration follows the usual form; change `protocol_version` to the protocol you need.
 
 ``` ini
@@ -255,7 +264,7 @@ device_model = ACR10R
 ### Accuracy and Limits
 
 - **No map here has been confirmed on hardware.**
-- The remaining bullets describe the preview-only maps (ADL300 and PZ80).
+- The remaining bullets describe the preview-only map (ADL300).
 - A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
 - A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
 - The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
@@ -265,7 +274,6 @@ device_model = ACR10R
 ### Sources for These Protocols
 
 - qbs-attribution:acrel_adl300 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/adl300), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_adl300 -->
-- qbs-attribution:acrel_pz80 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/pz80), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_pz80 -->
 - `protocols/acrel/acrel_acr10r.json` and its CSV map(s)
 - `protocols/acrel/acrel_adl100.json` and its CSV map(s)
 - `protocols/acrel/acrel_adl300.json` and its CSV map(s)

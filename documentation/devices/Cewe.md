@@ -71,6 +71,12 @@ device_model = CDM
 
 ---
 
+### CDM research note
+
+Searched for a Cewe CDM register manual or a third-party transcription and found none, so `cewe_cdm` is unchanged. Two documents turned up and were not used because they describe other products: the Cewe Digital Programmable Transducer manual, and the Marcom GW-DLMS-CEWE-INST gateway manual for the Prometer. Neither was opened in full.
+
+---
+
 ## 6. Source Documents
 
 - qbs-attribution:cewe_cdm Register preview from Quantum Bit Solutions 'Modbus Device Maps' (cewe/cdm), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:cewe_cdm -->

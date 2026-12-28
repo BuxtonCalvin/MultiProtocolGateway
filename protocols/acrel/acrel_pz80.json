@@ -2,11 +2,11 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 20,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Acrel PZ80: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Acrel PZ80 single-phase: from the maker's manual V1.8; not hardware tested. Serial settings 9600 8N1 are the manual's default; check the unit ID."
 }

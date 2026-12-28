@@ -2,7 +2,7 @@
 
 > **Supported Models:** By4100, By6150, By8700
 > **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Status:** Maps from a third-party register list. Not confirmed on hardware
 
 ---
 
@@ -21,9 +21,9 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `bytronic_by4100` | By4100 | Preview only (partial) | 12 holding | 0 | 0 |
-| `bytronic_by6150` | By6150 | Preview only (partial) | 12 holding | 0 | 1 |
-| `bytronic_by8700` | By8700 | Preview only (partial) | 12 holding | 0 | 0 |
+| `bytronic_by4100` | By4100 | Third-party register list | 50 holding | 0 | 10 |
+| `bytronic_by6150` | By6150 | Third-party register list | 43 holding | 0 | 10 |
+| `bytronic_by8700` | By8700 (DC and single channel) | Third-party register list | 25 holding | 0 | 6 |
 
 ---
 
@@ -62,20 +62,19 @@ device_model = By4100
 
 ## Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **Not confirmed on hardware.** The maker's register maps are offered on bytronic.it, but the site refused automated access.
+- Function 03. Listed addresses are used unchanged. 32-bit values are read high word first; this follows a search excerpt of a Bytronic protocol document for another product code.
+- The source calls both 16-bit and 32-bit unsigned values `dword`. The map reads a value as 32-bit where the next listed address is two registers on.
+- Voltage and power have no published scale on By4100 and By6150 and are published as read. The calibration rows are marked as needing a formula that the source does not give.
+- By4100 and By6150 share most addresses but **differ in current scale** (0.01 A and 0.1 A). By6150 also lists no average voltage, average current, per-phase active power or reactive power for L2, L3 and total.
+- On By6150 the source merges four reactive-power labels onto register 554; only that one value is mapped.
+- The source counts 51 registers for By4100 and lists 50.
+- Baud rate and unit ID are assumptions.
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:bytronic_by4100 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (bytronic/by4100), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:bytronic_by4100 -->
-- qbs-attribution:bytronic_by6150 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (bytronic/by6150), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:bytronic_by6150 -->
-- qbs-attribution:bytronic_by8700 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (bytronic/by8700), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:bytronic_by8700 -->
-- `protocols/bytronic/bytronic_by4100.json` and its CSV map(s)
-- `protocols/bytronic/bytronic_by6150.json` and its CSV map(s)
-- `protocols/bytronic/bytronic_by8700.json` and its CSV map(s)
+- AGG Software, *Bytronic By4100, By6150, By8700 MODBUS registers*, <https://www.aggsoft.com/modbus-data-logging/bytronic.htm> (opened).
+- Bytronic, *UG_X_05550-05531 Modbus Communication*, <https://www.bytronic.it/images/docs/UG_X_05550-05531_ModbusCommunication_01_IE.pdf> (**not opened**; search excerpt, used for word order only).
+- `protocols/bytronic/` JSON and CSV files for the three protocols.

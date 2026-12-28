@@ -986,11 +986,11 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `acrel_dtsd1352_c` | Acrel DTSD1352-C three-phase DIN-rail energy meter | Modbus RTU |
 | `acrel_pz300` | Acrel PZ300 (third-party register table, raw values) | Modbus RTU |
 | `acrel_pz72_e3_p80_e3_pz96_e3` | Acrel PZ72-E3, P80-E3, PZ96-E3 meters | Modbus RTU |
-| `acrel_pz80` | Acrel PZ80 (partial preview map) | Modbus RTU |
+| `acrel_pz80` | Acrel PZ80 single-phase meters | Modbus RTU |
 | `afore_af_sl_hybrid` | AF-SL single-phase hybrid inverter (AF3.6K-SL) | Modbus RTU |
 | `afore_bnt_t4` | BNT string inverter (two-MPPT layout) | Modbus RTU |
 | `algodue_upm209` | Algodue UPM209 three-phase network analyzer (IEEE float registers) | Modbus RTU |
-| `allen_bradley_powermonitor_3000` | Allen-Bradley PowerMonitor 3000 (partial preview map) | Modbus RTU |
+| `allen_bradley_powermonitor_3000` | Allen-Bradley PowerMonitor 3000 (partial: current, voltage, frequency) | Modbus RTU |
 | `alphaess_smile_series` | AlphaESS SMILE household hybrid inverters and batteries | Modbus RTU / TCP |
 | `anexo_energy_meter` | Anexo (EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus) | Modbus RTU |
 | `ant_bms` | ANT BMS | Bluetooth LE |
@@ -998,11 +998,11 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `a_tronix` | A-Tronix Hybridpower AX2 Gen3 hybrid inverters (Solinteg / Wattsonic layout) | Modbus RTU |
 | `autel_maxicharger` | Autel MaxiCharger AC Wallbox / Elite, AC Ultra and AC Single Charger | Modbus TCP |
 | `autel_maxicharger_dc` | Autel MaxiCharger DC chargers (DH, DS, DT, DC Compact, DC Fast, DC HiPower) | Modbus TCP |
-| `baker_hughes_suresens_sda` | Baker Hughes SureSens SDA (partial preview map) | Modbus RTU |
+| `baker_hughes_suresens_sda` | Baker Hughes SureSens SDA downhole gauge system (third-party register list) | Modbus RTU |
 | `bmr_pla33` | BMR PLA33RX and PLA33RX E DL network analyzers | Modbus RTU |
-| `bytronic_by4100` | Bytronic By4100 (partial preview map) | Modbus RTU |
-| `bytronic_by6150` | Bytronic By6150 (partial preview map) | Modbus RTU |
-| `bytronic_by8700` | Bytronic By8700 (partial preview map) | Modbus RTU |
+| `bytronic_by4100` | Bytronic By4100 (third-party register list) | Modbus RTU |
+| `bytronic_by6150` | Bytronic By6150 (third-party register list) | Modbus RTU |
+| `bytronic_by8700` | Bytronic By8700 (third-party register list) | Modbus RTU |
 | `carlo_em111_et112` | Carlo Gavazzi EM111 / EM112 / ET111 / ET112 single-phase meters | Modbus RTU |
 | `carlo_em24_din` | Carlo Gavazzi EM24-DIN PFA / PFB / X (RS-485) | Modbus RTU |
 | `carlo_em24_e1` | Carlo Gavazzi EM24 E1 (Modbus TCP) | Modbus TCP |
