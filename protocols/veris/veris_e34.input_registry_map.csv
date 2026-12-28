@@ -1,6 +1,5 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-"# SOURCES: register list supplied by the maintainer, matching the first 50 of 75 rows on AGG Software's 'Veris MODBUS registers' page; Veris E34 installation guide Z207251-0B (serial settings).",,,,,,,,,,,,
-"# qbs-attribution:veris_e34 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (veris/e34), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+# SOURCES: Veris register list (HTML document supplied by the maintainer); Veris E34 installation guide Z207251-0B (serial settings); AGG Software 'Veris MODBUS registers' page (cross-check).,,,,,,,,,,,,
 "# PROTOCOL: Modbus RTU on RS485; 9600 baud, no parity and unit ID 1 assumed (selectable on the meter). FC04. 32-bit floats, high word first. Wire address = listed number minus 1. The list does not say whether it numbers from 0 or 1: UNCONFIRMED.",,,,,,,,,,,,
 # SCOPE: PARTIAL MAP. 50 of the 75 rows AGG counts. Blocks 10301 and 10501 are not identified by the list; they are probably per-phase data. Scale registers are not mapped. Nothing has been confirmed on hardware.,,,,,,,,,,,,
 # STATIC: none listed.,,,,,,,,,,,,

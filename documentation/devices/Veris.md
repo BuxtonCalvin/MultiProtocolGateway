@@ -21,15 +21,15 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `veris_e23` | E23 | Supplied register list, unconfirmed | 50 holding | 0 | 0 |
-| `veris_e34` | E34 | Supplied register list (partial) | 50 input | 0 | 0 |
+| `veris_e23` | E23 | Veris HTML list, addresses unconfirmed | 50 holding | 0 | 0 |
+| `veris_e34` | E34 | Veris HTML list (partial) | 50 input | 0 | 0 |
 | `veris_e50` | E50C2, E50C3 | Veris installation guide | 64 input | 0 | 17 |
 | `veris_e51` | E51C2, E51C3 | Veris point map | 98 input | 0 | 21 |
 | `veris_h8035_h8036` | H8035, H8036 | Veris point map and guide | 26 holding | 0 | 0 |
 
 ### E23 and E34
 
-- Both come from register lists that are not Veris documents. Wire address = listed number minus 1, which is **not confirmed**. If readings look scrambled, add 1 to every address.
+- Both come from Veris HTML register lists supplied by the maintainer (title, revision and URL not recorded). Wire address = listed number minus 1, which is **not confirmed**. If readings look scrambled, add 1 to every address.
 - E23: the supplied list uses FC03 and AGG lists FC04. It prints kWh for per-phase reactive and apparent energy; kvarh and kVAh are used.
 - E34: 50 of 75 listed rows. The blocks at 10301 and 10501 are unidentified (probably phases), and no other meter or panel block is mapped.
 - Not opened: Veris's E23 register spreadsheet and E34 point map. Either one would settle the addresses.
@@ -93,7 +93,7 @@ device_model = E50
 ## Accuracy and Limits
 
 - **No map here has been confirmed on hardware.**
-- `veris_e23` and `veris_e34` are not checked against a Veris document.
+- `veris_e23` and `veris_e34` addresses have not been confirmed against a stated numbering base.
 
 ---
 
@@ -105,11 +105,10 @@ device_model = E50
 | [E51 Modbus Point Map](https://www.veris.com/ASSETS/DOCUMENTS/ITEMS/EN/E51_pm_01111.pdf) | 01111, 2011 | E51 map | Yes |
 | [H8035/8036 Modbus Point Map](https://www.veris.com/ASSETS/DOCUMENTS/CMS/EN/Static_Documents/H8035-8036_pm_10101.pdf) | 10101, 2010 | H803x map | Yes |
 | [Enercept H8035/H8036 Installation Guide](https://www.powermeterstore.com/pdfs/cache/www.powermeterstore.com/h8035-8036-series/manual/h8035-8036-series-manual.pdf) | Reseller copy, no number seen | H803x units, models, baud | Yes |
+| Veris register lists (HTML) | Not recorded | E23 and E34 rows | Supplied by the maintainer as text |
 | [AGG Software Veris register page](https://www.aggsoft.com/modbus-data-logging/veris.htm) | Third party | E23 and E34 | Yes |
 | [E34 Series Installation Guide](https://iportal.se.com/Contents/docs/E34_FULL%20INSTALLATION%20GUIDE_Z207251-0B.PDF) | Z207251-0B, 2017 | E34 serial settings | Yes |
 
-- qbs-attribution:veris_e23 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (veris/e23), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:veris_e23 -->
-- qbs-attribution:veris_e34 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (veris/e34), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:veris_e34 -->
 - `protocols/veris/veris_e23.json` and its CSV map(s)
 - `protocols/veris/veris_e34.json` and its CSV map(s)
 - `protocols/veris/veris_e50.json` and its CSV map(s)

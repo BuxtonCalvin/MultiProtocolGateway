@@ -1,6 +1,5 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: register list supplied by the maintainer (origin not stated); AGG Software 'Veris MODBUS registers' page (same register numbers).,,,,,,,,,,,,
-"# qbs-attribution:veris_e23 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (veris/e23), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+# SOURCES: Veris register list (HTML document supplied by the maintainer); AGG Software 'Veris MODBUS registers' page (cross-check).,,,,,,,,,,,,
 "# PROTOCOL: Modbus RTU on RS485, unit ID 1 and 9600 baud assumed. FC03 per the supplied list (AGG lists FC04). High word first is assumed. Wire address = listed number minus 1. The list does not say whether it numbers from 0 or 1: UNCONFIRMED.",,,,,,,,,,,,
 # SCOPE: the 50 listed float measurement rows. No configuration or identity registers are listed. Not checked against a Veris document or hardware.,,,,,,,,,,,,
 # STATIC: none listed.,,,,,,,,,,,,
