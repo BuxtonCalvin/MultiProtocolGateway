@@ -2,11 +2,11 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 40,
   "address": 1,
   "send_holding_register": false,
   "send_input_register": true,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Veris E34: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Veris E34: partial map, addresses unconfirmed. Panel 2 is panel 1's unit ID plus one."
 }

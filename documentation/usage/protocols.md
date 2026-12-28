@@ -1318,8 +1318,8 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `trinity_xpert` | Trinity Xpert (partial preview map) | Modbus RTU |
 | `tyco_integra_1630` | Tyco Electronics Integra 1630 (core block) | Modbus RTU |
 | `vacon_solar_8000_solar_inverter` | Vacon 8000 Solar NXV0010 to NXV1200 solar inverters | Modbus RTU / TCP |
-| `veris_e23` | Veris E23 (partial preview map) | Modbus RTU |
-| `veris_e34` | Veris E34 (partial preview map) | Modbus RTU |
+| `veris_e23` | Veris E23 (unconfirmed addresses) | Modbus RTU |
+| `veris_e34` | Veris E34 (partial map) | Modbus RTU |
 | `veris_e50` | Veris E50 | Modbus RTU |
 | `veris_e51` | Veris E51 | Modbus RTU |
 | `veris_h8035_h8036` | Veris H8035,H8036 | Modbus RTU |
