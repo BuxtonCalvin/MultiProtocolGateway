@@ -191,18 +191,51 @@ Time-zone and tariff-period tables (`0x0041`-`0x00C3` and the second block at `0
 
 ---
 
-## Additional Acrel Protocols From Public Previews
+## Additional Acrel Protocols
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `acrel_acr10r` | ACR10R | Preview only (partial) | 12 holding | 0 | 0 |
-| `acrel_adl100` | ADL100 | Preview only (partial) | 12 holding | 0 | 0 |
+| `acrel_acr10r` | ACR10R (ACR10RH) | Maker's manual | 82 holding | 0 | 11 |
+| `acrel_adl100` | ADL100-ET | Maker's manual | 50 holding | 10 | 3 |
 | `acrel_adl300` | ADL300 | Preview only (partial) | 12 holding | 0 | 0 |
-| `acrel_pz300` | PZ300 | Preview only (partial) | 12 holding | 0 | 1 |
-| `acrel_pz72_e3_p80_e3_pz96_e3` | PZ72-E3,P80-E3,PZ96-E3 / PZ96 | Preview only (partial) | 12 holding | 0 | 0 |
+| `acrel_pz300` | PZ300 | Third-party register table | 35 holding | 0 | 2 |
+| `acrel_pz72_e3_p80_e3_pz96_e3` | PZ72-E3, P80-E3, PZ96-E3 | Maker's manual | 45 holding | 0 | 5 |
 | `acrel_pz80` | PZ80 | Preview only (partial) | 12 holding | 0 | 1 |
 
-- `acrel_acr10r`: The preview list is treated as 1-based (offset = number - 1).
+### ACR10R
+
+- Source: Acrel, *External Roche Coil and Switched Transformer Harmonic Meter, Installation and operation instruction V1.5* (manual 167), <https://www.acrelenergy.com/uploads/file/three-phase-acr10r-d16te4-manual.pdf> (opened).
+- Primary values: voltage = raw × PU / Ue, current = raw × PI / 1000, power and energy = raw × PI × PU / Ue / 10. PU, PI and Ue are startup rows, so restart MPG after changing them on the meter. Until they are read, values are raw.
+- Manual disagreement: the register table puts the voltage coefficient at 14-15, a worked example says 13-14. The table is followed. The map computes from PU, PI and Ue and does not depend on the coefficient registers.
+- Not stated: signedness of active and reactive power (read as signed; compare with the sign byte at 3001 if export looks wrong), and units of maximum demand and the 3002-3004 averages (not converted).
+- The manual's default baud rate is 38400.
+- Not mapped: harmonic spectra, wave samples, clock, event records, tariff schedules, alarm and transmission settings, extremes (3010-3137) and monthly history (1250-1379).
+- A separate *single-phase* manual (ACR10R-DxxTE, manual 149 V1.3, <https://www.acrelenergy.com/uploads/file/single-phase-acr10r-d16te-manual.pdf>, opened) uses a **different register table**. Do not use this protocol for that model.
+
+### ADL100-ET
+
+- Sources (all opened): *ADL100-ET Installation and operation instruction* V2.8 (<https://www.jsacrel.cn/uploads/soft/230216/2-230216162142.pdf>) and V2.5 (<https://www.acrelenergy.com/uploads/file/adl100-et-manual.pdf>); *ADL100-EY, ADL300-EY* V1.0 (<https://www.acrel-global.com/Content/upload/PDF/202129798/manual.pdf>) for scales.
+- The ADL100-ET manuals give addresses but no scale for the live block. Energy (0.01 kWh), power (0.001), power factor (0.001) and frequency (0.01 Hz) use the sibling ADL100-EY scales and are **unconfirmed**. Voltage and current are raw.
+- The 32-bit word order and signedness are not stated.
+- Not mapped: code, time zones and tariff time lists. The multi-rate energy block at E200H is partly mapped (totals only) and read disabled.
+
+### ADL300
+
+Still a preview map. Searched for an ADL300, ADL300-E or ADL300-ET register manual in English and Chinese. The only ADL300 table opened was for the prepaid **ADL300-EY** (manual 519 V1.0, link above). It shares the energy block at 0000H-0009H but reserves the area where the preview lists monthly energy, so it was not applied to this protocol.
+
+### PZ300
+
+- Source: AGG Software, *Acrel (PZ300) Measurement Data*, <https://www.aggsoft.com/modbus-data-logging/acrel-1.htm> (opened). No Acrel PZ300 manual was found.
+- All values are raw. The source types them as 32-bit integers and mentions a scaling formula without giving it. If values look like nonsense, they may be IEEE floats: change the data type to `FLOAT32`.
+
+### PZ72-E3, P80-E3, PZ96-E3
+
+- Source: Acrel, *PZ Series programmable intelligent meters, Three phase electrical (E3/E4), V1.9* (manual 112), <https://www.acrelenergy.com/uploads/file/acrel-pz-energy-meter.pdf> (opened). Checked against the AGG Software table (link above, opened).
+- Voltage, current and power = raw / 10000 × 10^(decimal point), with the decimal points read from 0023H and 0024H. P and Q signs come from the low byte of 0024H. PT and CT are not applied to these values: the manual does not say they are primary, but its decimal-point range (up to 10^7) implies it. Compare with the display.
+- Primary energy (0047H) is the meter's float value in Wh or varh. Secondary energy (003FH) is published as read.
+- V1.9 does not state the word order of 32-bit values. High word first is assumed, in line with a search excerpt of the related PZ96L-E4/KC manual (not opened in full).
+- Units: the manual gives Wh and varh for the energy registers, while the AGG Software table says kWh and kvarh. The manual is followed.
+- The manual's baud rate codes (0 = 38400 ... 3 = 4800) are used; its menu also offers other rates.
 
 Configuration follows the usual form; change `protocol_version` to the protocol you need.
 
@@ -211,7 +244,7 @@ Configuration follows the usual form; change `protocol_version` to the protocol 
 transport = modbus_rtu
 protocol_version = acrel_acr10r
 port = /dev/ttyUSB0
-baudrate = 9600
+baudrate = 38400
 address = 1
 read_interval = 10
 bridge = transport.mqtt
@@ -222,6 +255,7 @@ device_model = ACR10R
 ### Accuracy and Limits
 
 - **No map here has been confirmed on hardware.**
+- The remaining bullets describe the preview-only maps (ADL300 and PZ80).
 - A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
 - A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
 - The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
@@ -230,11 +264,7 @@ device_model = ACR10R
 
 ### Sources for These Protocols
 
-- qbs-attribution:acrel_acr10r Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/acr10r), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_acr10r -->
-- qbs-attribution:acrel_adl100 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/adl100), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_adl100 -->
 - qbs-attribution:acrel_adl300 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/adl300), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_adl300 -->
-- qbs-attribution:acrel_pz300 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/pz300), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_pz300 -->
-- qbs-attribution:acrel_pz72_e3_p80_e3_pz96_e3 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/pz72-e3-p80-e3-pz96-e3), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_pz72_e3_p80_e3_pz96_e3 -->
 - qbs-attribution:acrel_pz80 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/pz80), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_pz80 -->
 - `protocols/acrel/acrel_acr10r.json` and its CSV map(s)
 - `protocols/acrel/acrel_adl100.json` and its CSV map(s)

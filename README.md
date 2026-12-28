@@ -131,7 +131,7 @@ The web UI is available at **`http://localhost:1717`** as soon as the gateway st
 | **Input transports** (scrapers) | Modbus RTU, Modbus TCP, Modbus TLS, Modbus UDP, CAN bus, PACE BMS serial, Pylon serial, EG4 LL-S RS-485, Enphase REST (local HTTPS API) |
 | **Output transports** (bridges) | MQTT, Timescale DB (PostgreSQL hypertable), InfluxDB, InfluxDB3, Prometheus, JSON file |
 | **Web UI** | Full browser-based configuration and live management on port **1717** |
-| **Protocol library** | 88 manufacturers with register maps; 23 more with device metadata stubbed in and 175 with previews |
+| **Protocol library** | 88 manufacturers with register maps; 23 more with device metadata stubbed in and 171 with previews |
 | **Config management** | SQLite staging database; changes are previewed and committed — no raw file editing required. |
 | **Python versions** | 3.11 – 3.15 |
 | **Deployment** | Script, systemd service, Docker container, Home Assistant add-on |
@@ -301,7 +301,7 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **ABB** | B21 / B23 / B24 Energy Meter (`abb_b21` via Modbus ), B23 / B24 three-phase (`abb_b23` via Modbus RTU); also, not hardware tested: A41 / A42 (`abb_a41_a42`), M4M (`abb_m4m`) | **[`View ABB`](documentation/devices/ABB.md)** |
 | **ABB / FIMER** | TRIO-5.8/8.5 (`abb_fimer_trio_5_8_8_5`), TRIO-20.0/27.6 (`abb_fimer_trio_20_27`), TRIO-50.0/60.0 (`abb_fimer_trio_50_60`), TRIO-TM-50/60 (`abb_fimer_trio_tm_50_60`), legacy SunSpec (`abb_fimer_sunspec`), REACT2 SunSpec (`abb_fimer_react2_sunspec`), VSN300 SunSpec (`abb_fimer_vsn300_sunspec`), all via Modbus | **[`View ABB / FIMER`](documentation/devices/ABB_Fimer.md)** |
 | **Accuenergy** | Acuvim II / IIR / IIE / IIW power meters (`accuenergy_acuvim` via Modbus RTU) | **[`View Accuenergy`](documentation/devices/Accuenergy.md)** |
-| **Acrel** | DTSD1352-C three-phase DIN-rail energy meter (`acrel_dtsd1352_c` via Modbus RTU); also, not hardware tested: ACR10R (`acrel_acr10r`), ADL100 (`acrel_adl100`), ADL300 (`acrel_adl300`), PZ300 (`acrel_pz300`), PZ72-E3,P80-E3,PZ96-E3 (`acrel_pz72_e3_p80_e3_pz96_e3`), PZ80 (`acrel_pz80`) | **[`View Acrel`](documentation/devices/Acrel.md)** |
+| **Acrel** | DTSD1352-C three-phase DIN-rail energy meter (`acrel_dtsd1352_c` via Modbus RTU); also, not hardware tested: ACR10R (`acrel_acr10r`), ADL100 (`acrel_adl100`), ADL300 (`acrel_adl300`, partial), PZ300 (`acrel_pz300`), PZ72-E3,P80-E3,PZ96-E3 (`acrel_pz72_e3_p80_e3_pz96_e3`), PZ80 (`acrel_pz80`) | **[`View Acrel`](documentation/devices/Acrel.md)** |
 | **Afore** | AF-SL single-phase hybrid inverters (`afore_af_sl_hybrid`) and BNT string inverters, two-MPPT layout (`afore_bnt_t4`), both via Modbus RTU | **[`View Afore`](documentation/devices/Afore.md)** |
 | **Algodue** | UPM209 three-phase network analyzer (`algodue_upm209` via Modbus RTU) | **[`View Algodue`](documentation/devices/Algodue.md)** |
 | **Allen-Bradley** | PowerMonitor 3000 (`allen_bradley_powermonitor_3000`), via Modbus RTU; not hardware tested | **[`View Allen-Bradley`](documentation/devices/Allen_Bradley.md)** |

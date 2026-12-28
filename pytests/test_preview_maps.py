@@ -50,11 +50,7 @@ class Case(NamedTuple):
 
 
 CASES: list[Case] = [
-    Case("acrel_acr10r", "acrel", "holding", "3", "secondary_side_rated_voltage_ue_v"),
-    Case("acrel_adl100", "acrel", "holding", "12", "voltage"),
     Case("acrel_adl300", "acrel", "holding", "0", "current_total_kwh"),
-    Case("acrel_pz300", "acrel", "holding", "0", "1_voltage_effective_value_v"),
-    Case("acrel_pz72_e3_p80_e3_pz96_e3", "acrel", "holding", "37", "phase_voltage_a_v"),
     Case("acrel_pz80", "acrel", "holding", "0", "voltage_effective_value_v"),
     Case("allen_bradley_powermonitor_3000", "allen_bradley", "input", "108", "l1_n_voltage_v"),
     Case("baker_hughes_suresens_sda", "baker_hughes", "input", "21", "gauge_1_status_gauge_status_0_good"),
@@ -230,6 +226,11 @@ CASES: list[Case] = [
     Case("tyco_integra_1630", "tyco", "input", "0", "voltage_l1_n"),
     Case("veris_e23", "veris", "input", "1551", "voltage_line_to_line_u_average_of_active_phases_volt"),
     Case("veris_e34", "veris", "input", "10145", "voltage_l_l_average_of_3_phases_volts"),
+    Case("veris_e50", "veris", "input", "6", "voltage_l_l_average_of_3_phases_volt"),
+    Case("veris_e51", "veris", "input", "24", "voltage_l_l_average_of_active_phases_yolt"),
+    Case("veris_h8035_h8036", "veris", "holding", "268", "voltage_line_to_line_volts"),
+    Case("ytl_5300", "ytl", "holding", "14", "l1_voltage"),
+    Case("ytl_dds353h_5281_5282_5283", "ytl", "holding", "305", "phase_voltage_v1_v"),
     Case("ziegler_delta_energy", "ziegler", "input", "0", "voltage_l1_n"),
 ]
 

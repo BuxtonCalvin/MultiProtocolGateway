@@ -980,12 +980,12 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `abb_fimer_vsn300_sunspec` | ABB / FIMER VSN300 / VSN700 SunSpec gateways | Modbus TCP |
 | `abb_m4m` | ABB M4M (transcribed map) | Modbus RTU |
 | `accuenergy_acuvim` | Accuenergy Acuvim II / IIR / IIE / IIW power meters | Modbus RTU |
-| `acrel_acr10r` | Acrel ACR10R (partial preview map) | Modbus RTU |
-| `acrel_adl100` | Acrel ADL100 (partial preview map) | Modbus RTU |
+| `acrel_acr10r` | Acrel ACR10R three-phase meter | Modbus RTU |
+| `acrel_adl100` | Acrel ADL100-ET single-phase meter | Modbus RTU |
 | `acrel_adl300` | Acrel ADL300 (partial preview map) | Modbus RTU |
 | `acrel_dtsd1352_c` | Acrel DTSD1352-C three-phase DIN-rail energy meter | Modbus RTU |
-| `acrel_pz300` | Acrel PZ300 (partial preview map) | Modbus RTU |
-| `acrel_pz72_e3_p80_e3_pz96_e3` | Acrel PZ72-E3,P80-E3,PZ96-E3 (partial preview map) | Modbus RTU |
+| `acrel_pz300` | Acrel PZ300 (third-party register table, raw values) | Modbus RTU |
+| `acrel_pz72_e3_p80_e3_pz96_e3` | Acrel PZ72-E3, P80-E3, PZ96-E3 meters | Modbus RTU |
 | `acrel_pz80` | Acrel PZ80 (partial preview map) | Modbus RTU |
 | `afore_af_sl_hybrid` | AF-SL single-phase hybrid inverter (AF3.6K-SL) | Modbus RTU |
 | `afore_bnt_t4` | BNT string inverter (two-MPPT layout) | Modbus RTU |

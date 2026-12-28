@@ -1,12 +1,39 @@
 {
   "transport": "modbus_rtu",
-  "baud": 9600,
+  "baud": 38400,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 40,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Acrel ACR10R: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "context_variables": {
+    "ue_volts": {
+      "key": "secondary_rated_voltage_code",
+      "cases": {
+        "0": "100",
+        "1": "400",
+        "2": "660"
+      }
+    },
+    "voltage_scale": "{primary_rated_voltage}*100/{ue_volts}",
+    "current_scale": "{primary_rated_current}/1000",
+    "power_scale": "{primary_rated_current}*{voltage_scale}/10"
+  },
+  "note": "Acrel ACR10R (ACR10RH): from the maker's manual V1.5, not hardware tested. 38400 baud is the manual's default.",
+  "unreadable_registers": {
+    "holding": [
+      "8-13",
+      "20-52",
+      "57-60",
+      "65-241",
+      "281-286",
+      "290-298",
+      "303-332",
+      "373-552",
+      "559-999",
+      "1001-3001"
+    ]
+  }
 }
