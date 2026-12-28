@@ -1,4 +1,4 @@
-# Carlo Gavazzi Energy Meters - MQTT Integration Guide
+# Carlo Gavazzi Energy Meters - Scraper Setup Guide
 
 > **Supported Models:** EM330, EM340, ET330, ET340 (`carlo_em300_et300`); EM24-DIN PFA / PFB / X with the IS RS-485 option (`carlo_em24_din`)
 > **Protocol:** Modbus RTU (JBUS) over RS-485

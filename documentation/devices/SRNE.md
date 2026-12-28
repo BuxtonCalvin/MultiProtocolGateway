@@ -1,4 +1,4 @@
-# SRNE Inverter / Controller - MQTT Integration Guide
+# SRNE Inverter / Controller - Scraper Setup Guide
 
 > **Supported Models:** ASF/ASP Split-Phase, HYP, HESP Hybrid, HF/HFP Series, SRNE charge controllers using compatible Modbus maps
 > **Protocol:** Modbus RTU over RS485

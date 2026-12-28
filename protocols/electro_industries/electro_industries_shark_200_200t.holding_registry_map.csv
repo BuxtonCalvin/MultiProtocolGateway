@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:electro_industries_shark_200_200t Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electro-industries/shark-200-200t), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,meter_name,Meter Name :8,,ASCII.16,,startup,R,,Preview row. 8 registers.,,,diagnostic
+16,meter_type_st_vvv,Meter Type st vvv,,USHORT,,,R,,Preview row.,,,
+284,amps_a_amps,Amps A amps,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in A).",,,
+291,power_factor_3_ph_total,Power Factor 3 Ph total,,SHORT,,,R,,Preview row.,,,
+292,frequency_hz,Frequency Hz,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+1499,w_hours_received_wh_per_energy_format,W hours Received Wh per energy format,,INT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Wh).",,,
+2015,positive_pf_3_ph_average,Positive PF 3 Ph Average,,FLOAT32,,,R,,Preview row.,,,
+4499,port_id,Port ID,,USHORT,,,R,,Preview row.,,,
+4500,meter_status_mmmpch_tffeeccc,Meter Status mmmpch tffeeccc,,USHORT,,,R,,Preview row.,,,
+5999,volts_a_n_thd_0_01,Volts A N THD 0 01,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in %).",,,
+6045,phase_a_voltage_harmonic_phases_0_1_degree,Phase A Voltage harmonic phases 0 1 degree,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+7975,volts_a_n_previous_demand_interval_short_term_minimum_volts,Volts A N previous Demand interval Short Term Minimum volts,kW,FLOAT32,,,R,,Preview row.,power,measurement,

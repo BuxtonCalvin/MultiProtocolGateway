@@ -1,4 +1,4 @@
-# Angile Inverters - MQTT Integration Guide
+# Angile Inverters - Scraper Setup Guide
 
 > **Supported Models:** AE10K-H-T, AESCB20, AES5.1-M (`angile`)  
 > **Protocol:** Modbus RTU over RS485  

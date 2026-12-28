@@ -1,4 +1,4 @@
-# Cadis AquaVision - MQTT Integration Guide
+# Cadis AquaVision - Scraper Setup Guide
 
 > **Supported Models:** AquaVision Control water monitoring and leak detection module (`cadis_aquavision`)  
 > **Protocol:** Modbus RTU / Modbus TCP  

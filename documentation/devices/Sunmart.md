@@ -1,4 +1,4 @@
-# Sunmart Hybrid Inverter - MQTT Integration Guide
+# Sunmart Hybrid Inverter - Scraper Setup Guide
 
 > **Supported Models:** Sunmart off-grid / hybrid inverters (for example the VMII, MKSII, Max, MPS, PS and VII series) built on the SRNE platform
 > **Protocol:** Modbus RTU over RS485 (`sunmart`)

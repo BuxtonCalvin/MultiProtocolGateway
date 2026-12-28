@@ -1,4 +1,4 @@
-# APsystems ECU - MQTT Integration Guide
+# APsystems ECU - Scraper Setup Guide
 
 > **Supported Models:** APsystems ECU-R / ECU-C gateways with SunSpec Modbus enabled
 > **Protocol:** SunSpec Modbus TCP or RTU

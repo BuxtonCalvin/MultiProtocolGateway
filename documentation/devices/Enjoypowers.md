@@ -1,4 +1,4 @@
-# EnjoyPowers PCS - MQTT Integration Guide
+# EnjoyPowers PCS - Scraper Setup Guide
 
 > **Supported Models:** EnjoyPowers PCS cabinet (`enjoypowers_pcs`)
 > **Protocol:** Modbus TCP or RS485 (per Documentation)

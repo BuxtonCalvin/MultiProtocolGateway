@@ -1,4 +1,4 @@
-# Algodue UPM209 - MQTT Integration Guide
+# Algodue UPM209 - Scraper Setup Guide
 
 > **Supported Models:** UPM209 three-phase DIN-rail network analyzer, 1/5 A CT, 80 A direct and Rogowski versions, BASIC and ENH (`algodue_upm209`)
 > **Protocol:** Modbus RTU/ASCII over RS485 (the Ethernet version speaks Modbus TCP)

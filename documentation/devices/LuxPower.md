@@ -1,4 +1,4 @@
-# LuxPower Hybrid Inverter - MQTT Integration Guide
+# LuxPower Hybrid Inverter - Scraper Setup Guide
 
 > **Supported Models:** LuxPowerTek LXP-LB 12K hybrid and the related LXP / ECO hybrid series (the EG4 18kPV, 12000XP and 6000XP are the same platform)
 > **Protocol:** Modbus RTU over RS485 (`lxp_12k_hybrid`)

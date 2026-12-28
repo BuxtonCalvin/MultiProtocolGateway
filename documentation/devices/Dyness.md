@@ -1,4 +1,4 @@
-# Dyness (EC100 cabinet) — MQTT Integration Guide
+# Dyness (EC100 cabinet) — Scraper Setup Guide
 
 > **Supported Models:** EnerCore EC100 100 kWh commercial and industrial storage cabinet (`dyness_ec100`)  
 > **Protocol:** Modbus RTU over RS485 or Modbus TCP, as reported by integrators; the register layout is not public  

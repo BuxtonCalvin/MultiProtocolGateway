@@ -968,7 +968,9 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 
 | Protocol Name | Device | Transport |
 | --- | --- | --- |
+| `abb_a41_a42` | ABB A41 / A42 (transcribed map) | Modbus RTU |
 | `abb_b21` | ABB B21 / B23 / B24 energy meters | Modbus RTU |
+| `abb_b23` | ABB B23 / B24 three-phase energy meters | Modbus RTU |
 | `abb_fimer_react2_sunspec` | ABB / FIMER REACT2 SunSpec | Modbus TCP |
 | `abb_fimer_sunspec` | ABB / FIMER legacy SunSpec inverters | Modbus RTU |
 | `abb_fimer_trio_20_27` | ABB / FIMER TRIO-20.0 / 27.6 inverters | Modbus RTU |
@@ -976,11 +978,19 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `abb_fimer_trio_5_8_8_5` | ABB / FIMER TRIO-5.8 / 8.5 inverters | Modbus RTU |
 | `abb_fimer_trio_tm_50_60` | ABB / FIMER TRIO-TM-50.0 / 60.0 inverters | Modbus RTU |
 | `abb_fimer_vsn300_sunspec` | ABB / FIMER VSN300 / VSN700 SunSpec gateways | Modbus TCP |
+| `abb_m4m` | ABB M4M (transcribed map) | Modbus RTU |
 | `accuenergy_acuvim` | Accuenergy Acuvim II / IIR / IIE / IIW power meters | Modbus RTU |
+| `acrel_acr10r` | Acrel ACR10R (partial preview map) | Modbus RTU |
+| `acrel_adl100` | Acrel ADL100 (partial preview map) | Modbus RTU |
+| `acrel_adl300` | Acrel ADL300 (partial preview map) | Modbus RTU |
 | `acrel_dtsd1352_c` | Acrel DTSD1352-C three-phase DIN-rail energy meter | Modbus RTU |
+| `acrel_pz300` | Acrel PZ300 (partial preview map) | Modbus RTU |
+| `acrel_pz72_e3_p80_e3_pz96_e3` | Acrel PZ72-E3,P80-E3,PZ96-E3 (partial preview map) | Modbus RTU |
+| `acrel_pz80` | Acrel PZ80 (partial preview map) | Modbus RTU |
 | `afore_af_sl_hybrid` | AF-SL single-phase hybrid inverter (AF3.6K-SL) | Modbus RTU |
 | `afore_bnt_t4` | BNT string inverter (two-MPPT layout) | Modbus RTU |
 | `algodue_upm209` | Algodue UPM209 three-phase network analyzer (IEEE float registers) | Modbus RTU |
+| `allen_bradley_powermonitor_3000` | Allen-Bradley PowerMonitor 3000 (partial preview map) | Modbus RTU |
 | `alphaess_smile_series` | AlphaESS SMILE household hybrid inverters and batteries | Modbus RTU / TCP |
 | `anexo_energy_meter` | Anexo (EMH LZQJ-XC / DMTZ-XC with Interface Module XC Modbus) | Modbus RTU |
 | `ant_bms` | ANT BMS | Bluetooth LE |
@@ -988,23 +998,39 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `a_tronix` | A-Tronix Hybridpower AX2 Gen3 hybrid inverters (Solinteg / Wattsonic layout) | Modbus RTU |
 | `autel_maxicharger` | Autel MaxiCharger AC Wallbox / Elite, AC Ultra and AC Single Charger | Modbus TCP |
 | `autel_maxicharger_dc` | Autel MaxiCharger DC chargers (DH, DS, DT, DC Compact, DC Fast, DC HiPower) | Modbus TCP |
+| `baker_hughes_suresens_sda` | Baker Hughes SureSens SDA (partial preview map) | Modbus RTU |
 | `bmr_pla33` | BMR PLA33RX and PLA33RX E DL network analyzers | Modbus RTU |
+| `bytronic_by4100` | Bytronic By4100 (partial preview map) | Modbus RTU |
+| `bytronic_by6150` | Bytronic By6150 (partial preview map) | Modbus RTU |
+| `bytronic_by8700` | Bytronic By8700 (partial preview map) | Modbus RTU |
 | `carlo_em111_et112` | Carlo Gavazzi EM111 / EM112 / ET111 / ET112 single-phase meters | Modbus RTU |
 | `carlo_em24_din` | Carlo Gavazzi EM24-DIN PFA / PFB / X (RS-485) | Modbus RTU |
 | `carlo_em24_e1` | Carlo Gavazzi EM24 E1 (Modbus TCP) | Modbus TCP |
 | `carlo_em300_et300` | Carlo Gavazzi EM330, EM340, ET330, ET340 three-phase meters | Modbus RTU |
 | `carlo_em530_em540` | Carlo Gavazzi EM530 / EM540 three-phase meters | Modbus RTU |
+| `cewe_cdm` | Cewe CDM (partial preview map) | Modbus RTU |
+| `cewe_prometer` | Cewe Prometer (partial preview map) | Modbus RTU |
+| `cewe_prometer_100` | Cewe Prometer 100 (partial preview map) | Modbus RTU |
+| `chint_cps` | Chint CPS (partial preview map) | Modbus RTU |
 | `chint_ddsu666` | Chint DDSU666 and DDSU666-CT single-phase meters | Modbus RTU |
+| `chint_ddsu666_h` | Chint DDSU666-H (partial preview map) | Modbus RTU |
+| `chint_dtsu666` | Chint DSU666,DTSU666 (core block) | Modbus RTU |
 | `chisage_jup` | Chisage Jup single-phase hybrid inverter | Modbus RTU |
+| `continental_control_systems_wattnode` | Continental Control Systems WattNode (partial preview map) | Modbus RTU |
 | `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |
 | `daly_bms_x81` | Daly smart BMS, newer boards | Bluetooth LE |
 | `danfoss_slx` | Danfoss SLX inverters | ComLynx serial or EtherLynx |
 | `danfoss_tlx` | Danfoss TripleLynx TLX, TLX Pro and TLX Pro+ inverters (also FLX) | ComLynx serial or EtherLynx |
 | `danfoss_ulx` | Danfoss UniLynx ULX inverters | ComLynx serial |
+| `delab_pqm` | Delab PQM (partial preview map) | Modbus RTU |
+| `delta_dpm_520` | Delta DPM 520 (partial preview map) | Modbus RTU |
+| `delta_dpm_530` | Delta DPM 530 (partial preview map) | Modbus RTU |
 | `delta_rpi_gen2` | Delta RPI H3A to M50A solar inverters (variants 212-222) | Delta serial |
 | `delta_rpi_h_series` | Delta RPI H3 to H5A solar inverters (variants 207-211, 85, 88) | Delta serial |
 | `delta_rpi_m_series` | Delta RPI M6 to M30 solar inverters (variants 200-206) | Delta serial |
 | `delta_rpi_sunspec` | Delta RPI inverters switched to SunSpec (models 103, 120-123, 160) | Modbus RTU |
+| `dent_powerscout_3037` | DENT Instruments PowerScount 3037 (partial preview map) | Modbus RTU |
+| `dent_powerscout_3_8_viewpoint` | DENT Instruments 3-8, ViewPoint (partial preview map) | Modbus RTU |
 | `deye_sunsynk` | Deye / Sunsynk single-phase hybrid inverters, core monitoring subset | Modbus |
 | `deye_sunsynk_3ph_hv` | Deye / Sunsynk three-phase high-voltage hybrid inverters (SG01HP3 / SG02HP3) | Modbus |
 | `deye_sunsynk_3ph_lv` | Deye / Sunsynk three-phase low-voltage hybrid inverters (SG04LP3 / SG05LP3) | Modbus |
@@ -1013,18 +1039,69 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `dornscheidt_pro380` | KDK Dornscheidt PRO380 Modbus three-phase energy meters (same map as Inepro) | Modbus RTU |
 | `eastron_eastron_sdm120m` | Eastron SDM120M single-phase energy meter | Modbus RTU |
 | `easun_smg_ii` | EASUN / ISolar SMG II inverters and compatible white-label units (RS-232) | Modbus RTU |
+| `eaton_93pm` | Eaton 93PM (partial preview map) | Modbus RTU |
+| `eaton_bladeups` | Eaton BladeUPS (partial preview map) | Modbus RTU |
+| `eaton_em19_m` | Eaton EM19 M (partial preview map) | Modbus RTU |
+| `eaton_em20` | Eaton EM20 (partial preview map) | Modbus RTU |
+| `eaton_em22_din` | Eaton EM22-DIN (partial preview map) | Modbus RTU |
+| `eaton_iq100` | Eaton IQ100 Series / IQ130 / IQ140 / IQ150 (partial preview map) | Modbus RTU |
+| `eaton_iq250_iq260` | Eaton IQ250, IQ260 (partial preview map) | Modbus RTU |
+| `eaton_iq_dp_4000` | Eaton IQ DP 4000 (partial preview map) | Modbus RTU |
+| `eaton_power_xpert_meter_pxm_1000` | Eaton Power Xpert Meter,PXM 1000 (partial preview map) | Modbus RTU |
+| `eaton_pxm1000_series` | Eaton PXM1000 Series (partial preview map) | Modbus RTU |
+| `eaton_pxm2000` | Eaton PXM2000 (partial preview map) | Modbus RTU |
+| `eaton_pxm3000` | Eaton PXM3000 (partial preview map) | Modbus RTU |
+| `eaton_pxm4000` | Eaton PXM4000 (partial preview map) | Modbus RTU |
+| `edme_genius_mk6` | EDME Genius Mk6 (partial preview map) | Modbus RTU |
+| `edmi_atlas_mk10` | EDMI Atlas MK10 (partial preview map) | Modbus RTU |
+| `edmi_atlas_mk7` | EDMI Atlas MK7 (partial preview map) | Modbus RTU |
 | `eg4_18kpv` | EG4 18KPV inverter | Modbus TCP |
 | `eg4_3000ehv_v1` | EG4 3000EHV inverter | Modbus RTU |
 | `eg4_gridboss_re` | EG4 GridBOSS / related equipment | Modbus RTU |
 | `eg4_ll_s` | EG4 LL-S battery | Modbus RTU |
 | `eg4_v58` | EG4 6000XP / 12000XP / 18KPV family | Modbus |
+| `electrex_est` | Electrex Est (partial preview map) | Modbus RTU |
+| `electrex_exa` | Electrex Exa (partial preview map) | Modbus RTU |
+| `electrex_flash_96` | Electrex Flash 96 (partial preview map) | Modbus RTU |
+| `electrex_plus` | Electrex Plus (partial preview map) | Modbus RTU |
+| `electro_industries_shark_200` | Electro Industries Shark 200 (partial preview map) | Modbus RTU |
+| `electro_industries_shark_200_200t` | Electro Industries Shark 200 / 200T (partial preview map) | Modbus RTU |
+| `electro_industries_shark_50` | Electro Industries Shark 50 (partial preview map) | Modbus RTU |
+| `electropribor_shch_02_72_96_120` | Electropribor SHCH 02,72,96,120 (partial preview map) | Modbus RTU |
+| `elmeasure_basic` | Elmeasure Basic Power Meters,Alpha Plus,Omega (partial preview map) | Modbus RTU |
+| `elmeasure_energy_process_monitor` | Elmeasure Energy Process Monitor (partial preview map) | Modbus RTU |
+| `elmeasure_little_genius_plus` | Elmeasure Little Genius Plus (partial preview map) | Modbus RTU |
+| `elmeasure_mps8000_mpu5110` | Elmeasure MPS8000,MPU5110 (partial preview map) | Modbus RTU |
+| `elmeasure_prepaid_1p_prepaid_3p` | Elmeasure Prepaid 1P,Prepaid 3P (partial preview map) | Modbus RTU |
+| `elster_a110c_a1100` | Elster A110C,A1100 (partial preview map) | Modbus RTU |
+| `elster_a1140_a1700` | Elster A1140,A1700 (partial preview map) | Modbus RTU |
+| `enerdis_enerium_100_200` | Enerdis Enerium 100-200 (partial preview map) | Modbus RTU |
+| `enerdis_enerium_30` | Enerdis Enerium 30 (partial preview map) | Modbus RTU |
+| `enerdis_enerium_50_150` | Enerdis Enerium 50-150 (partial preview map) | Modbus RTU |
+| `enerdis_enerium_power_monitor_100_200_300` | Enerdis Enerium Power Monitor 100-200-300 (partial preview map) | Modbus RTU |
 | `enphase_iq_gateway_rest` | Enphase IQ Gateway local REST API | Enphase REST |
 | `enphase_iq_gateway_sunspec` | Enphase IQ Gateway SunSpec | Modbus TCP |
+| `entes_emm` | ENTES EMM (partial preview map) | Modbus RTU |
+| `entes_epm_07` | ENTES EPM-07 (partial preview map) | Modbus RTU |
+| `entes_epr04` | ENTES EPR04 (partial preview map) | Modbus RTU |
+| `entes_es32` | ENTES ES32 (partial preview map) | Modbus RTU |
+| `entes_mpr1_series` | ENTES MPR1 Series (partial preview map) | Modbus RTU |
+| `entes_mpr60` | ENTES MPR60 (partial preview map) | Modbus RTU |
+| `entes_mpr7` | ENTES MPR7 Series (partial preview map) | Modbus RTU |
+| `epever_b_series` | Epever B Series (partial preview map) | Modbus RTU |
+| `epsolar_ls_b` | Epsolar LS-B Series (partial preview map) | Modbus RTU |
 | `esy_sunhome_hybrid_inverter_inverter_single_phase` | ESY Sunhome HM6 single-phase hybrid inverter (partial community-derived map) | Modbus RTU |
 | `fairland_inverx_elite_xlit5` | Fairland Inverx Elite XLiT5 pool heat pump (partial community-derived map) | Modbus RTU |
+| `ff_le_03mq` | F&F LE-03MQ (core block) | Modbus RTU |
+| `finder_7e` | Finder Series 7E,7E64,7E68,7E78,7E86 (partial preview map) | Modbus RTU |
+| `forlong_drs_202m` | Forlong DRS 202M (partial preview map) | Modbus RTU |
+| `forlong_drt_301c_ii` | Forlong DRT 301C-II (partial preview map) | Modbus RTU |
+| `forlong_drt_301m` | Forlong DRT 301M (partial preview map) | Modbus RTU |
 | `fortona_48tl200_fzsonick` | Fortona FZSoNick 48TL200 sodium-nickel battery (partial community-derived map) | Modbus RTU |
 | `foxess_h1_lan` | FoxESS H1 LAN / KH / H3-style holding-register map | Modbus TCP |
+| `frako_ema1496` | Frako EMA1496 (core block) | Modbus RTU |
 | `fronius_sunspec` | Fronius SunSpec inverters | Modbus TCP |
+| `ge_epm_7000_epm_7100` | GE EPM 7000 / EPM 7100 (partial preview map) | Modbus RTU |
 | `goodwe_energy_storage` | GoodWe energy storage / hybrid inverters | Modbus RTU |
 | `growatt_2020_v1.24` | Growatt inverter protocol v1.24 | Modbus RTU |
 | `growatt_bms_canbus_v1.04` | Growatt BMS CAN bus v1.04 | CAN bus |
@@ -1039,31 +1116,84 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `growatt_wit_series` | Growatt WIT / WIS commercial storage | Modbus RTU |
 | `hager_ec_series` | Hager EC series (ECR / ECA) energy meters | Modbus RTU |
 | `hdhk_16ch_ac_module` | HDHK 16-channel AC power monitor | Modbus RTU |
+| `herholdt_ecs` | Herholdt Controls ECS (partial preview map) | Modbus RTU |
+| `herholdt_ecsem` | Herholdt Controls ECSEM,ECSAN,ECSPM (partial preview map) | Modbus RTU |
+| `herholdt_m1pro_m3pro` | Herholdt Controls M1PRO,M3PRO (partial preview map) | Modbus RTU |
+| `hiking_dds238_1_zn` | Hiking DDS238-1-ZN (partial preview map) | Modbus RTU |
+| `hobut_m550_m560` | Hobut M550,M560 (partial preview map) | Modbus RTU |
+| `hobut_m553` | Hobut M553 (partial preview map) | Modbus RTU |
+| `hobut_m850_dc` | Hobut M850 DC (partial preview map) | Modbus RTU |
+| `hobut_m850_lthn` | Hobut M850 LTHN (partial preview map) | Modbus RTU |
+| `hobut_m880` | Hobut M880 (partial preview map) | Modbus RTU |
+| `honeywell_eem230` | Honeywell EEM230 (partial preview map) | Modbus RTU |
+| `huawei_smartlogger` | Huawei SmartLogger (partial preview map) | Modbus RTU |
 | `huawei_sun2000` | Huawei SUN2000 inverters | Modbus TCP |
 | `hypontech_pv_ongrid_inverter_1_phase` | Hypontech HPS, HPK and HPT on-grid inverters | Modbus RTU |
 | `hyxipower_all_in_one_ess` | HYXiPower HYX-H three-phase hybrid inverters | Modbus RTU |
+| `i_real_ws0101` | I-Real WS0101 (partial preview map) | Modbus RTU |
 | `inepro_inepro_pro380` | Inepro PRO380-Mod three-phase energy meter | Modbus RTU |
+| `integra_ci1` | Integra Ci1 (partial preview map) | Modbus RTU |
+| `integra_ci3_ri3` | Integra Ci3, Ri3 (partial preview map) | Modbus RTU |
+| `iskra_ecs3` | Iskra ECS3 (partial preview map) | Modbus RTU |
+| `iskra_mt880` | Iskra MT880,CM-f3e (partial preview map) | Modbus RTU |
 | `itho_daalderop` | Itho Daalderop WPU heat pumps (I²C Modbus Module) | Modbus RTU |
+| `janitza_b2x` | Janitza B21,B23,B24 (partial preview map) | Modbus RTU |
 | `janitza_rmu_301_cbm` | Janitza RMU 301-CBM meter | Modbus RTU |
 | `jbd_bms` | JBD / Xiaoxiang / Overkill Solar smart BMS | JBD serial |
 | `jk_bms_4g_gps_serial` | JK (Jikong) JK-B / JK-BD / JK-PB BMS, 4G-GPS serial (UART protocol 000) | JK serial |
 | `jk_bms_ble` | JK (Jikong) BMS, JK-PB series and other firmware 11 or later | Bluetooth LE |
 | `jk_bms_modbus_rtu` | JK (Jikong) JK-PB / JK-B / JK-BD BMS, RS485 (UART protocol 001/013) | Modbus RTU |
+| `kamstrup_multical` | Kamstrup Multical (partial preview map) | Modbus RTU |
+| `kamstrup_multical_comm_module` | Kamstrup Multical Comm Module (partial preview map) | Modbus RTU |
 | `kostal_sunspec` | Kostal PLENTICORE / PIKO IQ SunSpec inverters | Modbus TCP |
+| `kraft_flexkraft_dual` | Kraft FlexKraft Dual (partial preview map) | Modbus RTU |
+| `kraft_flexkraft_single` | Kraft FlexKraft Single (partial preview map) | Modbus RTU |
 | `kstar_blue_series` | KSTAR BluE-S single-phase hybrid inverters | Modbus RTU |
+| `larsen_toubro_er300p` | Larsen & Toubro ER300P (partial preview map) | Modbus RTU |
+| `larsen_toubro_quasar` | Larsen & Toubro Quasar (partial preview map) | Modbus RTU |
+| `larsen_toubro_vega` | Larsen & Toubro Vega (partial preview map) | Modbus RTU |
 | `legrand_emdx3` | Legrand EMDX3 multifunction meter 146 69 | Modbus RTU |
+| `lifasa_master_control_var` | Lifasa Master Control Var (partial preview map) | Modbus RTU |
+| `lifasa_mca_plus_ii` | Lifasa MCA PLUS II (partial preview map) | Modbus RTU |
 | `litime_bms` | LiTime, Redodo, ECO-WORTHY T-series and Starry Sea BMS | Bluetooth LE |
+| `lovato_rgk800` | Lovato Electric RGK800 (partial preview map) | Modbus RTU |
 | `lxp_12k_hybrid` | LuxPower LXP-LB 12K hybrid inverters | Modbus RTU |
 | `marstek_venus_c` | Marstek Venus C battery (generation 2 layout, shared with the Venus E v1/v2) | Modbus RTU / TCP |
+| `masibus_pm2160_3p3w` | Masibus PM2160-3P3W (partial preview map) | Modbus RTU |
+| `masibus_pm2160_3p4w` | Masibus PM2160-3P4W (partial preview map) | Modbus RTU |
 | `mastervolt_sunmaster_es4_6` | Mastervolt SunMaster inverters through a CEL-MAR ADA-4040PC3 converter | Modbus RTU |
+| `meatrol_me237` | Meatrol ME237 (partial preview map) | Modbus RTU |
+| `meatrol_me437` | Meatrol ME437 (partial preview map) | Modbus RTU |
 | `mennekes_amtron` | Mennekes AMTRON 4You 300, Compact 2.0s and Start 2.0s wallboxes | Modbus RTU |
 | `mennekes_amtron_charge_control` | Mennekes AMTRON Charge Control, Professional and AMEDIO Professional wallboxes (ECU controller) | Modbus TCP |
 | `mennekes_amtron_hcc3` | Mennekes AMTRON Xtra and Premium wallboxes (HCC3 controller) | Modbus TCP |
+| `metering_dynamics_smarthub` | Metering Dynamics SmartHub (partial preview map) | Modbus RTU |
+| `mikro_dpm380` | Mikro DPM380 (partial preview map) | Modbus RTU |
+| `mikro_dpm680` | Mikro DPM680 (partial preview map) | Modbus RTU |
+| `mikro_pfrlcd` | Mikro PFRLCD (partial preview map) | Modbus RTU |
+| `national_meter_series_3000_4000` | National Meter Industries Series 3000, Series 4000 (partial preview map) | Modbus RTU |
 | `next_power_victor_nm_re` | Next Power Victor NM RE | Modbus RTU |
 | `nibe_f_series_heatpump` | NIBE F-series heat pumps (MODBUS 40) | Modbus RTU |
+| `noname_ddm18sd` | Unbranded (DDM18SD) DDM18SD,MMD18SD (core block) | Modbus RTU |
+| `northern_design_cube_350_400` | Northern Design Cube 350, Cube 400, Rail 350, Modbus (partial preview map) | Modbus RTU |
+| `northern_design_multicube_modbus` | Northern Design MultiCube Modbus (partial preview map) | Modbus RTU |
+| `northern_design_pm390` | Northern Design PM390 (partial preview map) | Modbus RTU |
+| `nzif_set_4tm` | NZIF SET-4TM (partial preview map) | Modbus RTU |
+| `obvius_a90dc_12` | Obvius A90DC-12 (partial preview map) | Modbus RTU |
+| `odenberg_halo_sorter` | Odenberg HALO Sorter (partial preview map) | Modbus RTU |
+| `ohio_semitronics_wvx_wtx_wmx` | Ohio Semitronics WVx,WTx,WMx (partial preview map) | Modbus RTU |
+| `omega_cn7000` | Omega CN7200,CN7500,CN7600,CN7800 (partial preview map) | Modbus RTU |
+| `orno_or_we_514_515` | Orno OR-WE-514,OR-WE-515 (partial preview map) | Modbus RTU |
+| `outback_mate3s` | OutBack Power MATE3S (partial preview map) | Modbus RTU |
+| `owen_brothers_ob115` | Owen Brothers OB115 (partial preview map) | Modbus RTU |
+| `owen_brothers_ob418` | Owen Brothers OB418 (partial preview map) | Modbus RTU |
+| `owen_brothers_ob737` | Owen Brothers OB737 (partial preview map) | Modbus RTU |
 | `pace_bms_v1.3` | PACE BMS RS-485 v1.3 | Modbus RTU |
 | `paceex_bms` | PACEEX smart BMS | Bluetooth LE |
+| `phoenix_contact_eem_em3xx` | Phoenix Contact EEM-EM3xx,EM325,EM355,EM375,EM327,EM357,EM377 (partial preview map) | Modbus RTU |
+| `phoenix_contact_eem_ma` | Phoenix Contact EEM-MA,EEM-MA3xx (partial preview map) | Modbus RTU |
 | `pilot_spm33` | Pilot SPM33 three-phase meter | Modbus RTU |
+| `power_one_pvi_aurora` | Power-One PVI,Aurora Central (partial preview map) | Modbus RTU |
 | `powmr` | PowMr off-grid / hybrid inverters | Modbus RTU |
 | `powmr_hvm` | PowMr POW-HVM inverters with the WIFI-VM dongle (RS-232) | Modbus RTU |
 | `pylon_can` | Pylon / Pylontech low-voltage CAN bus | CAN bus |
@@ -1072,17 +1202,49 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `raedian_neo` | RAEDIAN NEO AC wallbox | Modbus RTU |
 | `remeha_heatpump` | Remeha appliances (GTW-08 gateway) | Modbus RTU |
 | `renogy_bms` | Renogy Smart Lithium with a BT-1 / BT-2 module | Bluetooth LE |
+| `saci_ahm1` | Saci AHM1 (partial preview map) | Modbus RTU |
+| `saci_ang96` | Saci ANG96 (partial preview map) | Modbus RTU |
+| `saci_m2dl2` | Saci M2DL2 (partial preview map) | Modbus RTU |
+| `saci_tcil2` | Saci TCIL2 (partial preview map) | Modbus RTU |
+| `saia_ald1_ale3_awd3` | Saia Burgess (SBC) ALD1, ALE3, AWD3 (core block) | Modbus RTU |
+| `satec_powermeters` | SATEC Powermeters (partial preview map) | Modbus RTU |
+| `schneider_cm2000` | Schneider Electric CM2000 (partial preview map) | Modbus RTU |
 | `schneider_compact_nsxe` | Schneider Electric ComPacT NSX circuit breakers with MicroLogic 5/6/7 trip units | Modbus RTU / TCP |
+| `schneider_em4800` | Schneider Electric EM4800 (partial preview map) | Modbus RTU |
+| `schneider_em6400` | Schneider Electric EM6400 (partial preview map) | Modbus RTU |
+| `schneider_em7290` | Schneider Electric EM7290 (partial preview map) | Modbus RTU |
+| `schneider_iem3000` | Schneider Electric iEM3000 (core block) | Modbus RTU |
+| `schneider_ion7400` | Schneider Electric ION7400 (partial preview map) | Modbus RTU |
+| `schneider_ion7500_ion7550` | Schneider Electric ION7500 / ION7550 (partial preview map) | Modbus RTU |
+| `schneider_ion8800` | Schneider Electric ION8800 (partial preview map) | Modbus RTU |
+| `schneider_pm200` | Schneider Electric PM200 (partial preview map) | Modbus RTU |
+| `schneider_pm210` | Schneider Electric PM210 (partial preview map) | Modbus RTU |
+| `schneider_pm5000_pm5100_pm5300` | Schneider Electric PM5000 / PM5100 / PM5300 (core block) | Modbus RTU |
+| `schneider_pm5500_pm5560_pm5580` | Schneider Electric PM5500 / PM5560 / PM5580 (core block) | Modbus RTU |
+| `schneider_pm5650_pm5760` | Schneider Electric PM5650 / PM5760 (core block) | Modbus RTU |
+| `schneider_pm8000` | Schneider Electric PM8000 (partial preview map) | Modbus RTU |
+| `schneider_symmetra_px` | Schneider Electric Symmetra PX (partial preview map) | Modbus RTU |
+| `schrack_na96` | Schrack NA96 (partial preview map) | Modbus RTU |
 | `schuco_whitelabeled` | Schüco SGI string inverters (Kaco standard protocol) | Kaco serial (RS485) |
+| `sel_351a` | SEL SEL-351A (partial preview map) | Modbus RTU |
+| `sel_710` | SEL SEL-710 (partial preview map) | Modbus RTU |
+| `sel_735` | SEL SEL-735 (partial preview map) | Modbus RTU |
+| `sel_751a` | SEL SEL-751A (partial preview map) | Modbus RTU |
+| `selec_em2m_1p` | Selec EM2M-1P (partial preview map) | Modbus RTU |
+| `selec_mfm383a` | Selec MFM383A (partial preview map) | Modbus RTU |
 | `seplos_bms_v2` | Seplos V2 BMS | Bluetooth LE |
 | `siemens_pac2200` | Siemens SENTRON PAC2200 power monitoring device | Modbus TCP |
 | `siemens_pac3200` | Siemens SENTRON PAC3200 power monitoring device | Modbus TCP |
 | `siemens_pac3220` | Siemens SENTRON PAC3220 and PAC3120 power monitoring devices | Modbus TCP |
 | `siemens_pac4200` | Siemens SENTRON PAC4200 power monitoring device | Modbus TCP |
+| `siemens_sem3_series` | Siemens SEM3 Series (partial preview map) | Modbus RTU |
+| `siemens_sicam_p` | Siemens SICAM P (partial preview map) | Modbus RTU |
 | `sigenergy_hybrid` | Sigenergy SigenStor hybrid / EC individual device data | Modbus TCP |
 | `sigenergy_plant` | Sigenergy SigenStor plant-level data (unit 247) | Modbus TCP |
+| `sigineer_grid_inverter` | Sigineer Grid Inverter (partial preview map) | Modbus RTU |
 | `sigineer_v0.11` | Sigineer solar inverter / charger v0.11 | Modbus RTU |
 | `sinexcel_isuna` | Sinexcel Isuna single-phase hybrid inverters (partial community-derived map) | Modbus RTU |
+| `sinotimer_dds578` | Sinotimer DDS578 (partial preview map) | Modbus RTU |
 | `sma_energy_meter_speedwire` | SMA Energy Meter Speedwire | Speedwire (Ethernet) |
 | `sma_modbus_rtu` | SMA Modbus RTU map | Modbus RTU |
 | `sma_sunnyboy_tripower` | SMA Sunny Boy / Tripower | Modbus RTU |
@@ -1091,6 +1253,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sma_sunny_island_canbus` | SMA Sunny Island external-BMS CAN | CAN bus |
 | `sma_sunspec` | SMA Sunny Boy / Tripower / Highpower SunSpec inverters | Modbus TCP |
 | `sma_tripower_storage_hybrid` | SMA Tripower Storage Hybrid | Modbus RTU |
+| `smartprocess_smartrail_x835` | SmartProcess SMARTRAIL X835 (partial preview map) | Modbus RTU |
 | `socomec_atys_am` | Socomec ATyS aM0 automatic transfer switch controller | Modbus RTU |
 | `socomec_countis_e03` | Socomec Countis E03 single-phase active energy meter | Modbus RTU |
 | `socomec_countis_e04` | Socomec Countis E04 single-phase active energy meter | Modbus RTU |
@@ -1099,7 +1262,9 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `socomec_countis_e24` | Socomec Countis E23, E24 and E28 three-phase active energy meters | Modbus RTU |
 | `socomec_countis_e43` | Socomec Countis E43 and E44 three-phase active energy meters | Modbus TCP |
 | `socomec_countis_e50` | Socomec Countis E50, E53, E50R and E53R three-phase active energy meters | Modbus RTU |
+| `socomec_countis_e63` | Socomec Countis E63 (partial preview map) | Modbus RTU |
 | `socomec_countis_eci2` | Socomec Countis ECi2 pulse and logical input counter | Modbus RTU |
+| `socomec_countis_eci3` | Socomec Countis ECI3 (partial preview map) | Modbus RTU |
 | `socomec_countis_p04` | Socomec Countis P04 single-phase energy meter | Modbus RTU |
 | `socomec_countis_p14` | Socomec Countis P14 single-phase energy meter | Modbus RTU |
 | `socomec_countis_p34` | Socomec Countis P34 three-phase energy meter | Modbus RTU |
@@ -1113,7 +1278,15 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `socomec_diris_a20` | Socomec DIRIS A-20 multifunction meter | Modbus RTU |
 | `socomec_diris_a40` | Socomec DIRIS A-40 and A-41 multifunction meters, firmware 1.7 and later | Modbus RTU |
 | `socomec_diris_b10` | Socomec DIRIS B-10 and B-30 multifunction meters | Modbus RTU |
+| `socomec_diris_d30_d50_d70` | Socomec DIRIS,D30,D50,D70 (partial preview map) | Modbus RTU |
 | `socomec_diris_digiware_s135` | Socomec DIRIS Digiware S-135 multifunction meter | Modbus RTU |
+| `socomec_diris_i31` | Socomec DIRIS I31 (partial preview map) | Modbus RTU |
+| `socomec_diris_u10` | Socomec DIRIS U10 (partial preview map) | Modbus RTU |
+| `socomec_diris_u20` | Socomec DIRIS U20 (partial preview map) | Modbus RTU |
+| `socomec_diris_u30` | Socomec DIRIS U30 (partial preview map) | Modbus RTU |
+| `socomec_masterys` | Socomec Masterys (partial preview map) | Modbus RTU |
+| `socomec_multis_l20_multis_l40` | Socomec Multis L20, Multis L40 (partial preview map) | Modbus RTU |
+| `socomec_netys_pr_netys_rt_itys` | Socomec NETYS PR,NETYS RT,ITYS (partial preview map) | Modbus RTU |
 | `sofar_g3` | Sofar G3 / HYD 5-20KTL three-phase hybrid | Modbus RTU |
 | `sofar_hyd3000` | Sofar HYD 3000-6000 ES | Modbus RTU |
 | `sok_sk48v100_pace_bms` | SOK SK48V100 / PACE BMS | Modbus RTU |
@@ -1136,7 +1309,20 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sunmart` | Sunmart off-grid inverters (same map as `powmr`) | Modbus RTU |
 | `sunwaytech_inverters` | Sunways STH 4-12KTL-HT three-phase and WTS single-phase hybrid inverters | Modbus RTU |
 | `teltocharge` | Teltonika TeltoCharge EVC2 EV chargers | Modbus RTU / TCP |
+| `tense_tpm_05` | Tense TPM 05 (partial preview map) | Modbus RTU |
+| `trinity_em9400` | Trinity EM9400 (partial preview map) | Modbus RTU |
+| `trinity_goblin` | Trinity Goblin (partial preview map) | Modbus RTU |
+| `trinity_infinity` | Trinity Infinity (partial preview map) | Modbus RTU |
+| `trinity_nf29` | Trinity NF29 (partial preview map) | Modbus RTU |
+| `trinity_powerpro` | Trinity PowerPro (partial preview map) | Modbus RTU |
+| `trinity_xpert` | Trinity Xpert (partial preview map) | Modbus RTU |
+| `tyco_integra_1630` | Tyco Electronics Integra 1630 (core block) | Modbus RTU |
 | `vacon_solar_8000_solar_inverter` | Vacon 8000 Solar NXV0010 to NXV1200 solar inverters | Modbus RTU / TCP |
+| `veris_e23` | Veris E23 (partial preview map) | Modbus RTU |
+| `veris_e34` | Veris E34 (partial preview map) | Modbus RTU |
+| `veris_e50` | Veris E50 (partial preview map) | Modbus RTU |
+| `veris_e51` | Veris E51 (partial preview map) | Modbus RTU |
+| `veris_h8035_h8036` | Veris H8035,H8036 (partial preview map) | Modbus RTU |
 | `victron_bmv_battery_monitor` | Victron BMV battery monitor | Modbus RTU |
 | `victron_gx_generic_canbus` | CAN-bus BMS batteries (Victron GX, SMA, Pylontech V1.3 frame set) | CAN bus |
 | `victron_gx_v3.3` | Victron GX v3.3 | Modbus RTU |
@@ -1149,8 +1335,11 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `voltronic_bms_2020_03_25` | Voltronic BMS 2020-03-25 | Modbus RTU |
 | `voltronic_bms_v1.1` | Voltronic BMS v1.1 | Modbus RTU |
 | `weidmueller_energy_meter_610` | Weidmüller Energy Meter 610 | Modbus RTU |
+| `ytl_5300` | YTL 5300 (partial preview map) | Modbus RTU |
+| `ytl_dds353h_5281_5282_5283` | YTL DDS353H,5281,5282,5283 (partial preview map) | Modbus RTU |
 | `zetara_bms_slpo` | Zetara 48V (15S/16S) battery modules (SLPO BMS) | Modbus RTU |
 | `zetara_inspiration` | Zetara Inspiration-T hybrid inverter (AlphaESS Smile layout) | Modbus RTU / TCP |
+| `ziegler_delta_energy` | Ziegler Delta Energy (core block) | Modbus RTU |
 
 For device-specific wiring and installation instructions, see [`documentation/devices/`](../devices/).
 

@@ -1,4 +1,4 @@
-# Growatt Inverter — MQTT Integration Guide
+# Growatt Inverter — Scraper Setup Guide
 
 > **Supported Models:** SPF 5000 · SPF 5000TL HVM-WPV · SPF 6000ES · SPF 12000T DVM-US MPV · and other SPF-series models · MIN, MOD, MID, SPH, SPA, WIT and UE series
 > **Protocol:** Modbus RTU over USB or RS485 · Growatt ShineWifi / ShineLink Local API

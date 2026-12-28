@@ -1,4 +1,4 @@
-# Hager (EC Series Energy Meters) — MQTT Integration Guide
+# Hager (EC Series Energy Meters) — Scraper Setup Guide
 
 > **Supported Models:** ECR / ECA energy meters (ECR140D, ECR18x, ECR31x, ECR38x, ECR30x and their ECA RJ45 versions)  
 > **Protocol:** Modbus RTU over RS485 (`hager_ec_series`)  

@@ -1,4 +1,4 @@
-# Bluetooth Batteries (JBD, EG4, PACE, JK-PB, Daly, Renogy, LiTime, ANT, Seplos) - MQTT Integration Guide
+# Bluetooth Batteries (JBD, EG4, PACE, JK-PB, Daly, Renogy, LiTime, ANT, Seplos) - Scraper Setup Guide
 
 > **Supported Models:** JBD / Xiaoxiang / Overkill Solar, EG4 LL / LL-S / LifePower4, PACEEX smart BMS, JK (Jikong) BMS including the JK-PB series, Daly smart BMS, Renogy (BT-1 / BT-2), LiTime and its rebrands, ANT BMS, Seplos V2
 > **Protocols:** `jbd_bms`, `eg4_ll_s`, `paceex_bms`, `jk_bms_ble`, `daly_bms_d2`, `daly_bms_x81`, `renogy_bms`, `litime_bms`, `ant_bms`, `seplos_bms_v2`

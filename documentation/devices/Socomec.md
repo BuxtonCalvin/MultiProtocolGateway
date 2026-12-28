@@ -1,4 +1,4 @@
-# Socomec DIRIS, Countis and ATyS aM - MQTT Integration Guide
+# Socomec DIRIS, Countis and ATyS aM - Scraper Setup Guide
 
 > **Supported Models:** DIRIS A-10 (`socomec_diris`), A-20 (`socomec_diris_a20`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`, and `socomec_diris_a100_sunspec` for the same meter with its SunSpec models), B-10 and B-30 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`), and the ATyS aM transfer switch controller (`socomec_atys_am`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43 (also E44), E50 (also E53, E50R and E53R), ECi2, the P04, P14, P34 and P44, and the P06, P36 and P46 M-BUS meters (`socomec_countis_*`)
 > **Protocol:** Modbus RTU over RS485 (Modbus TCP on the Ethernet models E18 and E43/E44), and M-Bus for the Countis P M-BUS
@@ -272,3 +272,67 @@ The rows are built from Socomec's own communication tables, and the generators c
 - Socomec "COUNTIS P - M-BUS Communication Tables" (2025-10), `protocols/socomec/socomec_countis_p_mbus.json` and `.holding_registry_map.csv`, and `classes/transports/serial_mbus.py`, `serial_network_mbus.py` and `serial_mbus_base.py`
 - `protocols/socomec/socomec_diris_a20.json`, `socomec_countis_e50.json`, each with a `.holding_registry_map.csv`
 - Socomec "MODBUS tables of ATyS aM0" (v1.2.0, 2026-02) and `protocols/socomec/socomec_atys_am.json` with its `.holding_registry_map.csv`
+
+---
+
+## Additional Socomec Protocols From Public Previews
+
+| Protocol | Model | Basis | Rows | Read disabled | Startup |
+| --- | --- | --- | --- | --- | --- |
+| `socomec_countis_e63` | Countis E63 | Preview only (partial) | 12 holding | 2 | 2 |
+| `socomec_countis_eci3` | Countis ECI3 | Preview only (partial) | 12 holding | 1 | 0 |
+| `socomec_diris_d30_d50_d70` | DIRIS,D30,D50,D70 | Preview only (partial) | 12 holding | 0 | 0 |
+| `socomec_diris_i31` | DIRIS I31 | Preview only (partial) | 12 holding | 0 | 0 |
+| `socomec_diris_u10` | DIRIS U10 | Preview only (partial) | 9 holding | 0 | 0 |
+| `socomec_diris_u20` | DIRIS U20 | Preview only (partial) | 12 holding | 0 | 0 |
+| `socomec_diris_u30` | DIRIS U30 | Preview only (partial) | 12 holding | 0 | 0 |
+| `socomec_masterys` | Masterys | Preview only (partial) | 12 holding | 0 | 0 |
+| `socomec_multis_l20_multis_l40` | Multis L20, Multis L40 | Preview only (partial) | 12 holding | 0 | 0 |
+| `socomec_netys_pr_netys_rt_itys` | NETYS PR,NETYS RT,ITYS | Preview only (partial) | 12 holding | 0 | 0 |
+
+Configuration follows the usual form; change `protocol_version` to the protocol you need.
+
+``` ini
+[transport.socomec]
+transport = modbus_rtu
+protocol_version = socomec_countis_e63
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = Socomec
+device_model = Countis E63
+```
+
+### Accuracy and Limits
+
+- **No map here has been confirmed on hardware.**
+- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
+- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
+- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
+- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
+- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+
+### Sources for These Protocols
+
+- qbs-attribution:socomec_countis_e63 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/countis-e63), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_countis_e63 -->
+- qbs-attribution:socomec_countis_eci3 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/countis-eci3), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_countis_eci3 -->
+- qbs-attribution:socomec_diris_d30_d50_d70 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-d30-d50-d70), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_d30_d50_d70 -->
+- qbs-attribution:socomec_diris_i31 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-i31), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_i31 -->
+- qbs-attribution:socomec_diris_u10 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-u10), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_u10 -->
+- qbs-attribution:socomec_diris_u20 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-u20), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_u20 -->
+- qbs-attribution:socomec_diris_u30 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-u30), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_u30 -->
+- qbs-attribution:socomec_masterys Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/masterys), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_masterys -->
+- qbs-attribution:socomec_multis_l20_multis_l40 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/multis-l20-multis-l40), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_multis_l20_multis_l40 -->
+- qbs-attribution:socomec_netys_pr_netys_rt_itys Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/netys-pr-netys-rt-itys), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_netys_pr_netys_rt_itys -->
+- `protocols/socomec/socomec_countis_e63.json` and its CSV map(s)
+- `protocols/socomec/socomec_countis_eci3.json` and its CSV map(s)
+- `protocols/socomec/socomec_diris_d30_d50_d70.json` and its CSV map(s)
+- `protocols/socomec/socomec_diris_i31.json` and its CSV map(s)
+- `protocols/socomec/socomec_diris_u10.json` and its CSV map(s)
+- `protocols/socomec/socomec_diris_u20.json` and its CSV map(s)
+- `protocols/socomec/socomec_diris_u30.json` and its CSV map(s)
+- `protocols/socomec/socomec_masterys.json` and its CSV map(s)
+- `protocols/socomec/socomec_multis_l20_multis_l40.json` and its CSV map(s)
+- `protocols/socomec/socomec_netys_pr_netys_rt_itys.json` and its CSV map(s)

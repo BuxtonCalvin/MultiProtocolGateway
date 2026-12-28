@@ -1,4 +1,4 @@
-# Pylon / Pylontech Battery - MQTT Integration Guide
+# Pylon / Pylontech Battery - Scraper Setup Guide
 
 > **Supported Models:** Pylontech low-voltage batteries (US2000, US3000, US5000 and compatibles) on Pylon RS485 v2.8 / v3.3 or Pylon CAN v1.2 / v1.3, and Pylontech high-voltage systems (Force H1 / H2 and compatibles such as Dyness) on Pylon HV CAN v1.17
 > **Protocol:** Pylon RS485 serial protocol or Pylon CAN bus

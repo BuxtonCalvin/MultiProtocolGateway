@@ -1,4 +1,4 @@
-# Enerlution HYTH - MQTT Integration Guide
+# Enerlution HYTH - Scraper Setup Guide
 
 > **Supported Models:** Enerlution HYTH 5-15 kW hybrid inverter (`enerlution_hyth`)
 > **Protocol:** Modbus RTU over RS485 (per Documentation)

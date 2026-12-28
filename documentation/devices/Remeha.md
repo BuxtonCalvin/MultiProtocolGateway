@@ -1,4 +1,4 @@
-# Remeha — MQTT Integration Guide
+# Remeha — Scraper Setup Guide
 
 > **Supported Models:** Heat pumps and boilers behind a GTW-08 gateway  
 > **Protocol:** `remeha_heatpump` (Modbus RTU)  

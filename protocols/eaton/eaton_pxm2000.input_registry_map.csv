@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:eaton_pxm2000 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/pxm2000), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+1033,vendor_name_vendornamevalue,Vendor Name VendorNameValue:32,,ASCII.64,,,R,,Preview row. 32 registers.,,,
+1129,device_type_idevicetypevalue,Device Type iDeviceTypeValue:32,,ASCII.64,,startup,R,,Preview row. 32 registers.,,,diagnostic
+1356,nominal_voltage_idevicevoltsratingvalue,Nominal Voltage iDeviceVoltsRatingValue,,UINT,,startup,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,diagnostic
+1669,nominal_frequency_inominalfrequencyvalue,Nominal Frequency iNominalFrequencyValue,,USHORT,,startup,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,diagnostic
+1811,output_current_rating_ideviceampsratingvalue,Output Current Rating iDeviceAmpsRatingValue,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in A).",,,
+3001,status_sstatusvalue,Status sStatusValue,,USHORT,,,R,,Preview row.,,,
+4484,percent_voltage_unbalance_negative_sequence_mpercentvoltageunbalancevalue,Percent Voltage unbalance Negative Sequence mPercentVoltageUnbalanceValue,%,FLOAT32,,,R,,Preview row.,,measurement,
+5251,demand_ia_mdemandiavalue,Demand Ia mDemandIaValue,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+5263,peak_demand_in_mdemandinpeakvalue,Peak Demand In mDemandInPeakValue,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+6213,pf_app_phase_a_mpfapparentavalue,PF App Phase A mPFapparentAValue,,FLOAT32,,,R,,Preview row.,,,
+7005,forward_real_energy_mforwardenergyvalue,Forward Real Energy mForwardEnergyValue,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+8149,percent_thd_vab_mvabperthdvalue,Percent THD Vab mVabPerTHDValue,%,FLOAT32,,,R,,Preview row.,,measurement,

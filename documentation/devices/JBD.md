@@ -1,4 +1,4 @@
-# JBD (Xiaoxiang / Overkill Solar) BMS - MQTT Integration Guide
+# JBD (Xiaoxiang / Overkill Solar) BMS - Scraper Setup Guide
 
 > **Supported Models:** JBD / Jiabaida "software board" smart BMS, sold as Xiaoxiang, Overkill Solar and many white-label packs
 > **Protocol:** JBD general protocol V4 over UART / RS232 / RS485 (`jbd_bms`)

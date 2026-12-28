@@ -1,4 +1,4 @@
-# Marstek Venus C Battery - MQTT Integration Guide
+# Marstek Venus C Battery - Scraper Setup Guide
 
 > **Supported Models:** Marstek Venus C home battery (`marstek_venus_c`), and the Venus E v1/v2, which share the same generation 2 register layout
 > **Protocol:** Modbus RTU over RS485, or Modbus TCP through an RS485 to Ethernet / WiFi gateway

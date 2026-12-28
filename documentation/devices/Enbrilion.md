@@ -1,4 +1,4 @@
-# EnBrilion KorONE 233 - MQTT Integration Guide
+# EnBrilion KorONE 233 - Scraper Setup Guide
 
 > **Supported Models:** EnBrilion KorONE 233 all-in-one liquid-cooled commercial and industrial energy storage cabinet (`enbrilion_korone_233`, stub)
 > **Protocol:** Modbus RTU over RS485 or Modbus TCP over Ethernet (per Documentation)

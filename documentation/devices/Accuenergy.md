@@ -1,4 +1,4 @@
-# Accuenergy Acuvim II - MQTT Integration Guide
+# Accuenergy Acuvim II - Scraper Setup Guide
 
 > **Supported Models:** Acuvim II, Acuvim IIR, Acuvim IIE, Acuvim IIW power quality meters
 > **Protocol:** Modbus RTU over RS485 (`accuenergy_acuvim`)

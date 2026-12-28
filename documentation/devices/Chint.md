@@ -1,4 +1,4 @@
-# Chint DDSU666 Energy Meter - MQTT Integration Guide
+# Chint DDSU666 Energy Meter - Scraper Setup Guide
 
 > **Supported Models:** Chint DDSU666 and DDSU666-CT single-phase DIN-rail meters (`chint_ddsu666`)
 > **Protocol:** Modbus RTU over RS485
@@ -98,3 +98,48 @@ The registers, types and units come from Chint's operation manual (ZTY0.464.1224
 - [helixzz/ha-modbus-powermeter](https://github.com/helixzz/ha-modbus-powermeter) (Home Assistant integration for the DDSU666)
 - `protocols/chint/chint_ddsu666.json`
 - `protocols/chint/chint_ddsu666.holding_registry_map.csv`
+
+---
+
+## Additional Chint Protocols From Public Previews
+
+| Protocol | Model | Basis | Rows | Read disabled | Startup |
+| --- | --- | --- | --- | --- | --- |
+| `chint_cps` | CPS | Preview only (partial) | 12 input | 0 | 0 |
+| `chint_ddsu666_h` | DDSU666-H | Preview only (partial) | 12 input | 1 | 1 |
+| `chint_dtsu666` | DSU666,DTSU666 | Secondary-source block | 30 holding | 1 | 5 |
+
+- `chint_dtsu666`: Register addresses and scaling: the open-source mbmd meter driver (github.com/volkszaehler/mbmd, BSD-3-Clause), which names the manufacturer manual it was written from (dtsu666.go). Transformer-ratio formulas: Chint's DTSU666 manual convention (UrAt is stored times 10).
+
+Configuration follows the usual form; change `protocol_version` to the protocol you need.
+
+``` ini
+[transport.chint]
+transport = modbus_rtu
+protocol_version = chint_cps
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = Chint
+device_model = CPS
+```
+
+### Accuracy and Limits
+
+- **No map here has been confirmed on hardware.**
+- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
+- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
+- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
+- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
+- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+
+### Sources for These Protocols
+
+- qbs-attribution:chint_cps Register preview from Quantum Bit Solutions 'Modbus Device Maps' (chint-power/cps), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:chint_cps -->
+- qbs-attribution:chint_ddsu666_h Register preview from Quantum Bit Solutions 'Modbus Device Maps' (chint-instrument/ddsu666-h), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:chint_ddsu666_h -->
+- qbs-attribution:chint_dtsu666 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (chint-instrument/dsu666-dtsu666), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:chint_dtsu666 -->
+- `protocols/chint/chint_cps.json` and its CSV map(s)
+- `protocols/chint/chint_ddsu666_h.json` and its CSV map(s)
+- `protocols/chint/chint_dtsu666.json` and its CSV map(s)

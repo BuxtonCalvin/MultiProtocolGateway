@@ -1,4 +1,4 @@
-# Weidmüller Energy Meter 610 - MQTT Integration Guide
+# Weidmüller Energy Meter 610 - Scraper Setup Guide
 
 > **Supported Models:** Energy Meter 610-24, 610-230, 610-PB-24 and 610-PB-230 (`weidmueller_energy_meter_610`)
 > **Protocol:** Modbus RTU slave over RS485

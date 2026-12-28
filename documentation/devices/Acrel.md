@@ -1,4 +1,4 @@
-# Acrel DTSD1352-C - MQTT Integration Guide
+# Acrel DTSD1352-C - Scraper Setup Guide
 
 > **Supported Models:** DTSD1352-C (CT-operated, 3×1(6)A) and the other DTSD1352 variants that share the manufacturer's register table (direct-connect 10(80)A, `-CH` harmonic option)
 > **Protocol:** Modbus RTU over RS485 (`acrel_dtsd1352_c`)
@@ -188,3 +188,63 @@ Time-zone and tariff-period tables (`0x0041`-`0x00C3` and the second block at `0
 - Acrel, *DTSD1352 Installation and operation instruction V2.19* (history assemblages, event log, reserved ranges) and *V3.2* (register table, communication description)
 - AggSoft, *Acrel (DTSD1352) - MODBUS Maps* (register list, big-endian dword types)
 - `protocols/acrel/acrel_dtsd1352_c.json` and `acrel_dtsd1352_c.holding_registry_map.csv`
+
+---
+
+## Additional Acrel Protocols From Public Previews
+
+| Protocol | Model | Basis | Rows | Read disabled | Startup |
+| --- | --- | --- | --- | --- | --- |
+| `acrel_acr10r` | ACR10R | Preview only (partial) | 12 holding | 0 | 0 |
+| `acrel_adl100` | ADL100 | Preview only (partial) | 12 holding | 0 | 0 |
+| `acrel_adl300` | ADL300 | Preview only (partial) | 12 holding | 0 | 0 |
+| `acrel_pz300` | PZ300 | Preview only (partial) | 12 holding | 0 | 1 |
+| `acrel_pz72_e3_p80_e3_pz96_e3` | PZ72-E3,P80-E3,PZ96-E3 / PZ96 | Preview only (partial) | 12 holding | 0 | 0 |
+| `acrel_pz80` | PZ80 | Preview only (partial) | 12 holding | 0 | 1 |
+
+- `acrel_acr10r`: The preview list is treated as 1-based (offset = number - 1).
+
+Configuration follows the usual form; change `protocol_version` to the protocol you need.
+
+``` ini
+[transport.acrel]
+transport = modbus_rtu
+protocol_version = acrel_acr10r
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = Acrel
+device_model = ACR10R
+```
+
+### Accuracy and Limits
+
+- **No map here has been confirmed on hardware.**
+- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
+- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
+- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
+- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
+- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+
+### Sources for These Protocols
+
+- qbs-attribution:acrel_acr10r Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/acr10r), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_acr10r -->
+- qbs-attribution:acrel_adl100 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/adl100), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_adl100 -->
+- qbs-attribution:acrel_adl300 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/adl300), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_adl300 -->
+- qbs-attribution:acrel_pz300 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/pz300), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_pz300 -->
+- qbs-attribution:acrel_pz72_e3_p80_e3_pz96_e3 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/pz72-e3-p80-e3-pz96-e3), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_pz72_e3_p80_e3_pz96_e3 -->
+- qbs-attribution:acrel_pz80 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (acrel/pz80), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:acrel_pz80 -->
+- `protocols/acrel/acrel_acr10r.json` and its CSV map(s)
+- `protocols/acrel/acrel_adl100.json` and its CSV map(s)
+- `protocols/acrel/acrel_adl300.json` and its CSV map(s)
+- `protocols/acrel/acrel_pz300.json` and its CSV map(s)
+- `protocols/acrel/acrel_pz72_e3_p80_e3_pz96_e3.json` and its CSV map(s)
+- `protocols/acrel/acrel_pz80.json` and its CSV map(s)
+
+### Covered by Existing Protocols
+
+| Model | Use `protocol_version` | Note |
+| --- | --- | --- |
+| ADL3000 | `acrel_dtsd1352_c` | The preview's addresses and quantities match this layout. A register match only; not confirmed by the maker. |

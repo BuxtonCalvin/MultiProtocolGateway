@@ -1,4 +1,4 @@
-# Afore Inverters - MQTT Integration Guide
+# Afore Inverters - Scraper Setup Guide
 
 > **Supported Models:** Afore AF-SL single-phase hybrid inverters (`afore_af_sl_hybrid`); Afore BNT string inverters, two-MPPT layout (`afore_bnt_t4`)
 > **Protocol:** Modbus RTU over RS485

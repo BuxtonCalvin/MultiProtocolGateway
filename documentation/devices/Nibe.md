@@ -1,4 +1,4 @@
-# NIBE — MQTT Integration Guide
+# NIBE — Scraper Setup Guide
 
 > **Supported Models:** F-series heat pumps (F1145/1245, F1155/1255, F370/470, F730/750) with MODBUS 40  
 > **Protocol:** `nibe_f_series_heatpump` (Modbus RTU)  

@@ -1,4 +1,4 @@
-# Autel MaxiCharger — MQTT Integration Guide
+# Autel MaxiCharger — Scraper Setup Guide
 
 > **Supported Models:** MaxiCharger AC Wallbox (Elite), AC Ultra and AC Single Charger (`autel_maxicharger`); DH, DS and DT series, DC Compact, DC Fast and DC HiPower (`autel_maxicharger_dc`)  
 > **Protocols:** `autel_maxicharger` (AC) and `autel_maxicharger_dc` (DC), both Modbus TCP, port 502  

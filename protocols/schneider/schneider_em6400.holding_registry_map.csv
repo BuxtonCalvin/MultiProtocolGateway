@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:schneider_em6400 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/em6400), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+27,meter_name,Meter Name:20,,ASCII.40,,startup,R,,Preview row. 20 registers.,,,diagnostic
+67,manufacturer,Manufacturer:20,,ASCII.40,,startup,R,,Preview row. 20 registers.,,,diagnostic
+92,supported_features,Supported Features,,USHORT,,,R,,Preview row.,,,
+1831,duration_of_last_control_power_failure,Duration of Last Control Power Failure,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+1833,duration_of_last_control_power_failure_2,Duration of Last Control Power Failure,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+1834,duration_of_last_control_power_failure_3,Duration of Last Control Power Failure,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+2017,nominal_frequency,Nominal Frequency,,USHORT,,startup,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,diagnostic
+2019,nominal_current,Nominal Current,,FLOAT32,,startup,R,,Preview row.,,,diagnostic
+2021,nominal_power_factor,Nominal Power Factor,,USHORT,,startup,R,,Preview row.,,,diagnostic
+2123,alarm_energy_led_mode,Alarm Energy LED Mode,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+2307,max_voltage_l_l_avg,Max Voltage L-L Avg,V,FLOAT32,,,R,,Preview row.,voltage,measurement,
+3758,demand_system_assignment,Demand System Assignment,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,

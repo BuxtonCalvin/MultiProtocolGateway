@@ -1,0 +1,15 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:janitza_b2x Register preview from Quantum Bit Solutions 'Modbus Device Maps' (janitza/b21-b23-b24), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+6864,rd_wr_baud485,RD_WR_BAUD485,,INT,,startup,R,,Preview row.,,,diagnostic
+12582,rd_wr_set_bacname_instace,RD_WR_SET_BACNAME_INSTACE,,INT,,,R,,Preview row.,,,
+13396,rd_wr_mb_status,RD_WR_MB_STATUS,,UINT,,,R,,Preview row.,,,
+19000,g_uln_0,G_ULN_0,,FLOAT32,,,R,,Preview row.,,,
+19110,g_thd_uln_0,G_THD_ULN_0,%,FLOAT32,,,R,,Preview row.,,measurement,
+19112,g_thd_uln_1,G_THD_ULN_1,%,FLOAT32,,,R,,Preview row.,,measurement,
+19114,g_thd_uln_2,G_THD_ULN_2,%,FLOAT32,,,R,,Preview row.,,measurement,
+19116,g_thd_iln_0,G_THD_ILN_0,%,FLOAT32,,,R,,Preview row.,,measurement,
+19118,g_thd_iln_1,G_THD_ILN_1,%,FLOAT32,,,R,,Preview row.,,measurement,

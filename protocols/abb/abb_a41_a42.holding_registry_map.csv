@@ -1,0 +1,53 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: easymodbus.com/modbus-register-maps/abb/a41-a42, a transcription of ABB's A41/A42 User Manual 2CMC484002M0201 Rev D (2025-11-07). The ABB document itself was not opened.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485 (set the port to Modbus, not EQ-Bus); FC03. Addresses as sent on the bus. Most significant word first. Unsupported quantities read all ones or the largest positive value.",,,,,,,,,,,,
+"# SCOPE: single-phase meters, so L1 and totals only. Outputs, inputs, flags, logs, DMTME-compatible and write registers are not mapped.",,,,,,,,,,,,
+"# STATIC: identity, CT/VT ratios and element count are read once at startup.",,,,,,,,,,,,
+0x5000,active_energy_import,Active import,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x5004,active_energy_export,Active export,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x5008,active_energy_net,Active net,0.01kWh,INT64,,,R,,,energy,total,
+0x500C,reactive_energy_import,Reactive import,0.01kvarh,UINT64,,,R,,,,total_increasing,
+0x5010,reactive_energy_export,Reactive export,0.01kvarh,UINT64,,,R,,,,total_increasing,
+0x5014,reactive_energy_net,Reactive net,0.01kvarh,INT64,,,R,,,,total,
+0x5018,apparent_energy_import,Apparent import,0.01kVAh,UINT64,,,R,,,,total_increasing,
+0x501C,apparent_energy_export,Apparent export,0.01kVAh,UINT64,,,R,,,,total_increasing,
+0x5020,apparent_energy_net,Apparent net,0.01kVAh,INT64,,,R,,,,total,
+0x5170,active_energy_import_tariff1,Active import Tariff 1,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x5174,active_energy_import_tariff2,Active import Tariff 2,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x5178,active_energy_import_tariff3,Active import Tariff 3,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x517C,active_energy_import_tariff4,Active import Tariff 4,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x5190,active_energy_export_tariff1,Active export Tariff 1,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x5194,active_energy_export_tariff2,Active export Tariff 2,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x5198,active_energy_export_tariff3,Active export Tariff 3,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x519C,active_energy_export_tariff4,Active export Tariff 4,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x51B0,reactive_energy_import_tariff1,Reactive import Tariff 1,0.01kvarh,UINT64,,,R,,,,total_increasing,
+0x51B4,reactive_energy_import_tariff2,Reactive import Tariff 2,0.01kvarh,UINT64,,,R,,,,total_increasing,
+0x51B8,reactive_energy_import_tariff3,Reactive import Tariff 3,0.01kvarh,UINT64,,,R,,,,total_increasing,
+0x51BC,reactive_energy_import_tariff4,Reactive import Tariff 4,0.01kvarh,UINT64,,,R,,,,total_increasing,
+0x51D0,reactive_energy_export_tariff1,Reactive export Tariff 1,0.01kvarh,UINT64,,,R,,,,total_increasing,
+0x51D4,reactive_energy_export_tariff2,Reactive export Tariff 2,0.01kvarh,UINT64,,,R,,,,total_increasing,
+0x51D8,reactive_energy_export_tariff3,Reactive export Tariff 3,0.01kvarh,UINT64,,,R,,,,total_increasing,
+0x51DC,reactive_energy_export_tariff4,Reactive export Tariff 4,0.01kvarh,UINT64,,,R,,,,total_increasing,
+0x552C,resettable_active_energy_import,Resettable active import,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x5530,resettable_active_energy_export,Resettable active export,0.01kWh,UINT64,,,R,,,energy,total_increasing,
+0x5B00,voltage_l1,Voltage L1-N,0.1V,UINT,,,R,,,voltage,measurement,
+0x5B0C,current_l1,Current L1,0.01A,UINT,,,R,,,current,measurement,
+0x5B14,active_power,Active power total,0.01W,INT,,,R,,,power,measurement,
+0x5B1C,reactive_power,Reactive power total,0.01var,INT,,,R,,,reactive_power,measurement,
+0x5B24,apparent_power,Apparent power total,0.01VA,INT,,,R,,,apparent_power,measurement,
+0x5B2C,frequency,Frequency,0.01Hz,USHORT,,,R,,,frequency,measurement,
+0x5B2D,phase_angle_power_total,Phase angle power total,0.1°,SHORT,,,R,,,,measurement,
+0x5B31,phase_angle_voltage_l1,Phase angle voltage L1,0.1°,SHORT,,,R,,,,measurement,
+0x5B37,phase_angle_current_l1,Phase angle current L1,0.1°,SHORT,,,R,,,,measurement,
+0x5B3A,power_factor,Power factor total,0.001,SHORT,,,R,,,power_factor,measurement,
+0x8900,serial_number,Serial number,,UINT,,startup,R,,,,,diagnostic
+0x8908,firmware_version,Meter firmware version,,ASCII.16,,startup,R,,,,,diagnostic
+0x8910,mapping_version,Modbus mapping version,,HEX,,startup,R,,,,,diagnostic
+0x8960,type_designation,Type designation,,ASCII.12,,startup,R,,,,,diagnostic
+0x8A07,current_tariff,Current tariff,,USHORT,,,R,,,,,
+0x8A2F,power_fail_count,Power fail counter,,USHORT,,,R,,,,total_increasing,diagnostic
+0x8C04,ct_ratio_primary,CT ratio primary current,,UINT,,startup,R,,Energy registers already hold primary values; no adjustment is applied.,,,diagnostic
+0x8C06,vt_ratio_primary,VT ratio primary voltage,,UINT,,startup,R,,Energy registers already hold primary values; no adjustment is applied.,,,diagnostic
+0x8C08,ct_ratio_secondary,CT ratio secondary current,,UINT,,startup,R,,Energy registers already hold primary values; no adjustment is applied.,,,diagnostic
+0x8C0A,vt_ratio_secondary,VT ratio secondary voltage,,UINT,,startup,R,,Energy registers already hold primary values; no adjustment is applied.,,,diagnostic
+0x8CE5,number_of_elements,Number of elements,,USHORT,,startup,R,,,,,diagnostic

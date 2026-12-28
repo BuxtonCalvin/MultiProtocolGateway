@@ -1,4 +1,4 @@
-# Siemens SENTRON PAC — MQTT Integration Guide
+# Siemens SENTRON PAC — Scraper Setup Guide
 
 > **Supported Models:** SENTRON PAC3200 (`siemens_pac3200`), PAC3220 and PAC3120 (`siemens_pac3220`), PAC2200 (`siemens_pac2200`), PAC4200 (`siemens_pac4200`)  
 > **Protocols:** all Modbus TCP, port 502  
@@ -157,3 +157,43 @@ Pull requests adding these are welcome, and the Live Analysis tool can confirm t
 - Siemens, SENTRON 7KM PAC3120 and PAC3220 equipment manual, L1V30425208F_RS-AA_002, appendix A.1 (Siemens support entry 109767307)
 - Proxus register maps for the [PAC3220](https://proxus.io/tools/modbus-register-maps/siemens/pac3220/), [PAC2200](https://proxus.io/tools/modbus-register-maps/siemens/pac2200/) and [PAC4200](https://proxus.io/tools/modbus-register-maps/siemens/pac4200/), used as a cross-check of the first versions of these maps
 - `protocols/siemens/siemens_pac3200.*`, `siemens_pac3220.*`, `siemens_pac2200.*` and `siemens_pac4200.*`
+
+---
+
+## Additional Siemens Protocols From Public Previews
+
+| Protocol | Model | Basis | Rows | Read disabled | Startup |
+| --- | --- | --- | --- | --- | --- |
+| `siemens_sem3_series` | SEM3 Series | Preview only (partial) | 12 holding | 0 | 0 |
+| `siemens_sicam_p` | SICAM P | Preview only (partial) | 12 holding | 0 | 1 |
+
+Configuration follows the usual form; change `protocol_version` to the protocol you need.
+
+``` ini
+[transport.siemens]
+transport = modbus_rtu
+protocol_version = siemens_sem3_series
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = Siemens
+device_model = SEM3 Series
+```
+
+### Accuracy and Limits
+
+- **No map here has been confirmed on hardware.**
+- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
+- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
+- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
+- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
+- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+
+### Sources for These Protocols
+
+- qbs-attribution:siemens_sem3_series Register preview from Quantum Bit Solutions 'Modbus Device Maps' (siemens/sem3-series), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:siemens_sem3_series -->
+- qbs-attribution:siemens_sicam_p Register preview from Quantum Bit Solutions 'Modbus Device Maps' (siemens/sicam-p), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:siemens_sicam_p -->
+- `protocols/siemens/siemens_sem3_series.json` and its CSV map(s)
+- `protocols/siemens/siemens_sicam_p.json` and its CSV map(s)

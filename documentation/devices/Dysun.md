@@ -1,4 +1,4 @@
-# Dysun (Hybrid inverter) — MQTT Integration Guide
+# Dysun (Hybrid inverter) — Scraper Setup Guide
 
 > **Supported Models:** Dysun Hybrid inverters (`dysun_hybrid_inverter`) and FlexAmp One (`dyson_flex_amp_one`)  
 > **Protocol:** Modbus RTU over RS485 or Modbus TCP, as reported by integrators; the register layout is not public  

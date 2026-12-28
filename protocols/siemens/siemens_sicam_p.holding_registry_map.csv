@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:siemens_sicam_p Register preview from Quantum Bit Solutions 'Modbus Device Maps' (siemens/sicam-p), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,mlfb,MLFB:16,,ASCII.32,,,R,,Preview row. 16 registers.,,,
+19,serial_number,Serial number:10,,ASCII.20,,startup,R,,Preview row. 10 registers.,,,diagnostic
+128,status_of_binary_outputs_and_device,Status of Binary Outputs and Device,,USHORT,,,R,,"Preview row listed as BIT; the bit position is not published, so the whole register is read.",,,
+129,status_of_binary_inputs,Status of Binary Inputs,,USHORT,,,R,,"Preview row listed as BIT; the bit position is not published, so the whole register is read.",,,
+199,status_of_overflow_at_measuring,Status of Overflow at Measuring,,USHORT,,,R,,"Preview row listed as BIT; the bit position is not published, so the whole register is read.",,,
+258,pf_l1,PF L1,,FLOAT32,,,R,,Preview row.,,,
+260,pf_l2,PF L2,,FLOAT32,,,R,,Preview row.,,,
+262,pf_l3,PF L3,,FLOAT32,,,R,,Preview row.,,,
+264,pf,PF,,FLOAT32,,,R,,Preview row.,,,
+280,thdu_l1,THDU L1,%,FLOAT32,,,R,,Preview row.,,measurement,
+282,thdu_l2,THDU L2,%,FLOAT32,,,R,,Preview row.,,measurement,
+284,thdu_l3,THDU L3,%,FLOAT32,,,R,,Preview row.,,measurement,

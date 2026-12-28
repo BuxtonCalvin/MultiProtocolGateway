@@ -1,4 +1,4 @@
-# Ritar — MQTT Integration Guide
+# Ritar — Scraper Setup Guide
 
 > **Supported Models:** EnerCube all-in-one storage cabinets  
 > **Protocol:** `ritar_enercube` (descriptor only)  

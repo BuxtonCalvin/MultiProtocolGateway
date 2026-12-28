@@ -1,4 +1,4 @@
-# EG4 Inverter — MQTT Integration Guide
+# EG4 Inverter — Scraper Setup Guide
 
 > **Supported Models:** EG4 6000XP · EG4 12000XP · EG4 18KPV · EG4 3000EHV
 > **Protocol:** Modbus RTU over RS485

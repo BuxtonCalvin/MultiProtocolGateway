@@ -1,0 +1,12 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 9600,
+  "byteorder": "big",
+  "batch_size": 32,
+  "address": 1,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "ABB M4M 20 / M4M 30 network analyzers. Set baud rate, parity and address to match the meter."
+}

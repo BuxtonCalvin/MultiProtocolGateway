@@ -1,4 +1,4 @@
-# Mennekes AMTRON Wallboxes - MQTT Integration Guide
+# Mennekes AMTRON Wallboxes - Scraper Setup Guide
 
 > **Supported Models:** MENNEKES AMTRON 4You 300, Compact 2.0s, Start 2.0s (RS485), AMTRON Xtra and Premium (HCC3, Modbus TCP), and AMTRON Charge Control, Professional, Twincharge and AMEDIO (ECU, Modbus TCP)
 > **Protocols:** `mennekes_amtron` (Modbus RTU), `mennekes_amtron_hcc3` (Modbus TCP), `mennekes_amtron_charge_control` (Modbus TCP)

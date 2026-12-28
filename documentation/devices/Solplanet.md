@@ -1,4 +1,4 @@
-# Solplanet ASW LT Inverters - MQTT Integration Guide
+# Solplanet ASW LT Inverters - Scraper Setup Guide
 
 > **Supported Models:** Solplanet (AISWEI) ASW 110-125K-LT three-phase string inverters and the other non-storage models of the AISWEI profile (`solplanet_asw_lt_125kw`)
 > **Protocol:** AISWEI Modbus profile (MB001_ASW GEN-Modbus V2.1.3), Modbus RTU over RS485

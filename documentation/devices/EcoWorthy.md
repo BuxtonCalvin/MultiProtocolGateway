@@ -1,4 +1,4 @@
-# ECO-WORTHY Inverter & Battery BMS - MQTT Integration Guide
+# ECO-WORTHY Inverter & Battery BMS - Scraper Setup Guide
 
 > **Supported Inverter Models:** Synch 12KP, Liber 10KP (`ECO10000W(SR)`), Liber 18KT, `ECO5000W` (48V), `ECO3000W` / `L03SRUS3.5KWYTJ-1` (24V/48V)
 > **Supported Battery BMS:** ECO-WORTHY 48V Server Rack / Wall-Mount Batteries with JBD BMS (protocol `jbd_bms` over `serial_jbd` or `serial_bluetooth_jbd`; read-only)

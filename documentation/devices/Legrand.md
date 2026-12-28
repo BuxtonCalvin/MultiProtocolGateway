@@ -1,4 +1,4 @@
-# Legrand — MQTT Integration Guide
+# Legrand — Scraper Setup Guide
 
 > **Supported Models:** EMDX3 multifunction meter Cat. No. 146 69  
 > **Protocol:** Modbus RTU over RS485  
@@ -24,7 +24,6 @@ Set baud rate, parity and address on the meter, and use the same values in MPG. 
 ## What the map covers
 
 Voltages, currents, frequency, powers, power factor, energy counters, THD, module temperature and transformer settings. All rows are read-only. Event logs, histories, harmonics and output settings are not mapped. A value that is not available reads as all ones.
-
 
 ## Sources
 

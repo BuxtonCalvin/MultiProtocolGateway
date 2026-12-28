@@ -1,5 +1,8 @@
 Brand,Model,Protocol,Transport,ReadMe
 ABB,B21 / B23 / B24 energy meter,abb_b21,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ABB.md
+ABB,B23 / B24 energy meter,abb_b23,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ABB.md
+ABB,A41 / A42,abb_a41_a42,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ABB.md
+ABB,M4M,abb_m4m,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ABB.md
 ABB / FIMER,TRIO-5.8 / 8.5,abb_fimer_trio_5_8_8_5,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ABB_Fimer.md
 ABB / FIMER,TRIO-20.0 / 27.6,abb_fimer_trio_20_27,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ABB_Fimer.md
 ABB / FIMER,TRIO-50.0 / 60.0,abb_fimer_trio_50_60,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ABB_Fimer.md
@@ -9,9 +12,16 @@ ABB / FIMER,REACT2 SunSpec,abb_fimer_react2_sunspec,ModBus,https://github.com/Bu
 ABB / FIMER,VSN300 / VSN700 SunSpec,abb_fimer_vsn300_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ABB_Fimer.md
 Accuenergy,Acuvim II / IIR / IIE / IIW power meters,accuenergy_acuvim,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Accuenergy.md
 Acrel,DTSD1352-C three-phase DIN-rail energy meter,acrel_dtsd1352_c,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Acrel.md
+Acrel,ACR10R,acrel_acr10r,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Acrel.md
+Acrel,ADL100,acrel_adl100,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Acrel.md
+Acrel,ADL300,acrel_adl300,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Acrel.md
+Acrel,PZ300,acrel_pz300,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Acrel.md
+Acrel,"PZ72-E3,P80-E3,PZ96-E3",acrel_pz72_e3_p80_e3_pz96_e3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Acrel.md
+Acrel,PZ80,acrel_pz80,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Acrel.md
 Afore,AF-SL single-phase hybrid inverter (AF3.6K-SL / AF5K-SL),afore_af_sl_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Afore.md
 Afore,BNT string inverter (two-MPPT layout),afore_bnt_t4,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Afore.md
 Algodue,UPM209 three-phase network analyzer,algodue_upm209,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Algodue.md
+Allen-Bradley,PowerMonitor 3000,allen_bradley_powermonitor_3000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Allen_Bradley.md
 AlphaESS,SMILE household hybrid inverters and batteries,alphaess_smile_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/AlphaESS.md
 Anexo,EMH LZQJ-XC / DMTZ-XC meters with Interface Module XC Modbus,anexo_energy_meter,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Anexo.md
 ANT,ANT BMS (Bluetooth),ant_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ANT.md
@@ -19,23 +29,39 @@ APsystems,ECU SunSpec gateway,apsystems_ecu_sunspec,ModBus,https://github.com/Bu
 A-Tronix,Hybridpower AX2 Gen3 (Solinteg / Wattsonic layout),a_tronix,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/A_Tronix.md
 Autel,MaxiCharger AC Wallbox / Ultra / Single Charger,autel_maxicharger,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Autel.md
 Autel,MaxiCharger DC (DH / DS / DT / Compact / Fast / HiPower),autel_maxicharger_dc,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Autel.md
+Baker Hughes,SureSens SDA,baker_hughes_suresens_sda,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Baker_Hughes.md
 BMR,PLA33RX and PLA33RX E DL network analyzers,bmr_pla33,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/BMR.md
+Bytronic,By4100,bytronic_by4100,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bytronic.md
+Bytronic,By6150,bytronic_by6150,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bytronic.md
+Bytronic,By8700,bytronic_by8700,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bytronic.md
 Carlo Gavazzi,EM330 / EM340 / ET330 / ET340 three-phase meters,carlo_em300_et300,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/CarloGavazzi.md
 Carlo Gavazzi,EM24-DIN PFA / PFB / X (RS-485),carlo_em24_din,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/CarloGavazzi.md
 Carlo Gavazzi,EM111 / EM112 / ET111 / ET112 single-phase meters,carlo_em111_et112,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/CarloGavazzi.md
 Carlo Gavazzi,EM530 / EM540 three-phase meters,carlo_em530_em540,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/CarloGavazzi.md
 Carlo Gavazzi,EM24 E1 (Modbus TCP),carlo_em24_e1,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/CarloGavazzi.md
+Cewe,CDM,cewe_cdm,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Cewe.md
+Cewe,Prometer,cewe_prometer,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Cewe.md
+Cewe,Prometer 100,cewe_prometer_100,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Cewe.md
 Chint,DDSU666 and DDSU666-CT single-phase meters,chint_ddsu666,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Chint.md
+Chint,CPS,chint_cps,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Chint.md
+Chint,DDSU666-H,chint_ddsu666_h,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Chint.md
+Chint,"DSU666,DTSU666",chint_dtsu666,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Chint.md
 Chisage,JUP hybrid inverter,chisage_jup,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Chisage.md
+Continental Control Systems,WattNode,continental_control_systems_wattnode,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Continental_Control_Systems.md
 Daly,"Smart BMS, older boards (Bluetooth)",daly_bms_d2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Daly.md
 Daly,"Smart BMS, newer boards (Bluetooth)",daly_bms_x81,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Daly.md
 Danfoss,SLX inverters,danfoss_slx,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Danfoss.md
 Danfoss,"TripleLynx TLX, TLX Pro and TLX Pro+ inverters (also FLX)",danfoss_tlx,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Danfoss.md
 Danfoss,UniLynx ULX inverters,danfoss_ulx,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Danfoss.md
+Delab,PQM,delab_pqm,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delab.md
 Delta,RPI M6 to M30 solar inverters (variants 200-206),delta_rpi_m_series,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
 Delta,"RPI H3 to H5A solar inverters (variants 207-211, 85, 88)",delta_rpi_h_series,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
 Delta,RPI H3A to M50A solar inverters (variants 212-222),delta_rpi_gen2,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
 Delta,RPI inverters switched to SunSpec (Modbus RTU),delta_rpi_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
+Delta,DPM 520,delta_dpm_520,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
+Delta,DPM 530,delta_dpm_530,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
+DENT Instruments,PowerScount 3037,dent_powerscout_3037,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Dent.md
+DENT Instruments,"3-8, ViewPoint",dent_powerscout_3_8_viewpoint,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Dent.md
 Deye / Sunsynk,"Single-phase hybrid inverter (SG01/02/03/04/05LP1, US split-phase SG01LP1-US), core monitoring map",deye_sunsynk,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md
 Deye / Sunsynk,"Single-phase hybrid inverter (SG01/02/03/04/05LP1, US split-phase SG01LP1-US), full map",deye_sunsynk_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md
 Deye / Sunsynk,Three-phase low-voltage hybrid inverter (SG04LP3 / SG05LP3),deye_sunsynk_3ph_lv,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md
@@ -44,18 +70,69 @@ Deye / Sunsynk,Hybrid microinverter / ESS,deye_sunsynk_micro_ess,ModBus,https://
 Dornscheidt,PRO380 Modbus three-phase energy meter (KDK3D-100AM43 / KDK3D-06AM43),dornscheidt_pro380,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Dornscheidt.md
 Eastron,SDM120M energy meter,eastron_eastron_sdm120m,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eastron.md
 EASUN / ISolar,SMG II inverters,easun_smg_ii,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Easun.md
+Eaton,93PM,eaton_93pm,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,BladeUPS,eaton_bladeups,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,EM19 M,eaton_em19_m,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,EM20,eaton_em20,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,EM22-DIN,eaton_em22_din,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,IQ100 Series / IQ130 / IQ140 / IQ150,eaton_iq100,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,"IQ250, IQ260",eaton_iq250_iq260,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,IQ DP 4000,eaton_iq_dp_4000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,"Power Xpert Meter,PXM 1000",eaton_power_xpert_meter_pxm_1000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,PXM1000 Series,eaton_pxm1000_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,PXM2000,eaton_pxm2000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,PXM3000,eaton_pxm3000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,PXM4000,eaton_pxm4000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+EDME,Genius Mk6,edme_genius_mk6,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/EDME.md
+EDMI,Atlas MK10,edmi_atlas_mk10,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/EDMI.md
+EDMI,Atlas MK7,edmi_atlas_mk7,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/EDMI.md
 EG4,18KPV,eg4_18kpv,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/EG4.md
 EG4,3000EHV,eg4_3000ehv_v1,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/EG4.md
 EG4,GridBOSS / related equipment,eg4_gridboss_re,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/EG4.md
 EG4,LL-S battery,eg4_ll_s,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/EG4.md
 EG4,6000XP / 12000XP / 18KPV family,eg4_v58,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/EG4.md
+Electrex,Est,electrex_est,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electrex.md
+Electrex,Exa,electrex_exa,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electrex.md
+Electrex,Flash 96,electrex_flash_96,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electrex.md
+Electrex,Plus,electrex_plus,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electrex.md
+Electro Industries,Shark 200,electro_industries_shark_200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electro_Industries.md
+Electro Industries,Shark 200 / 200T,electro_industries_shark_200_200t,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electro_Industries.md
+Electro Industries,Shark 50,electro_industries_shark_50,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electro_Industries.md
+Electropribor,"SHCH 02,72,96,120",electropribor_shch_02_72_96_120,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electropribor.md
+Elmeasure,"Basic Power Meters,Alpha Plus,Omega",elmeasure_basic,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elmeasure.md
+Elmeasure,Energy Process Monitor,elmeasure_energy_process_monitor,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elmeasure.md
+Elmeasure,Little Genius Plus,elmeasure_little_genius_plus,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elmeasure.md
+Elmeasure,"MPS8000,MPU5110",elmeasure_mps8000_mpu5110,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elmeasure.md
+Elmeasure,"Prepaid 1P,Prepaid 3P",elmeasure_prepaid_1p_prepaid_3p,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elmeasure.md
+Elster,"A110C,A1100",elster_a110c_a1100,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elster.md
+Elster,"A1140,A1700",elster_a1140_a1700,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elster.md
+Enerdis,Enerium 100-200,enerdis_enerium_100_200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Enerdis.md
+Enerdis,Enerium 30,enerdis_enerium_30,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Enerdis.md
+Enerdis,Enerium 50-150,enerdis_enerium_50_150,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Enerdis.md
+Enerdis,Enerium Power Monitor 100-200-300,enerdis_enerium_power_monitor_100_200_300,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Enerdis.md
 Enphase,IQ Gateway SunSpec,enphase_iq_gateway_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Enphase.md
 Enphase,IQ Gateway local REST API,enphase_iq_gateway_rest,HTTPS REST,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Enphase.md
+ENTES,EMM,entes_emm,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ENTES.md
+ENTES,EPM-07,entes_epm_07,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ENTES.md
+ENTES,EPR04,entes_epr04,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ENTES.md
+ENTES,ES32,entes_es32,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ENTES.md
+ENTES,MPR1 Series,entes_mpr1_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ENTES.md
+ENTES,MPR60,entes_mpr60,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ENTES.md
+ENTES,MPR7 Series,entes_mpr7,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ENTES.md
+Epever,B Series,epever_b_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Epever.md
+Epsolar,LS-B Series,epsolar_ls_b,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Epsolar.md
 ESY,Sunhome HM6 single-phase hybrid (partial map),esy_sunhome_hybrid_inverter_inverter_single_phase,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/ESY.md
+F&F,LE-03MQ,ff_le_03mq,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/FandF.md
 Fairland,InverX / Inverter Plus pool heat pumps (partial map),fairland_inverx_elite_xlit5,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Fairland.md
+Finder,"Series 7E,7E64,7E68,7E78,7E86",finder_7e,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Finder.md
+Forlong,DRS 202M,forlong_drs_202m,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Forlong.md
+Forlong,DRT 301C-II,forlong_drt_301c_ii,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Forlong.md
+Forlong,DRT 301M,forlong_drt_301m,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Forlong.md
 Fortona,FZSoNick 48TL200 battery (partial map),fortona_48tl200_fzsonick,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Fortona.md
 FoxESS,H1 LAN / KH / H3-style holding-register map,foxess_h1_lan,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/FoxESS.md
+Frako,EMA1496,frako_ema1496,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Frako.md
 Fronius,SunSpec inverter,fronius_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Fronius.md
+GE,EPM 7000 / EPM 7100,ge_epm_7000_epm_7100,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/GE.md
 GoodWe,Energy storage / hybrid inverter,goodwe_energy_storage,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/GoodWe.md
 Growatt,Inverter protocol v1.24,growatt_2020_v1.24,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
 Growatt,BMS CAN bus v1.04,growatt_bms_canbus_v1.04,CanBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
@@ -70,31 +147,83 @@ Growatt,WIT / WIS commercial storage,growatt_wit_series,ModBus,https://github.co
 Growatt,UE grid-tied inverter,growatt_ue_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Growatt.md
 Hager,EC series (ECR / ECA) energy meters,hager_ec_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hager.md
 HDHK,16-channel AC power monitor,hdhk_16ch_ac_module,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/HDHK.md
+Herholdt Controls,ECS,herholdt_ecs,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Herholdt_Controls.md
+Herholdt Controls,"ECSEM,ECSAN,ECSPM",herholdt_ecsem,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Herholdt_Controls.md
+Herholdt Controls,"M1PRO,M3PRO",herholdt_m1pro_m3pro,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Herholdt_Controls.md
+Hiking,DDS238-1-ZN,hiking_dds238_1_zn,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hiking.md
+Hobut,"M550,M560",hobut_m550_m560,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hobut.md
+Hobut,M553,hobut_m553,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hobut.md
+Hobut,M850 DC,hobut_m850_dc,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hobut.md
+Hobut,M850 LTHN,hobut_m850_lthn,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hobut.md
+Hobut,M880,hobut_m880,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hobut.md
+Honeywell,EEM230,honeywell_eem230,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Honeywell.md
 Huawei,SUN2000 inverter,huawei_sun2000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Huawei.md
+Huawei,SmartLogger,huawei_smartlogger,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Huawei.md
 Hypontech,HPK / HPS / HPT on-grid inverter,hypontech_pv_ongrid_inverter_1_phase,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hypontech.md
 HYXiPower,HYX-H three-phase hybrid inverter,hyxipower_all_in_one_ess,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Hyxipower.md
+I-Real,WS0101,i_real_ws0101,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/I_Real.md
 Inepro,PRO380-Mod three-phase energy meter,inepro_inepro_pro380,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Inepro.md
+Integra,Ci1,integra_ci1,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Integra.md
+Integra,"Ci3, Ri3",integra_ci3_ri3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Integra.md
+Iskra,ECS3,iskra_ecs3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Iskra.md
+Iskra,"MT880,CM-f3e",iskra_mt880,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Iskra.md
 Itho Daalderop,WPU heat pump with I2C Modbus Module,itho_daalderop,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Itho_Daalderop.md
 Janitza,RMU 301-CBM,janitza_rmu_301_cbm,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Janitza.md
+Janitza,"B21,B23,B24",janitza_b2x,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Janitza.md
 JBD / Xiaoxiang / Overkill Solar,Smart BMS,jbd_bms,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/JBD.md
 JK (Jikong),"JK-PB / JK-B / JK-BD BMS (RS485 Modbus RTU, UART protocol 001/013)",jk_bms_modbus_rtu,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/JK.md
 JK (Jikong),"JK-B / JK-BD / JK-PB BMS (4G-GPS serial, UART protocol 000)",jk_bms_4g_gps_serial,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/JK.md
 JK (Jikong),JK-PB BMS and firmware 11 or later (Bluetooth),jk_bms_ble,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
+Kamstrup,Multical,kamstrup_multical,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Kamstrup.md
+Kamstrup,Multical Comm Module,kamstrup_multical_comm_module,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Kamstrup.md
 Kostal,PIKO IQ / PLENTICORE SunSpec inverter (Modbus TCP),kostal_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Kostal.md
+Kraft,FlexKraft Dual,kraft_flexkraft_dual,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Kraft.md
+Kraft,FlexKraft Single,kraft_flexkraft_single,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Kraft.md
 KSTAR,BluE-S single-phase hybrid inverter,kstar_blue_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/KSTAR.md
+Larsen & Toubro,ER300P,larsen_toubro_er300p,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Larsen_and_Toubro.md
+Larsen & Toubro,Quasar,larsen_toubro_quasar,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Larsen_and_Toubro.md
+Larsen & Toubro,Vega,larsen_toubro_vega,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Larsen_and_Toubro.md
 Legrand,EMDX3 multifunction meter 146 69,legrand_emdx3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Legrand.md
+Lifasa,Master Control Var,lifasa_master_control_var,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Lifasa.md
+Lifasa,MCA PLUS II,lifasa_mca_plus_ii,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Lifasa.md
 LiTime,LiTime / Redodo / ECO-WORTHY / Starry Sea BMS (Bluetooth),litime_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/LiTime.md
+Lovato Electric,RGK800,lovato_rgk800,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Lovato_Electric.md
 LuxPower,12K hybrid inverter,lxp_12k_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/LuxPower.md
 Marstek,Venus C battery (generation 2 layout),marstek_venus_c,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Marstek.md
+Masibus,PM2160-3P3W,masibus_pm2160_3p3w,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Masibus.md
+Masibus,PM2160-3P4W,masibus_pm2160_3p4w,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Masibus.md
 Mastervolt,SunMaster (through CEL-MAR ADA-4040PC3),mastervolt_sunmaster_es4_6,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mastervolt.md
+Meatrol,ME237,meatrol_me237,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Meatrol.md
+Meatrol,ME437,meatrol_me437,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Meatrol.md
 Mennekes,AMTRON 4You 300 / Compact 2.0s / Start 2.0s,mennekes_amtron,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mennekes.md
 Mennekes,AMTRON Xtra / Premium (HCC3),mennekes_amtron_hcc3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mennekes.md
 Mennekes,AMTRON Charge Control / Professional / AMEDIO (ECU),mennekes_amtron_charge_control,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mennekes.md
+Metering Dynamics,SmartHub,metering_dynamics_smarthub,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Metering_Dynamics.md
+Mikro,DPM380,mikro_dpm380,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mikro.md
+Mikro,DPM680,mikro_dpm680,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mikro.md
+Mikro,PFRLCD,mikro_pfrlcd,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mikro.md
+National Meter Industries,"Series 3000, Series 4000",national_meter_series_3000_4000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/National_Meter_Industries.md
 Next Power,Victor NM RE,next_power_victor_nm_re,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Next_Power.md
 NIBE,F-series heat pumps,nibe_f_series_heatpump,Modbus RTU,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Nibe.md
+Northern Design,"Cube 350, Cube 400, Rail 350, Modbus",northern_design_cube_350_400,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Northern_Design.md
+Northern Design,MultiCube Modbus,northern_design_multicube_modbus,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Northern_Design.md
+Northern Design,PM390,northern_design_pm390,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Northern_Design.md
+NZIF,SET-4TM,nzif_set_4tm,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/NZIF.md
+Obvius,A90DC-12,obvius_a90dc_12,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Obvius.md
+Odenberg,HALO Sorter,odenberg_halo_sorter,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Odenberg.md
+Ohio Semitronics,"WVx,WTx,WMx",ohio_semitronics_wvx_wtx_wmx,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Ohio_Semitronics.md
+Omega,"CN7200,CN7500,CN7600,CN7800",omega_cn7000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Omega.md
+Orno,"OR-WE-514,OR-WE-515",orno_or_we_514_515,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Orno.md
+OutBack Power,MATE3S,outback_mate3s,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/OutBack_Power.md
+Owen Brothers,OB115,owen_brothers_ob115,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Owen_Brothers.md
+Owen Brothers,OB418,owen_brothers_ob418,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Owen_Brothers.md
+Owen Brothers,OB737,owen_brothers_ob737,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Owen_Brothers.md
 PACE,BMS RS-485 v1.3,pace_bms_v1.3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/PACE.md
 PACEEX,Smart BMS (Bluetooth),paceex_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Bluetooth.md
+Phoenix Contact,"EEM-EM3xx,EM325,EM355,EM375,EM327,EM357,EM377",phoenix_contact_eem_em3xx,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Phoenix_Contact.md
+Phoenix Contact,"EEM-MA,EEM-MA3xx",phoenix_contact_eem_ma,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Phoenix_Contact.md
 Pilot,SPM33 power meter,pilot_spm33,Modbus RTU,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Pilot.md
+Power-One,"PVI,Aurora Central",power_one_pvi_aurora,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Power_One.md
 PowMr,Off-grid / hybrid inverter,powmr,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/PowMr.md
 PowMr,POW-HVM inverters (WIFI-VM dongle),powmr_hvm,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/PowMr.md
 Pylon / Pylontech,Low-voltage CAN bus v1.2 / v1.3,pylon_can,CanBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Pylon.md
@@ -103,17 +232,49 @@ Pylon / Pylontech,High-voltage CAN bus v1.17 (Force H / Dyness),pylon_hv_can,Can
 RAEDIAN,NEO AC wallbox,raedian_neo,Modbus RTU,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Raedian.md
 Remeha,GTW-08 heat pumps and boilers,remeha_heatpump,Modbus RTU,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Remeha.md
 Renogy,Smart Lithium with BT-1 / BT-2 (Bluetooth),renogy_bms,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Renogy.md
+Saci,AHM1,saci_ahm1,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Saci.md
+Saci,ANG96,saci_ang96,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Saci.md
+Saci,M2DL2,saci_m2dl2,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Saci.md
+Saci,TCIL2,saci_tcil2,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Saci.md
+Saia Burgess (SBC),"ALD1, ALE3, AWD3",saia_ald1_ale3_awd3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Saia_Burgess.md
+SATEC,Powermeters,satec_powermeters,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SATEC.md
 Schneider Electric,ComPacT NSX circuit breakers with MicroLogic 5/6/7 trip units,schneider_compact_nsxe,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,CM2000,schneider_cm2000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,EM4800,schneider_em4800,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,EM6400,schneider_em6400,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,EM7290,schneider_em7290,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,iEM3000,schneider_iem3000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,ION7400,schneider_ion7400,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,ION7500 / ION7550,schneider_ion7500_ion7550,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,ION8800,schneider_ion8800,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,PM200,schneider_pm200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,PM210,schneider_pm210,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,PM5000 / PM5100 / PM5300,schneider_pm5000_pm5100_pm5300,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,PM5500 / PM5560 / PM5580,schneider_pm5500_pm5560_pm5580,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,PM5650 / PM5760,schneider_pm5650_pm5760,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,PM8000,schneider_pm8000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,Symmetra PX,schneider_symmetra_px,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schrack,NA96,schrack_na96,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schrack.md
 Schüco,SGI string inverters (Kaco protocol),schuco_whitelabeled,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schuco.md
+SEL,SEL-351A,sel_351a,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SEL.md
+SEL,SEL-710,sel_710,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SEL.md
+SEL,SEL-735,sel_735,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SEL.md
+SEL,SEL-751A,sel_751a,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SEL.md
+Selec,EM2M-1P,selec_em2m_1p,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Selec.md
+Selec,MFM383A,selec_mfm383a,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Selec.md
 Seplos,V2 BMS (Bluetooth),seplos_bms_v2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Seplos.md
 Siemens,SENTRON PAC2200 power monitoring device,siemens_pac2200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
 Siemens,SENTRON PAC3200 power monitoring device,siemens_pac3200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
 Siemens,SENTRON PAC3220 and PAC3120 power monitoring devices,siemens_pac3220,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
 Siemens,SENTRON PAC4200 power monitoring device,siemens_pac4200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
+Siemens,SEM3 Series,siemens_sem3_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
+Siemens,SICAM P,siemens_sicam_p,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
 Sigenergy,Sigen Hybrid / SigenStor EC individual inverter,sigenergy_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigenergy.md
 Sigenergy,SigenStor plant-level data (unit 247),sigenergy_plant,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigenergy.md
 Sigineer,Solar inverter / charger v0.11,sigineer_v0.11,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigineer.md
+Sigineer,Grid Inverter,sigineer_grid_inverter,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sigineer.md
 Sinexcel,Isuna single-phase hybrid (partial map),sinexcel_isuna,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sinexcel.md
+Sinotimer,DDS578,sinotimer_dds578,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sinotimer.md
 SMA,Energy Meter Speedwire,sma_energy_meter_speedwire,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
 SMA,Modbus RTU map,sma_modbus_rtu,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
 SMA,Sunny Home Manager,sma_sunny_home_manager,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
@@ -122,6 +283,7 @@ SMA,Sunny Island external-BMS CAN,sma_sunny_island_canbus,CanBus,https://github.
 SMA,Sunny Boy / Tripower,sma_sunnyboy_tripower,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
 SMA,Tripower Storage Hybrid,sma_tripower_storage_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
 SMA,SunSpec inverters,sma_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SMA.md
+SmartProcess,SMARTRAIL X835,smartprocess_smartrail_x835,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SmartProcess.md
 Socomec,Countis E03 single-phase active energy meter,socomec_countis_e03,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,Countis E04 single-phase active energy meter,socomec_countis_e04,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,Countis E13 and E14 single-phase active energy meters,socomec_countis_e13,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
@@ -145,6 +307,16 @@ Socomec,"DIRIS A-40 and A-41 multifunction meters, firmware 1.7 and later",socom
 Socomec,DIRIS B-10 and B-30 multifunction meters,socomec_diris_b10,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,DIRIS Digiware S-135 multifunction meter,socomec_diris_digiware_s135,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,ATyS aM0 automatic transfer switch controller,socomec_atys_am,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Countis E63,socomec_countis_e63,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Countis ECI3,socomec_countis_eci3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"DIRIS,D30,D50,D70",socomec_diris_d30_d50_d70,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,DIRIS I31,socomec_diris_i31,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,DIRIS U10,socomec_diris_u10,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,DIRIS U20,socomec_diris_u20,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,DIRIS U30,socomec_diris_u30,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,Masterys,socomec_masterys,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"Multis L20, Multis L40",socomec_multis_l20_multis_l40,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"NETYS PR,NETYS RT,ITYS",socomec_netys_pr_netys_rt_itys,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Sofar,G3 / HYD 5-20KTL three-phase hybrid,sofar_g3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sofar.md
 Sofar,HYD 3000-6000 ES,sofar_hyd3000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sofar.md
 SOK,SK48V100 / PACE BMS,sok_sk48v100_pace_bms,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SOK.md
@@ -167,7 +339,21 @@ Sungrow,SG-series string inverter,sungrow_sg,ModBus,https://github.com/BuxtonCal
 Sunmart,Off-grid inverter,sunmart,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sunmart.md
 Sunwaytech,STH 4-12KTL-HT and WTS hybrid inverters,sunwaytech_inverters,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Sunwaytech.md
 Teltonika,TeltoCharge EVC2 EV chargers,teltocharge,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Teltonika.md
+Tense,TPM 05,tense_tpm_05,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Tense.md
+Trinity,EM9400,trinity_em9400,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Trinity.md
+Trinity,Goblin,trinity_goblin,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Trinity.md
+Trinity,Infinity,trinity_infinity,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Trinity.md
+Trinity,NF29,trinity_nf29,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Trinity.md
+Trinity,PowerPro,trinity_powerpro,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Trinity.md
+Trinity,Xpert,trinity_xpert,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Trinity.md
+Tyco Electronics,Integra 1630,tyco_integra_1630,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Tyco_Electronics.md
+Unbranded (DDM18SD),"DDM18SD,MMD18SD",noname_ddm18sd,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Unbranded.md
 Vacon,Vacon 8000 Solar solar inverters,vacon_solar_8000_solar_inverter,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Vacon.md
+Veris,E23,veris_e23,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Veris.md
+Veris,E34,veris_e34,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Veris.md
+Veris,E50,veris_e50,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Veris.md
+Veris,E51,veris_e51,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Veris.md
+Veris,"H8035,H8036",veris_h8035_h8036,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Veris.md
 Victron,BMV battery monitor,victron_bmv_battery_monitor,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Victron.md
 Victron,GX generic CAN bus,victron_gx_generic_canbus,CanBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Victron.md
 Victron,GX v3.3,victron_gx_v3.3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Victron.md
@@ -180,5 +366,8 @@ Victron,Venus GX system,victron_venus_gx_system,ModBus,https://github.com/Buxton
 Voltronic,BMS 2020-03-25,voltronic_bms_2020_03_25,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Voltronic.md
 Voltronic,BMS v1.1,voltronic_bms_v1.1,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Voltronic.md
 Weidmüller,Energy Meter 610,weidmueller_energy_meter_610,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Weidmueller.md
+YTL,5300,ytl_5300,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/YTL.md
+YTL,"DDS353H,5281,5282,5283",ytl_dds353h_5281_5282_5283,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/YTL.md
 Zetara,48V (15S/16S) battery modules,zetara_bms_slpo,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Zetara.md
 Zetara,Inspiration-T hybrid inverter,zetara_inspiration,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Zetara.md
+Ziegler,Delta Energy,ziegler_delta_energy,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Ziegler.md

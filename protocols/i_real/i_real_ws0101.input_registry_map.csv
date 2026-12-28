@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:i_real_ws0101 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (i-real/ws0101), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+12,software_reference,Software reference,,USHORT,,,R,,Preview row.,,,
+13,modbus_max_register_read_at_once,Modbus max register read at once,,USHORT,,,R,,Preview row.,,,
+36,energy_counter_1_exponent,Energy counter 1 exponent,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+37,energy_counter_2_exponent,Energy counter 2 exponent,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+38,energy_counter_3_exponent,Energy counter 3 exponent,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+39,energy_counter_4_exponent,Energy counter 4 exponent,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+89,active_power_total_pt,Active power total Pt,,USHORT,,startup,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,diagnostic
+97,reactive_power_total_qt,Reactive power total Qt,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvar).",,,
+105,apparent_power_total_st,Apparent power total St,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+125,internal_temperature,Internal temperature,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in °C).",,,
+132,current_active_tariff,Current active tariff,,USHORT,,,R,,Preview row.,,,
+133,energy_counter_1,Energy counter 1,,INT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,

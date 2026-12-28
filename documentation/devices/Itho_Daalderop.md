@@ -1,4 +1,4 @@
-# Itho Daalderop — MQTT Integration Guide
+# Itho Daalderop — Scraper Setup Guide
 
 > **Supported Models:** WPU heat pumps with the I²C Modbus Module (03-00638)  
 > **Protocol:** Modbus RTU over RS485, 8E1  
@@ -30,7 +30,6 @@ Operating data (4000 to 4344), settings (read at 45xx, written at 60xx), externa
 - The manual does not name the function codes. The map assumes FC03 for reads and FC06 or FC16 for writes.
 - External control rows are write-only. The heat pump returns to its own control after a timeout.
 - Write 1 to `imm_control` if the module controls the heat pump.
-
 
 ## Sources
 

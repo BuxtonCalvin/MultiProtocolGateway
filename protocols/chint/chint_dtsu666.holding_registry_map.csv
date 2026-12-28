@@ -1,0 +1,35 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Register addresses and scaling: the open-source mbmd meter driver (github.com/volkszaehler/mbmd, BSD-3-Clause), which names the manufacturer manual it was written from (dtsu666.go). Transformer-ratio formulas: Chint's DTSU666 manual convention (UrAt is stored times 10).",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP, high word first. Not confirmed on hardware.",,,,,,,,,,,,
+# SCOPE: core measurement block only. Preview rows outside it are read disabled (RD) with raw values.,,,,,,,,,,,,
+"# STATIC: identity, serial number and transformer-ratio rows (where listed) are read once at startup.",,,,,,,,,,,,
+0,revision,REV.,,SHORT,,startup,R,,Version number.,,,diagnostic
+2,electric_energy_zero_clearing_clre,Electric energy zero clearing clre,,SHORT,,,RD,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh). Outside the cross-checked block, so read disabled.",,,
+3,wiring_mode,net,,SHORT,,startup,R,,"0 = three-phase four-wire, 1 = three-phase three-wire.",,,diagnostic
+6,irat,IrAt,,SHORT,,startup,R,,Current transformer ratio; used by the Context adjustment.,,,diagnostic
+7,urat,UrAt,,SHORT,,startup,R,,Potential transformer ratio times 10; used by the Context adjustment.,,,diagnostic
+11,meter_type,Meter type,,SHORT,,startup,R,,Meter type code.,,,diagnostic
+4126,active_energy_import,ImpEp,kWh,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}*{urat}/10""}}","Secondary side, times both transformer ratios.",energy,total_increasing,
+4136,active_energy_export,ExpEp,kWh,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}*{urat}/10""}}","Secondary side, times both transformer ratios.",energy,total_increasing,
+8192,voltage_l1_l2,voltage l1 l2,0.1V,FLOAT32,,,R,"{""Context"":{""formula"":""x*{urat}/10""}}","Secondary-side 0.1 V, times UrAt.",voltage,measurement,
+8194,voltage_l2_l3,voltage l2 l3,0.1V,FLOAT32,,,R,"{""Context"":{""formula"":""x*{urat}/10""}}","Secondary-side 0.1 V, times UrAt.",voltage,measurement,
+8196,voltage_l3_l1,voltage l3 l1,0.1V,FLOAT32,,,R,"{""Context"":{""formula"":""x*{urat}/10""}}","Secondary-side 0.1 V, times UrAt.",voltage,measurement,
+8198,voltage_l1_n,voltage l1 n,0.1V,FLOAT32,,,R,"{""Context"":{""formula"":""x*{urat}/10""}}","Secondary-side 0.1 V, times UrAt.",voltage,measurement,
+8200,voltage_l2_n,voltage l2 n,0.1V,FLOAT32,,,R,"{""Context"":{""formula"":""x*{urat}/10""}}","Secondary-side 0.1 V, times UrAt.",voltage,measurement,
+8202,voltage_l3_n,voltage l3 n,0.1V,FLOAT32,,,R,"{""Context"":{""formula"":""x*{urat}/10""}}","Secondary-side 0.1 V, times UrAt.",voltage,measurement,
+8204,current_l1,current l1,0.001A,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}""}}","Secondary-side mA, times IrAt.",current,measurement,
+8206,current_l2,current l2,0.001A,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}""}}","Secondary-side mA, times IrAt.",current,measurement,
+8208,current_l3,current l3,0.001A,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}""}}","Secondary-side mA, times IrAt.",current,measurement,
+8210,active_power_total,active power total,0.1W,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}*{urat}/10""}}","Secondary side, times both transformer ratios.",power,measurement,
+8212,active_power_l1,active power l1,0.1W,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}*{urat}/10""}}","Secondary side, times both transformer ratios.",power,measurement,
+8214,active_power_l2,active power l2,0.1W,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}*{urat}/10""}}","Secondary side, times both transformer ratios.",power,measurement,
+8216,active_power_l3,active power l3,0.1W,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}*{urat}/10""}}","Secondary side, times both transformer ratios.",power,measurement,
+8218,reactive_power_total,reactive power total,0.1var,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}*{urat}/10""}}","Secondary side, times both transformer ratios.",reactive_power,measurement,
+8220,reactive_power_l1,reactive power l1,0.1var,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}*{urat}/10""}}","Secondary side, times both transformer ratios.",reactive_power,measurement,
+8222,reactive_power_l2,reactive power l2,0.1var,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}*{urat}/10""}}","Secondary side, times both transformer ratios.",reactive_power,measurement,
+8224,reactive_power_l3,reactive power l3,0.1var,FLOAT32,,,R,"{""Context"":{""formula"":""x*{irat}*{urat}/10""}}","Secondary side, times both transformer ratios.",reactive_power,measurement,
+8234,power_factor_total,PF total,0.001,FLOAT32,,,R,,,power_factor,measurement,
+8236,power_factor_l1,PF l1,0.001,FLOAT32,,,R,,,power_factor,measurement,
+8238,power_factor_l2,PF l2,0.001,FLOAT32,,,R,,,power_factor,measurement,
+8240,power_factor_l3,PF l3,0.001,FLOAT32,,,R,,,power_factor,measurement,
+8260,frequency,Freq,0.01Hz,FLOAT32,,,R,,,frequency,measurement,

@@ -1,4 +1,4 @@
-# Chisage ESS Inverters - MQTT Integration Guide
+# Chisage ESS Inverters - Scraper Setup Guide
 
 > **Supported Models:** Jup single-phase hybrid (`chisage_jup`)  
 > **Protocol:** Modbus RTU over RS485  

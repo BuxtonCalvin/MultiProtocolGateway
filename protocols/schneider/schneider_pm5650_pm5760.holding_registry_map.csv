@@ -1,0 +1,48 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Schneider's common PowerLogic block (current, voltage, power, energy); core addresses cross-checked against the open-source mbmd meter driver (github.com/volkszaehler/mbmd, BSD-3-Clause), which names the manufacturer manual it was written from (iem3000.go); identity rows and the remaining rows follow Schneider's register list as recalled and are not independently confirmed.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP, high word first. Not confirmed on hardware.",,,,,,,,,,,,
+# SCOPE: core measurement block only. Preview rows outside it are read disabled (RD) with raw values.,,,,,,,,,,,,
+"# STATIC: identity, serial number and transformer-ratio rows (where listed) are read once at startup.",,,,,,,,,,,,
+29,meter_name,Meter Name,,ASCII.40,,startup,R,,20 registers.,,,diagnostic
+49,meter_model,Meter Model,,ASCII.40,,startup,R,,20 registers.,,,diagnostic
+69,manufacturer,Manufacturer,,ASCII.40,,startup,R,,20 registers.,,,diagnostic
+129,serial_number,Serial Number,,UINT,,startup,R,,2 registers.,,,diagnostic
+1828,number_of_control_power_failures,Number of Control Power Failures,,USHORT,,,RD,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW). Outside the cross-checked block, so read disabled.",,,
+1919,revenue_security_switch_status,Revenue Security Switch Status,,USHORT,,,RD,,"Preview row. Outside the cross-checked block, so read disabled.",,,
+2016,nominal_frequency,Nominal Frequency,,USHORT,,startup,RD,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz). Outside the cross-checked block, so read disabled.",,,diagnostic
+2017,nominal_voltage,Nominal Voltage,V,FLOAT32,,startup,RD,,"Preview row. Outside the cross-checked block, so read disabled.",,,diagnostic
+2019,nominal_current,Nominal Current,,FLOAT32,,startup,RD,,"Preview row. Outside the cross-checked block, so read disabled.",,,diagnostic
+2125,alarm_energy_led_mode,Alarm Energy LED Mode,,USHORT,,,RD,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh). Outside the cross-checked block, so read disabled.",,,
+2999,current_l1,current l1,A,FLOAT32,,,R,,,current,measurement,
+3001,current_l2,current l2,A,FLOAT32,,,R,,,current,measurement,
+3003,current_l3,current l3,A,FLOAT32,,,R,,,current,measurement,
+3009,current_average,current average,A,FLOAT32,,,R,,,current,measurement,
+3019,voltage_l1_l2,voltage l1 l2,V,FLOAT32,,,R,,,voltage,measurement,
+3021,voltage_l2_l3,voltage l2 l3,V,FLOAT32,,,R,,,voltage,measurement,
+3023,voltage_l3_l1,voltage l3 l1,V,FLOAT32,,,R,,,voltage,measurement,
+3025,voltage_ll_average,voltage ll average,V,FLOAT32,,,R,,,voltage,measurement,
+3027,voltage_l1_n,voltage l1 n,V,FLOAT32,,,R,,,voltage,measurement,
+3029,voltage_l2_n,voltage l2 n,V,FLOAT32,,,R,,,voltage,measurement,
+3031,voltage_l3_n,voltage l3 n,V,FLOAT32,,,R,,,voltage,measurement,
+3035,voltage_ln_average,voltage ln average,V,FLOAT32,,,R,,,voltage,measurement,
+3053,active_power_l1,active power l1,kW,FLOAT32,,,R,,,power,measurement,
+3055,active_power_l2,active power l2,kW,FLOAT32,,,R,,,power,measurement,
+3057,active_power_l3,active power l3,kW,FLOAT32,,,R,,,power,measurement,
+3059,active_power_total,active power total,kW,FLOAT32,,,R,,,power,measurement,
+3061,reactive_power_l1,reactive power l1,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+3063,reactive_power_l2,reactive power l2,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+3065,reactive_power_l3,reactive power l3,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+3067,reactive_power_total,reactive power total,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+3069,apparent_power_l1,apparent power l1,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+3071,apparent_power_l2,apparent power l2,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+3073,apparent_power_l3,apparent power l3,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+3075,apparent_power_total,apparent power total,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+3109,frequency,frequency,Hz,FLOAT32,,,R,,,frequency,measurement,
+3131,temperature,Temperature,°C,FLOAT32,,,RD,,"Preview row. Outside the cross-checked block, so read disabled.",temperature,measurement,
+3203,active_energy_import,active energy import,Wh,INT64,,,R,,,energy,total_increasing,
+3207,active_energy_export,active energy export,Wh,INT64,,,R,,,energy,total_increasing,
+3219,reactive_energy_import,reactive energy import,varh,INT64,,,R,,,,total_increasing,
+3223,reactive_energy_export,reactive energy export,varh,INT64,,,R,,,,total_increasing,
+3720,input_metering_demand_method,Input Metering Demand Method,,USHORT,,,RD,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW). Outside the cross-checked block, so read disabled.",,,
+6499,rs_485_comm_port_m_s_protocol,RS-485 Comm Port M S Protocol,,USHORT,,,RD,,"Preview row. Outside the cross-checked block, so read disabled.",,,
+27319,min_displacement_pf_total,Min Displacement PF Total,,USHORT,,,RD,,"Preview row. Outside the cross-checked block, so read disabled.",,,

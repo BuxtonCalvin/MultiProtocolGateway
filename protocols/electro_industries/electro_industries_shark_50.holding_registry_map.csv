@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:electro_industries_shark_50 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electro-industries/shark-50), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+0,meter_name,Meter Name:8,,ASCII.16,,startup,R,,Preview row. 8 registers.,,,diagnostic
+16,meter_type,Meter Type,,USHORT,,,R,,Preview row.,,,
+1011,amps_a,Amps A,A,FLOAT32,,,R,,Preview row.,current,measurement,
+1013,amps_b,Amps B,A,FLOAT32,,,R,,Preview row.,current,measurement,
+1015,amps_c,Amps C,A,FLOAT32,,,R,,Preview row.,current,measurement,
+1023,power_factor_3_ph_total,Power Factor 3 Ph total,,FLOAT32,,,R,,Preview row.,,,
+1025,frequency,Frequency,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
+2015,positive_pf_3_ph_average,Positive PF 3 Ph Average,,FLOAT32,,,R,,Preview row.,,,
+3017,positive_watts_3_ph_minimum_avg_demand,Positive Watts 3 Ph Minimum Avg Demand,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+4999,meter_status,Meter Status,,USHORT,,,R,,Preview row.,,,
+30005,power_energy_format,Power Energy Format,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+30025,communication_port_setup,Communication port setup,,USHORT,,,R,,Preview row.,,,

@@ -1,4 +1,4 @@
-# EASUN / ISolar SMG II Inverters - MQTT Integration Guide
+# EASUN / ISolar SMG II Inverters - Scraper Setup Guide
 
 > **Supported Models:** ISolar SMG II, EASUN SMG II, and white-label units that report the same register set (SMG III 6.2 kW 48 V mostly, PowMr POW-HVM5.5K-48V, Anenji 3 kW and 6.2 kW)
 > **Protocol:** Modbus RTU over RS-232 (`easun_smg_ii`)

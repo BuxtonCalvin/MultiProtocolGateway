@@ -1,4 +1,4 @@
-# Enphase — MQTT Integration Guide
+# Enphase — Scraper Setup Guide
 
 > **Supported Products:** IQ8 Microinverters · IQ7 Microinverters · IQ Battery 3T / 5P / 10T · IQ Combiner 4 / 4C · Enpower Smart Switch · Envoy-S · IQ Gateway
 > **Protocol:** Local HTTPS REST API (IQ Gateway) · Enphase Enlighten Cloud API · No native Modbus or RS485

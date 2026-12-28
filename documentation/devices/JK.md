@@ -1,4 +1,4 @@
-# JK (Jikong) BMS - MQTT Integration Guide
+# JK (Jikong) BMS - Scraper Setup Guide
 
 > **Supported Models:** Jikong JK-B / JK-BD series and JK-PB inverter / server-rack BMS
 > **Protocols:** two wired protocols, selected by the BMS UART setting: **`jk_bms_modbus_rtu`** (RS485 Modbus RTU) and **`jk_bms_4g_gps_serial`** (JK's 4G-GPS `4E 57` binary protocol), plus **`jk_bms_ble`** over Bluetooth

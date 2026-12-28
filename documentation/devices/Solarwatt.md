@@ -1,4 +1,4 @@
-# Solarwatt Inverter Vision One - MQTT Integration Guide
+# Solarwatt Inverter Vision One - Scraper Setup Guide
 
 > **Supported Models:** SOLARWATT Inverter vision one 1.0 (VSN ONE, 7-10.5 kW, single phase) (`solarwatt_vision_one`)
 > **Protocol:** FoxESS H3-Smart holding registers over Modbus TCP or RS485

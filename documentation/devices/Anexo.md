@@ -1,4 +1,4 @@
-# Anexo (EMH Interface Module XC Modbus) - MQTT Integration Guide
+# Anexo (EMH Interface Module XC Modbus) - Scraper Setup Guide
 
 > **Supported Models:** EMH LZQJ-XC and DMTZ-XC meters fitted with the Interface Module XC Modbus, as installed by Anexo (`anexo_energy_meter`)
 > **Protocol:** Modbus RTU over RS485

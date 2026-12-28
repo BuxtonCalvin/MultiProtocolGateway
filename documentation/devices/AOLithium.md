@@ -1,4 +1,4 @@
-# AOLithium Battery — MQTT Integration Guide
+# AOLithium Battery — Scraper Setup Guide
 
 > **Supported Models:** AOLithium 48V server rack battery series
 > **Protocol:** Voltronic RS485 (Modbus RTU) · Victron GX Generic CAN · SMA Sunny Island CAN

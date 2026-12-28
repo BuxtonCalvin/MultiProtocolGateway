@@ -1,4 +1,4 @@
-# Sigenergy SigenStor / Sigen Hybrid - MQTT Integration Guide
+# Sigenergy SigenStor / Sigen Hybrid - Scraper Setup Guide
 
 > **Supported Models:** SigenStor EC SP/TP, Sigen Hybrid SP/TP, Sigen PV Max SP/TP and related Sigenergy systems
 > **Protocol:** Sigenergy Modbus over TCP or RS485

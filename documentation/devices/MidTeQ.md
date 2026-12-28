@@ -1,4 +1,4 @@
-# MidTeQ Inverters - MQTT Integration Guide
+# MidTeQ Inverters - Scraper Setup Guide
 
 > **Supported Models:** PrimePower Hybrid, 10 kW (`midteq_primepower_hybrid`)  
 > **Protocol:** Modbus RTU / Modbus TCP  

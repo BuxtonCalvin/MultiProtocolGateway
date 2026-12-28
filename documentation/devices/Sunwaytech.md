@@ -1,4 +1,4 @@
-# Sunways Hybrid Inverters - MQTT Integration Guide
+# Sunways Hybrid Inverters - Scraper Setup Guide
 
 > **Supported Models:** Sunways STH 4-12KTL-HT three-phase hybrid inverters (document models WTS-4 to 12KW-3P) and the single-phase WTS-3 to 8KW-1P (`sunwaytech_inverters`)
 > **Protocol:** Modbus RTU over RS485 ("Hybrid Inverter EMS Protocol" V00.03.02)

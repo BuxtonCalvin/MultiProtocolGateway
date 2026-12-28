@@ -1,4 +1,4 @@
-# Solinteg — MQTT Integration Guide
+# Solinteg — Scraper Setup Guide
 
 > **Supported Models:** INTEG MHT-(4–50)K, MHS hybrids, connected grid meter  
 > **Protocol:** Modbus RTU over RS485 · Modbus TCP  

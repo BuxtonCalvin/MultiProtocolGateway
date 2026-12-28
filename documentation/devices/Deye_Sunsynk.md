@@ -1,4 +1,4 @@
-# Deye / Sunsynk — MQTT Integration Guide
+# Deye / Sunsynk — Scraper Setup Guide
 
 > **Supported Models:** Deye SUN-xK-SG01/02/03/04/05LP1 (single-phase) · SUN-xK-SG04LP3 / SG05LP3 (three-phase, low-voltage battery) · SUN-xK-SG01HP3 / SG02HP3 (three-phase, high-voltage battery) · Sunsynk 3.6–16 kW (single- and three-phase)
 > **Protocols:** `deye_sunsynk`, `deye_sunsynk_hybrid` (single-phase, including US split-phase) · `deye_sunsynk_3ph_lv` · `deye_sunsynk_3ph_hv` · `deye_sunsynk_micro_ess`

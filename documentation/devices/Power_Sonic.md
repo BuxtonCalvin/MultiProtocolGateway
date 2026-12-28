@@ -1,4 +1,4 @@
-# Power-Sonic — MQTT Integration Guide
+# Power-Sonic — Scraper Setup Guide
 
 > **Supported Models:** PSL-CP, PSL-ES and PSL-HV lithium batteries  
 > **Protocol:** `power_sonic` (descriptor only)  

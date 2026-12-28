@@ -1,0 +1,18 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:eaton_iq100 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/iq100-iq130-iq140-iq150), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
+# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
+8,meter_serial_number,Meter Serial Number:8,,ASCII.16,,startup,R,,Preview row. 8 registers.,,,diagnostic
+16,meter_type_bit_mapped,Meter type bit-mapped,,USHORT,,,R,,Preview row.,,,
+1011,amps_a_amps,Amps A amps,A,FLOAT32,,,R,,Preview row.,current,measurement,
+1013,amps_b_amps,Amps B amps,A,FLOAT32,,,R,,Preview row.,current,measurement,
+1015,amps_c_amps,Amps C amps,A,FLOAT32,,,R,,Preview row.,current,measurement,
+1025,frequency_hz,Frequency Hz,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
+1027,neutral_current_amps,Neutral current amps,A,FLOAT32,,,R,,Preview row.,current,measurement,
+2015,positive_pf_3_ph_average_100_to_100,Positive pf 3 ph average -100 to 100,,FLOAT32,,,R,,Preview row.,,,
+3117,positive_watts_3_ph_maximum_avg_demand_watts,Positive Watts 3 Ph Maximum Avg Demand watts,kW,FLOAT32,,,R,,Preview row.,power,measurement,
+3127,positive_power_factor_3_ph_maximum_avg_demand_none,Positive Power Factor 3 Ph Maximum Avg Demand none,,FLOAT32,,,R,,Preview row.,,,
+4999,meter_status_bit_mapped,Meter status bit-mapped,,USHORT,,,R,,Preview row.,,,
+30005,power_energy_format_pppp_nn_eee_ddd,Power Energy Format pppp nn eee ddd,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,

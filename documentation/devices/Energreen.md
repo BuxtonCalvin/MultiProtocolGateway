@@ -1,4 +1,4 @@
-# Energreen Stor - MQTT Integration Guide
+# Energreen Stor - Scraper Setup Guide
 
 > **Supported Models:** Energreen Stor (`energreen_stor`); the controller documentation also lists PV Max and Hybrid types, without interface ticks
 > **Protocol:** Modbus TCP or RS485 (per Documentation)

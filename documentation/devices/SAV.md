@@ -1,4 +1,4 @@
-# SAV — MQTT Integration Guide
+# SAV — Scraper Setup Guide
 
 > **Supported Models:** Storage Elf L1 series  
 > **Protocol:** `sav_storage_elf_l1` (descriptor only)  

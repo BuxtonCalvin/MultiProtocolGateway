@@ -1,4 +1,4 @@
-# Delta RPI Solar Inverters - MQTT Integration Guide
+# Delta RPI Solar Inverters - Scraper Setup Guide
 
 > **Supported Models:** Delta RPI M6 to M50A and H3 to H5A solar inverters (`delta_rpi_m_series`, `delta_rpi_h_series`, `delta_rpi_gen2`)
 > **Protocol:** Delta's own public RS485 protocol. **This is not Modbus.**
@@ -190,3 +190,43 @@ The CRC follows the guide's test vector (the ASCII string `123456789` gives `0xB
 - Solar-Log, Components Connection Manual (SunSpec firmware requirements)
 - `classes/transports/serial_delta.py`
 - `protocols/delta/delta_rpi_m_series.json`, `delta_rpi_h_series.json`, `delta_rpi_gen2.json` and their `.registry_map.csv` files
+
+---
+
+## Additional Delta Protocols From Public Previews
+
+| Protocol | Model | Basis | Rows | Read disabled | Startup |
+| --- | --- | --- | --- | --- | --- |
+| `delta_dpm_520` | DPM 520 | Preview only (partial) | 12 holding | 0 | 0 |
+| `delta_dpm_530` | DPM 530 | Preview only (partial) | 12 holding | 0 | 0 |
+
+Configuration follows the usual form; change `protocol_version` to the protocol you need.
+
+``` ini
+[transport.delta]
+transport = modbus_rtu
+protocol_version = delta_dpm_520
+port = /dev/ttyUSB0
+baudrate = 9600
+address = 1
+read_interval = 10
+bridge = transport.mqtt
+device_manufacturer = Delta
+device_model = DPM 520
+```
+
+### Accuracy and Limits
+
+- **No map here has been confirmed on hardware.**
+- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
+- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
+- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
+- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
+- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+
+### Sources for These Protocols
+
+- qbs-attribution:delta_dpm_520 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (delta/dpm-520), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:delta_dpm_520 -->
+- qbs-attribution:delta_dpm_530 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (delta/dpm-530), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:delta_dpm_530 -->
+- `protocols/delta/delta_dpm_520.json` and its CSV map(s)
+- `protocols/delta/delta_dpm_530.json` and its CSV map(s)

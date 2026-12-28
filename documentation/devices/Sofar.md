@@ -1,4 +1,4 @@
-# Sofar — MQTT Integration Guide
+# Sofar — Scraper Setup Guide
 
 > **Supported Models:** G3 and HYD 5–20KTL three-phase hybrids, HYD 3000–6000-ES, EV11k-AC-02 charger  
 > **Protocol:** Modbus RTU over RS485  

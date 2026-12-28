@@ -1,4 +1,4 @@
-# SolaX - MQTT Integration Guide
+# SolaX - Scraper Setup Guide
 
 > **Supported Models:** X1/X3 Hybrid G4-style energy storage inverters
 > **Protocol:** SolaX Modbus TCP or RTU
