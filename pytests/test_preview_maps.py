@@ -230,11 +230,6 @@ CASES: list[Case] = [
     Case("tyco_integra_1630", "tyco", "input", "0", "voltage_l1_n"),
     Case("veris_e23", "veris", "input", "1551", "voltage_line_to_line_u_average_of_active_phases_volt"),
     Case("veris_e34", "veris", "input", "10145", "voltage_l_l_average_of_3_phases_volts"),
-    Case("veris_e50", "veris", "input", "6", "voltage_l_l_average_of_3_phases_volt"),
-    Case("veris_e51", "veris", "input", "24", "voltage_l_l_average_of_active_phases_yolt"),
-    Case("veris_h8035_h8036", "veris", "holding", "268", "voltage_line_to_line_volts"),
-    Case("ytl_5300", "ytl", "holding", "14", "l1_voltage"),
-    Case("ytl_dds353h_5281_5282_5283", "ytl", "holding", "305", "phase_voltage_v1_v"),
     Case("ziegler_delta_energy", "ziegler", "input", "0", "voltage_l1_n"),
 ]
 

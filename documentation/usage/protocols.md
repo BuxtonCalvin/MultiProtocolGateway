@@ -1320,9 +1320,9 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `vacon_solar_8000_solar_inverter` | Vacon 8000 Solar NXV0010 to NXV1200 solar inverters | Modbus RTU / TCP |
 | `veris_e23` | Veris E23 (partial preview map) | Modbus RTU |
 | `veris_e34` | Veris E34 (partial preview map) | Modbus RTU |
-| `veris_e50` | Veris E50 (partial preview map) | Modbus RTU |
-| `veris_e51` | Veris E51 (partial preview map) | Modbus RTU |
-| `veris_h8035_h8036` | Veris H8035,H8036 (partial preview map) | Modbus RTU |
+| `veris_e50` | Veris E50 | Modbus RTU |
+| `veris_e51` | Veris E51 | Modbus RTU |
+| `veris_h8035_h8036` | Veris H8035,H8036 | Modbus RTU |
 | `victron_bmv_battery_monitor` | Victron BMV battery monitor | Modbus RTU |
 | `victron_gx_generic_canbus` | CAN-bus BMS batteries (Victron GX, SMA, Pylontech V1.3 frame set) | CAN bus |
 | `victron_gx_v3.3` | Victron GX v3.3 | Modbus RTU |
@@ -1335,8 +1335,8 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `voltronic_bms_2020_03_25` | Voltronic BMS 2020-03-25 | Modbus RTU |
 | `voltronic_bms_v1.1` | Voltronic BMS v1.1 | Modbus RTU |
 | `weidmueller_energy_meter_610` | Weidmüller Energy Meter 610 | Modbus RTU |
-| `ytl_5300` | YTL 5300 (partial preview map) | Modbus RTU |
-| `ytl_dds353h_5281_5282_5283` | YTL DDS353H,5281,5282,5283 (partial preview map) | Modbus RTU |
+| `ytl_5300` | YTL 5300 | Modbus RTU |
+| `ytl_dds353h_5281_5282_5283` | YTL DDS353H,5281,5282,5283 | Modbus RTU |
 | `zetara_bms_slpo` | Zetara 48V (15S/16S) battery modules (SLPO BMS) | Modbus RTU |
 | `zetara_inspiration` | Zetara Inspiration-T hybrid inverter (AlphaESS Smile layout) | Modbus RTU / TCP |
 | `ziegler_delta_energy` | Ziegler Delta Energy (core block) | Modbus RTU |

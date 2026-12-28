@@ -170,8 +170,3 @@ trinity_powerpro
 trinity_xpert
 veris_e23
 veris_e34
-veris_e50
-veris_e51
-veris_h8035_h8036
-ytl_5300
-ytl_dds353h_5281_5282_5283

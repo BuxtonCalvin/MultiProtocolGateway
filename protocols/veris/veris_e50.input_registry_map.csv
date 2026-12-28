@@ -1,18 +1,69 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:veris_e50 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (veris/e50), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = display number's last five digits minus 1 (1-based list). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-0,real_energy_consumption_kwh,Real energy consumption kWh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
-2,total_instantaneous_real_power_3_phase_total_kw,Total instantaneous real power 3 phase total kW,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
-3,total_instantaneous_reactive_power_3_phase_total_kvar,Total instantaneous reactive power 3 phase total kVAR,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvar).",,,
-4,total_instantaneous_apparent_power_3_phase_total_kva,Total instantaneous apparent power 3 phase total KVA,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kVA).",,,
-5,total_power_factor_total_kw_total_kva_ratio,Total power factor total kw total kva Ratio,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kVA).",,,
-6,voltage_l_l_average_of_3_phases_volt,Voltage L l average of 3 phases Volt,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-7,voltage_l_ii_average_of_3_phases_volt,Voltage L ii average of 3 phases Volt,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-8,current_average_of_3_phases_amp,Current average of 3 phases Amp,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in A).",,,
-9,real_power_phase_a_kw,Real power phase A kW,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
-10,real_power_phase_b_kw,Real power phase B kW,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
-23,ljrrent_instantaneous_phase_c_amp,Ljrrent instantaneous phase C Amp,,USHORT,,,R,,Preview row.,,,
-25,frequency_derived_from_phase_a_hz,Frequency derived from phase A Hz,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
+"# SOURCES: Veris 'E50B1, E50C2, E50C3 Compact Power and Energy Meter' installation guide ZL0103-0D (2018), Modbus Point Map, pages 17-25.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU on RS485 (factory 19200 baud, no parity, address 1). Wire address = manual register number minus 1 (the manual numbers from 1). Floats are IEEE 754, high word first. FC03 and FC04 read the same registers; FC04 is used here.",,,,,,,,,,,,
+"# SCOPE: E50C2 and E50C3 (the E50B1 is pulse only). Floating point data and the configuration block. Not mapped: integer copies of the float data, the command register and the E50C3 data log.",,,,,,,,,,,,
+"# STATIC: wiring, CT and PT ratios, scale factors and demand settings are read once per connection (startup).",,,,,,,,,,,,
+129,system_type,System Type,,USHORT,,startup,R,,,,,diagnostic
+130,ct_ratio_primary,CT Ratio - Primary,A,USHORT,,startup,R,,Already applied by the meter to its readings; MPG applies no ratio.,,,diagnostic
+131,ct_ratio_secondary,CT Ratio - Secondary Interface,,USHORT,,startup,R,,Already applied by the meter to its readings; MPG applies no ratio.,,,diagnostic
+132,pt_ratio,PT Ratio,0.01,USHORT,,startup,R,,Already applied by the meter to its readings; MPG applies no ratio.,,,diagnostic
+133,system_voltage,System Voltage,V,USHORT,,startup,R,,"Line to line, except system type 10 (line to neutral).",,,diagnostic
+134,max_system_power,Theoretical Maximum System Power,kW,USHORT,,startup,R,"{""Context"": {""key"": ""scale_factor_power"", ""range"": [-4, 4]}}","Scaled by register 140, Scale Factor W.",,,diagnostic
+136,display_units,Display Units,,USHORT,,startup,R,,,,,diagnostic
+137,scale_factor_current,Scale Factor I,,SHORT,,startup,R,,Applies to integer registers only.,,,diagnostic
+138,scale_factor_voltage,Scale Factor V,,SHORT,,startup,R,,Applies to integer registers only.,,,diagnostic
+139,scale_factor_power,Scale Factor W,,SHORT,,startup,R,,Applies to integer registers only.,,,diagnostic
+140,scale_factor_energy,Scale Factor E,,SHORT,,startup,R,,Applies to integer registers only.,,,diagnostic
+141,phase_loss_voltage_threshold,Phase Loss Voltage Threshold,%,USHORT,,startup,R,,,,,diagnostic
+142,phase_loss_imbalance_threshold,Phase Loss Imbalance Threshold,%,USHORT,,startup,R,,,,,diagnostic
+143,energy_per_pulse,Energy per Pulse Output Contact Closure,Wh,USHORT,,startup,R,,,,,diagnostic
+144,pulse_duration,Pulse Contact Closure Duration,ms,USHORT,,startup,R,,,,,diagnostic
+145,diagnostic_alert,Diagnostic Alert Bitmap,,16BIT_FLAGS,,,R,,,,,diagnostic
+146,energy_reset_count,Count of Energy Accumulator Resets,,USHORT,,,R,,,,,
+148,demand_sub_intervals,Number of Sub-Intervals per Demand Interval,,USHORT,,startup,R,,,,,diagnostic
+149,demand_sub_interval_length,Sub-Interval Length,s,USHORT,,startup,R,,,,,diagnostic
+151,power_up_count,Power Up Counter,,USHORT,,,R,,,,,
+256,energy_real,Real Energy Consumption,kWh,FLOAT32,,,R,,,energy,total_increasing,
+258,energy_real_2,Real Energy Consumption (second copy),kWh,FLOAT32,,,R,,The manual lists 257/258 and 259/260 under the same name.,energy,total_increasing,
+260,active_power_total,Total Instantaneous Real Power,kW,FLOAT32,,,R,,,power,measurement,
+262,reactive_power_total,Total Instantaneous Reactive Power,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+264,apparent_power_total,Total Instantaneous Apparent Power,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+266,power_factor_total,Total Power Factor,,FLOAT32,,,R,,,power_factor,measurement,
+268,voltage_ll_average,Voltage L-L Average of 3 Phases,V,FLOAT32,,,R,,,voltage,measurement,
+270,voltage_ln_average,Voltage L-N Average of 3 Phases,V,FLOAT32,,,R,,,voltage,measurement,
+272,current_average,Current Average of 3 Phases,A,FLOAT32,,,R,,,current,measurement,
+274,active_power_a,Real Power Phase A,kW,FLOAT32,,,R,,,power,measurement,
+276,active_power_b,Real Power Phase B,kW,FLOAT32,,,R,,,power,measurement,
+278,active_power_c,Real Power Phase C,kW,FLOAT32,,,R,,,power,measurement,
+280,power_factor_a,Power Factor Phase A,,FLOAT32,,,R,,,power_factor,measurement,
+282,power_factor_b,Power Factor Phase B,,FLOAT32,,,R,,,power_factor,measurement,
+284,power_factor_c,Power Factor Phase C,,FLOAT32,,,R,,,power_factor,measurement,
+286,voltage_a_b,Voltage Phase A-B,V,FLOAT32,,,R,,,voltage,measurement,
+288,voltage_b_c,Voltage Phase B-C,V,FLOAT32,,,R,,,voltage,measurement,
+290,voltage_a_c,Voltage Phase A-C,V,FLOAT32,,,R,,,voltage,measurement,
+292,voltage_a_n,Voltage Phase A-N,V,FLOAT32,,,R,,,voltage,measurement,
+294,voltage_b_n,Voltage Phase B-N,V,FLOAT32,,,R,,,voltage,measurement,
+296,voltage_c_n,Voltage Phase C-N,V,FLOAT32,,,R,,,voltage,measurement,
+298,current_a,Current Instantaneous Phase A,A,FLOAT32,,,R,,,current,measurement,
+300,current_b,Current Instantaneous Phase B,A,FLOAT32,,,R,,,current,measurement,
+302,current_c,Current Instantaneous Phase C,A,FLOAT32,,,R,,,current,measurement,
+306,frequency,Frequency (derived from Phase A),Hz,FLOAT32,,,R,,,frequency,measurement,
+308,energy_apparent,Apparent Energy Consumption,kVAh,FLOAT32,,,R,,,,total_increasing,
+310,energy_reactive,Reactive Energy Consumption,kvarh,FLOAT32,,,R,,,,total_increasing,
+312,apparent_power_a,Apparent Power Phase A,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+314,apparent_power_b,Apparent Power Phase B,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+316,apparent_power_c,Apparent Power Phase C,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+318,reactive_power_a,Reactive Power Phase A,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+320,reactive_power_b,Reactive Power Phase B,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+322,reactive_power_c,Reactive Power Phase C,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+324,demand_real_power,Total Real Power Present Demand,kW,FLOAT32,,,R,,,power,measurement,
+326,demand_reactive_power,Total Reactive Power Present Demand,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+328,demand_apparent_power,Total Apparent Power Present Demand,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+330,max_demand_real_power,Total Real Power Max Demand,kW,FLOAT32,,,R,,,power,measurement,
+332,max_demand_reactive_power,Total Reactive Power Max Demand,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+334,max_demand_apparent_power,Total Apparent Power Max Demand,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+336,pulse_counter_1,Pulse Counter 1 (Real Energy),,FLOAT32,,,R,,Not available on firmware 1.018 or earlier; set writable to RD there.,,total_increasing,
+338,pulse_counter_2,Pulse Counter 2 (Reactive Energy),,FLOAT32,,,R,,Not available on firmware 1.018 or earlier; set writable to RD there.,,total_increasing,
+340,energy_real_a,Real Energy Consumption Phase A,kWh,FLOAT32,,,R,,Not available on firmware 1.018 or earlier; set writable to RD there.,energy,total_increasing,
+342,energy_real_b,Real Energy Consumption Phase B,kWh,FLOAT32,,,R,,Not available on firmware 1.018 or earlier; set writable to RD there.,energy,total_increasing,
+344,energy_real_c,Real Energy Consumption Phase C,kWh,FLOAT32,,,R,,Not available on firmware 1.018 or earlier; set writable to RD there.,energy,total_increasing,

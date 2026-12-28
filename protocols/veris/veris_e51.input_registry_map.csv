@@ -1,18 +1,103 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:veris_e51 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (veris/e51), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = display number's last five digits minus 1 (1-based list). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-0,real_energy_diet_import_export_kwh,Real energy diet import-export kWh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
-2,real_energy_q1_4_import_kwh,Real energy Q1-4 import kWh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
-4,real_energy_q2_3_import_kwh,Real energy Q2-3 import kWh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
-6,reactive_energy_q1_kvarh,Reactive energy Q1 kVARh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
-8,reactive_energy_q2_kvarh,Reactive energy Q2 kVARh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
-10,reactive_energy_q3_kvarh,Reactive energy Q3 kVARh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
-12,reactive_energy_q4_kvarh,Reactive energy Q4 kVARh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
-16,apparent_q1_4_import_kvah,Apparent Q1-4 import kVAh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kVAh).",,,
-24,voltage_l_l_average_of_active_phases_yolt,Voltage L-L average of active phases yolt,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-26,current_average_of_active_phases_amp,Current average of active phases Amp,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in A).",,,
-27,frequency_hz,Frequency Hz,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
-131,ct_ratio_secondary,Ct ratio secondary,,USHORT,,startup,R,,Preview row.,,,diagnostic
+"# SOURCES: Veris 'E51 Modbus Point Map', document 01111 (2011).",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU on RS485 (19200 baud, no parity, address 1 assumed from the E50 factory settings). Wire address = manual register number minus 1 (the manual numbers from 1). Floats are IEEE 754, high word first. FC03 and FC04 read the same registers; FC04 is used here.",,,,,,,,,,,,
+"# SCOPE: E51C2 and E51C3. Floating point data, the configuration block and the identity strings of the SunSpec common block. Not mapped: integer copies of the float data, the SunSpec meter model (same quantities), the command register and the E51C3 data log.",,,,,,,,,,,,
+"# STATIC: identity strings, wiring, CT and PT ratios, scale factors and demand settings are read once per connection (startup).",,,,,,,,,,,,
+129,system_type,System Type,,USHORT,,startup,R,,,,,diagnostic
+130,ct_ratio_primary,CT Ratio - Primary,A,USHORT,,startup,R,,Already applied by the meter to its readings; MPG applies no ratio.,,,diagnostic
+131,ct_ratio_secondary,CT Ratio - Secondary Interface,,USHORT,,startup,R,,Already applied by the meter to its readings; MPG applies no ratio.,,,diagnostic
+132,pt_ratio,PT Ratio,0.01,USHORT,,startup,R,,Already applied by the meter to its readings; MPG applies no ratio.,,,diagnostic
+133,system_voltage,System Voltage,V,USHORT,,startup,R,,"Line to line, except system type 10 (line to neutral).",,,diagnostic
+134,max_system_power,Theoretical Maximum System Power,kW,USHORT,,startup,R,"{""Context"": {""key"": ""scale_factor_power"", ""range"": [-4, 4]}}","Scaled by register 140, Scale Factor W.",,,diagnostic
+136,display_units,Display Units,,USHORT,,startup,R,,,,,diagnostic
+137,scale_factor_current,Scale Factor I,,SHORT,,startup,R,,Applies to integer registers only.,,,diagnostic
+138,scale_factor_voltage,Scale Factor V,,SHORT,,startup,R,,Applies to integer registers only.,,,diagnostic
+139,scale_factor_power,Scale Factor W,,SHORT,,startup,R,,Applies to integer registers only.,,,diagnostic
+140,scale_factor_energy,Scale Factor E,,SHORT,,startup,R,,Applies to integer registers only.,,,diagnostic
+141,phase_loss_voltage_threshold,Phase Loss Voltage Threshold,%,USHORT,,startup,R,,,,,diagnostic
+142,phase_loss_imbalance_threshold,Phase Loss Imbalance Threshold,%,USHORT,,startup,R,,,,,diagnostic
+143,energy_per_pulse,Energy per Pulse Output Contact Closure,Wh,USHORT,,startup,R,,,,,diagnostic
+144,pulse_duration,Pulse Contact Closure Duration,ms,USHORT,,startup,R,,,,,diagnostic
+145,diagnostic_alert,Diagnostic Alert Bitmap,,16BIT_FLAGS,,,R,,,,,diagnostic
+146,energy_reset_count,Count of Energy Accumulator Resets,,USHORT,,,R,,,,,
+148,demand_sub_intervals,Number of Sub-Intervals per Demand Interval,,USHORT,,startup,R,,,,,diagnostic
+149,demand_sub_interval_length,Sub-Interval Length,s,USHORT,,startup,R,,,,,diagnostic
+151,power_up_count,Power Up Counter,,USHORT,,,R,,,,,
+256,energy_real_net,Accumulated Real Energy Net (Import - Export),kWh,FLOAT32,,,R,,,energy,total,
+258,energy_real_import,Real Energy Quadrants 1 and 4 Import,kWh,FLOAT32,,,R,,,energy,total_increasing,
+260,energy_real_export,Real Energy Quadrants 2 and 3 Export,kWh,FLOAT32,,,R,,,energy,total_increasing,
+262,energy_reactive_q1,Reactive Energy Quadrant 1,kvarh,FLOAT32,,,R,,,,total_increasing,
+264,energy_reactive_q2,Reactive Energy Quadrant 2,kvarh,FLOAT32,,,R,,,,total_increasing,
+266,energy_reactive_q3,Reactive Energy Quadrant 3,kvarh,FLOAT32,,,R,,,,total_increasing,
+268,energy_reactive_q4,Reactive Energy Quadrant 4,kvarh,FLOAT32,,,R,,,,total_increasing,
+270,energy_apparent_net,Apparent Energy Net (Import - Export),kVAh,FLOAT32,,,R,,,,total,
+272,energy_apparent_import,Apparent Energy Quadrants 1 and 4 Import,kVAh,FLOAT32,,,R,,,,total_increasing,
+274,energy_apparent_export,Apparent Energy Quadrants 2 and 3 Export,kVAh,FLOAT32,,,R,,,,total_increasing,
+276,active_power_total,Total Net Instantaneous Real Power,kW,FLOAT32,,,R,,,power,measurement,
+278,reactive_power_total,Total Net Instantaneous Reactive Power,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+280,apparent_power_total,Total Net Instantaneous Apparent Power,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+282,power_factor_total,Total Power Factor,,FLOAT32,,,R,,,power_factor,measurement,
+284,voltage_ll_average,Voltage L-L Average of Active Phases,V,FLOAT32,,,R,,,voltage,measurement,
+286,voltage_ln_average,Voltage L-N Average of Active Phases,V,FLOAT32,,,R,,,voltage,measurement,
+288,current_average,Current Average of Active Phases,A,FLOAT32,,,R,,,current,measurement,
+290,frequency,Frequency,Hz,FLOAT32,,,R,,,frequency,measurement,
+292,demand_real_power,Total Real Power Present Demand,kW,FLOAT32,,,R,,,power,measurement,
+294,demand_reactive_power,Total Reactive Power Present Demand,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+296,demand_apparent_power,Total Apparent Power Present Demand,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+298,max_demand_real_power_import,Total Real Power Max Demand Import,kW,FLOAT32,,,R,,,power,measurement,
+300,max_demand_reactive_power_import,Total Reactive Power Max Demand Import,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+302,max_demand_apparent_power_import,Total Apparent Power Max Demand Import,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+304,max_demand_real_power_export,Total Real Power Max Demand Export,kW,FLOAT32,,,R,,,power,measurement,
+306,max_demand_reactive_power_export,Total Reactive Power Max Demand Export,kvar,FLOAT32,,,R,,,reactive_power,measurement,
+308,max_demand_apparent_power_export,Total Apparent Power Max Demand Export,kVA,FLOAT32,,,R,,,apparent_power,measurement,
+312,pulse_counter_1,Pulse Counter 1 (Import Real Energy),,FLOAT32,,,R,,,,total_increasing,
+314,pulse_counter_2,Pulse Counter 2,,FLOAT32,,,R,,Point map says Export Reactive Energy; its integer block says Export Real Energy.,,total_increasing,
+316,energy_real_import_a,Accumulated Real Energy Import Phase A,kWh,FLOAT32,,,R,,,energy,total_increasing,
+318,energy_real_import_b,Accumulated Real Energy Import Phase B,kWh,FLOAT32,,,R,,,energy,total_increasing,
+320,energy_real_import_c,Accumulated Real Energy Import Phase C,kWh,FLOAT32,,,R,,,energy,total_increasing,
+322,energy_real_export_a,Accumulated Real Energy Export Phase A,kWh,FLOAT32,,,R,,,energy,total_increasing,
+324,energy_real_export_b,Accumulated Real Energy Export Phase B,kWh,FLOAT32,,,R,,,energy,total_increasing,
+326,energy_real_export_c,Accumulated Real Energy Export Phase C,kWh,FLOAT32,,,R,,,energy,total_increasing,
+328,energy_reactive_q1_a,Accumulated Q1 Reactive Energy Phase A,kvarh,FLOAT32,,,R,,,,total_increasing,
+330,energy_reactive_q1_b,Accumulated Q1 Reactive Energy Phase B,kvarh,FLOAT32,,,R,,,,total_increasing,
+332,energy_reactive_q1_c,Accumulated Q1 Reactive Energy Phase C,kvarh,FLOAT32,,,R,,,,total_increasing,
+334,energy_reactive_q2_a,Accumulated Q2 Reactive Energy Phase A,kvarh,FLOAT32,,,R,,,,total_increasing,
+336,energy_reactive_q2_b,Accumulated Q2 Reactive Energy Phase B,kvarh,FLOAT32,,,R,,,,total_increasing,
+338,energy_reactive_q2_c,Accumulated Q2 Reactive Energy Phase C,kvarh,FLOAT32,,,R,,,,total_increasing,
+340,energy_reactive_q3_a,Accumulated Q3 Reactive Energy Phase A,kvarh,FLOAT32,,,R,,,,total_increasing,
+342,energy_reactive_q3_b,Accumulated Q3 Reactive Energy Phase B,kvarh,FLOAT32,,,R,,,,total_increasing,
+344,energy_reactive_q3_c,Accumulated Q3 Reactive Energy Phase C,kvarh,FLOAT32,,,R,,,,total_increasing,
+346,energy_reactive_q4_a,Accumulated Q4 Reactive Energy Phase A,kvarh,FLOAT32,,,R,,,,total_increasing,
+348,energy_reactive_q4_b,Accumulated Q4 Reactive Energy Phase B,kvarh,FLOAT32,,,R,,,,total_increasing,
+350,energy_reactive_q4_c,Accumulated Q4 Reactive Energy Phase C,kvarh,FLOAT32,,,R,,,,total_increasing,
+352,energy_apparent_import_a,Accumulated Apparent Energy Import Phase A,kVAh,FLOAT32,,,R,,,,total_increasing,
+354,energy_apparent_import_b,Accumulated Apparent Energy Import Phase B,kVAh,FLOAT32,,,R,,,,total_increasing,
+356,energy_apparent_import_c,Accumulated Apparent Energy Import Phase C,kVAh,FLOAT32,,,R,,,,total_increasing,
+358,energy_apparent_export_a,Accumulated Apparent Energy Export Phase A,kVAh,FLOAT32,,,R,,,,total_increasing,
+360,energy_apparent_export_b,Accumulated Apparent Energy Export Phase B,kVAh,FLOAT32,,,R,,,,total_increasing,
+362,energy_apparent_export_c,Accumulated Apparent Energy Export Phase C,kVAh,FLOAT32,,,R,,,,total_increasing,
+364,active_power_a,Real Power Phase A,kW,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",power,measurement,
+366,active_power_b,Real Power Phase B,kW,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",power,measurement,
+368,active_power_c,Real Power Phase C,kW,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",power,measurement,
+370,reactive_power_a,Reactive Power Phase A,kvar,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",reactive_power,measurement,
+372,reactive_power_b,Reactive Power Phase B,kvar,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",reactive_power,measurement,
+374,reactive_power_c,Reactive Power Phase C,kvar,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",reactive_power,measurement,
+376,apparent_power_a,Apparent Power Phase A,kVA,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",apparent_power,measurement,
+378,apparent_power_b,Apparent Power Phase B,kVA,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",apparent_power,measurement,
+380,apparent_power_c,Apparent Power Phase C,kVA,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",apparent_power,measurement,
+382,power_factor_a,Power Factor Phase A,,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",power_factor,measurement,
+384,power_factor_b,Power Factor Phase B,,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",power_factor,measurement,
+386,power_factor_c,Power Factor Phase C,,FLOAT32,,,R,,"The point map prints 'Phase A' on all three rows; A, B, C order follows the integer block.",power_factor,measurement,
+388,voltage_a_b,Voltage Phase A-B,V,FLOAT32,,,R,,,voltage,measurement,
+390,voltage_b_c,Voltage Phase B-C,V,FLOAT32,,,R,,,voltage,measurement,
+392,voltage_a_c,Voltage Phase A-C,V,FLOAT32,,,R,,,voltage,measurement,
+394,voltage_a_n,Voltage Phase A-N,V,FLOAT32,,,R,,,voltage,measurement,
+396,voltage_b_n,Voltage Phase B-N,V,FLOAT32,,,R,,,voltage,measurement,
+398,voltage_c_n,Voltage Phase C-N,V,FLOAT32,,,R,,,voltage,measurement,
+400,current_a,Current Phase A,A,FLOAT32,,,R,,,current,measurement,
+402,current_b,Current Phase B,A,FLOAT32,,,R,,,current,measurement,
+404,current_c,Current Phase C,A,FLOAT32,,,R,,,current,measurement,
+40004~40019,manufacturer,C_Manufacturer,,ASCII,,startup,R,,SunSpec common block.,,,diagnostic
+40020~40035,model,C_Model,,ASCII,,startup,R,,SunSpec common block.,,,diagnostic
+40044~40051,firmware_version,C_Version,,ASCII,,startup,R,,SunSpec common block.,,,diagnostic
+40052~40067,serial_number,C_SerialNumber,,ASCII,,startup,R,,SunSpec common block.,,,diagnostic

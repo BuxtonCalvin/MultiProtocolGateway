@@ -2,11 +2,17 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 20,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "YTL 5300: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "unreadable_registers": {
+    "holding": [
+      "8",
+      "60-255"
+    ]
+  },
+  "note": "YTL 5300 / DTS353F: set parity = E. Word order and batch size are assumed. Not run against a meter by the maintainer."
 }

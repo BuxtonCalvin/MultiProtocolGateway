@@ -2,11 +2,28 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 40,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "YTL DDS353H,5281,5282,5283: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "baud_rate_codes": {
+    "1": "1200",
+    "2": "2400",
+    "3": "4800",
+    "4": "9600"
+  },
+  "unreadable_registers": {
+    "holding": [
+      "277-279",
+      "306-312",
+      "315-319",
+      "322-327",
+      "330-335",
+      "338-343",
+      "40962-40989"
+    ]
+  },
+  "note": "YTL DDS353H/528x: parity N per the maker's sheet, E reported by users. Not run against a meter by the maintainer."
 }

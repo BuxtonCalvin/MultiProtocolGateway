@@ -1,8 +1,8 @@
 # YTL - Scraper Setup Guide
 
 > **Supported Models:** 5300, DDS353H,5281,5282,5283
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Protocol:** Modbus RTU over RS485
+> **Status:** Mapped from YTL register spreadsheets. Not confirmed on hardware
 
 ---
 
@@ -21,24 +21,28 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `ytl_5300` | 5300 | Preview only (partial) | 12 holding | 0 | 2 |
-| `ytl_dds353h_5281_5282_5283` | DDS353H,5281,5282,5283 | Preview only (partial) | 12 holding | 0 | 0 |
+| `ytl_5300` | 5300 (DTS353F-2/3, three phase) | YTL register matrix | 80 holding | 0 | 9 |
+| `ytl_dds353h_5281_5282_5283` | DDS353H, 5281, 5282, 5283 (single phase) | YTL register spreadsheet | 15 holding | 0 | 6 |
 
 ---
 
 ## 2. Connection Settings
 
-| Setting | Value |
-| --- | --- |
-| Interface | RS485 (some models also offer Modbus TCP) |
-| Baud | 9600 in the protocol file (assumed) |
-| Unit ID | 1 (assumed) |
+| Setting | 5300 | DDS353H and 528x |
+| --- | --- | --- |
+| Interface | RS485 | RS485 |
+| Baud | 9600 (documented; 1200 to 4800 optional) | 9600 (documented) |
+| Parity | **Even** | **None** per the maker's sheet; **even** per users |
+| Unit ID | 1 (documented default) | 1 |
+| Function code | 03 | 03 |
+
+Set `parity` in the transport section; the protocol file does not set it.
 
 ---
 
 ## 3. Startup (Static) Registers
 
-Identity and transformer-ratio rows are marked `startup` and read once per connection. The table above counts them; `0` means the source lists none.
+Identity, version and setting rows are marked `startup` and read once per connection.
 
 ---
 
@@ -50,6 +54,7 @@ transport = modbus_rtu
 protocol_version = ytl_5300
 port = /dev/ttyUSB0
 baudrate = 9600
+parity = E
 address = 1
 read_interval = 10
 bridge = transport.mqtt
@@ -61,18 +66,27 @@ device_model = 5300
 
 ## Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **Neither map has been confirmed on hardware.**
+- **Parity conflict (DDS353H):** the maker's spreadsheet says N81. A working driver and a Home Assistant report use even parity. If there is no reply with `N`, set `parity = E`.
+- **5300 word order** is assumed high word first; no source states it, but the reference driver reads floats that way by default.
+- **5300 reactive power** has no unit in any source used, so those rows have none.
+- **5300 serial number** has no stated encoding and is shown as hex. The baud rate, combined code and holiday codes are raw.
+- **5300 tariff labels:** the cFos list shifts some T1 labels from register 0x134. YTL's matrix is followed.
+- **DDS353H power scale:** a Home Assistant report scales register 320 by 0.01 W; YTL's sheet (0.001 kW) is followed.
+- **5300 not mapped:** clock, season switch, CRC code, time intervals and time zones.
+- **DDS353H not mapped:** phase 2 and 3 and system totals (not marked single phase), tariff energies (no addresses given), last-month demand, temperature and time offset (no data type), CT rate, clock and time-of-use tables.
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:ytl_5300 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (ytl/5300), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:ytl_5300 -->
-- qbs-attribution:ytl_dds353h_5281_5282_5283 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (ytl/dds353h-5281-5282-5283), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:ytl_dds353h_5281_5282_5283 -->
-- `protocols/ytl/ytl_5300.json` and its CSV map(s)
-- `protocols/ytl/ytl_dds353h_5281_5282_5283.json` and its CSV map(s)
+| Title | Used for | Opened |
+| --- | --- | --- |
+| [YTL5300 registry matrix (spreadsheet)](https://github.com/psy0rz/YTLmodbus) | 5300 addresses, types, serial settings | Yes |
+| [DDS353H-3 MODBUS registers (spreadsheet)](https://github.com/psy0rz/YTLmodbus) | DDS353H addresses, types, scales | Yes |
+| [psy0rz/YTLmodbus `ytl.py`](https://github.com/psy0rz/YTLmodbus/blob/master/ytl.py) | Cross-check, parity | Yes |
+| [DTS353F-1/2/3 user manual, YongTaiLong, April 2013](http://www.elektromery.com/files/prod_files/ytl5300.pdf) | Units (reseller copy) | Yes |
+| [cFos YTL DTS353 Modbus Registers](http://cfos-emobility.de/files/cfos-ytl-dts353-modbus-registers.pdf) | 5300 cross-check | Yes |
+| [Home Assistant community: DDS353H](https://community.home-assistant.io/t/dds353h-single-phase-meter-with-modbus/218241) | DDS353H cross-check | Search excerpt only |
+
+The spreadsheets have no document number or revision. They are the maker's files as republished by a third party.
