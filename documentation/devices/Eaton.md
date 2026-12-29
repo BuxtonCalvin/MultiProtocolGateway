@@ -29,8 +29,7 @@
 | `eaton_iq100` | IQ100 Series / IQ130 / IQ140 / IQ150 / IQ100 series,IQ130,IQ140,IQ150 | Manufacturer map IM02601003E | 90 holding | 0 | 14 |
 | `eaton_iq250_iq260` | IQ250, IQ260 | Manufacturer map IB02601006E | 175 holding | 0 | 13 |
 | `eaton_iq_dp_4000` | IQ DP 4000 | Preview only (partial) | 12 input | 0 | 0 |
-| `eaton_power_xpert_meter_pxm_1000` | Power Xpert Meter,PXM 1000 | Manual MN150009EN via transcription | 69 holding | 0 | 9 |
-| `eaton_pxm1000_series` | PXM1000 Series | Preview only (partial) | 9 input, 3 holding | 0 | 0 |
+| `eaton_power_xpert_meter_pxm_1000` | Power Xpert Meter,PXM 1000, PXM1000 Series | Manual MN150009EN via transcription | 69 holding | 0 | 9 |
 | `eaton_pxm2000` | PXM2000 | Preview only (partial) | 12 input | 0 | 3 |
 | `eaton_pxm3000` | PXM3000 | Preview only (partial) | 12 holding | 0 | 0 |
 | `eaton_pxm4000` | PXM4000 | Preview only (partial) | 12 holding | 0 | 0 |
@@ -39,7 +38,7 @@
 - The Eaton Industrial Gateway (INDGW) card uses a different register layout ([UID 245 map](https://www.eaton.com/content/dam/eaton/products/backup-power-ups-surge-it-power-distribution/power-management-software-connectivity/eaton-INDGW-modbus-map-UID245.pdf)) that lists both models. These maps do not fit that card.
 - `eaton_iq100` and `eaton_iq250_iq260`: the measurement layout is shared, but the status, demand and setup rows differ, so they stay separate. Energy is converted to kWh, kvarh and kVAh using the meter's Power and Energy Format register. Readings are primary values.
 - `eaton_power_xpert_meter_pxm_1000`: set Basic Parameter Mode (0x101D) to 1. In the default secondary mode the voltages, currents and powers are not corrected for PT/CT ratios, because the PT register scale is not confirmed. Baud is 19200 by default. The older preview used input registers in the 0x3000 block; this map uses the 0x4000 holding block.
-- `eaton_pxm1000_series`: unchanged preview map. It appears to be the same meter as `eaton_power_xpert_meter_pxm_1000`, which is the better choice. Its holding rows 4111, 4143 and 16489 do not agree with MN150009EN.
+- PXM1000 Series meters use `eaton_power_xpert_meter_pxm_1000`. The former `eaton_pxm1000_series` protocol was merged into it, so set `protocol_version = eaton_power_xpert_meter_pxm_1000`.
 - `eaton_iq_dp_4000`: unchanged. Two web searches (Eaton IQ DP-4000 register map, and the Industrial Gateway maps) found only previews and third-party sample lists, no manufacturer register document.
 - `eaton_em20`: Only addresses visible in the manufacturer excerpts are mapped. No voltage, current or kW registers, and values are raw. The earlier preview listed floating-point rows at 0 and 42-66, which this document does not show; check which meter you have.
 - `eaton_em19_m`: Unchanged. No EM19 M register document was found. The EM20 M excerpts show a similar layout with addresses one lower than the preview (current demand period 3593 against 3594).
@@ -106,7 +105,6 @@ device_model = 93PM
 - qbs-attribution:eaton_em19_m Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/em19-m), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_em19_m -->
 - qbs-attribution:eaton_em22_din Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/em22-din), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_em22_din -->
 - qbs-attribution:eaton_iq_dp_4000 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/iq-dp-4000), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_iq_dp_4000 -->
-- qbs-attribution:eaton_pxm1000_series Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/pxm1000-series), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_pxm1000_series -->
 - qbs-attribution:eaton_pxm2000 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/pxm2000), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_pxm2000 -->
 - qbs-attribution:eaton_pxm3000 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/pxm3000), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_pxm3000 -->
 - qbs-attribution:eaton_pxm4000 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/pxm4000), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_pxm4000 -->
@@ -119,7 +117,6 @@ device_model = 93PM
 - `protocols/eaton/eaton_iq250_iq260.json` and its CSV map(s)
 - `protocols/eaton/eaton_iq_dp_4000.json` and its CSV map(s)
 - `protocols/eaton/eaton_power_xpert_meter_pxm_1000.json` and its CSV map(s)
-- `protocols/eaton/eaton_pxm1000_series.json` and its CSV map(s)
 - `protocols/eaton/eaton_pxm2000.json` and its CSV map(s)
 - `protocols/eaton/eaton_pxm3000.json` and its CSV map(s)
 - `protocols/eaton/eaton_pxm4000.json` and its CSV map(s)
