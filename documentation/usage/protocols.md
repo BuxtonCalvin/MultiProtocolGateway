@@ -1047,8 +1047,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `eaton_iq100` | Eaton IQ100 Series / IQ130 / IQ140 / IQ150 | Modbus RTU |
 | `eaton_iq250_iq260` | Eaton IQ250, IQ260 | Modbus RTU |
 | `eaton_iq_dp_4000` | Eaton IQ DP 4000 (partial preview map) | Modbus RTU |
-| `eaton_power_xpert_meter_pxm_1000` | Eaton Power Xpert Meter,PXM 1000 | Modbus RTU |
-| `eaton_pxm1000_series` | Eaton PXM1000 Series (partial preview map) | Modbus RTU |
+| `eaton_power_xpert_meter_pxm_1000` | Eaton Power Xpert Meter,PXM 1000 / PXM1000 Series | Modbus RTU |
 | `eaton_pxm2000` | Eaton PXM2000 (partial preview map) | Modbus RTU |
 | `eaton_pxm3000` | Eaton PXM3000 (partial preview map) | Modbus RTU |
 | `eaton_pxm4000` | Eaton PXM4000 (partial preview map) | Modbus RTU |

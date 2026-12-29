@@ -79,7 +79,7 @@ Eaton,IQ100 Series / IQ130 / IQ140 / IQ150,eaton_iq100,ModBus,https://github.com
 Eaton,"IQ250, IQ260",eaton_iq250_iq260,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
 Eaton,IQ DP 4000,eaton_iq_dp_4000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
 Eaton,"Power Xpert Meter,PXM 1000",eaton_power_xpert_meter_pxm_1000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
-Eaton,PXM1000 Series,eaton_pxm1000_series,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
+Eaton,PXM1000 Series,eaton_power_xpert_meter_pxm_1000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
 Eaton,PXM2000,eaton_pxm2000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
 Eaton,PXM3000,eaton_pxm3000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
 Eaton,PXM4000,eaton_pxm4000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Eaton.md
