@@ -180,7 +180,7 @@
 | [Bytronic](Bytronic.md) | By4100, By6150, By8700 | RS485 | Modbus RTU (not hardware tested) | [Bytronic.md](Bytronic.md) |
 | [Carlo Gavazzi](CarloGavazzi.md) | EM330 / EM340 / ET330 / ET340, EM24-DIN (maps); EM530 / EM540, EM111 / ET112, EM24 E1 (maps) | RS485 / Ethernet | Modbus RTU | [CarloGavazzi.md](CarloGavazzi.md) |
 | [Cewe](Cewe.md) | CDM, Prometer, Prometer 100 | RS485 | Modbus RTU (not hardware tested) | [Cewe.md](Cewe.md) |
-| [Chint](Chint.md) | DDSU666, DDSU666-CT single-phase meters; CPS inverters; DSU666,DTSU666 core block; preview-based map for DDSU666-H | RS485 | Modbus RTU | [Chint.md](Chint.md) |
+| [Chint](Chint.md) | DDSU666, DDSU666-CT single-phase meters; CPS inverters; DSU666,DTSU666 core block; DDSU666-H partial map | RS485 | Modbus RTU | [Chint.md](Chint.md) |
 | [Continental Control Systems](Continental_Control_Systems.md) | WattNode | RS485 | Modbus RTU (not hardware tested) | [Continental_Control_Systems.md](Continental_Control_Systems.md) |
 | [Delab](Delab.md) | PQM | RS485 | Modbus RTU (not hardware tested) | [Delab.md](Delab.md) |
 | [Delta](Delta.md) | DPM 520, DPM 530 | RS485 | Modbus RTU (not hardware tested) | [Delta.md](Delta.md) |

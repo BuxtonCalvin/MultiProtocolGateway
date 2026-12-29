@@ -145,3 +145,35 @@ def test_every_value_is_its_own_two_register_read_and_the_unconfirmed_register_i
     assert {row["variable_name"] for row in _rows() if row["writable"] == "RD"} == {
         "apparent_power"
     }
+
+
+def test_h_variant_uses_its_own_addresses() -> None:
+    settings: protocol_settings = protocol_settings("chint_ddsu666_h")
+    addresses: dict[str, int] = {
+        entry.variable_name: entry.register
+        for entry in settings.get_registry_map(Registry_Type.HOLDING)
+    }
+    assert addresses["meter_status"] == 0x07D1
+    assert addresses["active_power"] == 0x2006
+    assert addresses["power_factor"] == 0x2018
+    assert addresses["frequency"] == 0x2020
+    assert addresses["active_energy_export"] == 0x4014
+
+
+def test_h_variant_reads_high_word_first_and_has_no_attribution() -> None:
+    settings: protocol_settings = protocol_settings("chint_ddsu666_h")
+    registers: dict[int, int] = {}
+    _put_float(registers, 0x2006, -1.5)
+    info: dict[str, int | float | str] = settings.process_registery(
+        registers,
+        [
+            entry
+            for entry in settings.get_registry_map(Registry_Type.HOLDING)
+            if entry.variable_name == "active_power"
+        ],
+    )
+    assert info["active_power"] == approx(-1.5)
+    text: str = (PROTOCOL_DIR / "chint_ddsu666_h.holding_registry_map.csv").read_text(
+        encoding="utf-8"
+    )
+    assert "qbs" not in text.lower()

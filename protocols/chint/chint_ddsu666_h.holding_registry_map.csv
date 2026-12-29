@@ -1,0 +1,13 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Arduino Forum 'Chint DDSU666 Registers', https://forum.arduino.cc/t/chint-ddsu666-registers/1462062 (opened; -H addresses and captured requests). Ofloo/growatt_meter_emulator, https://github.com/Ofloo/growatt_meter_emulator (opened; plain DDSU666, high word first floats).",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU. FC03. Wire addresses as captured. IEEE float32, high word first (from the DDSU666). Not hardware tested.",,,,,,,,,,,,
+# SCOPE: Eight rows from third-party observation. Not checked against a maker's register list. batch_size 2 so that MPG reads no undocumented register.,,,,,,,,,,,,
+# STATIC: no identity or ratio register is known for the -H.,,,,,,,,,,,,
+0x07D1,meter_status,Meter status,,USHORT,,,R,,Address for the -H from one user's observation. The observed reply was 1; other codes are not known.,,,
+0x2000,voltage,Voltage,V,FLOAT32,,,R,,Address for the -H from one user's observation.,voltage,measurement,
+0x2002,current,Current,A,FLOAT32,,,R,,Address for the -H from one user's observation.,current,measurement,
+0x2006,active_power,Active power,kW,FLOAT32,,,R,,Address for the -H from one user's observation. Unit taken from the DDSU666; not confirmed for the -H. Sign convention not confirmed.,power,measurement,
+0x2018,power_factor,Power factor,,FLOAT32,,,R,,Address for the -H from one user's observation.,power_factor,measurement,
+0x2020,frequency,Frequency,Hz,FLOAT32,,,R,,Address for the -H from one user's observation.,frequency,measurement,
+0x400A,active_energy_import,Import active energy,kWh,FLOAT32,,,R,,Address for the -H from one user's observation. Unit taken from the DDSU666; not confirmed for the -H.,energy,total_increasing,
+0x4014,active_energy_export,Export active energy,kWh,FLOAT32,,,R,,Address for the -H from one user's observation. Unit taken from the DDSU666; not confirmed for the -H.,energy,total_increasing,

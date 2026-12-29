@@ -1013,7 +1013,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `cewe_prometer_100` | Cewe Prometer 100 | Modbus RTU |
 | `chint_cps` | Chint CPS | Modbus RTU |
 | `chint_ddsu666` | Chint DDSU666 and DDSU666-CT single-phase meters | Modbus RTU |
-| `chint_ddsu666_h` | Chint DDSU666-H (partial preview map) | Modbus RTU |
+| `chint_ddsu666_h` | Chint DDSU666-H (partial map) | Modbus RTU |
 | `chint_dtsu666` | Chint DSU666,DTSU666 (core block) | Modbus RTU |
 | `chisage_jup` | Chisage Jup single-phase hybrid inverter | Modbus RTU |
 | `continental_control_systems_wattnode` | Continental Control Systems WattNode (WNC series) | Modbus RTU |

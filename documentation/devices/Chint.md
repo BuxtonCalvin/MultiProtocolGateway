@@ -85,7 +85,7 @@ The registers, types and units come from Chint's operation manual (ZTY0.464.1224
 
 ## 8. Not Mapped
 
-- The **DDSU666-H** variant used with some inverters has a different table (meter status at `0x07D1`, active power at `0x2006`, power factor at `0x2018`, frequency at `0x2020`, import energy at `0x400A`, export at `0x4014`). It is not covered here.
+- The **DDSU666-H** variant used with some inverters has a different table. It has its own partial protocol, `chint_ddsu666_h`, described below.
 - The three-phase DTSU666, which has its own map from `0x2000` in different units.
 - The programming password (`0x0000`), the energy-clear register (`0x0002`) and every write.
 - A displayed combined energy total, which has no register.
@@ -106,7 +106,7 @@ The registers, types and units come from Chint's operation manual (ZTY0.464.1224
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
 | `chint_cps` | CPS | Third-party transcription | 25 input | 0 | 0 |
-| `chint_ddsu666_h` | DDSU666-H | Preview only (partial) | 12 input | 1 | 1 |
+| `chint_ddsu666_h` | DDSU666-H | Third-party observation (partial) | 8 holding | 0 | 0 |
 | `chint_dtsu666` | DSU666,DTSU666 | Secondary-source block | 30 holding | 1 | 5 |
 
 - `chint_dtsu666`: Register addresses and scaling: the open-source mbmd meter driver (github.com/volkszaehler/mbmd, BSD-3-Clause), which names the manufacturer manual it was written from (dtsu666.go). Transformer-ratio formulas: Chint's DTSU666 manual convention (UrAt is stored times 10).
@@ -130,20 +130,23 @@ device_model = CPS
 
 `chint_cps` holds all 25 registers from the AGG Software table, with its scales. It has not been checked against Chint Power's manual. MPPT 2 voltage (register 39) has no scale in the source, so it is raw.
 
-### DDSU666-H preview warning
+### DDSU666-H notes
 
-**Do not rely on `chint_ddsu666_h`.** Its rows are not the meter's own registers. They match Huawei SUN2000 inverter registers with the leading digit removed (the DDSU666-H is sold with Huawei inverters):
+`chint_ddsu666_h` has eight rows. Nothing has been run on a meter.
 
-| Preview row | Huawei register | Quantity |
+| Quantity | `chint_ddsu666` | `chint_ddsu666_h` |
 | --- | --- | --- |
-| 15 | 30015 | Serial number |
-| 71, 73, 75, 77 | 30071-30077 | String count and ratings |
-| 2000, 2016 | 32000, 32016 | Inverter state, PV voltage |
-| 2085, 2087, 2106 | 32085, 32087, 32106 | Frequency, temperature, total yield |
-| 7117 | 37117 | Meter power factor |
-| 10000 | 40000 | System time |
+| Meter status | none | `0x07D1` |
+| Voltage, current | `0x2000`, `0x2002` | the same |
+| Active power | `0x2004` | `0x2006` (reactive power on the DDSU666) |
+| Power factor | `0x200A` | `0x2018` |
+| Frequency | `0x200E` | `0x2020` |
+| Import, export energy | `0x4000`, `0x400A` | `0x400A`, `0x4014` |
 
-The addresses in the map are therefore wrong for either device. Use `huawei_sun2000` for the inverter. The map is left unchanged until it is decided whether to remove it. Sources opened: <https://www.aggsoft.com/modbus-data-logging/chint-instrument.htm>.
+- The `-H` addresses come from one Arduino Forum user's observation. The emulator repository covers the plain DDSU666 only; it is used for the float format.
+- Units for power and energy are taken from the DDSU666 and are not confirmed.
+- Serial settings are 9600 8N1 by default (Huawei's *DDSU666-H Smart Power Sensor User Manual*, seen in a search extract only).
+- When the meter is wired to a Huawei inverter, the inverter is already the RS485 master on that line. Do not add MPG as a second master; read the inverter with `huawei_sun2000` or wire the meter to MPG alone.
 
 ### Accuracy and Limits
 
@@ -157,7 +160,8 @@ The addresses in the map are therefore wrong for either device. Use `huawei_sun2
 ### Sources for These Protocols
 
 - AGG Software, *Chint Power (CPS) - MODBUS Measurements*: <https://www.aggsoft.com/modbus-data-logging/chint-power.htm> (opened)
-- qbs-attribution:chint_ddsu666_h Register preview from Quantum Bit Solutions 'Modbus Device Maps' (chint-instrument/ddsu666-h), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:chint_ddsu666_h -->
+- Arduino Forum, *Chint DDSU666 Registers*: <https://forum.arduino.cc/t/chint-ddsu666-registers/1462062> (opened)
+- Ofloo, *growatt_meter_emulator* (MIT): <https://github.com/Ofloo/growatt_meter_emulator> (opened)
 - qbs-attribution:chint_dtsu666 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (chint-instrument/dsu666-dtsu666), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:chint_dtsu666 -->
 - `protocols/chint/chint_cps.json` and its CSV map(s)
 - `protocols/chint/chint_ddsu666_h.json` and its CSV map(s)
