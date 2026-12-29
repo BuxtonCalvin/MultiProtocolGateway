@@ -249,7 +249,7 @@
 | [Tyco Electronics](Tyco_Electronics.md) | Integra 1630 | RS485 | Modbus RTU (not hardware tested) | [Tyco_Electronics.md](Tyco_Electronics.md) |
 | [Ulys](Ulys.md) | MD45 (uses an existing protocol) | RS485 | Modbus RTU (not hardware tested) | [Ulys.md](Ulys.md) |
 | [Unbranded (DDM18SD)](Unbranded.md) | DDM18SD,MMD18SD | RS485 | Modbus RTU (not hardware tested) | [Unbranded.md](Unbranded.md) |
-| [Veris](Veris.md) | E23, E34, E50, E51, H8035,H8036 | RS485 | Modbus RTU (E23 unconfirmed, E34 partial; not hardware tested) | [Veris.md](Veris.md) |
+| [Veris](Veris.md) | E23, E34, E50, E51, H8035,H8036 | RS485 | Modbus RTU (E23 and E34 partial; not hardware tested) | [Veris.md](Veris.md) |
 | [Weidmüller](Weidmueller.md) | Energy Meter 610 (-24, -230, -PB) | RS485 | Modbus RTU | [Weidmueller.md](Weidmueller.md) |
 | [YTL](YTL.md) | 5300, DDS353H,5281,5282,5283 | RS485 | Modbus RTU (not hardware tested) | [YTL.md](YTL.md) |
 | [Ziegler](Ziegler.md) | Delta Energy | RS485 | Modbus RTU (not hardware tested) | [Ziegler.md](Ziegler.md) |

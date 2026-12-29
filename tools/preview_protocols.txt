@@ -1,24 +1,10 @@
 # Preview-only protocols still waiting for research, one per line, in alphabetical order.
 # Remove a protocol once it has been researched, whatever the outcome.
-acrel_acr10r
-acrel_adl100
-acrel_adl300
-acrel_pz300
-acrel_pz72_e3_p80_e3_pz96_e3
-acrel_pz80
-allen_bradley_powermonitor_3000
-baker_hughes_suresens_sda
-bytronic_by4100
-bytronic_by6150
-bytronic_by8700
-cewe_cdm
 cewe_prometer
 cewe_prometer_100
 chint_cps
 chint_ddsu666_h
-continental_control_systems_wattnode
 delab_pqm
-delta_dpm_520
 delta_dpm_530
 dent_powerscout_3037
 dent_powerscout_3_8_viewpoint

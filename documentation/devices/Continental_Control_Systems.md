@@ -1,8 +1,8 @@
 # Continental Control Systems - Scraper Setup Guide
 
 > **Supported Models:** WattNode
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Protocol:** Modbus RTU over RS485
+> **Status:** Map from the maker's manual. Not confirmed on hardware
 
 ---
 
@@ -21,7 +21,7 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `continental_control_systems_wattnode` | WattNode | Preview only (partial) | 12 holding | 0 | 0 |
+| `continental_control_systems_wattnode` | WattNode | Maker's manual | 67 holding | 0 | 8 |
 
 ---
 
@@ -30,8 +30,8 @@
 | Setting | Value |
 | --- | --- |
 | Interface | RS485 (some models also offer Modbus TCP) |
-| Baud | 9600 in the protocol file (assumed) |
-| Unit ID | 1 (assumed) |
+| Baud | 9600, 8N1 (manual default) |
+| Unit ID | Set by the DIP switches; the protocol file uses 1 |
 
 ---
 
@@ -60,16 +60,15 @@ device_model = WattNode
 
 ## Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **Not confirmed on hardware.**
+- Wire address is the manual's register number minus 1. 32-bit values are low word first.
+- The basic and advanced float lists are mapped. Integer duplicates and writable settings are not.
+- Readings already include the configured CT ratings, so no ratio is applied. Potential transformer ratios are not handled by the map.
+- Models differ; a meter may not support every register.
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:continental_control_systems_wattnode Register preview from Quantum Bit Solutions 'Modbus Device Maps' (continental-control-systems/wattnode), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:continental_control_systems_wattnode -->
-- `protocols/continental_control_systems/continental_control_systems_wattnode.json` and its CSV map(s)
+- Continental Control Systems, *WattNode Modbus Installation and Operation Manual*, WNC-MB-1.18c (November 3, 2015), <https://ctlsys.com/wp-content/uploads/2016/10/WNC-Modbus-Manual-V18c.pdf> (opened).
+- `protocols/continental_control_systems/continental_control_systems_wattnode.json` and its CSV map

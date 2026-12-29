@@ -1016,14 +1016,14 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `chint_ddsu666_h` | Chint DDSU666-H (partial preview map) | Modbus RTU |
 | `chint_dtsu666` | Chint DSU666,DTSU666 (core block) | Modbus RTU |
 | `chisage_jup` | Chisage Jup single-phase hybrid inverter | Modbus RTU |
-| `continental_control_systems_wattnode` | Continental Control Systems WattNode (partial preview map) | Modbus RTU |
+| `continental_control_systems_wattnode` | Continental Control Systems WattNode (WNC series) | Modbus RTU |
 | `daly_bms_d2` | Daly smart BMS, older boards | Bluetooth LE |
 | `daly_bms_x81` | Daly smart BMS, newer boards | Bluetooth LE |
 | `danfoss_slx` | Danfoss SLX inverters | ComLynx serial or EtherLynx |
 | `danfoss_tlx` | Danfoss TripleLynx TLX, TLX Pro and TLX Pro+ inverters (also FLX) | ComLynx serial or EtherLynx |
 | `danfoss_ulx` | Danfoss UniLynx ULX inverters | ComLynx serial |
 | `delab_pqm` | Delab PQM (partial preview map) | Modbus RTU |
-| `delta_dpm_520` | Delta DPM 520 (partial preview map) | Modbus RTU |
+| `delta_dpm_520` | Delta DPM-C520 power meter | Modbus RTU |
 | `delta_dpm_530` | Delta DPM 530 (partial preview map) | Modbus RTU |
 | `delta_rpi_gen2` | Delta RPI H3A to M50A solar inverters (variants 212-222) | Delta serial |
 | `delta_rpi_h_series` | Delta RPI H3 to H5A solar inverters (variants 207-211, 85, 88) | Delta serial |

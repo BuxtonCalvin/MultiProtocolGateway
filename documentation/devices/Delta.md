@@ -197,7 +197,7 @@ The CRC follows the guide's test vector (the ASCII string `123456789` gives `0xB
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `delta_dpm_520` | DPM 520 | Preview only (partial) | 12 holding | 0 | 0 |
+| `delta_dpm_520` | DPM-C520 | Maker's manual | 71 holding | 0 | 8 |
 | `delta_dpm_530` | DPM 530 | Preview only (partial) | 12 holding | 0 | 0 |
 
 Configuration follows the usual form; change `protocol_version` to the protocol you need.
@@ -226,7 +226,9 @@ device_model = DPM 520
 
 ### Sources for These Protocols
 
-- qbs-attribution:delta_dpm_520 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (delta/dpm-520), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:delta_dpm_520 -->
+- DPM-C520: Delta Electronics, *Multi-functional Power Meter DPM-C520 User Manual*, section 7.1 (no revision printed), <https://www.automatikosbiuras.lt/app/default/files-module/local/products_files/ab00851-dpm-c520-delta-electronics-user-manual.pdf> (opened, a distributor's copy).
+- **DPM-C520 limits:** not hardware tested. Function 03, floats low word first, at most 50 registers per read, default 9600 8N1 and address 1. Energy word order is assumed to match the floats. CT and PT settings are published and applied to nothing. Maximum, minimum and alarm blocks are not mapped. This bullet overrides the preview assumptions above for this model.
+- **DPM-530 difference:** its preview map gives `FLOAT32` at 0x15C and big-endian word order, where the C520 manual gives `uint` and low word first. It has not been changed.
 - qbs-attribution:delta_dpm_530 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (delta/dpm-530), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:delta_dpm_530 -->
 - `protocols/delta/delta_dpm_520.json` and its CSV map(s)
 - `protocols/delta/delta_dpm_530.json` and its CSV map(s)
