@@ -443,7 +443,7 @@ MPG ships with pre-built, tested protocol maps for the following manufacturers. 
 | **Sunwaytech** | Sunways STH hybrid inverters (`sunwaytech_inverters` via Modbus RTU) | **[`View Sunwaytech`](documentation/devices/Sunwaytech.md)** |
 | **Teltonika** | TeltoCharge EVC2 EV chargers (`teltocharge` via Modbus RTU / TCP) | **[`View Teltonika`](documentation/devices/Teltonika.md)** |
 | **Tense** | TPM 05 (`tense_tpm_05`), via Modbus RTU; not hardware tested | **[`View Tense`](documentation/devices/Tense.md)** |
-| **Trinity** | EM9400 (`trinity_em9400`), Goblin (`trinity_goblin`), Infinity (`trinity_infinity`), NF29 (`trinity_nf29`), PowerPro (`trinity_powerpro`), Xpert (`trinity_xpert`), via Modbus RTU; not hardware tested | **[`View Trinity`](documentation/devices/Trinity.md)** |
+| **Trinity** | EM9400 (`trinity_em9400`, incomplete), Goblin (`trinity_goblin`, incomplete), Infinity (`trinity_infinity`), NF29 (`trinity_nf29`), PowerPro (`trinity_powerpro`), Xpert (`trinity_xpert`), via Modbus RTU; not hardware tested | **[`View Trinity`](documentation/devices/Trinity.md)** |
 | **Tyco Electronics** | Integra 1630 (`tyco_integra_1630`), via Modbus RTU; not hardware tested | **[`View Tyco Electronics`](documentation/devices/Tyco_Electronics.md)** |
 | **Ulys** | MD45: see the guide for the existing protocol that applies | **[`View Ulys`](documentation/devices/Ulys.md)** |
 | **Unbranded (DDM18SD)** | DDM18SD,MMD18SD (`noname_ddm18sd`), via Modbus RTU; not hardware tested | **[`View Unbranded (DDM18SD)`](documentation/devices/Unbranded.md)** |

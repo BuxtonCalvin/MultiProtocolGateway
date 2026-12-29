@@ -1,8 +1,8 @@
 # Trinity - Scraper Setup Guide
 
 > **Supported Models:** EM9400, Goblin, Infinity, NF29, PowerPro, Xpert
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Protocol:** Modbus RTU over RS485
+> **Status:** Not confirmed on hardware. EM9400 and Goblin maps are incomplete.
 
 ---
 
@@ -19,30 +19,35 @@
 
 ## 1. Protocols
 
-| Protocol | Model | Basis | Rows | Read disabled | Startup |
-| --- | --- | --- | --- | --- | --- |
-| `trinity_em9400` | EM9400 | Preview only (partial) | 12 holding | 0 | 0 |
-| `trinity_goblin` | Goblin | Preview only (partial) | 12 holding | 0 | 0 |
-| `trinity_infinity` | Infinity | Preview only (partial) | 12 holding | 0 | 0 |
-| `trinity_nf29` | NF29 | Preview only (partial) | 12 holding | 0 | 0 |
-| `trinity_powerpro` | PowerPro | Preview only (partial) | 12 holding | 0 | 0 |
-| `trinity_xpert` | Xpert | Preview only (partial) | 12 holding | 0 | 0 |
+| Protocol | Model | Basis | Rows | Startup |
+| --- | --- | --- | --- | --- |
+| `trinity_em9400` | EM9400 (Empower Plus) | Secondary source, incomplete (50 of 175) | 50 holding | 0 |
+| `trinity_goblin` | Goblin | Secondary source, incomplete (50 of 86) | 50 holding | 0 |
+| `trinity_infinity` | Infinity | Maker's manual | 12 holding | 0 |
+| `trinity_nf29` | NF29 | Maker's protocol sheet | 32 holding | 0 |
+| `trinity_powerpro` | PowerPro | Secondary source | 31 holding | 0 |
+| `trinity_xpert` | Xpert (XPERT-PRO) | Maker's manual | 88 holding | 0 |
 
 ---
 
 ## 2. Connection Settings
 
-| Setting | Value |
-| --- | --- |
-| Interface | RS485 (some models also offer Modbus TCP) |
-| Baud | 9600 in the protocol file (assumed) |
-| Unit ID | 1 (assumed) |
+| Protocol | Serial | Registers per request (`batch_size`) |
+| --- | --- | --- |
+| `trinity_em9400` | 9600 8N1 (secondary source) | 40 (254-byte limit, secondary source) |
+| `trinity_goblin` | 9600 (assumed) | 16 (assumed) |
+| `trinity_infinity` | 9600 (assumed) | 16 (32-byte limit, maker) |
+| `trinity_nf29` | 9600 8N1 (maker) | 16 (32-byte limit, maker) |
+| `trinity_powerpro` | 9600 (assumed) | 64 (the source says one query reads the table) |
+| `trinity_xpert` | 4800, 9600 or 19200 8N1 (maker); 9600 set | 40 (254-byte limit, maker) |
+
+Unit ID 1 is assumed for all. Read the unit ID and baud rate from the meter.
 
 ---
 
 ## 3. Startup (Static) Registers
 
-Identity and transformer-ratio rows are marked `startup` and read once per connection. The table above counts them; `0` means the source lists none.
+None of the sources lists identity or transformer-ratio registers.
 
 ---
 
@@ -51,40 +56,47 @@ Identity and transformer-ratio rows are marked `startup` and read once per conne
 ``` ini
 [transport.trinity]
 transport = modbus_rtu
-protocol_version = trinity_em9400
+protocol_version = trinity_nf29
 port = /dev/ttyUSB0
 baudrate = 9600
 address = 1
 read_interval = 10
 bridge = transport.mqtt
 device_manufacturer = Trinity
-device_model = EM9400
+device_model = NF29
 ```
 
 ---
 
 ## Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **No map here has been confirmed on hardware.** All rows are read only.
+- **Address base:** wire address = the decimal address in Trinity's documents minus 1. The NF29, Xpert and Infinity documents do not say whether they count from 0 or 1. The subtraction follows the secondary register lists. If every request is rejected, or values look shifted, add 1 to every address.
+- **Word order:** high word first. The maker's documents read here do not state it; aggsoft lists the data as big-endian.
+- **Power factor** (NF29, Xpert): the meter adds 1000 for a leading power factor. MPG publishes leading values as negative.
+- **Goblin and Xpert** use signed or unsigned types as their own sources state. Only the Goblin list marks power factor and system kvar as signed.
+- **Dual source:** `eb_` rows are mains energy and `dg_` rows are generator energy.
+- **NF29:** `kvar_b` is at manual address 3014, as printed, although 3136 would fit the pattern. The `kw_r` table header says x1000 while the text says x100; x100 is used. The second block at 200-263 repeats the same quantities and is not mapped.
+- **Xpert:** names follow the 3P4W column. In 3P3W and 1P2W several addresses are reserved or change meaning. aggsoft lists x0.1 for harmonics; the maker's x100 is used.
+- **Infinity:** only the energy type selected on the display (KWh or KVAh) is available over RS485, so the other block may be rejected.
+- **PowerPro:** no scale is published for `demand` and `max_demand`, so they are raw.
+- **EM9400:** only `voltage_r_n` and `voltage_yb` have a published scale. All other values are **raw**. Trinity's other meters use x100 (x1000 for power factor), but no source states that for the EM9400.
+- **Goblin:** addresses from 309 (the rest of the harmonics) are not published. Source labels for some harmonic orders are wrong (for example "8th"); names follow the odd 3rd to 15th order given in the brochure.
+- Partial overlaps between maps: Goblin and Xpert share most addresses; EM9400 shares the first block with both but differs from address 229.
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:trinity_em9400 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (trinity/em9400), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:trinity_em9400 -->
-- qbs-attribution:trinity_goblin Register preview from Quantum Bit Solutions 'Modbus Device Maps' (trinity/goblin), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:trinity_goblin -->
-- qbs-attribution:trinity_infinity Register preview from Quantum Bit Solutions 'Modbus Device Maps' (trinity/infinity), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:trinity_infinity -->
-- qbs-attribution:trinity_nf29 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (trinity/nf29), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:trinity_nf29 -->
-- qbs-attribution:trinity_powerpro Register preview from Quantum Bit Solutions 'Modbus Device Maps' (trinity/powerpro), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:trinity_powerpro -->
-- qbs-attribution:trinity_xpert Register preview from Quantum Bit Solutions 'Modbus Device Maps' (trinity/xpert), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:trinity_xpert -->
-- `protocols/trinity/trinity_em9400.json` and its CSV map(s)
-- `protocols/trinity/trinity_goblin.json` and its CSV map(s)
-- `protocols/trinity/trinity_infinity.json` and its CSV map(s)
-- `protocols/trinity/trinity_nf29.json` and its CSV map(s)
-- `protocols/trinity/trinity_powerpro.json` and its CSV map(s)
-- `protocols/trinity/trinity_xpert.json` and its CSV map(s)
+| Source | Revision | Used for | Opened |
+| --- | --- | --- | --- |
+| [Protocol details for NF29](https://www.daleeltrading.com/assets/images/dal/pdfs/SMF-300.pdf) (Trinity sheet inside the Stefan Electric SMF-300 certificate) | Undated | NF29 | Yes |
+| [Empower Operational Manual](https://trinityenergy.co.in/downloads/EMPOWER.pdf) | 1.0 | NF29 block cross-check | Yes |
+| [XPERT-PRO Operational Manual](https://trinityenergy.co.in/downloads/XPERT_PRO1.pdf) | 1.0, 05/12/2019 | Xpert | Yes |
+| Infinity Operational Manual, ManualsLib [page 26](https://www.manualslib.com/manual/2464892/Trinity-Infinity.html?page=26), [27](https://www.manualslib.com/manual/2464892/Trinity-Infinity.html?page=27), [28](https://www.manualslib.com/manual/2464892/Trinity-Infinity.html?page=28) | Not seen | Infinity | Yes (those pages) |
+| [aggsoft register list: EM9400, Goblin, Infinity, NF29](https://www.aggsoft.com/modbus-data-logging/trinity.htm) | Web page | EM9400, Goblin; checks Infinity and NF29 | Yes |
+| [aggsoft register list: PowerPro, Xpert](https://www.aggsoft.ru/modbus-data-logging/trinity-1.htm) | Web page | PowerPro; checks Xpert | Yes |
+| [Goblin brochure](https://5.imimg.com/data5/CR/FS/OM/SELLER-2565520/goblin-demand-controller-electrical-load-manager-trinity.pdf) | TESPL/CAT/GOBLIN/0804-1 | Features only, no registers | Yes |
+| [EM9400 brochure](https://trinityenergy.co.in/downloads/Empower_Plus.pdf) | Not stated | Features only, no registers | Yes |
+
+aggsoft's row names closely match the earlier public preview, so the two are probably not independent. Goblin Plus is a different product and its manual was not used.

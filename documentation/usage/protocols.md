@@ -1309,13 +1309,13 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sunmart` | Sunmart off-grid inverters (same map as `powmr`) | Modbus RTU |
 | `sunwaytech_inverters` | Sunways STH 4-12KTL-HT three-phase and WTS single-phase hybrid inverters | Modbus RTU |
 | `teltocharge` | Teltonika TeltoCharge EVC2 EV chargers | Modbus RTU / TCP |
-| `tense_tpm_05` | Tense TPM 05 (partial preview map) | Modbus RTU |
-| `trinity_em9400` | Trinity EM9400 (partial preview map) | Modbus RTU |
-| `trinity_goblin` | Trinity Goblin (partial preview map) | Modbus RTU |
-| `trinity_infinity` | Trinity Infinity (partial preview map) | Modbus RTU |
-| `trinity_nf29` | Trinity NF29 (partial preview map) | Modbus RTU |
-| `trinity_powerpro` | Trinity PowerPro (partial preview map) | Modbus RTU |
-| `trinity_xpert` | Trinity Xpert (partial preview map) | Modbus RTU |
+| `tense_tpm_05` | Tense TPM 05 | Modbus RTU |
+| `trinity_em9400` | Trinity EM9400 (incomplete map) | Modbus RTU |
+| `trinity_goblin` | Trinity Goblin (incomplete map) | Modbus RTU |
+| `trinity_infinity` | Trinity Infinity | Modbus RTU |
+| `trinity_nf29` | Trinity NF29 | Modbus RTU |
+| `trinity_powerpro` | Trinity PowerPro | Modbus RTU |
+| `trinity_xpert` | Trinity Xpert | Modbus RTU |
 | `tyco_integra_1630` | Tyco Electronics Integra 1630 (core block) | Modbus RTU |
 | `vacon_solar_8000_solar_inverter` | Vacon 8000 Solar NXV0010 to NXV1200 solar inverters | Modbus RTU / TCP |
 | `veris_e23` | Veris E23 (unconfirmed addresses) | Modbus RTU |
