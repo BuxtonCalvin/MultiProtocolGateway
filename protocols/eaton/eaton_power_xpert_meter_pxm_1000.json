@@ -1,12 +1,15 @@
 {
   "transport": "modbus_rtu",
-  "baud": 9600,
+  "baud": 19200,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 64,
   "address": 1,
-  "send_holding_register": false,
-  "send_input_register": true,
+  "send_holding_register": true,
+  "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Eaton Power Xpert Meter,PXM 1000: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Eaton PXM 1000. 19200 8N1, unit 1 are the documented defaults. Set Basic Parameter Mode (0x101D) to 1; not hardware tested.",
+  "context_variables": {
+    "energy_scale": "0.1-0.099*{energy_display_mode}"
+  }
 }
