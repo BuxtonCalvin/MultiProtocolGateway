@@ -184,10 +184,10 @@
 | [Continental Control Systems](Continental_Control_Systems.md) | WattNode | RS485 | Modbus RTU (not hardware tested) | [Continental_Control_Systems.md](Continental_Control_Systems.md) |
 | [Delab](Delab.md) | PQM | RS485 | Modbus RTU (not hardware tested) | [Delab.md](Delab.md) |
 | [Delta](Delta.md) | DPM 520, DPM 530 | RS485 | Modbus RTU (not hardware tested) | [Delta.md](Delta.md) |
-| [DENT Instruments](Dent.md) | PowerScount 3037, 3-8, ViewPoint | RS485 | Modbus RTU (not hardware tested) | [Dent.md](Dent.md) |
+| [DENT Instruments](Dent.md) | PowerScout 3037, PowerScout 3, 18 | RS485 | Modbus RTU (not hardware tested) | [Dent.md](Dent.md) |
 | [Dornscheidt (KDK)](Dornscheidt.md) | PRO380 Modbus three-phase meters, KDK3D-100AM43 / KDK3D-06AM43 | RS485 terminal | Modbus RTU | [Dornscheidt.md](Dornscheidt.md) |
 | [Eastron](Eastron.md) | SDM120M single-phase energy meter | RS485 terminal | Modbus RTU | [Eastron.md](Eastron.md) |
-| [Eaton](Eaton.md) | 93PM, BladeUPS, EM19 M, EM20, EM22-DIN, IQ100 Series / IQ130 / IQ140 / IQ150, IQ250, IQ260, IQ DP 4000, Power Xpert Meter,PXM 1000, PXM1000 Series, PXM2000, PXM3000, PXM4000 | RS485 | Modbus RTU (not hardware tested) | [Eaton.md](Eaton.md) |
+| [Eaton](Eaton.md) | 93PM, BladeUPS, EM19 M, EM20, EM22-DIN, IQ100 Series / IQ130 / IQ140 / IQ150, IQ250, IQ260, IQ DP 4000, Power Xpert Meter,PXM 1000, PXM1000 Series, PXM2000, PXM3000, PXM4000 | RS485 | Modbus RTU / TCP (not hardware tested) | [Eaton.md](Eaton.md) |
 | [EDME](EDME.md) | Genius Mk6 | RS485 | Modbus RTU (not hardware tested) | [EDME.md](EDME.md) |
 | [EDMI](EDMI.md) | Atlas MK10, Atlas MK7 | RS485 | Modbus RTU (not hardware tested) | [EDMI.md](EDMI.md) |
 | [Electrex](Electrex.md) | Est, Exa, Flash 96, Plus | RS485 | Modbus RTU (not hardware tested) | [Electrex.md](Electrex.md) |

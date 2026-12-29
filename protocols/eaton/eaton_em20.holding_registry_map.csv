@@ -1,18 +1,29 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:eaton_em20 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/em20), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = display number's last five digits minus 1 (1-based list). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-0,acvan,ACVAN,,FLOAT32,,,R,,Preview row.,,,
-42,demandtotalwatts,DemandTotalWatts,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-44,demandvas,DemandVAs,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-46,demandwattsa,DemandWattsA,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-48,demandvasa,DemandVAsA,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-50,demandwattsb,DemandWattsB,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-52,demandvasb,DemandVAsB,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-54,peakdemandwatts,PeakDemandWatts,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-56,peakdemandvas,PeakDemandVAs,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-58,peakdemandvasa,PeakDemandVAsA,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-58,peakdemandwattsa,PeakDemandWattsA,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-66,totalenergy,TotalEnergy,kWh,FLOAT32,,,R,,Preview row.,energy,total_increasing,
+"# SOURCES: Eaton EM20 M/MH Modbus communication document (excerpts), https://pdf.directindustry.com/pdf/eaton/em20-modbus-communication/5067-952809.html",,,,,,,,,,,,
+# PROTOCOL: Modbus RTU. FC03 (FC04 also supported). Wire address = 4xxxx register - 40001. Not hardware tested.,,,,,,,,,,,,
+"# SCOPE: Only the addresses visible in the excerpts: energy, per-phase kVA and kvar, demand and meter setup. Voltage, current and kW addresses were not visible.",,,,,,,,,,,,
+"# STATIC: CT primary, nominal volts and other setup registers are read once at startup. No ratio is applied.",,,,,,,,,,,,
+514,active_energy_count,kWh register,,INT,,,R,,meter display digits without the decimal point; the eScale register address was not available so it is raw; high word first,,,
+3072,l1_apparent_power_raw,Phase 1 kVA,,SHORT,,,R,,raw: scaling factor register not available,,,
+3073,l2_apparent_power_raw,Phase 2 kVA,,SHORT,,,R,,raw: scaling factor register not available,,,
+3074,l3_apparent_power_raw,Phase 3 kVA,,SHORT,,,R,,raw: scaling factor register not available,,,
+3075,l1_reactive_power_raw,Phase 1 kvar,,SHORT,,,R,,raw: scaling factor register not available,,,
+3076,l2_reactive_power_raw,Phase 2 kvar,,SHORT,,,R,,raw: scaling factor register not available,,,
+3077,l3_reactive_power_raw,Phase 3 kvar,,SHORT,,,R,,raw: scaling factor register not available,,,
+3584,ct_primary,CT primary,A,USHORT,,startup,R,,,,,diagnostic
+3585,nominal_volts,Nominal volts,V,USHORT,,startup,R,,,,,diagnostic
+3586,pulse_1_rate,Pulse 1 rate,,USHORT,,startup,R,,,,,diagnostic
+3587,pulse_2_rate,Pulse 2 rate,,USHORT,,startup,R,,,,,diagnostic
+3588,baud_setting,Baud,,USHORT,,startup,R,,,,,diagnostic
+3589,modbus_id,Modbus ID,,USHORT,,startup,R,,,,,diagnostic
+3590,meter_model,Meter model,,USHORT,,startup,R,,,,,diagnostic
+3591,meter_type,Meter type,,USHORT,,startup,R,,,,,diagnostic
+3592,firmware_version,Firmware version,,USHORT,,startup,R,,,,,diagnostic
+3593,current_demand_period,Current demand period,,USHORT,,startup,R,,,,,diagnostic
+3594,pulse_on_time,Pulse on time,,USHORT,,startup,R,,,,,diagnostic
+4608,demand_kw_raw,kW demand,,SHORT,,,R,,"raw: scaled by Kp+1, whose address was not available",,,
+4609,demand_kva_raw,kVA demand,,SHORT,,,R,,"raw: scaled by Kp+1, whose address was not available",,,
+4610,demand_kvar_raw,kvar demand,,SHORT,,,R,,"raw: scaled by Kp+1, whose address was not available",,,
+4611,peak_demand_kw_raw,Peak hold kW demand,,SHORT,,,R,,"raw: scaled by Kp+1, whose address was not available",,,
+4612,peak_demand_kva_raw,Peak hold kVA demand,,SHORT,,,R,,"raw: scaled by Kp+1, whose address was not available",,,
+4613,peak_demand_kvar_raw,Peak hold kvar demand,,SHORT,,,R,,"raw: scaled by Kp+1, whose address was not available",,,

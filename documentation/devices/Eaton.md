@@ -21,10 +21,10 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `eaton_93pm` | 93PM | Preview only (partial) | 12 holding | 0 | 4 |
-| `eaton_bladeups` | BladeUPS | Preview only (partial) | 12 input | 0 | 5 |
+| `eaton_93pm` | 93PM | Card guide plus preview rows (partial) | 27 input, 9 discrete | 0 | 11 |
+| `eaton_bladeups` | BladeUPS | Card guide plus preview rows (partial) | 27 input, 9 discrete | 0 | 12 |
 | `eaton_em19_m` | EM19 M | Preview only (partial) | 12 holding | 0 | 0 |
-| `eaton_em20` | EM20 | Preview only (partial) | 12 holding | 0 | 0 |
+| `eaton_em20` | EM20 M | Manufacturer excerpts (partial) | 24 holding | 0 | 11 |
 | `eaton_em22_din` | EM22-DIN | Preview only (partial) | 12 holding | 0 | 0 |
 | `eaton_iq100` | IQ100 Series / IQ130 / IQ140 / IQ150 / IQ100 series,IQ130,IQ140,IQ150 | Preview only (partial) | 12 holding | 0 | 1 |
 | `eaton_iq250_iq260` | IQ250, IQ260 | Preview only (partial) | 12 holding | 0 | 1 |
@@ -35,7 +35,11 @@
 | `eaton_pxm3000` | PXM3000 | Preview only (partial) | 12 holding | 0 | 0 |
 | `eaton_pxm4000` | PXM4000 | Preview only (partial) | 12 holding | 0 | 0 |
 
-- `eaton_em20`: The preview list is treated as 1-based (offset = number - 1).
+- `eaton_93pm` and `eaton_bladeups` use the PXGX UPS card layout (Modbus TCP, FC04 and FC02). That these UPS models carry this card is assumed. They differ only in unverified preview rows: 93PM 3000, 6202, 17016, 17027; BladeUPS 1670, 1675, 3003, 18489.
+- The Eaton Industrial Gateway (INDGW) card uses a different register layout ([UID 245 map](https://www.eaton.com/content/dam/eaton/products/backup-power-ups-surge-it-power-distribution/power-management-software-connectivity/eaton-INDGW-modbus-map-UID245.pdf)) that lists both models. These maps do not fit that card.
+- `eaton_em20`: Only addresses visible in the manufacturer excerpts are mapped. No voltage, current or kW registers, and values are raw. The earlier preview listed floating-point rows at 0 and 42-66, which this document does not show; check which meter you have.
+- `eaton_em19_m`: Unchanged. No EM19 M register document was found. The EM20 M excerpts show a similar layout with addresses one lower than the preview (current demand period 3593 against 3594).
+- `eaton_em22_din`: Unchanged. Two web searches found no EM22-DIN register document.
 - `eaton_em22_din`: The preview list is treated as 1-based (offset = number - 1).
 
 ---
@@ -44,7 +48,7 @@
 
 | Setting | Value |
 | --- | --- |
-| Interface | RS485 (some models also offer Modbus TCP) |
+| Interface | RS485; `eaton_93pm` and `eaton_bladeups` use Modbus TCP (port 502) through the PXGX card |
 | Baud | 9600 in the protocol file (assumed) |
 | Unit ID | 1 (assumed) |
 
@@ -52,7 +56,7 @@
 
 ## 3. Startup (Static) Registers
 
-Identity and transformer-ratio rows are marked `startup` and read once per connection. The table above counts them; `0` means the source lists none.
+Identity, rating and meter setup rows are marked `startup` and read once per connection. The table above counts them.
 
 ---
 
@@ -60,10 +64,10 @@ Identity and transformer-ratio rows are marked `startup` and read once per conne
 
 ``` ini
 [transport.eaton]
-transport = modbus_rtu
+transport = modbus_tcp
 protocol_version = eaton_93pm
-port = /dev/ttyUSB0
-baudrate = 9600
+host = 192.168.1.50
+port = 502
 address = 1
 read_interval = 10
 bridge = transport.mqtt
@@ -86,10 +90,12 @@ device_model = 93PM
 
 ## 6. Source Documents
 
+- Eaton, Power Xpert Gateway PXGX UPS Card User's Guide 164000972 Rev 1 (opened): <https://www.eaton.com/content/dam/eaton/products/backup-power-ups-surge-it-power-distribution/power-management-software-connectivity/power-xpert-gateway-ups-card/eaton-pxgx-ups-card-user-guide-164202123.pdf>
+- Eaton, Industrial Gateway Modbus map UID 245 (opened in part, not mapped): <https://www.eaton.com/content/dam/eaton/products/backup-power-ups-surge-it-power-distribution/power-management-software-connectivity/eaton-INDGW-modbus-map-UID245.pdf>
+- Eaton, EM20 M/MH Modbus communication (excerpts opened): <https://pdf.directindustry.com/pdf/eaton/em20-modbus-communication/5067-952809.html>
 - qbs-attribution:eaton_93pm Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/93pm), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_93pm -->
 - qbs-attribution:eaton_bladeups Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/bladeups), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_bladeups -->
 - qbs-attribution:eaton_em19_m Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/em19-m), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_em19_m -->
-- qbs-attribution:eaton_em20 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/em20), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_em20 -->
 - qbs-attribution:eaton_em22_din Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/em22-din), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_em22_din -->
 - qbs-attribution:eaton_iq100 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/iq100-iq130-iq140-iq150), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_iq100 -->
 - qbs-attribution:eaton_iq250_iq260 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton-power-meter/iq250-iq260), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:eaton_iq250_iq260 -->

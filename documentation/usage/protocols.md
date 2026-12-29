@@ -1029,8 +1029,8 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `delta_rpi_h_series` | Delta RPI H3 to H5A solar inverters (variants 207-211, 85, 88) | Delta serial |
 | `delta_rpi_m_series` | Delta RPI M6 to M30 solar inverters (variants 200-206) | Delta serial |
 | `delta_rpi_sunspec` | Delta RPI inverters switched to SunSpec (models 103, 120-123, 160) | Modbus RTU |
-| `dent_powerscout_3037` | DENT Instruments PowerScount 3037 (partial preview map) | Modbus RTU |
-| `dent_powerscout_3_8_viewpoint` | DENT Instruments 3-8, ViewPoint (partial preview map) | Modbus RTU |
+| `dent_powerscout_3037` | DENT Instruments PowerScout 3037 | Modbus RTU |
+| `dent_powerscout_3_8_viewpoint` | DENT Instruments PowerScout 3, 18 (ViewPoint) | Modbus RTU |
 | `deye_sunsynk` | Deye / Sunsynk single-phase hybrid inverters, core monitoring subset | Modbus |
 | `deye_sunsynk_3ph_hv` | Deye / Sunsynk three-phase high-voltage hybrid inverters (SG01HP3 / SG02HP3) | Modbus |
 | `deye_sunsynk_3ph_lv` | Deye / Sunsynk three-phase low-voltage hybrid inverters (SG04LP3 / SG05LP3) | Modbus |
@@ -1039,10 +1039,10 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `dornscheidt_pro380` | KDK Dornscheidt PRO380 Modbus three-phase energy meters (same map as Inepro) | Modbus RTU |
 | `eastron_eastron_sdm120m` | Eastron SDM120M single-phase energy meter | Modbus RTU |
 | `easun_smg_ii` | EASUN / ISolar SMG II inverters and compatible white-label units (RS-232) | Modbus RTU |
-| `eaton_93pm` | Eaton 93PM (partial preview map) | Modbus RTU |
-| `eaton_bladeups` | Eaton BladeUPS (partial preview map) | Modbus RTU |
+| `eaton_93pm` | Eaton 93PM, PXGX card (partial map) | Modbus TCP |
+| `eaton_bladeups` | Eaton BladeUPS, PXGX card (partial map) | Modbus TCP |
 | `eaton_em19_m` | Eaton EM19 M (partial preview map) | Modbus RTU |
-| `eaton_em20` | Eaton EM20 (partial preview map) | Modbus RTU |
+| `eaton_em20` | Eaton EM20 M (partial map) | Modbus RTU |
 | `eaton_em22_din` | Eaton EM22-DIN (partial preview map) | Modbus RTU |
 | `eaton_iq100` | Eaton IQ100 Series / IQ130 / IQ140 / IQ150 (partial preview map) | Modbus RTU |
 | `eaton_iq250_iq260` | Eaton IQ250, IQ260 (partial preview map) | Modbus RTU |

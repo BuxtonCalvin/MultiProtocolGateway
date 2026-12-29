@@ -60,8 +60,8 @@ Delta,RPI H3A to M50A solar inverters (variants 212-222),delta_rpi_gen2,Serial,h
 Delta,RPI inverters switched to SunSpec (Modbus RTU),delta_rpi_sunspec,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
 Delta,DPM 520,delta_dpm_520,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
 Delta,DPM 530,delta_dpm_530,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Delta.md
-DENT Instruments,PowerScount 3037,dent_powerscout_3037,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Dent.md
-DENT Instruments,"3-8, ViewPoint",dent_powerscout_3_8_viewpoint,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Dent.md
+DENT Instruments,PowerScout 3037,dent_powerscout_3037,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Dent.md
+DENT Instruments,"PowerScout 3, 18 (ViewPoint)",dent_powerscout_3_8_viewpoint,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Dent.md
 Deye / Sunsynk,"Single-phase hybrid inverter (SG01/02/03/04/05LP1, US split-phase SG01LP1-US), core monitoring map",deye_sunsynk,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md
 Deye / Sunsynk,"Single-phase hybrid inverter (SG01/02/03/04/05LP1, US split-phase SG01LP1-US), full map",deye_sunsynk_hybrid,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md
 Deye / Sunsynk,Three-phase low-voltage hybrid inverter (SG04LP3 / SG05LP3),deye_sunsynk_3ph_lv,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Deye_Sunsynk.md

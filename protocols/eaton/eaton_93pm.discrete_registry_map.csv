@@ -1,0 +1,12 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Eaton PXGX UPS Card User's Guide 164000972 Rev 1, Table 11 (sample alarms).",,,,,,,,,,,,
+# PROTOCOL: Modbus TCP. FC02. 0-based addresses. 1 = alarm active. Not hardware tested.,,,,,,,,,,,,
+1057,autilityoutoflimits,aUtilityOutOfLimits,,USHORT,,,R,,sample alarm,,,
+1062,ainternalcommfail,aInternalCommFail,,USHORT,,,R,,sample alarm,,,
+1067,abattvoltshigh,aBattVoltsHigh,,USHORT,,,R,,sample alarm,,,
+1069,acheckpowersupply,aCheckPowerSupply,,USHORT,,,R,,sample alarm,,,
+1070,achecklogicsupply,aCheckLogicSupply,,USHORT,,,R,,sample alarm,,,
+1072,aheatsinkovertemp,aHeatsinkOverTemp,,USHORT,,,R,,sample alarm,,,
+1073,acheckheatsinksensor,aCheckHeatsinkSensor,,USHORT,,,R,,sample alarm,,,
+1074,arectifier125overi,aRectifier125OverI,,USHORT,,,R,,sample alarm,,,
+1091,ainverteroffcommand,aInverterOffCommand,,USHORT,,,R,,sample alarm,,,

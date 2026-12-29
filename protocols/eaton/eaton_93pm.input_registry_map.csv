@@ -1,0 +1,33 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+# SOURCES: Eaton Power Xpert Gateway PXGX UPS Card User's Guide 164000972 Rev 1; a public device preview.,,,,,,,,,,,,
+"# qbs-attribution:eaton_93pm Register preview from Quantum Bit Solutions 'Modbus Device Maps' (eaton/93pm), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
+# PROTOCOL: Modbus TCP through the PXGX UPS card. FC04 (FC03 returns the same data). 0-based addresses. High word first. Unit ID 1 is the UPS summary. Not hardware tested.,,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. The guide's sample register table plus preview rows the guide does not list (those are unverified). The card's web page exports the full map.,,,,,,,,,,,,
+"# STATIC: identity, software version and rating rows are read once at startup.",,,,,,,,,,,,
+1032,vendorname,VendorName,,ASCII.64,,startup,R,,Eaton PXGX guide,,,diagnostic
+1064,modelname,ModelName,,ASCII.64,,startup,R,,Eaton PXGX guide,,,diagnostic
+1096,idisplayname,iDisplayName,,ASCII.64,,startup,R,,Eaton PXGX guide,,,diagnostic
+1128,idevicetype,iDeviceType,,ASCII.64,,startup,R,,Eaton PXGX guide,,,diagnostic
+1192,ideviceid,iDeviceID,,ASCII.64,,startup,R,,Eaton PXGX guide,,,diagnostic
+1256,ideviceguid,iDeviceGuid,,ASCII.40,,startup,R,,Eaton PXGX guide,,,diagnostic
+1276,serialnumber,SerialNumber,,ASCII.64,,startup,R,,Eaton PXGX guide,,,diagnostic
+1308,softwareversion,SoftwareVersion,,FLOAT32,,startup,R,,Eaton PXGX guide,,,diagnostic
+1357,nominal_input_voltage_l_l_idevicevoltsinrating,Nominal Input Voltage (L-L) iDeviceVoltsInRating,,UINT,,startup,R,,Preview row; address moved down one to match Eaton's 0-based numbering. No scale published.,,,diagnostic
+1359,nominal_output_voltage_l_l_idevicevoltsoutrating,Nominal Output Voltage (L-L) iDeviceVoltsOutRating,,UINT,,startup,R,,Preview row; address moved down one to match Eaton's 0-based numbering. No scale published.,,,diagnostic
+1669,nominal_input_frequency_inominalinputfrequency,Nominal Input Frequency iNominalInputFrequency,,USHORT,,startup,R,,Preview row; address moved down one to match Eaton's 0-based numbering. No scale published.,,,diagnostic
+1810,output_current_rating_ideviceampsrating,Output Current Rating iDeviceAmpsRating,,USHORT,,,R,,Preview row; address moved down one to match Eaton's 0-based numbering. No scale published.,,,
+3000,status_sstatus,Status sStatus,,USHORT,,,R,,Preview row; address moved down one to match Eaton's 0-based numbering. No scale published.,,,
+4050,macvoutc,mACVoutC,V,FLOAT32,,,R,,Eaton PXGX guide,voltage,measurement,
+4058,macvbypassa,mACVbypassA,V,FLOAT32,,,R,,Eaton PXGX guide,voltage,measurement,
+4060,macvbypassb,mACVbypassB,V,FLOAT32,,,R,,Eaton PXGX guide,voltage,measurement,
+4062,macvbypassc,mACVbypassC,V,FLOAT32,,,R,,Eaton PXGX guide,voltage,measurement,
+4377,mdcvbatt,mDCVbatt,V,FLOAT32,,,R,,Eaton PXGX guide,voltage,measurement,
+5022,maciina,mACIinA,A,FLOAT32,,,R,,Eaton PXGX guide,current,measurement,
+5024,maciinb,mACIinB,A,FLOAT32,,,R,,Eaton PXGX guide,current,measurement,
+5026,maciinc,mACIinC,A,FLOAT32,,,R,,Eaton PXGX guide,current,measurement,
+5028,maciouta,mACIoutA,A,FLOAT32,,,R,,Eaton PXGX guide,current,measurement,
+6202,output_pf_mpfdispout,Output PF mPFdispOut,,FLOAT32,,,R,,Preview row; address moved down one to match Eaton's 0-based numbering.,,,
+7002,output_kw_hours_moutputkwhour,Output KW Hours mOutputKWHour,kWh,FLOAT32,,,R,,Preview row; address moved down one to match Eaton's 0-based numbering.,energy,total_increasing,
+12000,ambient_temperature_mtempambient,Ambient Temperature mTempAmbient,°C,FLOAT32,,,R,,Preview row; address moved down one to match Eaton's 0-based numbering.,temperature,measurement,
+17016,common_battery_scommonbattery,Common Battery sCommonBattery,,USHORT,,,R,,Preview row; address moved down one to match Eaton's 0-based numbering. No scale published.,,,
+17027,load_power_off_sloadpoweroff,Load Power Off sLoadPowerOff,,USHORT,,,R,,Preview row; address moved down one to match Eaton's 0-based numbering. No scale published.,,,

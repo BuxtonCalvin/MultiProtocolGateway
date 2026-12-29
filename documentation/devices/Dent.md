@@ -1,8 +1,8 @@
 # DENT Instruments - Scraper Setup Guide
 
-> **Supported Models:** PowerScount 3037, 3-8, ViewPoint
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Supported Models:** PowerScout 3037, PowerScout 3, PowerScout 18
+> **Protocol:** Modbus RTU over RS485 (PowerScout 3037 also Modbus TCP)
+> **Status:** Mapped from manufacturer manuals. Not confirmed on hardware
 
 ---
 
@@ -21,8 +21,8 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `dent_powerscout_3037` | PowerScount 3037 | Preview only (partial) | 12 holding | 0 | 0 |
-| `dent_powerscout_3_8_viewpoint` | 3-8, ViewPoint | Preview only (partial) | 12 holding | 0 | 0 |
+| `dent_powerscout_3037` | PowerScout 3037 | Manual and transcription (no +/- and net blocks) | 64 holding | 0 | 14 |
+| `dent_powerscout_3_8_viewpoint` | PowerScout 3, 18 (ViewPoint) | Manufacturer manual | 57 holding | 0 | 7 |
 
 ---
 
@@ -30,15 +30,15 @@
 
 | Setting | Value |
 | --- | --- |
-| Interface | RS485 (some models also offer Modbus TCP) |
-| Baud | 9600 in the protocol file (assumed) |
-| Unit ID | 1 (assumed) |
+| Interface | RS485 |
+| Serial | 9600 8N1 |
+| Unit ID | 1 (factory default); a PowerScout 18 uses one address per element |
 
 ---
 
 ## 3. Startup (Static) Registers
 
-Identity and transformer-ratio rows are marked `startup` and read once per connection. The table above counts them; `0` means the source lists none.
+Model, serial, firmware, CT setup and the data scalar are read once per connection. Restart MPG after changing the data scalar.
 
 ---
 
@@ -54,25 +54,25 @@ address = 1
 read_interval = 10
 bridge = transport.mqtt
 device_manufacturer = DENT Instruments
-device_model = PowerScount 3037
+device_model = PowerScout 3037
 ```
 
 ---
 
 ## Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **Nothing has been confirmed on hardware.**
+- Power and energy (4000-4060) are scaled by the meter's data scalar register (0-6). Power factor is 0.01.
+- 32-bit values are low word first. The earlier preview map assumed high word first.
+- Line frequency is published raw because neither manual gives its scale.
+- CT and volts/amps multipliers are shown as configured and are not applied by MPG.
+- `dent_powerscout_3037` omits the positive, negative and net measurement blocks. Its registers 4028-4061 come from a third-party transcription and match DENT's PowerScout 3 manual.
+- The two maps share 54 registers. They differ in setup registers: 4300-4302 (PowerScout 3/18) against 4510, 4601-4615 and 10099-10100 (3037).
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:dent_powerscout_3037 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (dent-instruments/powerscount-3037), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:dent_powerscout_3037 -->
-- qbs-attribution:dent_powerscout_3_8_viewpoint Register preview from Quantum Bit Solutions 'Modbus Device Maps' (powerscout/3-8-viewpoint), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:dent_powerscout_3_8_viewpoint -->
-- `protocols/dent/dent_powerscout_3037.json` and its CSV map(s)
-- `protocols/dent/dent_powerscout_3_8_viewpoint.json` and its CSV map(s)
+- DENT Instruments, Operator's Guide: PowerScout 3037, January 14 2016 (opened in part): <https://manualmachine.com/aciautomationcomponents/powerscout3037powermeter/16918567-instruction-sheet>
+- DENT Instruments, PowerScout 3 / PowerScout 18 User's Manual, October 25 2010 (opened): <https://www.dentinstruments.com/wp-content/uploads/2022/09/powerscout3-powerscout18-user-manual.pdf>
+- AGG Software, PowerScout 3037 register transcription (opened; first 50 of 178 registers): <https://www.aggsoft.com/modbus-data-logging/dent-instruments.htm>

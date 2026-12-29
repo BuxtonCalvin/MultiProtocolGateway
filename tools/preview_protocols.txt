@@ -1,12 +1,5 @@
 # Preview-only protocols still waiting for research, one per line, in alphabetical order.
 # Remove a protocol once it has been researched, whatever the outcome.
-dent_powerscout_3037
-dent_powerscout_3_8_viewpoint
-eaton_93pm
-eaton_bladeups
-eaton_em19_m
-eaton_em20
-eaton_em22_din
 eaton_iq100
 eaton_iq250_iq260
 eaton_iq_dp_4000

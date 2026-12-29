@@ -1,12 +1,12 @@
 {
-  "transport": "modbus_rtu",
-  "baud": 9600,
+  "transport": "modbus_tcp",
+  "port": 502,
   "byteorder": "big",
   "batch_size": 32,
   "address": 1,
-  "send_holding_register": true,
-  "send_input_register": false,
+  "send_holding_register": false,
+  "send_input_register": true,
   "send_coil_register": false,
-  "send_discrete_register": false,
-  "note": "Eaton 93PM: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "send_discrete_register": true,
+  "note": "Eaton 93PM through a PXGX UPS card (assumed interface). Partial map, not confirmed on hardware."
 }
