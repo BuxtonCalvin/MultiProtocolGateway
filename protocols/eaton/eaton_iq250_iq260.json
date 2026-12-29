@@ -2,11 +2,14 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 8,
+  "batch_size": 64,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Eaton IQ250, IQ260: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Eaton IQ250/260 (IB02601006E). Baud and unit ID are assumed; not hardware tested.",
+  "context_variables": {
+    "energy_scale": "10**(({power_and_energy_format}//16)%8)/10**({power_and_energy_format}%8)/1000"
+  }
 }
