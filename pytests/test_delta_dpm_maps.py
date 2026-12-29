@@ -1,4 +1,4 @@
-# Description: Tests for the DPM-C520 map.
+# Description: Tests for the DPM-C520 and DPM-C530 maps.
 # File: test_delta_dpm_maps.py
 #
 # Copyright 2026 Kevin Burke
@@ -16,7 +16,7 @@
 # limitations under the License.
 
 """
-Tests for the DPM-C520 map.
+Tests for the DPM-C520 and DPM-C530 maps.
 """
 
 from __future__ import annotations
@@ -75,5 +75,41 @@ def test_read_only_startup_rows_and_no_attribution() -> None:
     assert all(e.write_mode == WriteMode.READ for e in entries.values())
     text: str = (PROTOCOLS / f"{NAME}.holding_registry_map.csv").read_text(encoding="utf-8")
     assert text.count(",startup,R,") == 8
+    assert "qbs" not in text.lower()
+    assert "PARTIAL MAP" not in text
+
+
+C530: str = "delta_dpm_530"
+
+
+@pytest.mark.parametrize(
+    ("variable", "address"),
+    [
+        ("voltage_a_n", 256),
+        ("active_energy_delivered", 348),
+        ("demand_per_floor_area", 444),
+        ("fundamental_apparent_power_c", 486),
+    ],
+)
+def test_c530_anchor_addresses(variable: str, address: int) -> None:
+    assert _entries(C530, HOLDING)[variable].register == address
+
+
+def test_c530_energy_is_a_low_word_first_float() -> None:
+    packed: bytes = struct.pack(">f", 1234.5)
+    values = _decode(
+        C530, HOLDING, {"active_energy_delivered": packed[2:] + packed[:2]}
+    )
+    assert values["active_energy_delivered"] == pytest.approx(1234.5)
+
+
+def test_c530_read_only_startup_rows_and_no_attribution() -> None:
+    entries: dict[str, registry_map_entry] = _entries(C530, HOLDING)
+    assert len(entries) == 118
+    assert all(e.write_mode == WriteMode.READ for e in entries.values())
+    text: str = (PROTOCOLS / f"{C530}.holding_registry_map.csv").read_text(
+        encoding="utf-8"
+    )
+    assert text.count(",startup,R,") == 9
     assert "qbs" not in text.lower()
     assert "PARTIAL MAP" not in text

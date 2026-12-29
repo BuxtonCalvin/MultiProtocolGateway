@@ -1009,9 +1009,9 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `carlo_em300_et300` | Carlo Gavazzi EM330, EM340, ET330, ET340 three-phase meters | Modbus RTU |
 | `carlo_em530_em540` | Carlo Gavazzi EM530 / EM540 three-phase meters | Modbus RTU |
 | `cewe_cdm` | Cewe CDM (partial preview map) | Modbus RTU |
-| `cewe_prometer` | Cewe Prometer (partial preview map) | Modbus RTU |
-| `cewe_prometer_100` | Cewe Prometer 100 (partial preview map) | Modbus RTU |
-| `chint_cps` | Chint CPS (partial preview map) | Modbus RTU |
+| `cewe_prometer` | Cewe Prometer (partial map) | Modbus RTU |
+| `cewe_prometer_100` | Cewe Prometer 100 | Modbus RTU |
+| `chint_cps` | Chint CPS | Modbus RTU |
 | `chint_ddsu666` | Chint DDSU666 and DDSU666-CT single-phase meters | Modbus RTU |
 | `chint_ddsu666_h` | Chint DDSU666-H (partial preview map) | Modbus RTU |
 | `chint_dtsu666` | Chint DSU666,DTSU666 (core block) | Modbus RTU |
@@ -1022,9 +1022,9 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `danfoss_slx` | Danfoss SLX inverters | ComLynx serial or EtherLynx |
 | `danfoss_tlx` | Danfoss TripleLynx TLX, TLX Pro and TLX Pro+ inverters (also FLX) | ComLynx serial or EtherLynx |
 | `danfoss_ulx` | Danfoss UniLynx ULX inverters | ComLynx serial |
-| `delab_pqm` | Delab PQM (partial preview map) | Modbus RTU |
+| `delab_pqm` | Delab PQM-1000s | Modbus RTU |
 | `delta_dpm_520` | Delta DPM-C520 power meter | Modbus RTU |
-| `delta_dpm_530` | Delta DPM 530 (partial preview map) | Modbus RTU |
+| `delta_dpm_530` | Delta DPM-C530 power meter | Modbus RTU |
 | `delta_rpi_gen2` | Delta RPI H3A to M50A solar inverters (variants 212-222) | Delta serial |
 | `delta_rpi_h_series` | Delta RPI H3 to H5A solar inverters (variants 207-211, 85, 88) | Delta serial |
 | `delta_rpi_m_series` | Delta RPI M6 to M30 solar inverters (variants 200-206) | Delta serial |

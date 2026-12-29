@@ -105,7 +105,7 @@ The registers, types and units come from Chint's operation manual (ZTY0.464.1224
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `chint_cps` | CPS | Preview only (partial) | 12 input | 0 | 0 |
+| `chint_cps` | CPS | Third-party transcription | 25 input | 0 | 0 |
 | `chint_ddsu666_h` | DDSU666-H | Preview only (partial) | 12 input | 1 | 1 |
 | `chint_dtsu666` | DSU666,DTSU666 | Secondary-source block | 30 holding | 1 | 5 |
 
@@ -126,6 +126,25 @@ device_manufacturer = Chint
 device_model = CPS
 ```
 
+### CPS notes
+
+`chint_cps` holds all 25 registers from the AGG Software table, with its scales. It has not been checked against Chint Power's manual. MPPT 2 voltage (register 39) has no scale in the source, so it is raw.
+
+### DDSU666-H preview warning
+
+**Do not rely on `chint_ddsu666_h`.** Its rows are not the meter's own registers. They match Huawei SUN2000 inverter registers with the leading digit removed (the DDSU666-H is sold with Huawei inverters):
+
+| Preview row | Huawei register | Quantity |
+| --- | --- | --- |
+| 15 | 30015 | Serial number |
+| 71, 73, 75, 77 | 30071-30077 | String count and ratings |
+| 2000, 2016 | 32000, 32016 | Inverter state, PV voltage |
+| 2085, 2087, 2106 | 32085, 32087, 32106 | Frequency, temperature, total yield |
+| 7117 | 37117 | Meter power factor |
+| 10000 | 40000 | System time |
+
+The addresses in the map are therefore wrong for either device. Use `huawei_sun2000` for the inverter. The map is left unchanged until it is decided whether to remove it. Sources opened: <https://www.aggsoft.com/modbus-data-logging/chint-instrument.htm>.
+
 ### Accuracy and Limits
 
 - **No map here has been confirmed on hardware.**
@@ -137,7 +156,7 @@ device_model = CPS
 
 ### Sources for These Protocols
 
-- qbs-attribution:chint_cps Register preview from Quantum Bit Solutions 'Modbus Device Maps' (chint-power/cps), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:chint_cps -->
+- AGG Software, *Chint Power (CPS) - MODBUS Measurements*: <https://www.aggsoft.com/modbus-data-logging/chint-power.htm> (opened)
 - qbs-attribution:chint_ddsu666_h Register preview from Quantum Bit Solutions 'Modbus Device Maps' (chint-instrument/ddsu666-h), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:chint_ddsu666_h -->
 - qbs-attribution:chint_dtsu666 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (chint-instrument/dsu666-dtsu666), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:chint_dtsu666 -->
 - `protocols/chint/chint_cps.json` and its CSV map(s)

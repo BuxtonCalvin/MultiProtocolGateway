@@ -1,8 +1,8 @@
 # Delab - Scraper Setup Guide
 
-> **Supported Models:** PQM
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Supported Models:** PQM-1000s (`delab_pqm`)
+> **Protocol:** Modbus RTU over RS485 (plug-in module A-01s or A-01sp)
+> **Status:** Map from the maker's register map 2.0.02. Not confirmed on hardware
 
 ---
 
@@ -21,7 +21,7 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `delab_pqm` | PQM | Preview only (partial) | 12 holding | 0 | 0 |
+| `delab_pqm` | PQM-1000s | Maker's register map | 312 holding | 0 | 5 |
 
 ---
 
@@ -29,7 +29,7 @@
 
 | Setting | Value |
 | --- | --- |
-| Interface | RS485 (some models also offer Modbus TCP) |
+| Interface | RS485 through the A-01s / A-01sp module |
 | Baud | 9600 in the protocol file (assumed) |
 | Unit ID | 1 (assumed) |
 
@@ -37,7 +37,7 @@
 
 ## 3. Startup (Static) Registers
 
-Identity and transformer-ratio rows are marked `startup` and read once per connection. The table above counts them; `0` means the source lists none.
+Device code, version, CT ratio, VT ratio and demand interval are read once per connection.
 
 ---
 
@@ -60,16 +60,16 @@ device_model = PQM
 
 ## Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **Nothing has been confirmed on hardware.**
+- The register map does not state the function code, word order, baud rate or unit ID. FC03, high word first, 9600 and 1 are assumed.
+- The maker marks only the harmonic spectrum values as secondary side. MPG multiplies voltage harmonics by the VT ratio and current harmonics by the CT ratio, and applies no ratio elsewhere.
+- Energies are 64-bit (8 bytes) in the maker's map.
+- The settings are printed at both `0x0F00` and `0xFF00`; MPG reads `0x0F00`.
+- Not mapped: waveform blocks and the odd-order copy of the harmonics.
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:delab_pqm Register preview from Quantum Bit Solutions 'Modbus Device Maps' (delab/pqm), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:delab_pqm -->
-- `protocols/delab/delab_pqm.json` and its CSV map(s)
+- Delab, *PQM-1000s Register Map Ver 2.0.02*: <https://www.delab.com.my/wp-content/uploads/2020/08/Modbus-Reg-Map-PQM1000s-2.0.02-.pdf> (opened)
+- `protocols/delab/delab_pqm.json` and its CSV map

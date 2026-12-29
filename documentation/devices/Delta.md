@@ -198,7 +198,7 @@ The CRC follows the guide's test vector (the ASCII string `123456789` gives `0xB
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
 | `delta_dpm_520` | DPM-C520 | Maker's manual | 71 holding | 0 | 8 |
-| `delta_dpm_530` | DPM 530 | Preview only (partial) | 12 holding | 0 | 0 |
+| `delta_dpm_530` | DPM-C530 | Maker's manual | 118 holding | 0 | 9 |
 
 Configuration follows the usual form; change `protocol_version` to the protocol you need.
 
@@ -228,7 +228,9 @@ device_model = DPM 520
 
 - DPM-C520: Delta Electronics, *Multi-functional Power Meter DPM-C520 User Manual*, section 7.1 (no revision printed), <https://www.automatikosbiuras.lt/app/default/files-module/local/products_files/ab00851-dpm-c520-delta-electronics-user-manual.pdf> (opened, a distributor's copy).
 - **DPM-C520 limits:** not hardware tested. Function 03, floats low word first, at most 50 registers per read, default 9600 8N1 and address 1. Energy word order is assumed to match the floats. CT and PT settings are published and applied to nothing. Maximum, minimum and alarm blocks are not mapped. This bullet overrides the preview assumptions above for this model.
-- **DPM-530 difference:** its preview map gives `FLOAT32` at 0x15C and big-endian word order, where the C520 manual gives `uint` and low word first. It has not been changed.
-- qbs-attribution:delta_dpm_530 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (delta/dpm-530), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:delta_dpm_530 -->
+- **DPM-C530 limits:** not hardware tested. Function 03, floats low word first, default 9600 8N1 and address 1. The manual does not give the word order of the one 32-bit integer (running time); low word first is assumed. No ratio is applied. Not mapped: peak date stamps, maximum, minimum, alarm, tariff, harmonic (function 0xFE) and writable settings. This bullet overrides the preview assumptions above for this model.
+- **C530 against C520:** 65 rows are the same. The six energy rows at 0x15C-0x166 differ: the C520 manual gives `uint` in Wh, varh and VAh, the C530 manual gives `Float` in kWh, kvarh and kVAh. The C530 map adds 47 rows. The two maps are kept separate.
+- **Manual wording to check:** 0x16A is printed with the same name as 0x15C, and 0x16E and 0x172 read "delivered to received". They may be net values.
+- DPM-C530: Delta Electronics, *Multi-functional Power Meter DPM-C530 Series Operation Manual* (`DELTA_IA-OMS_DPM-C530_C530E_C532_OM_EN_20250918`), chapter 5: <https://c-profil.se/wp-content/uploads/2026/02/DELTA_IA-OMS_DPM-C530_C530E_C532_OM_EN_20250918.pdf> (opened).
 - `protocols/delta/delta_dpm_520.json` and its CSV map(s)
 - `protocols/delta/delta_dpm_530.json` and its CSV map(s)

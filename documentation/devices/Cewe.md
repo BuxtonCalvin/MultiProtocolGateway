@@ -2,7 +2,7 @@
 
 > **Supported Models:** CDM, Prometer, Prometer 100
 > **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Status:** Prometer 100 from the maker's Modbus annex; Prometer and CDM are partial. Not confirmed on hardware
 
 ---
 
@@ -22,8 +22,8 @@
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
 | `cewe_cdm` | CDM | Preview only (partial) | 12 holding | 0 | 0 |
-| `cewe_prometer` | Prometer | Preview only (partial) | 12 holding | 0 | 0 |
-| `cewe_prometer_100` | Prometer 100 | Preview only (partial) | 12 input | 0 | 0 |
+| `cewe_prometer` | Prometer | Third-party transcription and one preview row (partial) | 47 holding | 0 | 4 |
+| `cewe_prometer_100` | Prometer 100 | Maker's Modbus annex | 267 input | 0 | 10 |
 
 ---
 
@@ -71,9 +71,23 @@ device_model = CDM
 
 ---
 
+### Prometer 100 notes
+
+- Source: Cewe, *Annex - Prometer 100 MODBUS protocol Ver (0B01)*. Opened.
+- The maker numbers registers from 1; the map uses the number minus 1. The annex does not say so. The AGG Software transcription and the offsets for the ratio and voltage rows support it.
+- The annex does not name the function code. FC04 comes from the AGG Software transcription.
+- Word order: the annex prints FLOAT values low word first and unsigned 32/64-bit values high word first. AGG Software says 32-bit values are high word first. The map follows the maker.
+- Not mapped: protocol version (the two sources' addressing disagrees), clock, billing date stamps, SIP logger, minute and daily frozen blocks, and time-of-use tables.
+
+### Prometer notes
+
+- Source: AGG Software, *Cewe (Prometer) - MODBUS Mapping*. Opened; it shows 50 of 76 registers. Rows 0-90 are used.
+- Registers 92, 94, 96 and 154 (voltage harmonic block) are left out because their layout is not clear.
+- Register 464 (imported energy, FLOAT64) is still from the public preview.
+
 ### CDM research note
 
-Searched for a Cewe CDM register manual or a third-party transcription and found none, so `cewe_cdm` is unchanged. Two documents turned up and were not used because they describe other products: the Cewe Digital Programmable Transducer manual, and the Marcom GW-DLMS-CEWE-INST gateway manual for the Prometer. Neither was opened in full.
+Searched for a Cewe CDM register manual or a third-party transcription and found none, so `cewe_cdm` is unchanged. A later search found a partial register table for the CDM at <https://www.aggsoft.com/modbus-data-logging/cewe.htm>; it has not been used yet. Two documents turned up and were not used because they describe other products: the Cewe Digital Programmable Transducer manual, and the Marcom GW-DLMS-CEWE-INST gateway manual for the Prometer. Neither was opened in full.
 
 ---
 
@@ -81,7 +95,8 @@ Searched for a Cewe CDM register manual or a third-party transcription and found
 
 - qbs-attribution:cewe_cdm Register preview from Quantum Bit Solutions 'Modbus Device Maps' (cewe/cdm), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:cewe_cdm -->
 - qbs-attribution:cewe_prometer Register preview from Quantum Bit Solutions 'Modbus Device Maps' (cewe/prometer), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:cewe_prometer -->
-- qbs-attribution:cewe_prometer_100 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (cewe/prometer-100), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:cewe_prometer_100 -->
+- Cewe, *Annex - Prometer 100 MODBUS protocol Ver (0B01)*: <https://www.metermarket.co.uk/assets/product-downloads/ModBus-Mapping-of-Prometer-100.pdf>
+- AGG Software, Cewe register tables: <https://www.aggsoft.com/modbus-data-logging/cewe.htm>
 - `protocols/cewe/cewe_cdm.json` and its CSV map(s)
 - `protocols/cewe/cewe_prometer.json` and its CSV map(s)
 - `protocols/cewe/cewe_prometer_100.json` and its CSV map(s)
