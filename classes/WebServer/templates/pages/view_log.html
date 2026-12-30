@@ -85,7 +85,10 @@
       .replace(/\[(DEBUG)\]/g,           '<span class="log-level-debug">[$1]</span>')
       .replace(/\[(TRACE)\]/g,           '<span class="log-level-trace">[$1]</span>')
       // Logger / module name (dotted word after the level badge, before the colon)
-      .replace(/(\])\s+([\w.]+):/,       '$1 <span class="log-logger">$2</span>:')
+      .replace(/(\](?:<\/span>)?)\s+([\w.]+):/, function (match, prefix, logger) {
+        var cls = logger.startsWith('classes.') ? 'log-logger-classes' : 'log-logger';
+        return prefix + ' <span class="' + cls + '">' + logger + ':</span>';
+      })
       // HTTP status codes — match uvicorn access log format: HTTP/x.x" NNN
       // and httpx/httpcore format: "HTTP/x.x NNN" or HTTP/x.x NNN OK
       .replace(

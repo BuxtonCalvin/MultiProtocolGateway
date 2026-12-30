@@ -923,8 +923,8 @@ aside .theme-input {
 .log-level-error    { color: #f87171; font-weight: 700; } /* red-400 — also used for CRITICAL, see view_log.html's colorizer */
 .log-level-warning  { color: #facc15; font-weight: 600; } /* yellow-400 */
 .log-level-info     { color: #34d399; }                   /* emerald-400 */
-.log-level-debug    { color: #94a3b8; }                   /* slate-400  */
-.log-level-trace    { color: #c084fc; }                   /* purple-400 */
+.log-level-debug    { color: #c084fc; }                   /* purple-400  */
+.log-level-trace    { color: #ca0e18; }                   /* red-400 */
 
 .log-http-2xx { color: #34d399; } /* green  — success       */
 .log-http-3xx { color: #60a5fa; } /* blue   — redirect      */
@@ -933,6 +933,7 @@ aside .theme-input {
 
 .log-timestamp { color: #64748b; } /* slate-500 */
 .log-logger    { color: #7dd3fc; } /* sky-300 */
+.log-logger-classes { color: #2dd4bf; } /* teal-400 */
 
 /* stylelint-enable color-no-hex, declaration-property-value-disallowed-list */
 
