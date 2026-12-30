@@ -243,7 +243,7 @@
 | [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices; preview-based maps for SEM3 Series, SICAM P | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
 | [Sinotimer](Sinotimer.md) | DDS578 | RS485 | Modbus RTU (not hardware tested) | [Sinotimer.md](Sinotimer.md) |
 | [SmartProcess](SmartProcess.md) | SMARTRAIL X835 | RS485 | Modbus RTU (not hardware tested) | [SmartProcess.md](SmartProcess.md) |
-| [Socomec](Socomec.md) | DIRIS A-10, A-20, A14, A-40, A-100 (also with SunSpec), B-10 and Digiware S-135 multifunction meters, ATyS aM0 transfer switch controller; Countis E-series, ECi2 and P-series meters; preview-based maps for Countis E63, Countis ECI3, DIRIS,D30,D50,D70, DIRIS I31, DIRIS U10, DIRIS U20, DIRIS U30, Masterys, Multis L20, Multis L40, NETYS PR,NETYS RT,ITYS | RS485 / Ethernet / M-Bus | Modbus RTU / TCP, M-Bus | [Socomec.md](Socomec.md) |
+| [Socomec](Socomec.md) | DIRIS A-10, A-20, A14, A-40, A-100 (also with SunSpec), B-10 and Digiware S-135 multifunction meters, Digiware I-31 and U-10/20/30 modules, Masterys and NETYS/ITYS UPS, Multis L40, ATyS aM0 transfer switch controller; Countis E-series, ECi2 and P-series meters; preview-based maps for Countis E63, Countis ECI3, DIRIS,D30,D50,D70 | RS485 / Ethernet / M-Bus | Modbus RTU / TCP, M-Bus | [Socomec.md](Socomec.md) |
 | [Tense](Tense.md) | TPM 05 | RS485 | Modbus RTU (not hardware tested) | [Tense.md](Tense.md) |
 | [Trinity](Trinity.md) | EM9400, Goblin, Infinity, NF29, PowerPro, Xpert | RS485 | Modbus RTU (not hardware tested) | [Trinity.md](Trinity.md) |
 | [Tyco Electronics](Tyco_Electronics.md) | Integra 1630 | RS485 | Modbus RTU (not hardware tested) | [Tyco_Electronics.md](Tyco_Electronics.md) |

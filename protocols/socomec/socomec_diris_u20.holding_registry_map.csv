@@ -1,18 +1,48 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:socomec_diris_u20 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-u20), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-36864,inst_measurement_network_date_of_last_instance_s,Inst Measurement Network Date of last instance s,,UINT,,,R,,Preview row.,,,
-36867,inst_measurement_network_frequency_hz,Inst Measurement Network Frequency Hz,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
-36869,inst_measurement_network_ph_n_voltage_v1_v,Inst Measurement Network Ph N voltage V1 V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-36871,inst_measurement_network_ph_n_voltage_v2_v,Inst Measurement Network Ph N voltage V2 V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-36873,inst_measurement_network_ph_n_voltage_v3_v,Inst Measurement Network Ph N voltage V3 V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-36875,inst_measurement_network_ph_ph_voltage_u12_v,Inst Measurement Network Ph ph voltage U12 V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-36877,inst_measurement_network_ph_ph_voltage_u23_v,Inst Measurement Network Ph ph voltage U23 V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-36879,inst_measurement_network_ph_ph_voltage_u31_v,Inst Measurement Network Ph ph voltage U31 V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-37123,inst_fundamental_measurement_network_ph_n_voltage_v1h1_v,Inst Fundamental measurement Network Ph N voltage v1h1 V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-37125,inst_fundamental_measurement_network_ph_n_voltage_v2h1_v,Inst Fundamental measurement Network Ph N voltage v2h1 V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-37127,inst_fundamental_measurement_network_ph_n_voltage_v3h1_v,Inst Fundamental measurement Network Ph N voltage v3h1 V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-37129,inst_fundamental_measurement_network_ph_n_voltage_vnh1_v,Inst Fundamental measurement Network Ph N voltage vnh1 V,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
+"# SOURCES: Socomec 'MODBUS tables of DIRIS Digiware U-20' v1.7.2 (2025-02 HTML communication table, opened). Cross-check: AGG Software transcription of the DIRIS U20 registers.",,,,,,,,,,,,
+"# PROTOCOL: Modbus, FC03, wire addresses as printed. The table gives no word order or serial settings for 32-bit values: high word first and 9600 baud are assumed.",,,,,,,,,,,,
+"# SCOPE: identification, operating hours, instantaneous and first-harmonic network voltages, phase angles and voltage THD. The DIRIS U20 of the earlier preview is taken to be the DIRIS Digiware U-20 (same registers).",,,,,,,,,,,,
+# STATIC: the product identification is read once per connection (startup); all other rows are polled.,,,,,,,,,,,,
+512_513,operating_time_total,Total operating hours counter,s,UINT,,,R,,,duration,total_increasing,diagnostic
+514_515,operating_time_partial,Partial operating hours counter,s,UINT,,,R,,,duration,total_increasing,diagnostic
+36867_36868,network_frequency,Frequency,0.001Hz,UINT,,,R,,,frequency,measurement,
+36869_36870,network_phase_1_n_voltage,Ph-N Voltage : V1,0.01V,UINT,,,R,,,voltage,measurement,
+36871_36872,network_phase_2_n_voltage,Ph-N Voltage : V2,0.01V,UINT,,,R,,,voltage,measurement,
+36873_36874,network_phase_3_n_voltage,Ph-N Voltage : V3,0.01V,UINT,,,R,,,voltage,measurement,
+36875_36876,network_line_12_voltage,Ph-Ph Voltage : U12,0.01V,UINT,,,R,,,voltage,measurement,
+36877_36878,network_line_23_voltage,Ph-Ph Voltage : U23,0.01V,UINT,,,R,,,voltage,measurement,
+36879_36880,network_line_31_voltage,Ph-Ph Voltage : U31,0.01V,UINT,,,R,,,voltage,measurement,
+37123_37124,network_fundamental_phase_1_n_voltage,Ph-N voltage: V1h1,0.01V,UINT,,,R,,,voltage,measurement,
+37125_37126,network_fundamental_phase_2_n_voltage,Ph-N voltage: V2h1,0.01V,UINT,,,R,,,voltage,measurement,
+37127_37128,network_fundamental_phase_3_n_voltage,Ph-N voltage: V3h1,0.01V,UINT,,,R,,,voltage,measurement,
+37129_37130,network_fundamental_neutral_voltage,Ph-N voltage: Vnh1,0.01V,UINT,,,R,,,voltage,measurement,
+37131,network_fundamental_phase_1_n_voltage_angle,Ph-N voltage phase: phV1h1,0.1°,SHORT,,,R,,,,measurement,
+37132,network_fundamental_phase_2_n_voltage_angle,Ph-N voltage phase: phV2h1,0.1°,SHORT,,,R,,,,measurement,
+37133,network_fundamental_phase_3_n_voltage_angle,Ph-N voltage phase: phV3h1,0.1°,SHORT,,,R,,,,measurement,
+37134,network_fundamental_neutral_voltage_angle,Ph-N voltage phase: phVnh1,0.1°,SHORT,,,R,,,,measurement,
+37135_37136,network_fundamental_line_12_voltage,Ph-Ph voltage: U12h1,0.01V,UINT,,,R,,,voltage,measurement,
+37137_37138,network_fundamental_line_23_voltage,Ph-Ph voltage: U23h1,0.01V,UINT,,,R,,,voltage,measurement,
+37139_37140,network_fundamental_line_31_voltage,Ph-Ph voltage: U31h1,0.01V,UINT,,,R,,,voltage,measurement,
+37141,network_fundamental_line_12_voltage_angle,Ph-Ph voltage phase: phU12h1,0.1°,SHORT,,,R,,,,measurement,
+37142,network_fundamental_line_23_voltage_angle,Ph-Ph voltage phase: phU23h1,0.1°,SHORT,,,R,,,,measurement,
+37143,network_fundamental_line_31_voltage_angle,Ph-Ph voltage phase: phU31h1,0.1°,SHORT,,,R,,,,measurement,
+37144,network_phase_1_n_voltage_thd,Ph-N Voltage total harmonic distortion : THD V1,0.01%,USHORT,,,R,,,,measurement,
+37145,network_phase_2_n_voltage_thd,Ph-N Voltage total harmonic distortion : THD V2,0.01%,USHORT,,,R,,,,measurement,
+37146,network_phase_3_n_voltage_thd,Ph-N Voltage total harmonic distortion : THD V3,0.01%,USHORT,,,R,,,,measurement,
+37147,network_line_12_voltage_thd,Ph-Ph Voltage total harmonic distortion : THD U12,0.01%,USHORT,,,R,,,,measurement,
+37148,network_line_23_voltage_thd,Ph-Ph Voltage total harmonic distortion : THD U23,0.01%,USHORT,,,R,,,,measurement,
+37149,network_line_31_voltage_thd,Ph-Ph Voltage total harmonic distortion : THD U31,0.01%,USHORT,,,R,,,,measurement,
+50004,product_order_id,"Product order ID (Countis:100, Protection:200, Atys:300, Diris:400)",,USHORT,,startup,R,,"Countis 100, protection 200, Atys 300, DIRIS 400.",,,diagnostic
+50005,product_id,Product ID (EX: 1000 ATS3),,USHORT,,startup,R,,,,,diagnostic
+50006,modbus_table_version,MODBUS Table Version,,USHORT,,startup,R,,,,,diagnostic
+50007,software_version,Product software version (EX: 100 Version 1.00),,USHORT,,startup,R,,For example 100 is version 1.00.,,,diagnostic
+50008,serial_aa_ss,Serial_AA_SS,,HEX,,startup,R,,Part 1 of the serial number (hexadecimal).,,,diagnostic
+50009,serial_sst_l,Serial_SST_L,,HEX,,startup,R,,Part 2 of the serial number (hexadecimal).,,,diagnostic
+50010,serial_order,Serial_order,,USHORT,,startup,R,,Part 3 of the serial number.,,,diagnostic
+50018,version_major,Product version (Major),,USHORT,,startup,R,,,,,diagnostic
+50019,version_minor,Product version (Minor),,USHORT,,startup,R,,,,,diagnostic
+50020,version_revision,Product version (Revision),,USHORT,,startup,R,,,,,diagnostic
+50021,version_build,Product version (Build),,USHORT,,startup,R,,,,,diagnostic
+50042~50049,vendor_name,"Vendor name (EX : ""SOCOMEC"")",,ASCII,,startup,R,,,,,diagnostic
+50050~50057,product_name,"Product name (EX : ""PMD EE"")",,ASCII,,startup,R,,,,,diagnostic
+50058~50065,extended_name,Extended name,,ASCII,,startup,R,,,,,diagnostic

@@ -1,12 +1,15 @@
 {
   "transport": "modbus_rtu",
   "baud": 9600,
-  "byteorder": "big",
-  "batch_size": 4,
-  "address": 1,
+  "batch_size": 40,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Socomec Multis L20, Multis L40: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Socomec Multis L40: map from a third-party transcription, not the Socomec table. Baud rate and unit ID are assumed. Not tested on hardware.",
+  "unreadable_registers": {
+    "holding": [
+      "72-83"
+    ]
+  }
 }
