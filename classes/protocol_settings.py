@@ -2934,8 +2934,8 @@ class protocol_settings:
                 max_batch_size = int(self.settings["batch_size"])
             except ValueError:
                 pass
-
-        self._log.debug(f"calculate_registry_ranges for protocol={self.protocol}: max_register={max_register}, max_batch_size={max_batch_size}, map_size={len(registry_map)}, init={init}")
+        protocol_name: str = getattr(self, "protocol_name", getattr(self, "protocol", "unknown"))
+        self._log.debug(f"calculate_registry_ranges for protocol={protocol_name}: max_register={max_register}, max_batch_size={max_batch_size}, map_size={len(registry_map)}, init={init}")
 
         timestamp_ms: float = timestamp * 1000 if timestamp > 0 else float(time.time() * 1000)
         ranges: list[tuple[int, int]] = []
