@@ -2935,7 +2935,7 @@ class protocol_settings:
             except ValueError:
                 pass
 
-        self._log.debug(f"calculate_registry_ranges for {registry_map}: max_register={max_register}, max_batch_size={max_batch_size}, map_size={len(registry_map)}, init={init}")
+        self._log.debug(f"calculate_registry_ranges for protocol={self.protocol}: max_register={max_register}, max_batch_size={max_batch_size}, map_size={len(registry_map)}, init={init}")
 
         timestamp_ms: float = timestamp * 1000 if timestamp > 0 else float(time.time() * 1000)
         ranges: list[tuple[int, int]] = []
