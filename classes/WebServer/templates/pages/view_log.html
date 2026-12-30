@@ -84,9 +84,11 @@
       .replace(/\[(INFO)\]/g,            '<span class="log-level-info">[$1]</span>')
       .replace(/\[(DEBUG)\]/g,           '<span class="log-level-debug">[$1]</span>')
       .replace(/\[(TRACE)\]/g,           '<span class="log-level-trace">[$1]</span>')
+     
       // Logger / module name (dotted word after the level badge, before the colon)
       .replace(/(\](?:<\/span>)?)\s+([\w.]+):/, function (match, prefix, logger) {
-        var cls = logger.startsWith('classes.') ? 'log-logger-classes' : 'log-logger';
+        var isAppLogger = logger.startsWith('classes.') || logger === '__main__';
+        var cls = isAppLogger ? 'log-logger-classes' : 'log-logger';
         return prefix + ' <span class="' + cls + '">' + logger + ':</span>';
       })
       // HTTP status codes — match uvicorn access log format: HTTP/x.x" NNN
