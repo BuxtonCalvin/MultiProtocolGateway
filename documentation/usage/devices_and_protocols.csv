@@ -94,8 +94,7 @@ Electrex,Est,electrex_est,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGa
 Electrex,Exa,electrex_exa,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electrex.md
 Electrex,Flash 96,electrex_flash_96,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electrex.md
 Electrex,Plus,electrex_plus,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electrex.md
-Electro Industries,Shark 200,electro_industries_shark_200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electro_Industries.md
-Electro Industries,Shark 200 / 200T,electro_industries_shark_200_200t,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electro_Industries.md
+Electro Industries,Shark 200 / 200T,electro_industries_shark_200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electro_Industries.md
 Electro Industries,Shark 50,electro_industries_shark_50,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electro_Industries.md
 Electropribor,"SHCH 02,72,96,120",electropribor_shch_02_72_96_120,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Electropribor.md
 Elmeasure,"Basic Power Meters,Alpha Plus,Omega",elmeasure_basic,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elmeasure.md

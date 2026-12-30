@@ -1,12 +1,5 @@
 # Preview-only protocols still waiting for research, one per line, in alphabetical order.
 # Remove a protocol once it has been researched, whatever the outcome.
-electrex_est
-electrex_exa
-electrex_flash_96
-electrex_plus
-electro_industries_shark_200
-electro_industries_shark_200_200t
-electro_industries_shark_50
 electropribor_shch_02_72_96_120
 elmeasure_basic
 elmeasure_energy_process_monitor

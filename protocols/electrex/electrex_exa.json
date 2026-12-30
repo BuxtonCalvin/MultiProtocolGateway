@@ -1,12 +1,12 @@
 {
   "transport": "modbus_rtu",
-  "baud": 9600,
+  "baud": 38400,
   "byteorder": "big",
-  "batch_size": 4,
-  "address": 1,
-  "send_holding_register": true,
-  "send_input_register": false,
+  "batch_size": 40,
+  "address": 27,
+  "send_holding_register": false,
+  "send_input_register": true,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Electrex Exa: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Electrex Exa / Femto, register table from the maker's installation guides; not tested on hardware. Factory serial settings are 38400 8N2, unit ID 27: set stopbits = 2 in the transport config."
 }

@@ -1060,12 +1060,11 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `eg4_ll_s` | EG4 LL-S battery | Modbus RTU |
 | `eg4_v58` | EG4 6000XP / 12000XP / 18KPV family | Modbus |
 | `electrex_est` | Electrex Est (partial preview map) | Modbus RTU |
-| `electrex_exa` | Electrex Exa (partial preview map) | Modbus RTU |
-| `electrex_flash_96` | Electrex Flash 96 (partial preview map) | Modbus RTU |
+| `electrex_exa` | Electrex Exa / Femto (published register table) | Modbus RTU |
+| `electrex_flash_96` | Electrex Flash 96 | Modbus RTU |
 | `electrex_plus` | Electrex Plus (partial preview map) | Modbus RTU |
-| `electro_industries_shark_200` | Electro Industries Shark 200 (partial preview map) | Modbus RTU |
-| `electro_industries_shark_200_200t` | Electro Industries Shark 200 / 200T (partial preview map) | Modbus RTU |
-| `electro_industries_shark_50` | Electro Industries Shark 50 (partial preview map) | Modbus RTU |
+| `electro_industries_shark_200` | Electro Industries Shark 200 / 200T | Modbus RTU |
+| `electro_industries_shark_50` | Electro Industries Shark 50 | Modbus RTU |
 | `electropribor_shch_02_72_96_120` | Electropribor SHCH 02,72,96,120 (partial preview map) | Modbus RTU |
 | `elmeasure_basic` | Elmeasure Basic Power Meters,Alpha Plus,Omega (partial preview map) | Modbus RTU |
 | `elmeasure_energy_process_monitor` | Elmeasure Energy Process Monitor (partial preview map) | Modbus RTU |

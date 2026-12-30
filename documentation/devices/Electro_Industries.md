@@ -1,8 +1,8 @@
 # Electro Industries - Scraper Setup Guide
 
-> **Supported Models:** Shark 200, Shark 200 / 200T, Shark 50
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Supported Models:** Shark 200 / 200T, Shark 50
+> **Protocol:** Modbus RTU over RS485
+> **Status:** Mapped from the maker's manuals. Not confirmed on hardware
 
 ---
 
@@ -19,11 +19,12 @@
 
 ## 1. Protocols
 
-| Protocol | Model | Basis | Rows | Read disabled | Startup |
-| --- | --- | --- | --- | --- | --- |
-| `electro_industries_shark_200` | Shark 200 / Shark 250 | Preview only (partial) | 12 holding | 0 | 1 |
-| `electro_industries_shark_200_200t` | Shark 200 / 200T | Preview only (partial) | 12 holding | 0 | 1 |
-| `electro_industries_shark_50` | Shark 50 | Preview only (partial) | 12 holding | 0 | 1 |
+| Protocol | Model | Basis | Rows | Startup |
+| --- | --- | --- | --- | --- |
+| `electro_industries_shark_200` | Shark 200 / 200T | Maker's Modbus map | 85 holding | 9 |
+| `electro_industries_shark_50` | Shark 50 | Maker's manual | 92 holding | 17 |
+
+The Shark 200 and 200T share one map, so there is no separate 200T protocol.
 
 ---
 
@@ -31,15 +32,15 @@
 
 | Setting | Value |
 | --- | --- |
-| Interface | RS485 (some models also offer Modbus TCP) |
-| Baud | 9600 in the protocol file (assumed) |
+| Baud | 9600 (factory default on the Shark 50; assumed on the Shark 200) |
+| Frame | 8N1 |
 | Unit ID | 1 (assumed) |
 
 ---
 
 ## 3. Startup (Static) Registers
 
-Identity and transformer-ratio rows are marked `startup` and read once per connection. The table above counts them; `0` means the source lists none.
+Identity and the Power & Energy Format register (30005) are read once per connection. That register holds the energy scale and decimal places that every energy row uses, so reconnect after changing it. The Shark 50 also reads its CT and PT settings; primary readings already include them.
 
 ---
 
@@ -63,19 +64,21 @@ device_model = Shark 200
 ## Accuracy and Limits
 
 - **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- Energy is published in Wh, varh and VAh. Received and delivered energy carry opposite signs.
+- Shark 200: the register 30005 bit layout is taken from the Shark 50 manual; the Shark 200 map's example value agrees with it.
+- Shark 200: harmonics, minimum and maximum, waveform, logs and option cards are not mapped.
+- Shark 250 was listed with the old preview. It was not researched here.
+- The Shark 200 rows also appear, at the same addresses and types, in `eaton_iq250_iq260`, and the Shark 50 map is close to `eaton_iq100` ([Eaton](Eaton.md)).
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:electro_industries_shark_200 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electro-industries/shark-200), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:electro_industries_shark_200 -->
-- qbs-attribution:electro_industries_shark_200_200t Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electro-industries/shark-200-200t), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:electro_industries_shark_200_200t -->
-- qbs-attribution:electro_industries_shark_50 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electro-industries/shark-50), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:electro_industries_shark_50 -->
-- `protocols/electro_industries/electro_industries_shark_200.json` and its CSV map(s)
-- `protocols/electro_industries/electro_industries_shark_200_200t.json` and its CSV map(s)
-- `protocols/electro_industries/electro_industries_shark_50.json` and its CSV map(s)
+Opened:
+
+- Electro Industries/GaugeTech, *Shark 200 Meter User Manual*, Appendix B Modbus map, Doc# E149701: <https://www.electroind.com/products/Shark200/pdf/manuals/Shark%20200%20User%20Manual_Modbus_Map_pagesfromusermanual.pdf> (retrieved text ends part way through the option card section)
+- Electro Industries/GaugeTech, *Shark 50 Meter Installation and Operation Manual*, v1.01, Doc# E170701: <http://www.electroind.com/pdf/E170701_Shark50_UserMan.pdf>
+
+Seen only as a search excerpt:
+
+- *Shark 50/50B/100/100B User Manual*, v1.40, Doc# E145701: <https://www.electroind.com/products/Shark100/pdf/manuals/Shark%2050%2050B%20100%20100B%20100BT%20100T%20Power%20and%20Energy%20Meter%20User%20Manual_E145701.pdf>

@@ -191,7 +191,7 @@
 | [EDME](EDME.md) | Genius Mk6 | RS485 | Modbus RTU (not hardware tested) | [EDME.md](EDME.md) |
 | [EDMI](EDMI.md) | Atlas MK10, Atlas MK7 | RS485 | Modbus RTU (not hardware tested) | [EDMI.md](EDMI.md) |
 | [Electrex](Electrex.md) | Est, Exa, Flash 96, Plus | RS485 | Modbus RTU (not hardware tested) | [Electrex.md](Electrex.md) |
-| [Electro Industries](Electro_Industries.md) | Shark 200, Shark 200 / 200T, Shark 50 | RS485 | Modbus RTU (not hardware tested) | [Electro_Industries.md](Electro_Industries.md) |
+| [Electro Industries](Electro_Industries.md) | Shark 200 / 200T, Shark 50 | RS485 | Modbus RTU (not hardware tested) | [Electro_Industries.md](Electro_Industries.md) |
 | [Electropribor](Electropribor.md) | SHCH 02,72,96,120 | RS485 | Modbus RTU (not hardware tested) | [Electropribor.md](Electropribor.md) |
 | [Elmeasure](Elmeasure.md) | Basic Power Meters,Alpha Plus,Omega, Energy Process Monitor, Little Genius Plus, MPS8000,MPU5110, Prepaid 1P,Prepaid 3P | RS485 | Modbus RTU (not hardware tested) | [Elmeasure.md](Elmeasure.md) |
 | [Elster](Elster.md) | A110C,A1100, A1140,A1700 | RS485 | Modbus RTU (not hardware tested) | [Elster.md](Elster.md) |
