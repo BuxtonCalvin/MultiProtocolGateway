@@ -1044,17 +1044,16 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `eaton_em19_m` | Eaton EM19 M (partial preview map) | Modbus RTU |
 | `eaton_em20` | Eaton EM20 M (partial map) | Modbus RTU |
 | `eaton_em22_din` | Eaton EM22-DIN (partial preview map) | Modbus RTU |
-| `eaton_iq100` | Eaton IQ100 Series / IQ130 / IQ140 / IQ150 (partial preview map) | Modbus RTU |
-| `eaton_iq250_iq260` | Eaton IQ250, IQ260 (partial preview map) | Modbus RTU |
+| `eaton_iq100` | Eaton IQ100 Series / IQ130 / IQ140 / IQ150 | Modbus RTU |
+| `eaton_iq250_iq260` | Eaton IQ250, IQ260, PXM2000 RS485 | Modbus RTU |
 | `eaton_iq_dp_4000` | Eaton IQ DP 4000 (partial preview map) | Modbus RTU |
-| `eaton_power_xpert_meter_pxm_1000` | Eaton Power Xpert Meter,PXM 1000 (partial preview map) | Modbus RTU |
-| `eaton_pxm1000_series` | Eaton PXM1000 Series (partial preview map) | Modbus RTU |
-| `eaton_pxm2000` | Eaton PXM2000 (partial preview map) | Modbus RTU |
+| `eaton_power_xpert_meter_pxm_1000` | Eaton Power Xpert Meter,PXM 1000 | Modbus RTU |
+| `eaton_pxm2000` | Eaton PXM2000 | Modbus TCP |
 | `eaton_pxm3000` | Eaton PXM3000 (partial preview map) | Modbus RTU |
-| `eaton_pxm4000` | Eaton PXM4000 (partial preview map) | Modbus RTU |
-| `edme_genius_mk6` | EDME Genius Mk6 (partial preview map) | Modbus RTU |
-| `edmi_atlas_mk10` | EDMI Atlas MK10 (partial preview map) | Modbus RTU |
-| `edmi_atlas_mk7` | EDMI Atlas MK7 (partial preview map) | Modbus RTU |
+| `eaton_pxm4000` | Eaton PXM4000 | Modbus RTU |
+| `edme_genius_mk6` | EDME Genius Mk6 (third-party list) | Modbus RTU |
+| `edmi_atlas_mk10` | EDMI Atlas MK10 (third-party list) | Modbus RTU |
+| `edmi_atlas_mk7` | EDMI Atlas MK7 (third-party list) | Modbus RTU |
 | `eg4_18kpv` | EG4 18KPV inverter | Modbus TCP |
 | `eg4_3000ehv_v1` | EG4 3000EHV inverter | Modbus RTU |
 | `eg4_gridboss_re` | EG4 GridBOSS / related equipment | Modbus RTU |

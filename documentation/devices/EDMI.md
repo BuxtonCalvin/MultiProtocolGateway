@@ -1,8 +1,8 @@
 # EDMI - Scraper Setup Guide
 
 > **Supported Models:** Atlas MK10, Atlas MK7
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Protocol:** Modbus RTU over RS485
+> **Status:** Third-party register list. Not confirmed on hardware
 
 ---
 
@@ -21,11 +21,11 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `edmi_atlas_mk10` | Atlas MK10 | Preview only (partial) | 12 holding | 0 | 1 |
-| `edmi_atlas_mk7` | Atlas MK7 | Preview only (partial) | 12 holding | 0 | 1 |
+| `edmi_atlas_mk10` | Atlas MK10 | AGG Software list | 31 holding | 0 | 1 |
+| `edmi_atlas_mk7` | Atlas MK7 | AGG Software list | 15 holding | 0 | 1 |
 
-- `edmi_atlas_mk10`: The preview list is treated as 1-based (offset = number - 1).
-- `edmi_atlas_mk7`: The preview list is treated as 1-based (offset = number - 1).
+- The MK7 rows are a subset of the MK10 rows at the same addresses; MK10 adds 16 phase B and C rows. Both are kept.
+- The source asks for even read starts and counts, and at most 62 registers per read. An invalid read gets no reply.
 
 ---
 
@@ -34,7 +34,7 @@
 | Setting | Value |
 | --- | --- |
 | Interface | RS485 (some models also offer Modbus TCP) |
-| Baud | 9600 in the protocol file (assumed) |
+| Serial | 9600 8N1 (from the third-party list) |
 | Unit ID | 1 (assumed) |
 
 ---
@@ -64,18 +64,14 @@ device_model = Atlas MK10
 
 ## Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **No map here has been confirmed on hardware**, and no EDMI manual was checked.
+- The list states big-endian data but not word order; high word first is assumed.
+- Voltage, current and frequency units are inferred from the register names.
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:edmi_atlas_mk10 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (edmi/atlas-mk10), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:edmi_atlas_mk10 -->
-- qbs-attribution:edmi_atlas_mk7 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (edmi/atlas-mk7), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:edmi_atlas_mk7 -->
+- AGG Software, EDMI Atlas MK10 / MK7 register map (opened): <https://www.aggsoft.com/modbus-data-logging/edmi.htm>
 - `protocols/edmi/edmi_atlas_mk10.json` and its CSV map(s)
 - `protocols/edmi/edmi_atlas_mk7.json` and its CSV map(s)
