@@ -1,18 +1,11 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:electrex_flash_96 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electrex/flash-96), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-200,phase_to_neutral_voltage_thd,Phase to neutral voltage thd,%,FLOAT32,,,R,,Preview row.,,measurement,
-202,phase_to_neutral_voltage_thd_2,Phase to neutral voltage thd,%,FLOAT32,,,R,,Preview row.,,measurement,
-204,phase_to_neutral_voltage_thd_3,Phase to neutral voltage thd,%,FLOAT32,,,R,,Preview row.,,measurement,
-206,line_current_thd,Line current thd,%,FLOAT32,,,R,,Preview row.,,measurement,
-208,line_current_thd_2,Line current thd,%,FLOAT32,,,R,,Preview row.,,measurement,
-210,line_current_thd_3,Line current thd,%,FLOAT32,,,R,,Preview row.,,measurement,
-212,voltage_input_frequency_hz,Voltage input frequency Hz,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
-214,phase_to_neutral_voltage_rms_amplitude_v,Phase to neutral voltage rms amplitude V,V,FLOAT32,,,R,,Preview row.,voltage,measurement,
-234,phase_active_power_w,Phase active power W,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-278,total_avg_import,Total avg import,,FLOAT32,,,R,,Preview row.,,,
-308,hold_counters_in_progress_interval_elapsed_time_s,Hold counters in progress interval elapsed time s,,USHORT,,,R,,Preview row.,,,
-311,hold_counter_import_active_energy_kwh10,Hold counter import active energy kWh10,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+"# SOURCES: Electrex (Akse) 'Flash D Electric Energy Analyzer User Manual' version 8 (November 2005), chapter 9.4.1.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / ASCII over RS485, FC03. Addresses are used as printed.",,,,,,,,,,,,
+"# SCOPE: word order, network type and transformer settings only.",,,,,,,,,,,,
+# STATIC: all rows are read once at startup.,,,,,,,,,,,,
+70,byte_word_swap_flags,Words/Bytes swap flags,,USHORT,,startup,R,,0 is the standard big endian order.,,,diagnostic
+72,network_type,Network type,,USHORT,,startup,R,,Bit 0: 3 wire. Bit 1: import/export.,,,diagnostic
+73,ct_primary,CT Primary,A,USHORT,,startup,R,,,,,diagnostic
+74,ct_secondary,CT Secondary,A,USHORT,,startup,R,,,,,diagnostic
+75,vt_primary,VT Primary,V,UINT,,startup,R,,,,,diagnostic
+77,vt_secondary,VT Secondary,V,USHORT,,startup,R,,,,,diagnostic

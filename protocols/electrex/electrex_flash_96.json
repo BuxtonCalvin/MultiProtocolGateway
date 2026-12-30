@@ -1,12 +1,12 @@
 {
   "transport": "modbus_rtu",
-  "baud": 9600,
+  "baud": 38400,
   "byteorder": "big",
-  "batch_size": 4,
-  "address": 1,
+  "batch_size": 40,
+  "address": 27,
   "send_holding_register": true,
-  "send_input_register": false,
+  "send_input_register": true,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Electrex Flash 96: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Electrex Flash 96, from the maker's Flash D manual; not tested on hardware. 38400 baud and unit ID 27 are assumed from the Exa factory settings."
 }

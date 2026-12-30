@@ -1,18 +1,97 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:electro_industries_shark_50 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electro-industries/shark-50), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-0,meter_name,Meter Name:8,,ASCII.16,,startup,R,,Preview row. 8 registers.,,,diagnostic
-16,meter_type,Meter Type,,USHORT,,,R,,Preview row.,,,
-1011,amps_a,Amps A,A,FLOAT32,,,R,,Preview row.,current,measurement,
-1013,amps_b,Amps B,A,FLOAT32,,,R,,Preview row.,current,measurement,
-1015,amps_c,Amps C,A,FLOAT32,,,R,,Preview row.,current,measurement,
-1023,power_factor_3_ph_total,Power Factor 3 Ph total,,FLOAT32,,,R,,Preview row.,,,
-1025,frequency,Frequency,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
-2015,positive_pf_3_ph_average,Positive PF 3 Ph Average,,FLOAT32,,,R,,Preview row.,,,
-3017,positive_watts_3_ph_minimum_avg_demand,Positive Watts 3 Ph Minimum Avg Demand,kW,FLOAT32,,,R,,Preview row.,power,measurement,
-4999,meter_status,Meter Status,,USHORT,,,R,,Preview row.,,,
-30005,power_energy_format,Power Energy Format,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
-30025,communication_port_setup,Communication port setup,,USHORT,,,R,,Preview row.,,,
+"# SOURCES: Electro Industries/GaugeTech 'Shark 50 Meter Installation and Operation Manual' v1.01 (Doc# E170701, 2010-07-31), Appendix B.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU / ASCII over RS485, FC03. Addresses are the manual's hex column (zero-based; its decimal column is one higher). 32-bit values are high word first.",,,,,,,,,,,,
+"# SCOPE: identity, primary readings, energy, demand, minimum and maximum, angles, status and setup registers. Secondary readings and commands are not mapped. Energy needs V-switch 3; power and frequency need V-switch 2.",,,,,,,,,,,,
+"# STATIC: identity, CT and PT settings and the energy format are read once at startup. Primary readings are already scaled, so the CT and PT rows are informational only.",,,,,,,,,,,,
+0,meter_name,Meter Name,,ASCII.16,,startup,R,,,,,diagnostic
+8,serial_number,Meter Serial Number,,ASCII.16,,startup,R,,,,,diagnostic
+16,meter_type,Meter Type,,USHORT,,startup,R,,Bit-mapped: transducer flag and V-switch 1 to 3.,,,diagnostic
+17,firmware_version,Firmware Version,,ASCII.4,,startup,R,,,,,diagnostic
+19,map_version,Map Version,,USHORT,,startup,R,,,,,diagnostic
+20,meter_configuration,Meter Configuration,,USHORT,,startup,R,,,,,diagnostic
+21,asic_version,ASIC Version,,USHORT,,startup,R,,,,,diagnostic
+39,oem_part_number,OEM Part Number,,ASCII.16,,startup,R,,,,,diagnostic
+999,voltage_l1_n,Volts A-N,V,FLOAT32,,,R,,,voltage,measurement,
+1001,voltage_l2_n,Volts B-N,V,FLOAT32,,,R,,,voltage,measurement,
+1003,voltage_l3_n,Volts C-N,V,FLOAT32,,,R,,,voltage,measurement,
+1005,voltage_l1_l2,Volts A-B,V,FLOAT32,,,R,,,voltage,measurement,
+1007,voltage_l2_l3,Volts B-C,V,FLOAT32,,,R,,,voltage,measurement,
+1009,voltage_l3_l1,Volts C-A,V,FLOAT32,,,R,,,voltage,measurement,
+1011,current_l1,Amps A,A,FLOAT32,,,R,,,current,measurement,
+1013,current_l2,Amps B,A,FLOAT32,,,R,,,current,measurement,
+1015,current_l3,Amps C,A,FLOAT32,,,R,,,current,measurement,
+1017,active_power,"Watts, 3-Ph total",W,FLOAT32,,,R,,,power,measurement,
+1019,reactive_power,"VARs, 3-Ph total",var,FLOAT32,,,R,,,reactive_power,measurement,
+1021,apparent_power,"VAs, 3-Ph total",VA,FLOAT32,,,R,,,apparent_power,measurement,
+1023,power_factor,"Power Factor, 3-Ph total",,FLOAT32,,,R,,,power_factor,measurement,
+1025,frequency,Frequency,Hz,FLOAT32,,,R,,,frequency,measurement,
+1027,current_neutral,Neutral Current,A,FLOAT32,,,R,,,current,measurement,
+1099,energy_received,"W-hours, Received",Wh,INT,,,R,"{""Context"": {""formula"": ""x*10**(({power_energy_format}//16)%8)/10**({power_energy_format}%8)""}}",,energy,total,
+1101,energy_delivered,"W-hours, Delivered",Wh,INT,,,R,"{""Context"": {""formula"": ""x*10**(({power_energy_format}//16)%8)/10**({power_energy_format}%8)""}}",,energy,total,
+1103,energy_net,"W-hours, Net",Wh,INT,,,R,"{""Context"": {""formula"": ""x*10**(({power_energy_format}//16)%8)/10**({power_energy_format}%8)""}}",,energy,total,
+1105,energy_total,"W-hours, Total",Wh,INT,,,R,"{""Context"": {""formula"": ""x*10**(({power_energy_format}//16)%8)/10**({power_energy_format}%8)""}}",,energy,total,
+1107,reactive_energy_positive,"VAR-hours, Positive",varh,INT,,,R,"{""Context"": {""formula"": ""x*10**(({power_energy_format}//16)%8)/10**({power_energy_format}%8)""}}",,reactive_energy,total,
+1109,reactive_energy_negative,"VAR-hours, Negative",varh,INT,,,R,"{""Context"": {""formula"": ""x*10**(({power_energy_format}//16)%8)/10**({power_energy_format}%8)""}}",,reactive_energy,total,
+1111,reactive_energy_net,"VAR-hours, Net",varh,INT,,,R,"{""Context"": {""formula"": ""x*10**(({power_energy_format}//16)%8)/10**({power_energy_format}%8)""}}",,reactive_energy,total,
+1113,reactive_energy_total,"VAR-hours, Total",varh,INT,,,R,"{""Context"": {""formula"": ""x*10**(({power_energy_format}//16)%8)/10**({power_energy_format}%8)""}}",,reactive_energy,total,
+1115,apparent_energy_total,"VA-hours, Total",VAh,INT,,,R,"{""Context"": {""formula"": ""x*10**(({power_energy_format}//16)%8)/10**({power_energy_format}%8)""}}",,,total,
+1999,current_l1_demand,"Amps A, Average",A,FLOAT32,,,R,,,current,measurement,
+2001,current_l2_demand,"Amps B, Average",A,FLOAT32,,,R,,,current,measurement,
+2003,current_l3_demand,"Amps C, Average",A,FLOAT32,,,R,,,current,measurement,
+2005,active_power_positive_demand,"Positive Watts, 3-Ph, Average",W,FLOAT32,,,R,,,power,measurement,
+2007,reactive_power_positive_demand,"Positive VARs, 3-Ph, Average",var,FLOAT32,,,R,,,reactive_power,measurement,
+2009,active_power_negative_demand,"Negative Watts, 3-Ph, Average",W,FLOAT32,,,R,,,power,measurement,
+2011,reactive_power_negative_demand,"Negative VARs, 3-Ph, Average",var,FLOAT32,,,R,,,reactive_power,measurement,
+2013,apparent_power_demand,"VAs, 3-Ph, Average",VA,FLOAT32,,,R,,,apparent_power,measurement,
+2015,power_factor_positive_demand,"Positive PF, 3-Ph, Average",,FLOAT32,,,R,,,power_factor,measurement,
+2017,power_factor_negative_demand,"Negative PF, 3-Ph, Average",,FLOAT32,,,R,,,power_factor,measurement,
+2999,voltage_l1_n_minimum,"Volts A-N, Minimum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3001,voltage_l2_n_minimum,"Volts B-N, Minimum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3003,voltage_l3_n_minimum,"Volts C-N, Minimum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3005,voltage_l1_l2_minimum,"Volts A-B, Minimum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3007,voltage_l2_l3_minimum,"Volts B-C, Minimum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3009,voltage_l3_l1_minimum,"Volts C-A, Minimum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3011,current_l1_minimum,"Amps A, Minimum",A,FLOAT32,,,R,,,current,measurement,diagnostic
+3013,current_l2_minimum,"Amps B, Minimum",A,FLOAT32,,,R,,,current,measurement,diagnostic
+3015,current_l3_minimum,"Amps C, Minimum",A,FLOAT32,,,R,,,current,measurement,diagnostic
+3017,active_power_positive_minimum,"Positive Watts, 3-Ph, Minimum",W,FLOAT32,,,R,,,power,measurement,diagnostic
+3019,reactive_power_positive_minimum,"Positive VARs, 3-Ph, Minimum",var,FLOAT32,,,R,,,reactive_power,measurement,diagnostic
+3021,active_power_negative_minimum,"Negative Watts, 3-Ph, Minimum",W,FLOAT32,,,R,,,power,measurement,diagnostic
+3023,reactive_power_negative_minimum,"Negative VARs, 3-Ph, Minimum",var,FLOAT32,,,R,,,reactive_power,measurement,diagnostic
+3025,apparent_power_minimum,"VAs, 3-Ph, Minimum",VA,FLOAT32,,,R,,,apparent_power,measurement,diagnostic
+3027,power_factor_positive_minimum,"Positive Power Factor, 3-Ph, Minimum",,FLOAT32,,,R,,,power_factor,measurement,diagnostic
+3029,power_factor_negative_minimum,"Negative Power Factor, 3-Ph, Minimum",,FLOAT32,,,R,,,power_factor,measurement,diagnostic
+3031,frequency_minimum,"Frequency, Minimum",Hz,FLOAT32,,,R,,,frequency,measurement,diagnostic
+3099,voltage_l1_n_maximum,"Volts A-N, Maximum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3101,voltage_l2_n_maximum,"Volts B-N, Maximum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3103,voltage_l3_n_maximum,"Volts C-N, Maximum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3105,voltage_l1_l2_maximum,"Volts A-B, Maximum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3107,voltage_l2_l3_maximum,"Volts B-C, Maximum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3109,voltage_l3_l1_maximum,"Volts C-A, Maximum",V,FLOAT32,,,R,,,voltage,measurement,diagnostic
+3111,current_l1_maximum,"Amps A, Maximum",A,FLOAT32,,,R,,,current,measurement,diagnostic
+3113,current_l2_maximum,"Amps B, Maximum",A,FLOAT32,,,R,,,current,measurement,diagnostic
+3115,current_l3_maximum,"Amps C, Maximum",A,FLOAT32,,,R,,,current,measurement,diagnostic
+3117,active_power_positive_maximum,"Positive Watts, 3-Ph, Maximum",W,FLOAT32,,,R,,,power,measurement,diagnostic
+3119,reactive_power_positive_maximum,"Positive VARs, 3-Ph, Maximum",var,FLOAT32,,,R,,,reactive_power,measurement,diagnostic
+3121,active_power_negative_maximum,"Negative Watts, 3-Ph, Maximum",W,FLOAT32,,,R,,,power,measurement,diagnostic
+3123,reactive_power_negative_maximum,"Negative VARs, 3-Ph, Maximum",var,FLOAT32,,,R,,,reactive_power,measurement,diagnostic
+3125,apparent_power_maximum,"VAs, 3-Ph, Maximum",VA,FLOAT32,,,R,,,apparent_power,measurement,diagnostic
+3127,power_factor_positive_maximum,"Positive Power Factor, 3-Ph, Maximum",,FLOAT32,,,R,,,power_factor,measurement,diagnostic
+3129,power_factor_negative_maximum,"Negative Power Factor, 3-Ph, Maximum",,FLOAT32,,,R,,,power_factor,measurement,diagnostic
+3131,frequency_maximum,"Frequency, Maximum",Hz,FLOAT32,,,R,,,frequency,measurement,diagnostic
+4099,angle_current_l1,Phase A Current angle,0.1°,SHORT,,,R,,,,measurement,
+4100,angle_current_l2,Phase B Current angle,0.1°,SHORT,,,R,,,,measurement,
+4101,angle_current_l3,Phase C Current angle,0.1°,SHORT,,,R,,,,measurement,
+4102,angle_voltage_l1_l2,"Angle, Volts A-B",0.1°,SHORT,,,R,,,,measurement,
+4103,angle_voltage_l2_l3,"Angle, Volts B-C",0.1°,SHORT,,,R,,,,measurement,
+4104,angle_voltage_l3_l1,"Angle, Volts C-A",0.1°,SHORT,,,R,,,,measurement,
+4999,meter_status,Meter Status,,USHORT,,,R,,,,,diagnostic
+29999,ct_multiplier_denominator,CT multiplier & denominator,,USHORT,,startup,R,,"High byte denominator, low byte multiplier.",,,diagnostic
+30000,ct_numerator,CT numerator,,USHORT,,startup,R,,,,,diagnostic
+30001,pt_numerator,PT numerator,,USHORT,,startup,R,,,,,diagnostic
+30002,pt_denominator,PT denominator,,USHORT,,startup,R,,,,,diagnostic
+30003,pt_multiplier_hookup,PT multiplier & hookup,,USHORT,,startup,R,,,,,diagnostic
+30005,power_energy_format,Power & Energy Format,,USHORT,,startup,R,,"Bits pppp--nn -eee-ddd. eee is the energy scale (0 unit, 3 kilo, 6 mega) and ddd the decimals. Scales every energy row.",,,diagnostic
+30014,user_settings_flags,User Settings Flags,,USHORT,,startup,R,,,,,diagnostic
+30025,com2_setup,COM2 setup,,USHORT,,startup,R,,,,,diagnostic
+30026,com2_address,COM2 address,,USHORT,,startup,R,,,,,diagnostic
