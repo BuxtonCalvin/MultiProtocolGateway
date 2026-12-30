@@ -1,12 +1,12 @@
 {
   "transport": "modbus_rtu",
   "baud": 9600,
-  "byteorder": "big",
-  "batch_size": 4,
+  "byteorder": "little_endian",
+  "batch_size": 64,
   "address": 1,
-  "send_holding_register": false,
-  "send_input_register": true,
+  "send_holding_register": true,
+  "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "EDME Genius Mk6: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "EDMI Genius Mk6 default registers. FC03 and swapped floats per an EDMI setup guide excerpt; baud and unit ID assumed; not hardware tested."
 }

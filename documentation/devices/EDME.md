@@ -1,8 +1,8 @@
 # EDME - Scraper Setup Guide
 
 > **Supported Models:** Genius Mk6
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Protocol:** Modbus RTU over RS485 (assumed)
+> **Status:** Third-party register list. Not confirmed on hardware
 
 ---
 
@@ -21,7 +21,7 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `edme_genius_mk6` | Genius Mk6 | Preview only (partial) | 12 input | 0 | 0 |
+| `edme_genius_mk6` | Genius Mk6 | AGG Software list and EDMI setup guide excerpt | 22 holding | 0 | 0 |
 
 ---
 
@@ -60,16 +60,16 @@ device_model = Genius Mk6
 
 ## Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **Not confirmed on hardware.** The maker is EDMI; `EDME` is the spelling in the device list.
+- The sources disagree. The AGG list says FC04 and big endian. An EDMI setup guide (search excerpt only) says FC03, swapped floats and a ModScan base of 9002 (wire 9001); the map follows it.
+- If reads fail, switch to input registers. If floats look scrambled, set `byteorder` to `big`.
+- Voltage, current and frequency units are inferred from the register names.
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:edme_genius_mk6 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (edme/genius-mk6), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:edme_genius_mk6 -->
+- AGG Software, EDME Genius Mk6 register map (opened): <https://www.aggsoft.com/modbus-data-logging/edme.htm>
+- EDMI ModBus Meter Setup Guide (search excerpt only; page body not retrieved): <https://www.scribd.com/document/884221767/Mod-Bus-for-Ed-Mi-Meters>
+- SBS Modbus Duo quick start guide (search excerpt only): <https://manuals.plus/m/0102a3e0115e3b3a3889509c7b25b128f927350c90fab5a935df7ff0dd4b3b8b>
 - `protocols/edme/edme_genius_mk6.json` and its CSV map(s)

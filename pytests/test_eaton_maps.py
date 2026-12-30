@@ -49,3 +49,30 @@ def test_em20() -> None:
     text: str = (PROTOCOLS / "eaton_em20.holding_registry_map.csv").read_text(encoding="utf-8")
     assert "qbs-attribution:eaton_em20" in text
     assert "PARTIAL MAP" in text
+
+
+def test_pxm2000() -> None:
+    entries: dict[str, registry_map_entry] = _entries("eaton_pxm2000", Registry_Type.INPUT)
+    assert entries["vendor_name"].register == 1032
+    assert entries["vendor_name"].read_at_startup
+    assert entries["vab"].register == 4002
+    assert entries["forward_real_energy"].register == 7004
+    assert entries["forward_real_energy"].unit == "Wh"
+    assert entries["frequency"].register == 11000
+    text: str = (PROTOCOLS / "eaton_pxm2000.input_registry_map.csv").read_text(encoding="utf-8")
+    assert "qbs-attribution" not in text
+    assert "PARTIAL MAP" not in text
+
+
+def test_pxm4000() -> None:
+    entries: dict[str, registry_map_entry] = _entries("eaton_pxm4000", Registry_Type.HOLDING)
+    assert entries["ia"].register == 4610
+    assert entries["product_id"].register == 4606
+    assert entries["product_id"].read_at_startup
+    assert entries["forward_real_energy"].register == 6306
+    assert entries["net_reactive_energy"].register == 6326
+    assert entries["net_reactive_energy"].data_type.name == "INT"
+    assert entries["demand_watts_forward"].register == 14113
+    text: str = (PROTOCOLS / "eaton_pxm4000.holding_registry_map.csv").read_text(encoding="utf-8")
+    assert "qbs-attribution" not in text
+    assert "PARTIAL MAP" not in text
