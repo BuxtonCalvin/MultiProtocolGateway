@@ -1,8 +1,8 @@
 # Socomec DIRIS, Countis and ATyS aM - Scraper Setup Guide
 
-> **Supported Models:** DIRIS A-10 (`socomec_diris`), A-20 (`socomec_diris_a20`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`, and `socomec_diris_a100_sunspec` for the same meter with its SunSpec models), B-10 and B-30 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`), and the ATyS aM transfer switch controller (`socomec_atys_am`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43 (also E44), E50 (also E53, E50R and E53R), ECi2, the P04, P14, P34 and P44, and the P06, P36 and P46 M-BUS meters (`socomec_countis_*`)
+> **Supported Models:** DIRIS A-10 (`socomec_diris`), A-20 (`socomec_diris_a20`), A14 (`socomec_diris_a14`), A-40 and A-41 firmware 1.7 and later (`socomec_diris_a40`), A-100 in the RJ12 and 333 mV versions (`socomec_diris_a100`, and `socomec_diris_a100_sunspec` for the same meter with its SunSpec models), B-10 and B-30 (`socomec_diris_b10`) and Digiware S-135 (`socomec_diris_digiware_s135`), Digiware I-31, U-10, U-20 and U-30 (`socomec_diris_i31`, `_u10`, `_u20`, `_u30`), Masterys and NETYS/ITYS UPS (`socomec_masterys`, `socomec_netys_pr_netys_rt_itys`), Multis L40 (`socomec_multis_l20_multis_l40`, partial) and the ATyS aM transfer switch controller (`socomec_atys_am`); Countis E03, E04, E13/E14, E18, E24 (also E23 and E28), E43 (also E44), E50 (also E53, E50R and E53R), ECi2, the P04, P14, P34 and P44, and the P06, P36 and P46 M-BUS meters (`socomec_countis_*`)
 > **Protocol:** Modbus RTU over RS485 (Modbus TCP on the Ethernet models E18 and E43/E44), and M-Bus for the Countis P M-BUS
-> **Status:** All protocols are available in MPG and are built from Socomec's own communication tables. None has been confirmed on hardware. Not covered: the Socomec devices that are not energy meters (Digiware R-60 RCM and U-32DC modules, ISOM insulation monitors and fault locating, and the RESYS B40), and the DIRIS A-40 firmware before 1.7
+> **Status:** All protocols are available in MPG. Except where marked as a preview or third-party map, they are built from Socomec's own communication tables and manuals. None has been confirmed on hardware. Not covered: the Socomec devices that are not energy meters (Digiware R-60 RCM and U-32DC modules, ISOM insulation monitors and fault locating, and the RESYS B40), and the DIRIS A-40 firmware before 1.7
 
 ---
 
@@ -245,7 +245,7 @@ The rows are built from Socomec's own communication tables, and the generators c
 ## 9. Not Mapped
 
 - The second measurement block at 768 (0x0300) of the A-10, which holds values not affected by the transformer ratios
-- Other DIRIS families (A-20, A-30, I31, U and D series, Digiware M and D modules read directly), earlier A-40 firmware (the older 0xC550 block) and the Countis E44, E50 and E53, whose tables were not available
+- Other DIRIS families (A-30, D series, Digiware M and D modules read directly), earlier A-40 firmware (the older 0xC550 block) and the Countis E44, E50 and E53, whose tables were not available
 - The multi-fluid feeders of the A-100. The SunSpec models are mapped by `socomec_diris_a100_sunspec` (see [A-100 SunSpec](#a-100-sunspec))
 - Alarms, logical inputs and outputs (except the A-10's states), tariffs, setup parameters other than those listed, and the min, max and average tables
 - Writing the meter's settings
@@ -275,6 +275,43 @@ The rows are built from Socomec's own communication tables, and the generators c
 
 ---
 
+### DIRIS Digiware I-31, U-10, U-20, U-30, UPS and Multis
+
+| Protocol | Model | Basis | Rows | Startup |
+| --- | --- | --- | --- | --- |
+| `socomec_diris_i31` | DIRIS Digiware I-31 | Manufacturer table | 156 | 16 |
+| `socomec_diris_u10` | DIRIS Digiware U-10 | Manufacturer table | 23 | 14 |
+| `socomec_diris_u20` | DIRIS Digiware U-20 | Manufacturer table | 43 | 14 |
+| `socomec_diris_u30` | DIRIS Digiware U-30 | Manufacturer table | 63 | 14 |
+| `socomec_masterys` | Masterys UPS | Manufacturer manual | 76 | 21 |
+| `socomec_multis_l20_multis_l40` | Multis L40 | Third-party transcription (partial) | 45 | 0 |
+| `socomec_netys_pr_netys_rt_itys` | NETYS PR, NETYS RT, ITYS UPS | Manufacturer manual | 38 | 18 |
+
+All are read only and none has been tested on hardware.
+
+**Digiware modules.** The earlier "DIRIS I31, U10, U20, U30" names are taken to be the DIRIS Digiware I-31, U-10, U-20 and U-30: the registers match. The tables give no word order or serial settings, so high word first and 9600 baud are assumed. U-10 publishes a subset of the U-20 rows. The I-31 map has three loads; its energy block starts with Ea+ at 19841, unlike `socomec_diris_digiware_s135`, which has an hour meter there.
+
+**UPS (Masterys, NETYS, ITYS).** The manual gives 9600 baud, 8 data bits, no parity, 1 stop bit, slave 1, FC03. The maps use the 0x1000 (module 1) area, which the manual lists as the single-unit map. The AGG Software transcription starts at the 0x0060 broadcast area; if 0x1060 returns an illegal address, try that. Other limits:
+
+- A measurement that is not available reads 0xFFFF and is published as 65535, or 6553.5 on a tenths row.
+- The manual gives the status table as 4 words in its general definition and 6 words in the Masterys TCP map. The maps read 4.
+- The NETYS table prints % as the unit of M06, a phase voltage. The maps publish V, as the Masterys table does.
+- The identifier table is 12 words long but lists a 13th word (JBUS code), which is not read.
+
+**Multis L40.** Socomec's register table was not found. The map holds rows from the 50 of 114 registers that a third party lists, without the minimum values. The Socomec catalog gives RS485 to the L40 only. Offsets start at 0. The source prints var as the unit of apparent power and of the average power factors, and labels all three power factor rows L1.
+
+#### Sources
+
+All were opened.
+
+- Socomec "MODBUS tables of DIRIS Digiware I-31", v1.10.1 (2022-05): <https://www.socomec.us/sites/default/files/2022-05/DIRIS-DIGIWARE-I-31-1.10.1_COMMUNICATION-TABLE_2022-05_CMT_EN.html>
+- Socomec "MODBUS tables of DIRIS Digiware U-10", v1.9.2 (2025-02): <https://emea.socomec.com/sites/default/files/2025-02/DIRIS-DIGIWARE-U-10---VOLTAGE-MEASUREMENT-MODULE_COMMUNICATION-TABLE_2025-02_CMT-1.9.2_EN.html>
+- Socomec "MODBUS tables of DIRIS Digiware U-20", v1.7.2 (2025-02): <https://www.socomec.ch/sites/default/files/2025-02/DIRIS-DIGIWARE-U-20---VOLTAGE-MEASUREMENT-MODULE_COMMUNICATION-TABLE_2025-02_CMT-1.7.2_EN.html>
+- Socomec "MODBUS tables of DIRIS Digiware U-30", v1.11.5 (2025-02): <https://www.socomec.it/sites/default/files/2025-02/DIRIS-DIGIWARE-U-30---VOLTAGE-MEASUREMENT-MODULE_COMMUNICATION-TABLE_2025-02_CMT-1.11.5_EN.html>
+- Socomec "JBUS/MODBUS Installation and operating manual", IOMMASOPXX03-GB 01 (01.2015): <https://www.socomec.co.uk/sites/default/files/2021-02/JBUS-MODBUS-FOR-NETYS,-ITYS,-MASTERYS_INSTALLATION-AND-OPERATING-MANUAL_2010-05_IOM-2003-12_EN-GB.pdf>
+- AGG Software, Socomec register listings: <https://www.aggsoft.com/modbus-data-logging/socomec.htm>
+- jibrilsharafi/modbus-database (Multis and NETYS listings taken from AGG Software): <https://github.com/jibrilsharafi/modbus-database>
+
 ## Additional Socomec Protocols From Public Previews
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
@@ -282,13 +319,6 @@ The rows are built from Socomec's own communication tables, and the generators c
 | `socomec_countis_e63` | Countis E63 | Preview only (partial) | 12 holding | 2 | 2 |
 | `socomec_countis_eci3` | Countis ECI3 | Preview only (partial) | 12 holding | 1 | 0 |
 | `socomec_diris_d30_d50_d70` | DIRIS,D30,D50,D70 | Preview only (partial) | 12 holding | 0 | 0 |
-| `socomec_diris_i31` | DIRIS I31 | Preview only (partial) | 12 holding | 0 | 0 |
-| `socomec_diris_u10` | DIRIS U10 | Preview only (partial) | 9 holding | 0 | 0 |
-| `socomec_diris_u20` | DIRIS U20 | Preview only (partial) | 12 holding | 0 | 0 |
-| `socomec_diris_u30` | DIRIS U30 | Preview only (partial) | 12 holding | 0 | 0 |
-| `socomec_masterys` | Masterys | Preview only (partial) | 12 holding | 0 | 0 |
-| `socomec_multis_l20_multis_l40` | Multis L20, Multis L40 | Preview only (partial) | 12 holding | 0 | 0 |
-| `socomec_netys_pr_netys_rt_itys` | NETYS PR,NETYS RT,ITYS | Preview only (partial) | 12 holding | 0 | 0 |
 
 Configuration follows the usual form; change `protocol_version` to the protocol you need.
 
@@ -319,20 +349,6 @@ device_model = Countis E63
 - qbs-attribution:socomec_countis_e63 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/countis-e63), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_countis_e63 -->
 - qbs-attribution:socomec_countis_eci3 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/countis-eci3), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_countis_eci3 -->
 - qbs-attribution:socomec_diris_d30_d50_d70 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-d30-d50-d70), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_d30_d50_d70 -->
-- qbs-attribution:socomec_diris_i31 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-i31), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_i31 -->
-- qbs-attribution:socomec_diris_u10 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-u10), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_u10 -->
-- qbs-attribution:socomec_diris_u20 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-u20), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_u20 -->
-- qbs-attribution:socomec_diris_u30 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-u30), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_u30 -->
-- qbs-attribution:socomec_masterys Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/masterys), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_masterys -->
-- qbs-attribution:socomec_multis_l20_multis_l40 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/multis-l20-multis-l40), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_multis_l20_multis_l40 -->
-- qbs-attribution:socomec_netys_pr_netys_rt_itys Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/netys-pr-netys-rt-itys), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_netys_pr_netys_rt_itys -->
 - `protocols/socomec/socomec_countis_e63.json` and its CSV map(s)
 - `protocols/socomec/socomec_countis_eci3.json` and its CSV map(s)
 - `protocols/socomec/socomec_diris_d30_d50_d70.json` and its CSV map(s)
-- `protocols/socomec/socomec_diris_i31.json` and its CSV map(s)
-- `protocols/socomec/socomec_diris_u10.json` and its CSV map(s)
-- `protocols/socomec/socomec_diris_u20.json` and its CSV map(s)
-- `protocols/socomec/socomec_diris_u30.json` and its CSV map(s)
-- `protocols/socomec/socomec_masterys.json` and its CSV map(s)
-- `protocols/socomec/socomec_multis_l20_multis_l40.json` and its CSV map(s)
-- `protocols/socomec/socomec_netys_pr_netys_rt_itys.json` and its CSV map(s)

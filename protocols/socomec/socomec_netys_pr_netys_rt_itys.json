@@ -1,12 +1,79 @@
 {
   "transport": "modbus_rtu",
   "baud": 9600,
-  "byteorder": "big",
-  "batch_size": 4,
-  "address": 1,
+  "batch_size": 48,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Socomec NETYS PR,NETYS RT,ITYS: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "address": 1,
+  "status_1_codes": {
+    "b0": "Mains OK",
+    "b1": "Inverter on",
+    "b2": "Rectifier on",
+    "b3": "Load on inverter",
+    "b4": "Load on bypass",
+    "b5": "Load on battery",
+    "b7": "Eco mode on",
+    "b8": "Standby",
+    "b9": "Buzzer on",
+    "b10": "Battery test in progress",
+    "b13": "Battery test supported",
+    "b14": "Battery test failed",
+    "b15": "Battery low"
+  },
+  "status_2_codes": {
+    "b0": "Battery discharged",
+    "b1": "Battery OK",
+    "b7": "Inverter synchronized with mains",
+    "b8": "Boost on",
+    "b10": "Auxiliary mains OK",
+    "b11": "Battery charger on",
+    "b12": "Auxiliary input frequency out of tolerance",
+    "b15": "Battery extension present"
+  },
+  "status_3_codes": {
+    "b10": "Command control table managed"
+  },
+  "status_4_codes": {},
+  "alarm_1_codes": {
+    "b0": "Alarm present",
+    "b1": "Battery failure or fuse open",
+    "b2": "UPS overload",
+    "b3": "Output voltage out of tolerance",
+    "b4": "Digital power supply fault",
+    "b5": "Input voltage out of tolerance",
+    "b6": "Auxiliary mains out of tolerance",
+    "b7": "Internal over-temperature"
+  },
+  "alarm_2_codes": {
+    "b2": "Overload timeout blocking inverter",
+    "b6": "Input mains general alarm",
+    "b14": "UPS stopped for overload",
+    "b15": "Imminent stop"
+  },
+  "alarm_3_codes": {},
+  "alarm_4_codes": {},
+  "ups_type_codes": {
+    "29": "NETYS UPS"
+  },
+  "note": "Socomec NETYS PR, NETYS RT, ITYS (JBUS manual IOMMASOPXX03). Not tested on hardware.",
+  "unreadable_registers": {
+    "holding": [
+      "4108-4127",
+      "4132-4159",
+      "4164-4191",
+      "4193-4194",
+      "4197",
+      "4199-4200",
+      "4202-4206",
+      "4208-4209",
+      "4213",
+      "4216-4224",
+      "4226-4319",
+      "4325-4327",
+      "4329",
+      "4331-4345"
+    ]
+  }
 }

@@ -127,11 +127,4 @@ smartprocess_smartrail_x835
 socomec_countis_e63
 socomec_countis_eci3
 socomec_diris_d30_d50_d70
-socomec_diris_i31
-socomec_diris_u10
-socomec_diris_u20
-socomec_diris_u30
-socomec_masterys
-socomec_multis_l20_multis_l40
-socomec_netys_pr_netys_rt_itys
 

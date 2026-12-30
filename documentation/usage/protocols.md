@@ -1280,13 +1280,13 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `socomec_diris_b10` | Socomec DIRIS B-10 and B-30 multifunction meters | Modbus RTU |
 | `socomec_diris_d30_d50_d70` | Socomec DIRIS,D30,D50,D70 (partial preview map) | Modbus RTU |
 | `socomec_diris_digiware_s135` | Socomec DIRIS Digiware S-135 multifunction meter | Modbus RTU |
-| `socomec_diris_i31` | Socomec DIRIS I31 (partial preview map) | Modbus RTU |
-| `socomec_diris_u10` | Socomec DIRIS U10 (partial preview map) | Modbus RTU |
-| `socomec_diris_u20` | Socomec DIRIS U20 (partial preview map) | Modbus RTU |
-| `socomec_diris_u30` | Socomec DIRIS U30 (partial preview map) | Modbus RTU |
-| `socomec_masterys` | Socomec Masterys (partial preview map) | Modbus RTU |
-| `socomec_multis_l20_multis_l40` | Socomec Multis L20, Multis L40 (partial preview map) | Modbus RTU |
-| `socomec_netys_pr_netys_rt_itys` | Socomec NETYS PR,NETYS RT,ITYS (partial preview map) | Modbus RTU |
+| `socomec_diris_i31` | Socomec DIRIS Digiware I-31 | Modbus RTU |
+| `socomec_diris_u10` | Socomec DIRIS Digiware U-10 | Modbus RTU |
+| `socomec_diris_u20` | Socomec DIRIS Digiware U-20 | Modbus RTU |
+| `socomec_diris_u30` | Socomec DIRIS Digiware U-30 | Modbus RTU |
+| `socomec_masterys` | Socomec Masterys UPS | Modbus RTU |
+| `socomec_multis_l20_multis_l40` | Socomec Multis L40 (partial map) | Modbus RTU |
+| `socomec_netys_pr_netys_rt_itys` | Socomec NETYS PR, NETYS RT, ITYS UPS | Modbus RTU |
 | `sofar_g3` | Sofar G3 / HYD 5-20KTL three-phase hybrid | Modbus RTU |
 | `sofar_hyd3000` | Sofar HYD 3000-6000 ES | Modbus RTU |
 | `sok_sk48v100_pace_bms` | SOK SK48V100 / PACE BMS | Modbus RTU |

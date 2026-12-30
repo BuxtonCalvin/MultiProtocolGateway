@@ -1,18 +1,81 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:socomec_masterys Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/masterys), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-96,load_phase_1_m00,Load phase 1 M00,,USHORT,,,R,,Preview row.,,,
-102,auxiliary_mains_star_voltage_v1_m06_v,Auxiliary mains star voltage v1 M06 V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-103,auxiliary_mains_star_voltage_v2_m07_v,Auxiliary mains star voltage v2 M07 V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-104,auxiliary_mains_star_voltage_v3_m08_v,Auxiliary mains star voltage v3 M08 V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-105,output_star_voltage_v1_m09_v,Output star voltage v1 M09 V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-106,output_star_voltage_v2_m10_v,Output star voltage v2 M10 V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-107,output_star_voltage_v3_m11_v,Output star voltage v3 M11 V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-108,input_current_phase_l1_m12_a,Input current phase l1 M12 A,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in A).",,,
-109,input_current_phase_l2_m13_a,Input current phase l2 M13 A,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in A).",,,
-114,auxiliary_frequency_m18_hz,Auxiliary frequency M18 Hz,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
-118,internal_ups_temperature_m22_dc,Internal UPS temperature M22 DC,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in °C).",,,
-132,output_active_power_4_m36_kw,Output active power 4 M36 kW,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
+"# SOURCES: Socomec 'JBUS/MODBUS Installation and operating manual' IOMMASOPXX03-GB 01 (01.2015; file dated 2010-05, IOM-2003-12), opened. Cross-check: AGG Software transcription (same register offsets, listed from the 0x0060 area).",,,,,,,,,,,,
+"# PROTOCOL: JBUS/Modbus RTU, FC03, 9600 8N1, slave 1 (manual defaults). Wire addresses use module nibble 1 (0x1000 area), the single-unit map of the manual. The manual also allows 0x0000 (broadcast area). Modbus TCP (port 502) is available with the optional card.",,,,,,,,,,,,
+"# SCOPE: MASTERYS BC, MC, EB, IP and GP: identification, status, alarms, measurements and configuration. Phase 2 and 3 rows apply only to three-phase units. Commands, schedules, power share and clock are not mapped.",,,,,,,,,,,,
+"# STATIC: identification and configuration are read once per connection (startup); status, alarms, measurements and counters are polled. Unavailable measurements read 0xFFFF and are published as that number with its scale.",,,,,,,,,,,,
+4096,ups_type,UPS type,,USHORT,@ups_type_codes,startup,R,,,,,diagnostic
+4097,nominal_power,UPS nominal power,0.1kVA,USHORT,,startup,R,,,,,diagnostic
+4098,module_number,Module,,USHORT,,startup,R,,,,,diagnostic
+4099~4103,serial_number,Serial number,,ASCII,,startup,R,Register_Endian:badc,The first character of each pair is in the low byte.,,,diagnostic
+4104,event_word_1,Event word 1,,USHORT,,startup,R,,Meaning not described.,,,diagnostic
+4105,event_word_2,Event word 2,,USHORT,,startup,R,,Meaning not described.,,,diagnostic
+4106,event_word_3,Event word 3,,USHORT,,startup,R,,Meaning not described.,,,diagnostic
+4107,event_word_4,Event word 4,,USHORT,,startup,R,,Meaning not described.,,,diagnostic
+4128,status_word_1,S00 to S15,,16BIT_FLAGS,@status_1_codes,,R,,,,,diagnostic
+4129,status_word_2,S16 to S31,,16BIT_FLAGS,@status_2_codes,,R,,,,,diagnostic
+4130,status_word_3,S32 to S47,,16BIT_FLAGS,@status_3_codes,,R,,,,,diagnostic
+4131,status_word_4,S48 to S63,,16BIT_FLAGS,@status_4_codes,,R,,,,,diagnostic
+4160,alarm_word_1,A00 to A15,,16BIT_FLAGS,@alarm_1_codes,,R,,,,,diagnostic
+4161,alarm_word_2,A16 to A31,,16BIT_FLAGS,@alarm_2_codes,,R,,,,,diagnostic
+4162,alarm_word_3,A32 to A47,,16BIT_FLAGS,@alarm_3_codes,,R,,,,,diagnostic
+4163,alarm_word_4,A48 to A63,,16BIT_FLAGS,@alarm_4_codes,,R,,,,,diagnostic
+4192,load_phase_1,M00 Load phase 1,%,USHORT,,,R,,,,measurement,
+4193,load_phase_2,M01 Load phase 2,%,USHORT,,,R,,,,measurement,
+4194,load_phase_3,M02 Load phase 3,%,USHORT,,,R,,,,measurement,
+4195,load_total,M03 Total load,%,USHORT,,,R,,,,measurement,
+4196,battery_capacity,M04 Battery capacity,%,USHORT,,,R,,,battery,measurement,
+4197,battery_capacity_ah,M05 Battery capacity,0.1Ah,USHORT,,,R,,,,measurement,
+4198,auxiliary_phase_1_voltage,M06 Auxiliary mains star voltage V1,V,USHORT,,,R,,,voltage,measurement,
+4199,auxiliary_phase_2_voltage,M07 Auxiliary mains star voltage V2,V,USHORT,,,R,,,voltage,measurement,
+4200,auxiliary_phase_3_voltage,M08 Auxiliary mains star voltage V3,V,USHORT,,,R,,,voltage,measurement,
+4201,output_phase_1_voltage,M09 Output star voltage V1,V,USHORT,,,R,,,voltage,measurement,
+4202,output_phase_2_voltage,M10 Output star voltage V2,V,USHORT,,,R,,,voltage,measurement,
+4203,output_phase_3_voltage,M11 Output star voltage V3,V,USHORT,,,R,,,voltage,measurement,
+4204,input_phase_1_current,M12 Input current phase L1,A,USHORT,,,R,,,current,measurement,
+4205,input_phase_2_current,M13 Input current phase L2,A,USHORT,,,R,,,current,measurement,
+4206,input_phase_3_current,M14 Input current phase L3,A,USHORT,,,R,,,current,measurement,
+4207,output_phase_1_current,M15 Output current phase L1,0.1A,USHORT,,,R,,,current,measurement,
+4208,output_phase_2_current,M16 Output current phase L2,0.1A,USHORT,,,R,,,current,measurement,
+4209,output_phase_3_current,M17 Output current phase L3,0.1A,USHORT,,,R,,,current,measurement,
+4210,auxiliary_frequency,M18 Auxiliary frequency,0.1Hz,USHORT,,,R,,,frequency,measurement,
+4211,output_frequency,M19 Output frequency,0.1Hz,USHORT,,,R,,,frequency,measurement,
+4212,battery_positive_voltage,M20 Positive battery voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+4213,battery_negative_voltage,M21 Negative battery voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+4214,ups_temperature,M22 Internal UPS temperature,°C,USHORT,,,R,,,temperature,measurement,
+4215,battery_time_remaining,M23 Remaining back-up time,min,USHORT,,,R,,,duration,measurement,
+4216,battery_current,M24 Battery current,0.1A,USHORT,,,R,,,current,measurement,
+4217,inverter_phase_1_current,M25 Inverter current phase L1,0.1A,USHORT,,,R,,,current,measurement,
+4218,inverter_phase_2_current,M26 Inverter current phase L2,0.1A,USHORT,,,R,,,current,measurement,
+4219,inverter_phase_3_current,M27 Inverter current phase L3,0.1A,USHORT,,,R,,,current,measurement,
+4220,rectifier_positive_voltage,M28 Positive rectifier voltage,V,USHORT,,,R,,,voltage,measurement,
+4221,rectifier_negative_voltage,M29 Negative rectifier voltage,V,USHORT,,,R,,,voltage,measurement,
+4225,input_phase_1_voltage,M33 Input mains star voltage V1,V,USHORT,,,R,,,voltage,measurement,
+4226,input_phase_2_voltage,M34 Input mains star voltage V2,V,USHORT,,,R,,,voltage,measurement,
+4227,input_phase_3_voltage,M35 Input mains star voltage V3,V,USHORT,,,R,,,voltage,measurement,
+4228,output_active_power,M36 Output active power,0.1kW,USHORT,,,R,,,power,measurement,
+4229,output_phase_1_apparent_power,M37 Output power phase 1,0.1kVA,USHORT,,,R,,,,measurement,
+4230,output_phase_2_apparent_power,M38 Output power phase 2,0.1kVA,USHORT,,,R,,,,measurement,
+4231,output_phase_3_apparent_power,M39 Output power phase 3,0.1kVA,USHORT,,,R,,,,measurement,
+4232,input_phase_1_apparent_power,M40 Input power phase 1,0.1kVA,USHORT,,,R,,,,measurement,
+4233,input_phase_2_apparent_power,M41 Input power phase 2,0.1kVA,USHORT,,,R,,,,measurement,
+4234,input_phase_3_apparent_power,M42 Input power phase 3,0.1kVA,USHORT,,,R,,,,measurement,
+4235,input_frequency,M43 Input mains frequency,0.1Hz,USHORT,,,R,,,frequency,measurement,
+4320,nominal_input_voltage,T00 Nominal star input voltage,V,USHORT,,startup,R,,,voltage,,diagnostic
+4321,nominal_output_voltage,T01 Nominal star output voltage,V,USHORT,,startup,R,,,voltage,,diagnostic
+4322,nominal_input_frequency,T02 Nominal input frequency,Hz,USHORT,,startup,R,,,frequency,,diagnostic
+4323,nominal_output_frequency,T03 Nominal output frequency,Hz,USHORT,,startup,R,,,frequency,,diagnostic
+4324,communication_firmware_version,T04 Firmware version of communication board,0.01,USHORT,,startup,R,,,,,diagnostic
+4325,internal_firmware_version,T05 Firmware version of internal board 1,0.01,USHORT,,startup,R,,,,,diagnostic
+4328,nominal_battery_capacity,T08 Total nominal battery capacity,0.1Ah,USHORT,,startup,R,,"The manual prints the scale as ""Ah*1 0"".",,,diagnostic
+4329,battery_series_elements,T09 Total battery number of serial elements,,USHORT,,startup,R,,,,,diagnostic
+4330,power_share_plugs,T10 Number of Power Share plugs,,USHORT,,startup,R,,,,,diagnostic
+4331,communication_firmware_checksum,T11 Communication board FW checksum,,USHORT,,startup,R,,,,,diagnostic
+4333,working_mode,T13 Working mode (bit mapped),,USHORT,,startup,R,,,,,diagnostic
+4334,redundancy_level,T14 Redundancy level,,USHORT,,startup,R,,,,,diagnostic
+4335,internal_firmware_checksum,T15 Firmware checksum of internal board 1,,USHORT,,startup,R,,,,,diagnostic
+4346,counter_6,T26 Counter 6,,USHORT,,,R,,What is counted is not described.,,measurement,diagnostic
+4347,counter_5,T27 Counter 5,,USHORT,,,R,,What is counted is not described.,,measurement,diagnostic
+4348,counter_4,T28 Counter 4,,USHORT,,,R,,What is counted is not described.,,measurement,diagnostic
+4349,counter_3,T29 Counter 3,,USHORT,,,R,,What is counted is not described.,,measurement,diagnostic
+4350,counter_2,T30 Counter 2,,USHORT,,,R,,What is counted is not described.,,measurement,diagnostic
+4351,counter_1,T31 Counter 1,,USHORT,,,R,,What is counted is not described.,,measurement,diagnostic

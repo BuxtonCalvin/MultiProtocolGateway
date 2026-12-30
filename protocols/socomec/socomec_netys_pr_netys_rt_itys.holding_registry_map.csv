@@ -1,18 +1,43 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:socomec_netys_pr_netys_rt_itys Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/netys-pr-netys-rt-itys), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-40069,ac_current_a,AC Current A,,USHORT,,,R,,Preview row.,,,
-40070,phase_a_current_a,Phase A Current A,,USHORT,,,R,,Preview row.,,,
-40071,phase_b_current_a,Phase B Current A,,USHORT,,,R,,Preview row.,,,
-40072,phase_c_current_a,Phase C Current A,,USHORT,,,R,,Preview row.,,,
-40073,scale_factor_asf,Scale factor ASF,,SHORT,,,R,,Preview row.,,,
-40074,phase_voltage_ab_v,Phase Voltage AB V,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-40081,ac_power_w,AC Power W,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
-40083,line_frequency_hz,Line Frequency Hz,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
-40090,scale_factor_pfsf,Scale factor PFSF,,SHORT,,,R,,Preview row.,,,
-40091,ac_energy_wh,AC Energy Wh,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Wh).",,,
-40100,cabinet_temperature_c,Cabinet Temperature C,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in °C).",,,
-40105,enumerated_value_operating_state,Enumerated value Operating state,,USHORT,,,R,,Preview row.,,,
+"# SOURCES: Socomec 'JBUS/MODBUS Installation and operating manual' IOMMASOPXX03-GB 01 (01.2015; file dated 2010-05, IOM-2003-12), opened. Cross-check: AGG Software transcription (same register offsets, listed from the 0x0060 area).",,,,,,,,,,,,
+"# PROTOCOL: JBUS/Modbus RTU, FC03, 9600 8N1, slave 1 (manual defaults). Wire addresses use module nibble 1 (0x1000 area), the single-unit map of the manual. The manual also allows 0x0000 (broadcast area).",,,,,,,,,,,,
+"# SCOPE: NETYS PR, NETYS RT and ITYS: identification, status, alarms, measurements and configuration. Commands, schedules, power share and clock are not mapped.",,,,,,,,,,,,
+"# STATIC: identification and configuration are read once per connection (startup); status, alarms, measurements and counters are polled. Unavailable measurements read 0xFFFF and are published as that number with its scale.",,,,,,,,,,,,
+4096,ups_type,UPS type,,USHORT,@ups_type_codes,startup,R,,,,,diagnostic
+4097,nominal_power,UPS nominal power,0.1kVA,USHORT,,startup,R,,,,,diagnostic
+4098,module_number,Module,,USHORT,,startup,R,,,,,diagnostic
+4099~4103,serial_number,Serial number,,ASCII,,startup,R,Register_Endian:badc,The first character of each pair is in the low byte.,,,diagnostic
+4104,event_word_1,Event word 1,,USHORT,,startup,R,,Meaning not described.,,,diagnostic
+4105,event_word_2,Event word 2,,USHORT,,startup,R,,Meaning not described.,,,diagnostic
+4106,event_word_3,Event word 3,,USHORT,,startup,R,,Meaning not described.,,,diagnostic
+4107,event_word_4,Event word 4,,USHORT,,startup,R,,Meaning not described.,,,diagnostic
+4128,status_word_1,S00 to S15,,16BIT_FLAGS,@status_1_codes,,R,,,,,diagnostic
+4129,status_word_2,S16 to S31,,16BIT_FLAGS,@status_2_codes,,R,,,,,diagnostic
+4130,status_word_3,S32 to S47,,16BIT_FLAGS,@status_3_codes,,R,,,,,diagnostic
+4131,status_word_4,S48 to S63,,16BIT_FLAGS,@status_4_codes,,R,,,,,diagnostic
+4160,alarm_word_1,A00 to A15,,16BIT_FLAGS,@alarm_1_codes,,R,,,,,diagnostic
+4161,alarm_word_2,A16 to A31,,16BIT_FLAGS,@alarm_2_codes,,R,,,,,diagnostic
+4162,alarm_word_3,A32 to A47,,16BIT_FLAGS,@alarm_3_codes,,R,,,,,diagnostic
+4163,alarm_word_4,A48 to A63,,16BIT_FLAGS,@alarm_4_codes,,R,,,,,diagnostic
+4192,load_phase_1,M00 Load phase 1,%,USHORT,,,R,,,,measurement,
+4195,load_total,M03 Total load,%,USHORT,,,R,,,,measurement,
+4196,battery_capacity,M04 Battery capacity,%,USHORT,,,R,,,battery,measurement,
+4198,auxiliary_phase_1_voltage,M06 Auxiliary mains star voltage V1,V,USHORT,,,R,,The manual prints % for this row in the NETYS table and V in its MASTERYS table.,voltage,measurement,
+4201,output_phase_1_voltage,M09 Output star voltage V1,V,USHORT,,,R,,,voltage,measurement,
+4207,output_phase_1_current,M15 Output current phase L1,0.1A,USHORT,,,R,,,current,measurement,
+4210,auxiliary_frequency,M18 Auxiliary frequency,0.1Hz,USHORT,,,R,,,frequency,measurement,
+4211,output_frequency,M19 Output frequency,0.1Hz,USHORT,,,R,,,frequency,measurement,
+4212,battery_positive_voltage,M20 Positive battery voltage,0.1V,USHORT,,,R,,,voltage,measurement,
+4214,ups_temperature,M22 Internal UPS temperature,°C,USHORT,,,R,,,temperature,measurement,
+4215,battery_time_remaining,M23 Remaining back-up time,min,USHORT,,,R,,,duration,measurement,
+4225,input_phase_1_voltage,M33 Input mains star voltage V1,V,USHORT,,,R,,,voltage,measurement,
+4320,nominal_input_voltage,T00 Nominal star input voltage,V,USHORT,,startup,R,,,voltage,,diagnostic
+4321,nominal_output_voltage,T01 Nominal star output voltage,V,USHORT,,startup,R,,,voltage,,diagnostic
+4322,nominal_input_frequency,T02 Nominal input frequency,Hz,USHORT,,startup,R,,,frequency,,diagnostic
+4323,nominal_output_frequency,T03 Nominal output frequency,Hz,USHORT,,startup,R,,,frequency,,diagnostic
+4324,communication_firmware_version,T04 Firmware version of communication board,0.01,USHORT,,startup,R,,,,,diagnostic
+4328,nominal_battery_capacity,T08 Total nominal battery capacity,0.1Ah,USHORT,,startup,R,,,,,diagnostic
+4330,power_share_plugs,T10 Number of Power Share plugs,,USHORT,,startup,R,,,,,diagnostic
+4346,input_mode,T26 Input mode,,USHORT,,startup,R,,"1 = normal, 2 = wide. NETYS PR only.",,,diagnostic
+4347,output_voltage_setting,T27 Vout setting,,USHORT,,startup,R,,"220, 230 or 240. NETYS PR only.",,,diagnostic
+4348,battery_extensions,T28 Battery extensions,,USHORT,,startup,R,,NETYS PR only.,,,diagnostic
