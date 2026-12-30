@@ -2908,7 +2908,13 @@ class protocol_settings:
             return 1
         return step if step >= 1 else 1
 
-    def calculate_registry_ranges(self, registry_map: list[registry_map_entry], max_register: int, init: bool = False, timestamp: float = 0.0) -> list[tuple[int, int]]:
+    def calculate_registry_ranges(
+            self,
+            registry_map: list[registry_map_entry],
+            max_register: int,
+            init: bool = False,
+            timestamp: float = 0.0
+            ) -> list[tuple[int, int]]:
         """Return the minimal set of ``(start, count)`` register ranges needed for one poll cycle.
 
         Divides the address space into windows of ``max_batch_size`` (default
@@ -2929,7 +2935,7 @@ class protocol_settings:
             except ValueError:
                 pass
 
-        self._log.debug(f"calculate_registry_ranges: max_register={max_register}, max_batch_size={max_batch_size}, map_size={len(registry_map)}, init={init}")
+        self._log.debug(f"calculate_registry_ranges for {registry_map}: max_register={max_register}, max_batch_size={max_batch_size}, map_size={len(registry_map)}, init={init}")
 
         timestamp_ms: float = timestamp * 1000 if timestamp > 0 else float(time.time() * 1000)
         ranges: list[tuple[int, int]] = []
