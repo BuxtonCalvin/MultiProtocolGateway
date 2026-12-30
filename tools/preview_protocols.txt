@@ -1,5 +1,10 @@
 # Preview-only protocols still waiting for research, one per line, in alphabetical order.
 # Remove a protocol once it has been researched, whatever the outcome.
+eaton_iq100
+eaton_iq250_iq260
+eaton_iq_dp_4000
+eaton_power_xpert_meter_pxm_1000
+eaton_pxm1000_series
 eaton_pxm2000
 eaton_pxm3000
 eaton_pxm4000
