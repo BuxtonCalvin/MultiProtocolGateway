@@ -2,7 +2,7 @@
 
 > **Supported Models:** Est, Exa / Femto, Flash 96, Plus
 > **Protocol:** Modbus RTU over RS485
-> **Status:** Exa and Flash 96 are mapped from the maker's documents; Est and Plus are **partial maps only**. Nothing is confirmed on hardware
+> **Status:** Mapped from the maker's documents; Est and Plus also rely on a third-party address list. Nothing is confirmed on hardware
 
 ---
 
@@ -21,10 +21,9 @@
 
 | Protocol | Model | Basis | Rows | Startup |
 | --- | --- | --- | --- | --- |
-| `electrex_est` | Est | Preview only (partial) | 12 input | 0 |
+| `electrex_est` | Est / Plus | Flash D manual (Kilo area) and Aggsoft | 22 input | 0 |
 | `electrex_exa` | Exa / Femto | Maker's published register table | 55 input | 0 |
-| `electrex_flash_96` | Flash 96 | Maker's Flash D manual | 80 input, 6 holding | 6 |
-| `electrex_plus` | Plus | Preview only (partial) | 12 input | 0 |
+| `electrex_flash_96` | Flash 96 | Maker's Flash D manual | 82 input, 6 holding | 6 |
 
 ---
 
@@ -66,10 +65,14 @@ device_model = Exa
 
 - **No map here has been confirmed on hardware.**
 - **Exa:** the installation guides print only part of the register table and say the full list is available from the maker. Energy counters are not in it. The guides call the registers input registers (FC04); the earlier public preview read them as holding registers (FC03). They give no data type or word order, so IEEE float with the high word first is taken from the Flash D manual. The two pulse counter types are assumed.
-- **Flash 96:** the map comes from the Flash D manual, whose addresses match the Flash 96 preview and Aggsoft's list. The Flash 96 extended manual was not opened. Energy counters are in tenths of kWh, kvarh or kVAh.
+- **Flash 96:** the map comes from the Flash D manual, whose addresses match Aggsoft's list. The Flash 96 extended manual was not opened. Energy counters are in tenths of kWh, kvarh or kVAh.
 - **Exa and Flash 96 use different layouts.** For example, 206 is a phase to phase voltage THD on the Exa and a current THD on the Flash 96.
-- **Est and Plus (unchanged):** searched electrex.it manuals, the Flash D manual and Aggsoft's register lists. The Flash D manual has a "backward compatibility area" of input registers (from page 77), which may describe this older layout, but the copy retrieved stopped before it. Aggsoft lists the same addresses with a "double" data type and no scale, which suggests these are two-register values and that the preview's 16-bit rows may show only the high word.
-- **Est and Plus overlap:** both have rows at 0, 2, 4, 10, 20 and 23. Only Est has 6, 8, 12, 16, 18 and 46; only Plus has 28 to 38.
+- **Est and Plus layout:** the Flash D manual describes these addresses as the Kilo's. That the Est and Plus use them rests on Aggsoft's lists.
+- **Est and Plus byte order:** the manual says earlier instruments were little endian; Aggsoft says big endian. The maps follow the manual. If readings are nonsense, set `byteorder` to `big` in the JSON.
+- **Est and Plus energy:** Aggsoft lists reactive energy at 23 and spaces energy registers three apart, which may mean the meters hold energy in another format. Check energy against the display before relying on it.
+- **Demand at 18:** the manual gives apparent power; Aggsoft gives reactive power.
+- **Function code:** Aggsoft reads the Exa and Flash 96 with FC03. The maker's documents call them input registers, so FC04 is used.
+- **Plus uses `electrex_est`:** Aggsoft's Plus list is a subset of its Est list. On a Plus, disable 6, 8, 12, 14, 16, 18 and 46, which are not listed for it.
 
 ---
 
@@ -77,15 +80,8 @@ device_model = Exa
 
 Opened:
 
-- Electrex, *Flash D Electric Energy Analyzer User Manual*, version 8 (November 2005): <https://www.electrex.it/en/download/Manuals/User_manual_(extended)_Flash_D.pdf> (retrieved text ends at page 76)
+- Electrex, *Flash D Electric Energy Analyzer User Manual*, version 8 (November 2005): <https://www.electrex.it/en/download/Manuals/User_manual_(extended)_Flash_D.pdf>
 - Electrex, *EXA D6 Installation Guide*, ENG0027 (2015-04-24): <https://www.electrex.it/en/download/Installation_Instructions/Installation_instructions_Exa_D6.pdf>
 - Electrex, *EXA 96 Installation Guide*, ENG0263 (2019-01-28): <https://www.electrex.it/en/wp-content/uploads/2022/06/ENG0263_20190128_Installation_instructions_EXA_96_230_240V.pdf>
 
-Seen only as search excerpts:
-
-- Aggsoft, Electrex register lists: <https://www.aggsoft.com/modbus-data-logging/electrex.htm>
-
-Preview data:
-
-- qbs-attribution:electrex_est Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electrex/est), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:electrex_est -->
-- qbs-attribution:electrex_plus Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electrex/plus), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:electrex_plus -->
+- Aggsoft, Electrex register lists: <https://www.aggsoft.com/modbus-data-logging/electrex.htm> and <https://www.aggsoft.com/modbus-data-logging/electrex-1.htm>

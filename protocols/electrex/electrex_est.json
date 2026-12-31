@@ -1,12 +1,12 @@
 {
   "transport": "modbus_rtu",
   "baud": 9600,
-  "byteorder": "big",
-  "batch_size": 4,
+  "byteorder": "little_endian_byte_swap-DCBA",
+  "batch_size": 40,
   "address": 1,
   "send_holding_register": false,
   "send_input_register": true,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Electrex Est: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Electrex Est / Plus; not tested on hardware. 9600 baud, unit ID 1 and the byte order are assumed: if readings are nonsense, set byteorder to big."
 }

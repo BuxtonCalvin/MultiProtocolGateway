@@ -1,8 +1,8 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: Electro Industries/GaugeTech 'Shark 200 Meter User Manual' Appendix B Modbus map (Doc# E149701); the bit layout of register 30005 follows the Shark 50 manual (E170701).,,,,,,,,,,,,
+# SOURCES: Electro Industries/GaugeTech 'Shark 200 Meter User Manual' Appendix B Modbus map (Doc# E149701).,,,,,,,,,,,,
 "# PROTOCOL: Modbus RTU over RS485 (TCP on network options), FC03 only. Addresses are the manual's hex column (zero-based; its decimal column is one higher). 32-bit values are high word first.",,,,,,,,,,,,
 "# SCOPE: Shark 200 and 200T. Identity, primary readings, sequence and unbalance, system energy, per-phase received and delivered energy, demand averages, angles, status and THD. Harmonics, minimum and maximum, waveform, logs, option cards and commands are not mapped.",,,,,,,,,,,,
-"# STATIC: identity and the energy format register are read once at startup. Primary readings are already scaled by the meter's CT and PT settings, so no ratio is applied.",,,,,,,,,,,,
+"# STATIC: identity, CT and PT settings and the energy format are read once at startup. Primary readings are already scaled, so the CT and PT rows are informational only.",,,,,,,,,,,,
 0,meter_name,Meter Name,,ASCII.16,,startup,R,,,,,diagnostic
 8,serial_number,Meter Serial Number,,ASCII.16,,startup,R,,,,,diagnostic
 16,meter_type,Meter Type,,USHORT,,startup,R,,"Bit-mapped ------st -----vvv: transducer, submeter and V-switch level.",,,diagnostic
@@ -88,3 +88,8 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 6003,current_l2_thd,"Amps B, %THD",0.01%,USHORT,,,R,,,,measurement,
 6004,current_l3_thd,"Amps C, %THD",0.01%,USHORT,,,R,,,,measurement,
 30005,power_energy_format,Power & Energy Format,,USHORT,,startup,R,,"Bits pppp--nn -eee-ddd. eee is the energy scale (0 unit, 3 kilo, 6 mega) and ddd the decimals. Scales every energy row.",,,diagnostic
+29999,ct_multiplier_denominator,CT multiplier & denominator,,USHORT,,startup,R,,"High byte denominator, low byte multiplier.",,,diagnostic
+30000,ct_numerator,CT numerator,,USHORT,,startup,R,,,,,diagnostic
+30001,pt_numerator,PT numerator,,USHORT,,startup,R,,,,,diagnostic
+30002,pt_denominator,PT denominator,,USHORT,,startup,R,,,,,diagnostic
+30003,pt_multiplier_hookup,PT multiplier & hookup,,USHORT,,startup,R,,,,,diagnostic

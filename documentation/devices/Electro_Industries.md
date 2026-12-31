@@ -21,7 +21,7 @@
 
 | Protocol | Model | Basis | Rows | Startup |
 | --- | --- | --- | --- | --- |
-| `electro_industries_shark_200` | Shark 200 / 200T | Maker's Modbus map | 85 holding | 9 |
+| `electro_industries_shark_200` | Shark 200 / 200T | Maker's Modbus map | 90 holding | 14 |
 | `electro_industries_shark_50` | Shark 50 | Maker's manual | 92 holding | 17 |
 
 The Shark 200 and 200T share one map, so there is no separate 200T protocol.
@@ -40,7 +40,7 @@ The Shark 200 and 200T share one map, so there is no separate 200T protocol.
 
 ## 3. Startup (Static) Registers
 
-Identity and the Power & Energy Format register (30005) are read once per connection. That register holds the energy scale and decimal places that every energy row uses, so reconnect after changing it. The Shark 50 also reads its CT and PT settings; primary readings already include them.
+Identity and the Power & Energy Format register (30005) are read once per connection. That register holds the energy scale and decimal places that every energy row uses, so reconnect after changing it. Both meters also read their CT and PT settings; primary readings already include them.
 
 ---
 
@@ -65,7 +65,6 @@ device_model = Shark 200
 
 - **No map here has been confirmed on hardware.**
 - Energy is published in Wh, varh and VAh. Received and delivered energy carry opposite signs.
-- Shark 200: the register 30005 bit layout is taken from the Shark 50 manual; the Shark 200 map's example value agrees with it.
 - Shark 200: harmonics, minimum and maximum, waveform, logs and option cards are not mapped.
 - Shark 250 was listed with the old preview. It was not researched here.
 - The Shark 200 rows also appear, at the same addresses and types, in `eaton_iq250_iq260`, and the Shark 50 map is close to `eaton_iq100` ([Eaton](Eaton.md)).
@@ -76,7 +75,7 @@ device_model = Shark 200
 
 Opened:
 
-- Electro Industries/GaugeTech, *Shark 200 Meter User Manual*, Appendix B Modbus map, Doc# E149701: <https://www.electroind.com/products/Shark200/pdf/manuals/Shark%20200%20User%20Manual_Modbus_Map_pagesfromusermanual.pdf> (retrieved text ends part way through the option card section)
+- Electro Industries/GaugeTech, *Shark 200 Meter User Manual*, Appendix B Modbus map, Doc# E149701: <https://www.electroind.com/products/Shark200/pdf/manuals/Shark%20200%20User%20Manual_Modbus_Map_pagesfromusermanual.pdf>
 - Electro Industries/GaugeTech, *Shark 50 Meter Installation and Operation Manual*, v1.01, Doc# E170701: <http://www.electroind.com/pdf/E170701_Shark50_UserMan.pdf>
 
 Seen only as a search excerpt:

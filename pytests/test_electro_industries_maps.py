@@ -33,6 +33,8 @@ def test_anchors_and_startup(name: str, energy_register: int) -> None:
     assert rows[999].variable_name == "voltage_l1_n"
     assert rows[1025].variable_name == "frequency"
     assert rows[energy_register].variable_name == "energy_received"
+    assert rows[30000].variable_name == "ct_numerator"
+    assert rows[30000].read_at_startup
     assert rows[30005].read_at_startup
     text: str = (PROTOCOLS / f"{name}.holding_registry_map.csv").read_text(encoding="utf-8")
     assert "qbs-attribution" not in text

@@ -10,6 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from classes.protocol_settings import (
+    WORD_ORDER_DCBA,
     Registry_Type,
     protocol_settings,
     registry_map_entry,
@@ -42,11 +43,22 @@ def test_flash_96_anchors_scaling_and_startup() -> None:
     assert inputs[327].unit_mod == 0.1
     assert inputs[327].unit == "kWh"
     assert inputs[345].data_type.name == "UINT64"
+    assert inputs[373].variable_name == "apparent_energy_export_high_resolution"
     assert setup[73].read_at_startup
     assert setup[75].data_type.name == "UINT"
 
 
-def test_preview_maps_keep_attribution() -> None:
-    for name in ("electrex_est", "electrex_plus"):
-        text: str = (PROTOCOLS / f"{name}.input_registry_map.csv").read_text(encoding="utf-8")
-        assert f"qbs-attribution:{name}" in text
+def test_est_anchors_and_byte_order() -> None:
+    protocol: protocol_settings = protocol_settings("electrex_est")
+    rows: dict[int, registry_map_entry] = _entries("electrex_est", Registry_Type.INPUT)
+    assert len(rows) == 22
+    assert rows[24].unit == "kvarh"
+    assert rows[28].variable_name == "voltage_l1_n"
+    assert protocol.word_order == WORD_ORDER_DCBA
+    text: str = (PROTOCOLS / "electrex_est.input_registry_map.csv").read_text(encoding="utf-8")
+    assert "qbs-attribution" not in text
+    assert "PARTIAL MAP" not in text
+
+
+def test_plus_has_no_second_protocol() -> None:
+    assert not list(PROTOCOLS.glob("electrex_plus*"))

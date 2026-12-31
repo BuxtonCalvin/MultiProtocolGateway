@@ -190,7 +190,7 @@
 | [Eaton](Eaton.md) | 93PM, BladeUPS, EM19 M, EM20, EM22-DIN, IQ100 Series / IQ130 / IQ140 / IQ150, IQ250, IQ260, IQ DP 4000, Power Xpert Meter,PXM 1000, PXM2000, PXM3000, PXM4000 | RS485 | Modbus RTU / TCP (not hardware tested) | [Eaton.md](Eaton.md) |
 | [EDME](EDME.md) | Genius Mk6 | RS485 | Modbus RTU (not hardware tested) | [EDME.md](EDME.md) |
 | [EDMI](EDMI.md) | Atlas MK10, Atlas MK7 | RS485 | Modbus RTU (not hardware tested) | [EDMI.md](EDMI.md) |
-| [Electrex](Electrex.md) | Est, Exa, Flash 96, Plus | RS485 | Modbus RTU (not hardware tested) | [Electrex.md](Electrex.md) |
+| [Electrex](Electrex.md) | Est / Plus, Exa, Flash 96 | RS485 | Modbus RTU (not hardware tested) | [Electrex.md](Electrex.md) |
 | [Electro Industries](Electro_Industries.md) | Shark 200 / 200T, Shark 50 | RS485 | Modbus RTU (not hardware tested) | [Electro_Industries.md](Electro_Industries.md) |
 | [Electropribor](Electropribor.md) | SHCH 02,72,96,120 | RS485 | Modbus RTU (not hardware tested) | [Electropribor.md](Electropribor.md) |
 | [Elmeasure](Elmeasure.md) | Basic Power Meters,Alpha Plus,Omega, Energy Process Monitor, Little Genius Plus, MPS8000,MPU5110, Prepaid 1P,Prepaid 3P | RS485 | Modbus RTU (not hardware tested) | [Elmeasure.md](Elmeasure.md) |

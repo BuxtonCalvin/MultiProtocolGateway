@@ -1,7 +1,7 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-"# SOURCES: Electrex (Akse) 'Flash D Electric Energy Analyzer User Manual' version 8 (November 2005), chapter 9. The Flash 96 is the panel version; the public Flash 96 register preview and Aggsoft's Flash 96 list agree with the addresses checked.",,,,,,,,,,,,
+"# SOURCES: Electrex (Akse) 'Flash D Electric Energy Analyzer User Manual' version 8 (November 2005), chapter 9. The Flash 96 is the panel version; Aggsoft's Flash 96 list agrees with the addresses checked.",,,,,,,,,,,,
 "# PROTOCOL: Modbus RTU / ASCII over RS485, FC04 for readings and FC03 for setup. Addresses are used as printed. IEEE floats and integers, high word first (maker default; coils can swap bytes and words).",,,,,,,,,,,,
-"# SCOPE: instantaneous values, THD, demand, maximum demand, hold and total energy counters. The backward-compatibility area, coils, outputs, alarms and the last two high-resolution export counters are not mapped.",,,,,,,,,,,,
+"# SCOPE: instantaneous values, THD, demand, maximum demand, hold and total energy counters. The backward-compatibility area, coils, outputs and alarms are not mapped.",,,,,,,,,,,,
 "# STATIC: the setup registers (swap flags, network type, CT and VT) are read once at startup and are informational only.",,,,,,,,,,,,
 200,voltage_l1_n_thd,Phase to neutral Voltage THD U1N,%,FLOAT32,,,R,,Phase to phase THD when wired 3 wire.,,measurement,
 202,voltage_l2_n_thd,Phase to neutral Voltage THD U2N,%,FLOAT32,,,R,,Phase to phase THD when wired 3 wire.,,measurement,
@@ -83,3 +83,5 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 357,apparent_energy_import_high_resolution,import apparent energy (Hi Resolution),0.1VAh,UINT64,,,R,,,,total_increasing,
 361,energy_export_high_resolution,export active energy (Hi Resolution),0.1Wh,UINT64,,,R,,,energy,total_increasing,
 365,reactive_energy_inductive_export_high_resolution,export inductive energy (Hi Resolution),0.1varh,UINT64,,,R,,,reactive_energy,total_increasing,
+369,reactive_energy_capacitive_export_high_resolution,export capacitive energy (Hi Resolution),0.1varh,UINT64,,,R,,,reactive_energy,total_increasing,
+373,apparent_energy_export_high_resolution,export apparent energy (Hi Resolution),0.1VAh,UINT64,,,R,,,,total_increasing,
