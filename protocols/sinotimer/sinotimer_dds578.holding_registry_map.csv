@@ -1,0 +1,9 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: SINOTIMER DDS548R/DDS548MR/DDS6619-014/-015 manual parameter table (rows supplied by the project owner; page text not independently read); the DDS578R protocol transcription on the Chaosdorf wiki (FC03 parameter registers, address at 0x0008).",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, FC03. IEEE754 floats, high word first.",,,,,,,,,,,,
+"# SCOPE: Parameter registers, read only. The table is for sister models; on the DDS578 only the address register is separately confirmed. Not confirmed on hardware.",,,,,,,,,,,,
+"# STATIC: baud rate, parity and address are read once per connection (startup); the relay control value is polled.",,,,,,,,,,,,
+0,baud_rate,"Baud rate (1200, 2400, 4800 or 9600)",,FLOAT32,,startup,R,,,,,diagnostic
+2,parity,"Parity check digit (0 = even, 1 = odd, 2 = none)",,FLOAT32,,startup,R,,,,,diagnostic
+8,slave_id,"Slave ID (meter address, 1 to 247)",,FLOAT32,,startup,R,,,,,diagnostic
+16,relay_control,"Relay control (1 = switch on, 2 = switch off)",,FLOAT32,,,R,,Only on models fitted with a relay.,,,diagnostic

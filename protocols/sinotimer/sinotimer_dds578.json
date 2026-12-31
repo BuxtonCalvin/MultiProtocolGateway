@@ -4,7 +4,7 @@
   "byteorder": "big",
   "batch_size": 40,
   "address": 1,
-  "send_holding_register": false,
+  "send_holding_register": true,
   "send_input_register": true,
   "send_coil_register": false,
   "send_discrete_register": false,
@@ -16,6 +16,10 @@
       "48-53",
       "56-255",
       "258-1023"
+    ],
+    "holding": [
+      "4-7",
+      "10-15"
     ]
   },
   "note": "Sinotimer DDS578: from a transcription of the vendor protocol; not confirmed on hardware. 9600 baud; set parity to even if there is no reply."

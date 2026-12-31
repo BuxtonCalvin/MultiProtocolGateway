@@ -33,6 +33,11 @@ def test_anchor_addresses_and_types() -> None:
         assert rows[name].data_type == Data_Type.FLOAT32
 
 
-def test_input_registers_only() -> None:
-    assert not (ROOT / "protocols" / "sinotimer" / "sinotimer_dds578.holding_registry_map.csv").exists()
+def test_parameter_registers_are_holding() -> None:
+    rows = entries("sinotimer_dds578", Registry_Type.HOLDING)
+    for name, address in (("baud_rate", 0), ("parity", 2), ("slave_id", 8), ("relay_control", 16)):
+        assert rows[name].register == address
+        assert rows[name].data_type == Data_Type.FLOAT32
+    assert rows["slave_id"].read_at_startup
+    assert not rows["relay_control"].read_at_startup
     assert_no_attribution("sinotimer", "sinotimer_dds578")
