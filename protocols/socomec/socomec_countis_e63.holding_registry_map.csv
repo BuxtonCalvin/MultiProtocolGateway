@@ -1,18 +1,54 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:socomec_countis_e63 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/countis-e63), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-38919,communication_board_vlo,Communication board VLO,,ASCII.2,,,RD,,"Preview row. String length not published, so it is read disabled.",,,
-50000,product_name,Product name,,ASCII.2,,startup,RD,,"Preview row. String length not published, so it is read disabled.",,,diagnostic
-50004,product_order_id_countis100_protection200_atys300_diris400,Product order ID Countis100 protection200 atys300 diris400,,USHORT,,,R,,Preview row.,,,
-50514,phase_to_phase_voltage_u12,Phase to phase voltage U12,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-50516,phase_to_phase_voltage_u23,Phase to phase voltage U23,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-50518,phase_to_phase_voltage_u31,Phase to phase voltage U31,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-50520,simple_voltage_v1,Simple voltage V1,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-50522,simple_voltage_v2,Simple voltage V2,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-50526,frequency_f,Frequency F,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
-50536,active_power_p,Active power - P,,INT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
-50780,partial_positive_active_energy_ea,Partial positive active energy ea,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
-57346,current_transformer_primary,Current transformer primary,,USHORT,,startup,R,,Preview row.,,,diagnostic
+# SOURCES: AGG Software's register listing 'Socomec (Countis E63) - Measurement Data' (a third-party transcription that shows 50 of 134 registers); Socomec COUNTIS E63 catalog pages DCG143041 for the model.,,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, FC03, big-endian. 4800 to 38400 baud (catalog).",,,,,,,,,,,,
+"# SCOPE: 49 of the 50 registers the listing shows (the clock year is left out): identity, voltages, currents, powers, power factors and import energy. The other 84 registers, including the phase 3 power factor, were not available. Socomec's E63 table was not found. Not confirmed on hardware.",,,,,,,,,,,,
+"# STATIC: identity, versions, current transformer primary and synchronization period are read once per connection (startup). Values are read as primary; no ratio is applied.",,,,,,,,,,,,
+38912,communication_board_version_major,Communication board version (major),,USHORT,,startup,R,,,,,diagnostic
+38913,communication_board_version_minor,Communication board version (minor),,USHORT,,startup,R,,,,,diagnostic
+38914,communication_board_version_revision,Communication board version (revision),,USHORT,,startup,R,,,,,diagnostic
+38915,communication_board_version_build,Communication board version (build),,USHORT,,startup,R,,,,,diagnostic
+38919~38922,communication_board_vlo,Communication board VLO,,ASCII,,startup,R,,,,,diagnostic
+50000~50003,product_code_name,Product name,,ASCII,,startup,R,,,,,diagnostic
+50004,product_order_id,"Product order ID (Countis:100, protection:200, atys:300, diris:400)",,USHORT,,startup,R,,,,,diagnostic
+50005,product_id,Product ID,,USHORT,,startup,R,,,,,diagnostic
+50007,software_version,Product software version,,USHORT,,startup,R,,,,,diagnostic
+50018,product_version_major,Product version (major),,USHORT,,startup,R,,,,,diagnostic
+50019,product_version_minor,Product version (minor),,USHORT,,startup,R,,,,,diagnostic
+50020,product_version_revision,Product version (revision),,USHORT,,startup,R,,,,,diagnostic
+50021,product_version_build,Product version (build),,USHORT,,startup,R,,,,,diagnostic
+50025,technical_base_version_major,Software technical base version (major),,USHORT,,startup,R,,,,,diagnostic
+50026,technical_base_version_minor,Software technical base version (minor),,USHORT,,startup,R,,,,,diagnostic
+50027,technical_base_version_revision,Software technical base version (revision),,USHORT,,startup,R,,,,,diagnostic
+50028,customization_version_major,Customization version (major),,USHORT,,startup,R,,,,,diagnostic
+50029,customization_version_minor,Customization version (minor),,USHORT,,startup,R,,,,,diagnostic
+50030~50033,product_vlo,Product VLO,,ASCII,,startup,R,,,,,diagnostic
+50034~50037,customization_vlo,Customization VLO,,ASCII,,startup,R,,,,,diagnostic
+50038~50041,technical_base_vlo,Software technical base VLO,,ASCII,,startup,R,,,,,diagnostic
+50042~50049,vendor_name,Vendor name,,ASCII,,startup,R,,,,,diagnostic
+50050~50057,product_name,Product name (long),,ASCII,,startup,R,,,,,diagnostic
+50058~50065,extended_name,Extended name,,ASCII,,startup,R,,,,,diagnostic
+50514,voltage_l1_l2,Phase to phase voltage U12,0.01V,UINT,,,R,,,voltage,measurement,
+50516,voltage_l2_l3,Phase to phase voltage U23,0.01V,UINT,,,R,,,voltage,measurement,
+50518,voltage_l3_l1,Phase to phase voltage U31,0.01V,UINT,,,R,,,voltage,measurement,
+50520,voltage_l1_n,Simple voltage V1,0.01V,UINT,,,R,,,voltage,measurement,
+50522,voltage_l2_n,Simple voltage V2,0.01V,UINT,,,R,,,voltage,measurement,
+50524,voltage_l3_n,Simple voltage V3,0.01V,UINT,,,R,,,voltage,measurement,
+50526,frequency,Frequency F,0.01Hz,UINT,,,R,,,frequency,measurement,
+50528,current_l1,Current I1,0.001A,UINT,,,R,,,current,measurement,
+50530,current_l2,Current I2,0.001A,UINT,,,R,,,current,measurement,
+50532,current_l3,Current I3,0.001A,UINT,,,R,,,current,measurement,
+50536,active_power_total,Active power +/- P,10W,INT,,,R,,,power,measurement,
+50540,apparent_power_total,Apparent power S,10VA,UINT,,,R,,,apparent_power,measurement,
+50542,power_factor_total,"Power factor, negative leading, positive lagging",0.001,INT,,,R,,,power_factor,measurement,
+50544,active_power_l1,Active power phase 1,10W,INT,,,R,,,power,measurement,
+50546,active_power_l2,Active power phase 2,10W,INT,,,R,,,power,measurement,
+50548,active_power_l3,Active power phase 3,10W,INT,,,R,,,power,measurement,
+50556,apparent_power_l1,Apparent power phase 1,10VA,UINT,,,R,,,apparent_power,measurement,
+50558,apparent_power_l2,Apparent power phase 2,10VA,UINT,,,R,,,apparent_power,measurement,
+50560,apparent_power_l3,Apparent power phase 3,10VA,UINT,,,R,,,apparent_power,measurement,
+50562,power_factor_l1,Power factor phase 1,0.001,INT,,,R,,,power_factor,measurement,
+50564,power_factor_l2,Power factor phase 2,0.001,INT,,,R,,,power_factor,measurement,
+50770,active_energy_import_total,Total positive active energy (not resettable) Ea+,kWh,UINT,,,R,,,energy,total_increasing,
+50780,active_energy_import_partial,Partial positive active energy Ea+,kWh,UINT,,,R,,,energy,total_increasing,
+57346,current_transformer_primary,Current transformer primary,,USHORT,,startup,R,,,,,diagnostic
+57355,synchronization_period,Synchronization top for P+/- and Q+/-,,USHORT,,startup,R,,,,,diagnostic

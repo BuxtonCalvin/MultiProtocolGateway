@@ -2,11 +2,28 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 40,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Socomec Countis E63: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "unreadable_registers": {
+    "holding": [
+      "38916-38918",
+      "38923-49999",
+      "50006",
+      "50008-50017",
+      "50022-50024",
+      "50066-50513",
+      "50534-50535",
+      "50538-50539",
+      "50550-50555",
+      "50566-50769",
+      "50772-50779",
+      "50782-57345",
+      "57347-57354"
+    ]
+  },
+  "note": "Socomec Countis E63: from a third-party register listing; not confirmed on hardware. Baud 9600 and unit ID 1 are assumed."
 }

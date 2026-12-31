@@ -2,11 +2,59 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 16,
+  "batch_size": 40,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Siemens SICAM P: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "unreadable_registers": {
+    "holding": [
+      "16-18",
+      "29-38",
+      "42-43",
+      "48",
+      "50-127",
+      "130-198",
+      "292-799",
+      "858-899",
+      "908-1208"
+    ]
+  },
+  "note": "Siemens SICAM P: from the Siemens Modbus manual; not confirmed on hardware. Baud 9600 and unit ID 1 are assumed; set them to match the meter.",
+  "format_codes": {
+    "0": "Float",
+    "1": "Integer"
+  },
+  "output_status_codes": {
+    "b0": "Binary output 1",
+    "b1": "Binary output 2",
+    "b2": "Binary or relay output 3",
+    "b3": "Binary or relay output 4",
+    "b4": "Binary or relay output 5",
+    "b5": "Binary or relay output 6",
+    "b15": "Battery failure"
+  },
+  "input_status_codes": {
+    "b0": "Binary input A12",
+    "b1": "Binary input A34",
+    "b2": "Binary input B12",
+    "b3": "Binary input B34",
+    "b4": "Binary input C12",
+    "b5": "Binary input C34",
+    "b6": "Binary input D12",
+    "b7": "Binary input D34"
+  },
+  "overflow_codes": {
+    "b0": "Overflow voltage L1",
+    "b1": "Overflow voltage L2",
+    "b2": "Overflow voltage L3",
+    "b3": "Overflow current L1",
+    "b4": "Overflow current L2",
+    "b5": "Overflow current L3"
+  },
+  "direction_codes": {
+    "b0": "Current direction standard",
+    "b1": "Power direction load"
+  }
 }

@@ -131,7 +131,7 @@
 | [Regitec](Regitec.md) | Hybrid inverters | RS485 / Ethernet | Modbus RTU / TCP (stub, no public register map) | [Regitec.md](Regitec.md) |
 | [Schüco](Schuco.md) | SGI string inverters (SMA-built units use the SMA maps) | RS485 | Kaco serial | [Schuco.md](Schuco.md) |
 | [Sigenergy](Sigenergy.md) | SigenStor EC, Sigen Hybrid, Sigen PV Max | Ethernet / RS485 | Modbus TCP / RTU | [Sigenergy.md](Sigenergy.md) |
-| [Sigineer](Sigineer.md) | Sigineer inverter/charger series; preview-based maps for Grid Inverter | USB | Modbus RTU | [Sigineer.md](Sigineer.md) |
+| [Sigineer](Sigineer.md) | Sigineer inverter/charger series; Grid Inverter (third-party map) | USB | Modbus RTU | [Sigineer.md](Sigineer.md) |
 | [Sinexcel](Sinexcel.md) | Isuna single-phase hybrid inverters (partial map) | RS485 | Modbus RTU | [Sinexcel.md](Sinexcel.md) |
 | [SMA](SMA.md) | Sunny Boy, Sunny Tripower, Sunny Island | Ethernet / RS485 (add-on) | Modbus TCP | [SMA.md](SMA.md) |
 | [Sofar](Sofar.md) | G3, HYD 3000–6000-ES | RS485 | Modbus RTU | [Sofar.md](Sofar.md) |
@@ -240,10 +240,10 @@
 | [Schneider Electric](Schneider.md) | CM2000, EM4800, EM6400, EM7290, iEM3000, ION7400, ION7500 / ION7550, ION8800, PM200, PM210, PM5000 / PM5100 / PM5300, PM5500 / PM5560 / PM5580, PM5650 / PM5760, PM8000, Symmetra PX | RS485 | Modbus RTU (not hardware tested) | [Schneider.md](Schneider.md) |
 | [Schrack](Schrack.md) | NA96 | RS485 | Modbus RTU (not hardware tested) | [Schrack.md](Schrack.md) |
 | [Selec](Selec.md) | EM2M-1P, MFM383A | RS485 | Modbus RTU (not hardware tested) | [Selec.md](Selec.md) |
-| [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices; preview-based maps for SEM3 Series, SICAM P | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
+| [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices; SICAM P; preview-based map for SEM3 Series | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
 | [Sinotimer](Sinotimer.md) | DDS578 | RS485 | Modbus RTU (not hardware tested) | [Sinotimer.md](Sinotimer.md) |
 | [SmartProcess](SmartProcess.md) | SMARTRAIL X835 | RS485 | Modbus RTU (not hardware tested) | [SmartProcess.md](SmartProcess.md) |
-| [Socomec](Socomec.md) | DIRIS A-10, A-20, A14, A-40, A-100 (also with SunSpec), B-10 and Digiware S-135 multifunction meters, Digiware I-31 and U-10/20/30 modules, Masterys and NETYS/ITYS UPS, Multis L40, ATyS aM0 transfer switch controller; Countis E-series, ECi2 and P-series meters; preview-based maps for Countis E63, Countis ECI3, DIRIS,D30,D50,D70 | RS485 / Ethernet / M-Bus | Modbus RTU / TCP, M-Bus | [Socomec.md](Socomec.md) |
+| [Socomec](Socomec.md) | DIRIS A-10, A-20, A14, A-40, A-100 (also with SunSpec), B-10 and Digiware S-135 multifunction meters, Digiware I-31 and U-10/20/30 modules, Masterys and NETYS/ITYS UPS, Multis L40, ATyS aM0 transfer switch controller; Countis E-series, ECi2 and P-series meters; Countis ECi3; Countis E63 (partial map); DIRIS D-30/D-50/D-70 displays (use the module maps) | RS485 / Ethernet / M-Bus | Modbus RTU / TCP, M-Bus | [Socomec.md](Socomec.md) |
 | [Tense](Tense.md) | TPM 05 | RS485 | Modbus RTU (not hardware tested) | [Tense.md](Tense.md) |
 | [Trinity](Trinity.md) | EM9400, Goblin, Infinity, NF29, PowerPro, Xpert | RS485 | Modbus RTU (not hardware tested) | [Trinity.md](Trinity.md) |
 | [Tyco Electronics](Tyco_Electronics.md) | Integra 1630 | RS485 | Modbus RTU (not hardware tested) | [Tyco_Electronics.md](Tyco_Electronics.md) |

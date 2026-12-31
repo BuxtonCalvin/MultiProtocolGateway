@@ -1236,13 +1236,13 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `siemens_pac3220` | Siemens SENTRON PAC3220 and PAC3120 power monitoring devices | Modbus TCP |
 | `siemens_pac4200` | Siemens SENTRON PAC4200 power monitoring device | Modbus TCP |
 | `siemens_sem3_series` | Siemens SEM3 Series (partial preview map) | Modbus RTU |
-| `siemens_sicam_p` | Siemens SICAM P (partial preview map) | Modbus RTU |
+| `siemens_sicam_p` | Siemens SICAM P | Modbus RTU |
 | `sigenergy_hybrid` | Sigenergy SigenStor hybrid / EC individual device data | Modbus TCP |
 | `sigenergy_plant` | Sigenergy SigenStor plant-level data (unit 247) | Modbus TCP |
-| `sigineer_grid_inverter` | Sigineer Grid Inverter (partial preview map) | Modbus RTU |
+| `sigineer_grid_inverter` | Sigineer Grid Inverter | Modbus RTU |
 | `sigineer_v0.11` | Sigineer solar inverter / charger v0.11 | Modbus RTU |
 | `sinexcel_isuna` | Sinexcel Isuna single-phase hybrid inverters (partial community-derived map) | Modbus RTU |
-| `sinotimer_dds578` | Sinotimer DDS578 (partial preview map) | Modbus RTU |
+| `sinotimer_dds578` | Sinotimer DDS578 | Modbus RTU |
 | `sma_energy_meter_speedwire` | SMA Energy Meter Speedwire | Speedwire (Ethernet) |
 | `sma_modbus_rtu` | SMA Modbus RTU map | Modbus RTU |
 | `sma_sunnyboy_tripower` | SMA Sunny Boy / Tripower | Modbus RTU |
@@ -1251,7 +1251,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `sma_sunny_island_canbus` | SMA Sunny Island external-BMS CAN | CAN bus |
 | `sma_sunspec` | SMA Sunny Boy / Tripower / Highpower SunSpec inverters | Modbus TCP |
 | `sma_tripower_storage_hybrid` | SMA Tripower Storage Hybrid | Modbus RTU |
-| `smartprocess_smartrail_x835` | SmartProcess SMARTRAIL X835 (partial preview map) | Modbus RTU |
+| `smartprocess_smartrail_x835` | SmartProcess SMARTRAIL X835 | Modbus RTU |
 | `socomec_atys_am` | Socomec ATyS aM0 automatic transfer switch controller | Modbus RTU |
 | `socomec_countis_e03` | Socomec Countis E03 single-phase active energy meter | Modbus RTU |
 | `socomec_countis_e04` | Socomec Countis E04 single-phase active energy meter | Modbus RTU |
@@ -1260,9 +1260,9 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `socomec_countis_e24` | Socomec Countis E23, E24 and E28 three-phase active energy meters | Modbus RTU |
 | `socomec_countis_e43` | Socomec Countis E43 and E44 three-phase active energy meters | Modbus TCP |
 | `socomec_countis_e50` | Socomec Countis E50, E53, E50R and E53R three-phase active energy meters | Modbus RTU |
-| `socomec_countis_e63` | Socomec Countis E63 (partial preview map) | Modbus RTU |
+| `socomec_countis_e63` | Socomec Countis E63 (partial map) | Modbus RTU |
 | `socomec_countis_eci2` | Socomec Countis ECi2 pulse and logical input counter | Modbus RTU |
-| `socomec_countis_eci3` | Socomec Countis ECI3 (partial preview map) | Modbus RTU |
+| `socomec_countis_eci3` | Socomec Countis ECI3 | Modbus RTU |
 | `socomec_countis_p04` | Socomec Countis P04 single-phase energy meter | Modbus RTU |
 | `socomec_countis_p14` | Socomec Countis P14 single-phase energy meter | Modbus RTU |
 | `socomec_countis_p34` | Socomec Countis P34 three-phase energy meter | Modbus RTU |
@@ -1276,7 +1276,6 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `socomec_diris_a20` | Socomec DIRIS A-20 multifunction meter | Modbus RTU |
 | `socomec_diris_a40` | Socomec DIRIS A-40 and A-41 multifunction meters, firmware 1.7 and later | Modbus RTU |
 | `socomec_diris_b10` | Socomec DIRIS B-10 and B-30 multifunction meters | Modbus RTU |
-| `socomec_diris_d30_d50_d70` | Socomec DIRIS,D30,D50,D70 (partial preview map) | Modbus RTU |
 | `socomec_diris_digiware_s135` | Socomec DIRIS Digiware S-135 multifunction meter | Modbus RTU |
 | `socomec_diris_i31` | Socomec DIRIS Digiware I-31 | Modbus RTU |
 | `socomec_diris_u10` | Socomec DIRIS Digiware U-10 | Modbus RTU |

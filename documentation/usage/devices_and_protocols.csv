@@ -307,7 +307,12 @@ Socomec,DIRIS Digiware S-135 multifunction meter,socomec_diris_digiware_s135,Mod
 Socomec,ATyS aM0 automatic transfer switch controller,socomec_atys_am,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,Countis E63,socomec_countis_e63,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,Countis ECI3,socomec_countis_eci3,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
-Socomec,"DIRIS,D30,D50,D70",socomec_diris_d30_d50_d70,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"DIRIS,D30,D50,D70",socomec_diris_i31,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"DIRIS,D30,D50,D70",socomec_diris_u10,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"DIRIS,D30,D50,D70",socomec_diris_u20,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"DIRIS,D30,D50,D70",socomec_diris_u30,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"DIRIS,D30,D50,D70",socomec_diris_digiware_s135,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
+Socomec,"DIRIS,D30,D50,D70",socomec_diris_b10,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,DIRIS I31,socomec_diris_i31,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,DIRIS U10,socomec_diris_u10,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md
 Socomec,DIRIS U20,socomec_diris_u20,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Socomec.md

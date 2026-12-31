@@ -2,11 +2,38 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 40,
   "address": 1,
   "send_holding_register": true,
-  "send_input_register": false,
+  "send_input_register": true,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "SmartProcess SMARTRAIL X835: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "unreadable_registers": {
+    "holding": [
+      "4-5",
+      "14-17",
+      "24-27",
+      "32-35",
+      "38-41",
+      "46-85"
+    ],
+    "input": [
+      "44-45",
+      "50-51",
+      "54-55",
+      "58-59",
+      "64-65",
+      "68-69",
+      "82-83",
+      "88-99",
+      "108-199",
+      "208-223",
+      "226-233",
+      "246-247",
+      "252-257",
+      "270-333",
+      "346-1197"
+    ]
+  },
+  "note": "SmartProcess SMARTRAIL X835: from the Smart Process protocol; not confirmed on hardware. Default 9600 baud, no parity, 1 stop bit, unit ID 1."
 }

@@ -1,18 +1,129 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:socomec_countis_eci3 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/countis-eci3), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-37139,pulse_meter_current_custom_time,Pulse meter current custom time,,UINT,,,R,,Preview row.,,,
-38020,input_1_absolute_value,Input 1 absolute value,,UINT,,,R,,Preview row.,,,
-39690,unit_0_wh_1_varh_2_vah_3_m3_4_nm3_5_j_6_imp_7_l_8_custom_unit_10_kwh_11_kvarh_12_kvah_13_km3_14_knm3_15_kj_16_k_imp,Unit 0 wh 1 varh 2 VAh 3 M3 4 NM3 5 J 6 imp 7 L 8 custom unit 10 kWh 11 kvarh 12 kVAh 13 KM3 14 kNm3 15 kJ 16 k-imp,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvarh).",,,
-39698,custom_meter_frequency_0_daily_1_weekly_2_monthly_3_yearly_4_non_cyclic,Custom meter frequency 0 daily 1 weekly 2 monthly 3 yearly 4 non cyclic,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
-39936,name,Name,,ASCII.2,,,RD,,"Preview row. String length not published, so it is read disabled.",,,
-39942,unit_0_a_1_v_2_w_3_kw_4_var_5_kvar_6_va_7_kva_8_c_9_f_10_mbar_11_bar_12_custom_unit,Unit 0 A 1 V 2 W 3 kW 4 VAR 5 kVAR 6 VA 7 kVA 8 C 9 F 10 mbar 11 bar 12 custom unit,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvar).",,,
-39966,unit_0_a_1_v_2_w_3_kw_4_var_5_kvar_6_va_7_kva_8_c_9_f_10_mbar_11_bar_12_custom_unit_2,Unit 0 A 1 V 2 W 3 kW 4 VAR 5 kVAR 6 VA 7 kVA 8 C 9 F 10 mbar 11 bar 12 custom unit,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kvar).",,,
-40197,mode_0_disabled_1_logical_state_2_analogical_value_3_combination,Mode 0 disabled 1 logical state 2 analogical value 3 combination,,USHORT,,,R,,Preview row.,,,
-40201,logical_mode_0_low_state_1_high_state_2_falling_edge_3_rising_edge_4_both_falling_and_rising_edge,Logical mode 0 low state 1 high state 2 falling edge 3 rising edge 4 both falling and rising edge,,USHORT,,,R,,Preview row.,,,
-40214,mode_0_disabled_1_logical_state_2_analogical_value_3_combination_2,Mode 0 disabled 1 logical state 2 analogical value 3 combination,,USHORT,,,R,,Preview row.,,,
-40218,logical_mode_0_low_state_1_high_state_2_falling_edge_3_rising_edge_4_both_falling_and_rising_edge_2,Logical mode 0 low state 1 high state 2 falling edge 3 rising edge 4 both falling and rising edge,,USHORT,,,R,,Preview row.,,,
-40231,mode_0_disabled_1_logical_state_2_analogical_value_3_combination_3,Mode 0 disabled 1 logical state 2 analogical value 3 combination,,USHORT,,,R,,Preview row.,,,
+"# SOURCES: Socomec 'MODBUS tables of Countis ECI3' V 200.84 (2017-08), the manufacturer's HTML communication table.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, FC03. Addresses as printed in the table. The table does not state word order or serial settings; high word first is assumed.",,,,,,,,,,,,
+"# SCOPE: Seven pulse or logical inputs (blocks at 37120, 128 registers apart), two analog inputs, event modes and identity. The per-block offsets were read from several blocks of the table. Monthly counts, load curves, event logs and commands are not mapped. Not confirmed on hardware.",,,,,,,,,,,,
+"# STATIC: identity and input, analog and event configuration are read once per connection (startup). Counts are published as the meter holds them; the weight is not applied.",,,,,,,,,,,,
+37122,input_1_mode,Input 1 mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+37123,input_1_unit,Input 1 unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+37124,input_1_integration_time,Input 1 integration time,min,USHORT,,startup,R,,,,,diagnostic
+37125,input_1_weight,Input 1 weight,0.1,UINT,,startup,R,,,,,diagnostic
+37131,input_1_total,Input 1 pulse meter total,,INT64,,,R,,,,total_increasing,
+37135,input_1_partial,Input 1 pulse meter partial,,INT64,,,R,,,,total_increasing,diagnostic
+37139,input_1_current_custom,Input 1 pulse meter current custom time,,UINT,,,R,,,,,
+37141,input_1_last,Input 1 pulse meter last (since last top),,UINT,,,R,,,,,
+37143,input_1_last_complete,Input 1 pulse meter last complete,,UINT,,,R,,,,,
+37145,input_1_current_day,Input 1 pulse meter current day,,UINT,,,R,,,,,
+37147,input_1_current_week,Input 1 pulse meter current week,,UINT,,,R,,,,,
+37250,input_2_mode,Input 2 mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+37251,input_2_unit,Input 2 unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+37252,input_2_integration_time,Input 2 integration time,min,USHORT,,startup,R,,,,,diagnostic
+37253,input_2_weight,Input 2 weight,0.1,UINT,,startup,R,,,,,diagnostic
+37259,input_2_total,Input 2 pulse meter total,,INT64,,,R,,,,total_increasing,
+37263,input_2_partial,Input 2 pulse meter partial,,INT64,,,R,,,,total_increasing,diagnostic
+37267,input_2_current_custom,Input 2 pulse meter current custom time,,UINT,,,R,,,,,
+37269,input_2_last,Input 2 pulse meter last (since last top),,UINT,,,R,,,,,
+37271,input_2_last_complete,Input 2 pulse meter last complete,,UINT,,,R,,,,,
+37273,input_2_current_day,Input 2 pulse meter current day,,UINT,,,R,,,,,
+37275,input_2_current_week,Input 2 pulse meter current week,,UINT,,,R,,,,,
+37378,input_3_mode,Input 3 mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+37379,input_3_unit,Input 3 unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+37380,input_3_integration_time,Input 3 integration time,min,USHORT,,startup,R,,,,,diagnostic
+37381,input_3_weight,Input 3 weight,0.1,UINT,,startup,R,,,,,diagnostic
+37387,input_3_total,Input 3 pulse meter total,,INT64,,,R,,,,total_increasing,
+37391,input_3_partial,Input 3 pulse meter partial,,INT64,,,R,,,,total_increasing,diagnostic
+37395,input_3_current_custom,Input 3 pulse meter current custom time,,UINT,,,R,,,,,
+37397,input_3_last,Input 3 pulse meter last (since last top),,UINT,,,R,,,,,
+37399,input_3_last_complete,Input 3 pulse meter last complete,,UINT,,,R,,,,,
+37401,input_3_current_day,Input 3 pulse meter current day,,UINT,,,R,,,,,
+37403,input_3_current_week,Input 3 pulse meter current week,,UINT,,,R,,,,,
+37506,input_4_mode,Input 4 mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+37507,input_4_unit,Input 4 unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+37508,input_4_integration_time,Input 4 integration time,min,USHORT,,startup,R,,,,,diagnostic
+37509,input_4_weight,Input 4 weight,0.1,UINT,,startup,R,,,,,diagnostic
+37515,input_4_total,Input 4 pulse meter total,,INT64,,,R,,,,total_increasing,
+37519,input_4_partial,Input 4 pulse meter partial,,INT64,,,R,,,,total_increasing,diagnostic
+37523,input_4_current_custom,Input 4 pulse meter current custom time,,UINT,,,R,,,,,
+37525,input_4_last,Input 4 pulse meter last (since last top),,UINT,,,R,,,,,
+37527,input_4_last_complete,Input 4 pulse meter last complete,,UINT,,,R,,,,,
+37529,input_4_current_day,Input 4 pulse meter current day,,UINT,,,R,,,,,
+37531,input_4_current_week,Input 4 pulse meter current week,,UINT,,,R,,,,,
+37634,input_5_mode,Input 5 mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+37635,input_5_unit,Input 5 unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+37636,input_5_integration_time,Input 5 integration time,min,USHORT,,startup,R,,,,,diagnostic
+37637,input_5_weight,Input 5 weight,0.1,UINT,,startup,R,,,,,diagnostic
+37643,input_5_total,Input 5 pulse meter total,,INT64,,,R,,,,total_increasing,
+37647,input_5_partial,Input 5 pulse meter partial,,INT64,,,R,,,,total_increasing,diagnostic
+37651,input_5_current_custom,Input 5 pulse meter current custom time,,UINT,,,R,,,,,
+37653,input_5_last,Input 5 pulse meter last (since last top),,UINT,,,R,,,,,
+37655,input_5_last_complete,Input 5 pulse meter last complete,,UINT,,,R,,,,,
+37657,input_5_current_day,Input 5 pulse meter current day,,UINT,,,R,,,,,
+37659,input_5_current_week,Input 5 pulse meter current week,,UINT,,,R,,,,,
+37762,input_6_mode,Input 6 mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+37763,input_6_unit,Input 6 unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+37764,input_6_integration_time,Input 6 integration time,min,USHORT,,startup,R,,,,,diagnostic
+37765,input_6_weight,Input 6 weight,0.1,UINT,,startup,R,,,,,diagnostic
+37771,input_6_total,Input 6 pulse meter total,,INT64,,,R,,,,total_increasing,
+37775,input_6_partial,Input 6 pulse meter partial,,INT64,,,R,,,,total_increasing,diagnostic
+37779,input_6_current_custom,Input 6 pulse meter current custom time,,UINT,,,R,,,,,
+37781,input_6_last,Input 6 pulse meter last (since last top),,UINT,,,R,,,,,
+37783,input_6_last_complete,Input 6 pulse meter last complete,,UINT,,,R,,,,,
+37785,input_6_current_day,Input 6 pulse meter current day,,UINT,,,R,,,,,
+37787,input_6_current_week,Input 6 pulse meter current week,,UINT,,,R,,,,,
+37890,input_7_mode,Input 7 mode,,USHORT,@input_mode_codes,startup,R,,,,,diagnostic
+37891,input_7_unit,Input 7 unit,,USHORT,@input_unit_codes,startup,R,,,,,diagnostic
+37892,input_7_integration_time,Input 7 integration time,min,USHORT,,startup,R,,,,,diagnostic
+37893,input_7_weight,Input 7 weight,0.1,UINT,,startup,R,,,,,diagnostic
+37899,input_7_total,Input 7 pulse meter total,,INT64,,,R,,,,total_increasing,
+37903,input_7_partial,Input 7 pulse meter partial,,INT64,,,R,,,,total_increasing,diagnostic
+37907,input_7_current_custom,Input 7 pulse meter current custom time,,UINT,,,R,,,,,
+37909,input_7_last,Input 7 pulse meter last (since last top),,UINT,,,R,,,,,
+37911,input_7_last_complete,Input 7 pulse meter last complete,,UINT,,,R,,,,,
+37913,input_7_current_day,Input 7 pulse meter current day,,UINT,,,R,,,,,
+37915,input_7_current_week,Input 7 pulse meter current week,,UINT,,,R,,,,,
+38018,analog_input_option,Analogical inputs option,,USHORT,@option_codes,startup,R,,,,,diagnostic
+38019,analog_input_1_relative,Input 1 relative value,0.1%,USHORT,,,R,,,,measurement,
+38020,analog_input_1_absolute,Input 1 absolute value,,UINT,,,R,,Engineering unit is in the analog unit register.,,measurement,
+38022,analog_input_2_relative,Input 2 relative value,0.1%,USHORT,,,R,,,,measurement,
+38023,analog_input_2_absolute,Input 2 absolute value,,UINT,,,R,,Engineering unit is in the analog unit register.,,measurement,
+38025,analog_input_1_type,Input 1 type,,USHORT,@analog_type_codes,startup,R,,,,,diagnostic
+38026,analog_input_1_unit,Input 1 unit,,USHORT,@analog_unit_codes,startup,R,,,,,diagnostic
+38031,analog_input_2_type,Input 2 type,,USHORT,@analog_type_codes,startup,R,,,,,diagnostic
+38032,analog_input_2_unit,Input 2 unit,,USHORT,@analog_unit_codes,startup,R,,,,,diagnostic
+39680~39684,input_1_name,Logic input settings 1: name,,ASCII,,startup,R,,,,,diagnostic
+39698,input_1_custom_meter_frequency,Logic input settings 1: custom meter frequency,,USHORT,@frequency_codes,startup,R,,,,,diagnostic
+39707~39711,input_2_name,Logic input settings 2: name,,ASCII,,startup,R,,,,,diagnostic
+39725,input_2_custom_meter_frequency,Logic input settings 2: custom meter frequency,,USHORT,@frequency_codes,startup,R,,,,,diagnostic
+39734~39738,input_3_name,Logic input settings 3: name,,ASCII,,startup,R,,,,,diagnostic
+39752,input_3_custom_meter_frequency,Logic input settings 3: custom meter frequency,,USHORT,@frequency_codes,startup,R,,,,,diagnostic
+39761~39765,input_4_name,Logic input settings 4: name,,ASCII,,startup,R,,,,,diagnostic
+39779,input_4_custom_meter_frequency,Logic input settings 4: custom meter frequency,,USHORT,@frequency_codes,startup,R,,,,,diagnostic
+39788~39792,input_5_name,Logic input settings 5: name,,ASCII,,startup,R,,,,,diagnostic
+39806,input_5_custom_meter_frequency,Logic input settings 5: custom meter frequency,,USHORT,@frequency_codes,startup,R,,,,,diagnostic
+39815~39819,input_6_name,Logic input settings 6: name,,ASCII,,startup,R,,,,,diagnostic
+39833,input_6_custom_meter_frequency,Logic input settings 6: custom meter frequency,,USHORT,@frequency_codes,startup,R,,,,,diagnostic
+39842~39846,input_7_name,Logic input settings 7: name,,ASCII,,startup,R,,,,,diagnostic
+39860,input_7_custom_meter_frequency,Logic input settings 7: custom meter frequency,,USHORT,@frequency_codes,startup,R,,,,,diagnostic
+39936~39940,analog_input_1_name,Analog input settings 1: name,,ASCII,,startup,R,,,,,diagnostic
+39960~39964,analog_input_2_name,Analog input settings 2: name,,ASCII,,startup,R,,,,,diagnostic
+40197,event_1_mode,Event configuration 1: mode,,USHORT,@event_mode_codes,startup,R,,,,,diagnostic
+40201,event_1_logical_mode,Event configuration 1: logical mode,,USHORT,@logical_mode_codes,startup,R,,,,,diagnostic
+40214,event_2_mode,Event configuration 2: mode,,USHORT,@event_mode_codes,startup,R,,,,,diagnostic
+40218,event_2_logical_mode,Event configuration 2: logical mode,,USHORT,@logical_mode_codes,startup,R,,,,,diagnostic
+40231,event_3_mode,Event configuration 3: mode,,USHORT,@event_mode_codes,startup,R,,,,,diagnostic
+40235,event_3_logical_mode,Event configuration 3: logical mode,,USHORT,@logical_mode_codes,startup,R,,,,,diagnostic
+40248,event_4_mode,Event configuration 4: mode,,USHORT,@event_mode_codes,startup,R,,,,,diagnostic
+40252,event_4_logical_mode,Event configuration 4: logical mode,,USHORT,@logical_mode_codes,startup,R,,,,,diagnostic
+40265,event_5_mode,Event configuration 5: mode,,USHORT,@event_mode_codes,startup,R,,,,,diagnostic
+40269,event_5_logical_mode,Event configuration 5: logical mode,,USHORT,@logical_mode_codes,startup,R,,,,,diagnostic
+40282,event_6_mode,Event configuration 6: mode,,USHORT,@event_mode_codes,startup,R,,,,,diagnostic
+40286,event_6_logical_mode,Event configuration 6: logical mode,,USHORT,@logical_mode_codes,startup,R,,,,,diagnostic
+40299,event_7_mode,Event configuration 7: mode,,USHORT,@event_mode_codes,startup,R,,,,,diagnostic
+40303,event_7_logical_mode,Event configuration 7: logical mode,,USHORT,@logical_mode_codes,startup,R,,,,,diagnostic
+40316,event_8_mode,Event configuration 8: mode,,USHORT,@event_mode_codes,startup,R,,,,,diagnostic
+40320,event_8_logical_mode,Event configuration 8: logical mode,,USHORT,@logical_mode_codes,startup,R,,,,,diagnostic
+40333,event_9_mode,Event configuration 9: mode,,USHORT,@event_mode_codes,startup,R,,,,,diagnostic
+40337,event_9_logical_mode,Event configuration 9: logical mode,,USHORT,@logical_mode_codes,startup,R,,,,,diagnostic
+40350,event_10_mode,Event configuration 10: mode,,USHORT,@event_mode_codes,startup,R,,,,,diagnostic
+40354,event_10_logical_mode,Event configuration 10: logical mode,,USHORT,@logical_mode_codes,startup,R,,,,,diagnostic
+50004,product_order_id,"Product order ID (Countis:100, Protection:200, Atys:300, Diris:400)",,USHORT,,startup,R,,,,,diagnostic
+50006,table_version,JBUS table version,,USHORT,,startup,R,,,,,diagnostic
