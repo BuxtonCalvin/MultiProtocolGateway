@@ -227,13 +227,13 @@ cards:
 
 ---
 
-## Additional Sigineer Protocols From Public Previews
+## Additional Sigineer Protocols
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `sigineer_grid_inverter` | Grid Inverter | Preview only (partial) | 12 input | 0 | 1 |
+| `sigineer_grid_inverter` | Grid Inverter | Third-party listing | 30 input | 0 | 1 |
 
-Configuration follows the usual form; change `protocol_version` to the protocol you need.
+Configuration follows the usual form.
 
 ``` ini
 [transport.sigineer]
@@ -250,14 +250,12 @@ device_model = Grid Inverter
 
 ### Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **Not confirmed on hardware.** No Sigineer document for this table was found; check values against the inverter's display.
+- FC04, offsets 0 to 28 and 33. Baud 9600 and unit ID 1 are assumed.
+- The listing states no signedness. Battery current, input active power and inverter active power are read as signed (two's complement) because they flow both ways; check the sign while charging and discharging. Other words, including ambient temperature, are unsigned.
+- The four generating capacity words are published separately; the listing gives no rule for combining them, and three have no scale.
 
 ### Sources for These Protocols
 
-- qbs-attribution:sigineer_grid_inverter Register preview from Quantum Bit Solutions 'Modbus Device Maps' (sigineer/grid-inverter), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:sigineer_grid_inverter -->
-- `protocols/sigineer/sigineer_grid_inverter.json` and its CSV map(s)
+- AGG Software, "Sigineer (Grid Inverter)" register listing, opened: <https://www.aggsoft.com/modbus-data-logging/sigineer.htm>
+- `protocols/sigineer/sigineer_grid_inverter.json` and `.input_registry_map.csv`

@@ -1,18 +1,21 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:smartprocess_smartrail_x835 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (smartprocess/smartrail-x835), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-0,demand_time_00,Demand time 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
-2,demand_period_00,Demand period 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
-6,system_volts_00,System volts 00,,UINT,,,R,,Preview row.,,,
-8,system_current_00,System current 00,,UINT,,,R,,Preview row.,,,
-10,system_type_00,System type 00,,UINT,,,R,,Preview row.,,,
-12,relay_pulse_width_00,Relay pulse width 00,,UINT,,,R,,Preview row.,,,
-28,network_baud_rate_00,Network baud rate 00,,UINT,,startup,R,,Preview row.,,,diagnostic
-30,energy_units_prefix_00,Energy units prefix 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
-36,system_power_00,System power 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
-42,serial_number_hi_00,Serial number hi 00,,UINT,,startup,R,,Preview row.,,,diagnostic
-86,relayl_energy_type_00,Relayl energy type 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
-88,relay2_energy_type_00,Relay2 energy type 00,,UINT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+# SOURCES: Smart Process & Control 'SMART X835 Smart Meter Modbus Protocol' (input and holding register tables); 'SMARTRAIL X835-MID Protocol' (Camax copy) for the IEEE754 float format and word order.,,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485, FC03. Address = register number - 40001. IEEE754 floats, most significant register first. A request is limited to 40 parameters.",,,,,,,,,,,,
+"# SCOPE: Meter settings and serial number. Individual harmonics, password, reset, clock and tariff schedule registers are not mapped. Not confirmed on hardware.",,,,,,,,,,,,
+# STATIC: settings and serial number are read once per connection (startup). The energy units prefix scales the energies; values are otherwise primary.,,,,,,,,,,,,
+0,demand_time,Demand time,min,FLOAT32,,,R,,,,,diagnostic
+2,demand_period,Demand period,min,FLOAT32,,startup,R,,,,,diagnostic
+6,system_voltage,System volts,V,FLOAT32,,startup,R,,,,,diagnostic
+8,system_current,System current,A,FLOAT32,,startup,R,,,,,diagnostic
+10,system_type,"System type: 1 = 1p2w, 2 = 3p3w, 3 = 3p4w",,FLOAT32,,startup,R,,,,,diagnostic
+12,relay_pulse_width,Relay pulse width,ms,FLOAT32,,startup,R,,,,,diagnostic
+18,parity_stop,"Network parity and stop bits: 0 = none/1, 1 = even/1, 2 = odd/1, 3 = none/2",,FLOAT32,,startup,R,,,,,diagnostic
+20,network_node,Network node address,,FLOAT32,,startup,R,,,,,diagnostic
+22,pulse_divisor,Pulse divisor index,,FLOAT32,,startup,R,,,,,diagnostic
+28,network_baud_rate,"Network baud rate: 0 = 2400, 1 = 4800, 2 = 9600, 3 = 19200, 4 = 38400",,FLOAT32,,startup,R,,,,,diagnostic
+30,energy_units_prefix,"Energy units prefix: 0 = kilo, 1 = mega",,FLOAT32,,startup,R,,,,,diagnostic
+36,system_power,System power,W,FLOAT32,,startup,R,,,,,diagnostic
+42,serial_number_high,Serial number hi,,FLOAT32,,startup,R,,"The protocol states every value is a float; if this reads as nonsense, change the type to UINT.",,,diagnostic
+44,serial_number_low,Serial number lo,,FLOAT32,,startup,R,,As above.,,,diagnostic
+86,relay_1_energy_type,"Relay 1 energy type: 0 = off, 37 = import Wh, 39 = import VArh",,FLOAT32,,startup,R,,,,,diagnostic
+88,relay_2_energy_type,"Relay 2 energy type: 0 = off, 37 = import Wh, 39 = import VArh",,FLOAT32,,startup,R,,,,,diagnostic

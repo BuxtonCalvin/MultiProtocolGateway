@@ -1,8 +1,8 @@
 # Sinotimer - Scraper Setup Guide
 
 > **Supported Models:** DDS578
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Protocol:** Modbus RTU over RS485
+> **Status:** Not confirmed on hardware
 
 ---
 
@@ -12,7 +12,7 @@
 2. [Connection Settings](#2-connection-settings)
 3. [Startup (Static) Registers](#3-startup-static-registers)
 4. [MPG Configuration](#4-mpg-configuration)
-5. [Accuracy and Limits](#accuracy-and-limits)
+5. [Accuracy and Limits](#5-accuracy-and-limits)
 6. [Source Documents](#6-source-documents)
 
 ---
@@ -21,7 +21,7 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `sinotimer_dds578` | DDS578 | Preview only (partial) | 12 holding | 0 | 0 |
+| `sinotimer_dds578` | DDS578 | Vendor protocol transcription | 20 input | 0 | 0 |
 
 ---
 
@@ -29,15 +29,15 @@
 
 | Setting | Value |
 | --- | --- |
-| Interface | RS485 (some models also offer Modbus TCP) |
-| Baud | 9600 in the protocol file (assumed) |
-| Unit ID | 1 (assumed) |
+| Interface | RS485, FC04 |
+| Serial | 9600 baud; even parity according to AGG Software (try none if there is no reply) |
+| Unit ID | 1 |
 
 ---
 
 ## 3. Startup (Static) Registers
 
-Identity and transformer-ratio rows are marked `startup` and read once per connection. The table above counts them; `0` means the source lists none.
+The data register list has no identity or ratio registers, so no row is read at startup.
 
 ---
 
@@ -58,18 +58,17 @@ device_model = DDS578
 
 ---
 
-## Accuracy and Limits
+## 5. Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **No value here has been confirmed on hardware.**
+- The vendor text says data registers use function code 04, but its table column shows 03. FC04 is used, as AGG Software also does.
+- Power factor addresses disagree: the vendor list has phase B at 0x2E and phase C at 0x2C; AGG Software has them the other way round. The vendor order is used.
+- The vendor list prints kWh as the unit of the powers; kW and var are used, as AGG Software does.
+- The writable parameter registers (FC03 and FC16) are not mapped.
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:sinotimer_dds578 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (sinotimer/dds578), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:sinotimer_dds578 -->
-- `protocols/sinotimer/sinotimer_dds578.json` and its CSV map(s)
+- DDS578R "MODBUS-RTU communication protocol Description", transcribed on the Chaosdorf wiki (no revision), opened: <https://wiki.chaosdorf.de/Modbus_protokoll_rs485>
+- AGG Software, "Sinotimer (DDS578)" register listing, opened: <https://www.aggsoft.com/modbus-data-logging/sinotimer.htm>

@@ -160,40 +160,46 @@ Pull requests adding these are welcome, and the Live Analysis tool can confirm t
 
 ---
 
-## Additional Siemens Protocols From Public Previews
+## Additional Siemens Protocols
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
 | `siemens_sem3_series` | SEM3 Series | Preview only (partial) | 12 holding | 0 | 0 |
-| `siemens_sicam_p` | SICAM P | Preview only (partial) | 12 holding | 0 | 1 |
+| `siemens_sicam_p` | SICAM P | Manufacturer manual | 90 holding | 0 | 8 |
 
 Configuration follows the usual form; change `protocol_version` to the protocol you need.
 
 ``` ini
 [transport.siemens]
 transport = modbus_rtu
-protocol_version = siemens_sem3_series
+protocol_version = siemens_sicam_p
 port = /dev/ttyUSB0
 baudrate = 9600
 address = 1
 read_interval = 10
 bridge = transport.mqtt
 device_manufacturer = Siemens
-device_model = SEM3 Series
+device_model = SICAM P
 ```
 
-### Accuracy and Limits
+### SICAM P
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- Modbus RTU or ASCII over RS485, FC03. Baud rate, parity and slave address are parameterized on the meter; 9600 and 1 are assumed here.
+- The meter can send measured values as floats (the delivery setting) or 16-bit integers (register 40050). The map needs floats; `measured_value_format` shows the setting.
+- Order number, serial number, firmware, calibration date, value format and direction setting are read at startup.
+- Status words are decoded as bit flags. The labels for relay outputs 3 to 6 depend on the I/O modules fitted.
+- Harmonics, analog inputs and outputs, limit value setup, time and commands are not mapped.
+- Not confirmed on hardware.
+
+### SEM3 Series
+
+- `siemens_sem3_series` is still a *preview only* map: the representative registers of a public device preview, with integer values raw. High word first, 9600 baud and unit ID 1 are assumptions.
 
 ### Sources for These Protocols
 
 - qbs-attribution:siemens_sem3_series Register preview from Quantum Bit Solutions 'Modbus Device Maps' (siemens/sem3-series), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:siemens_sem3_series -->
-- qbs-attribution:siemens_sicam_p Register preview from Quantum Bit Solutions 'Modbus Device Maps' (siemens/sicam-p), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:siemens_sicam_p -->
-- `protocols/siemens/siemens_sem3_series.json` and its CSV map(s)
-- `protocols/siemens/siemens_sicam_p.json` and its CSV map(s)
+- Siemens, "Power Meter SICAM P Modbus Manual", E50417-B1076-C241-A5, release 11.2012, opened: <https://cache.industry.siemens.com/dl/files/374/109752374/att_934502/v1/MAN_SICAM_P_7KG775x_MODBUS_EN.pdf>
+- `protocols/siemens/siemens_sem3_series.json` and `siemens_sicam_p.json` with their CSV maps
+
+---
+

@@ -1,0 +1,43 @@
+"""Checks for the Siemens SICAM P register map(s)."""
+
+from pathlib import Path
+
+from classes.protocol_settings import (
+    Data_Type,
+    Registry_Type,
+    protocol_settings,
+    registry_map_entry,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def entries(name: str, registry: Registry_Type) -> dict[str, registry_map_entry]:
+    rows = protocol_settings(name).get_registry_map(registry)
+    return {row.variable_name: row for row in rows}
+
+
+def assert_no_attribution(folder: str, name: str) -> None:
+    for path in (ROOT / "protocols" / folder).glob(f"{name}.*"):
+        text = path.read_text(encoding="utf-8")
+        assert "qbs" not in text
+        assert "CC BY" not in text
+        assert "PARTIAL MAP" not in text
+
+
+def test_anchor_addresses_and_types() -> None:
+    rows = entries("siemens_sicam_p", Registry_Type.HOLDING)
+    for name, address in (("voltage_l1_n", 200), ("frequency", 274), ("power_factor_l1", 258), ("thd_current_l3", 290),
+                          ("active_energy_import_l1", 800), ("limit_counter_4", 906)):
+        assert rows[name].register == address
+    assert rows["frequency"].data_type == Data_Type.FLOAT32
+    assert rows["limit_counter_1"].data_type == Data_Type.UINT
+    assert rows["active_energy_import_sum"].unit == "Wh"
+
+
+def test_startup_rows() -> None:
+    rows = entries("siemens_sicam_p", Registry_Type.HOLDING)
+    for name in ("mlfb", "serial_number", "firmware_version_major", "calibration_date", "measured_value_format", "direction_setting"):
+        assert rows[name].read_at_startup
+    assert not rows["voltage_l1_n"].read_at_startup
+    assert_no_attribution("siemens", "siemens_sicam_p")

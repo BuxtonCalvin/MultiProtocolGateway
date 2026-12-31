@@ -2,11 +2,21 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 40,
   "address": 1,
-  "send_holding_register": true,
-  "send_input_register": false,
+  "send_holding_register": false,
+  "send_input_register": true,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Sinotimer DDS578: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "unreadable_registers": {
+    "input": [
+      "6-7",
+      "14-15",
+      "32-41",
+      "48-53",
+      "56-255",
+      "258-1023"
+    ]
+  },
+  "note": "Sinotimer DDS578: from a transcription of the vendor protocol; not confirmed on hardware. 9600 baud; set parity to even if there is no reply."
 }

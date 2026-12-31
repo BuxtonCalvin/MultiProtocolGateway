@@ -1,8 +1,8 @@
 # SmartProcess - Scraper Setup Guide
 
 > **Supported Models:** SMARTRAIL X835
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Protocol:** Modbus RTU over RS485
+> **Status:** Not confirmed on hardware
 
 ---
 
@@ -12,7 +12,7 @@
 2. [Connection Settings](#2-connection-settings)
 3. [Startup (Static) Registers](#3-startup-static-registers)
 4. [MPG Configuration](#4-mpg-configuration)
-5. [Accuracy and Limits](#accuracy-and-limits)
+5. [Accuracy and Limits](#5-accuracy-and-limits)
 6. [Source Documents](#6-source-documents)
 
 ---
@@ -21,7 +21,7 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `smartprocess_smartrail_x835` | SMARTRAIL X835 | Preview only (partial) | 12 holding | 0 | 2 |
+| `smartprocess_smartrail_x835` | SMARTRAIL X835 | Manufacturer protocol | 16 holding, 86 input | 0 | 15 |
 
 ---
 
@@ -29,15 +29,15 @@
 
 | Setting | Value |
 | --- | --- |
-| Interface | RS485 (some models also offer Modbus TCP) |
-| Baud | 9600 in the protocol file (assumed) |
-| Unit ID | 1 (assumed) |
+| Interface | RS485, FC04 for measurements, FC03 for settings |
+| Serial | 9600 baud, no parity, 1 stop bit (meter default) |
+| Unit ID | 1 (meter default) |
 
 ---
 
 ## 3. Startup (Static) Registers
 
-Identity and transformer-ratio rows are marked `startup` and read once per connection. The table above counts them; `0` means the source lists none.
+The meter settings and serial number are read once per connection. The energy units prefix (kilo or mega) is one of them; the energy rows use it, so they are always published in kWh, kvarh or kVAh.
 
 ---
 
@@ -58,18 +58,18 @@ device_model = SMARTRAIL X835
 
 ---
 
-## Accuracy and Limits
+## 5. Accuracy and Limits
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+- **No value here has been confirmed on hardware.**
+- Values are IEEE754 floats, high word first. The meter lets the word order be changed (holding register 40041); the map assumes the default.
+- The protocol states that every value is a float. If the serial number reads as nonsense, change those two rows to `UINT`.
+- The protocol table gives the hex start address of System Volts, System Current and System Type two or three words away from their register numbers. The register numbers are used.
+- Individual harmonics (30403 to 31060), the KF and CF values, the maximum demand time stamp, password, reset, clock and tariff schedule registers are not mapped.
+- The 40 input rows of `tyco_integra_1630`, `ff_le_03mq`, `frako_ema1496` and `ziegler_delta_energy` have the same addresses, types and names here. Those belong to other manufacturers and are kept as separate maps.
 
 ---
 
 ## 6. Source Documents
 
-- qbs-attribution:smartprocess_smartrail_x835 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (smartprocess/smartrail-x835), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:smartprocess_smartrail_x835 -->
-- `protocols/smartprocess/smartprocess_smartrail_x835.json` and its CSV map(s)
+- Smart Process & Control, "SMART X835 Smart Meter Modbus Protocol" (no document number or revision printed), opened: <https://elektramat.nl/amfile/file/download/file/5040/product/1265038>
+- Smart Process & Control, "SMARTRAIL X835-MID Protocol", 2016, Camax UK copy, seen as search excerpts (float format and word order): <https://www.camax.co.uk/downloads/Camax_SMARTRAIL-X835-MID_Protocol.pdf>

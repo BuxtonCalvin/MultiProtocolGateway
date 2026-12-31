@@ -312,43 +312,52 @@ All were opened.
 - AGG Software, Socomec register listings: <https://www.aggsoft.com/modbus-data-logging/socomec.htm>
 - jibrilsharafi/modbus-database (Multis and NETYS listings taken from AGG Software): <https://github.com/jibrilsharafi/modbus-database>
 
-## Additional Socomec Protocols From Public Previews
+## Countis ECi3, Countis E63 and the DIRIS Digiware D displays
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `socomec_countis_e63` | Countis E63 | Preview only (partial) | 12 holding | 2 | 2 |
-| `socomec_countis_eci3` | Countis ECI3 | Preview only (partial) | 12 holding | 1 | 0 |
-| `socomec_diris_d30_d50_d70` | DIRIS,D30,D50,D70 | Preview only (partial) | 12 holding | 0 | 0 |
+| `socomec_countis_e63` | Countis E63 | Third-party listing (partial) | 49 holding | 0 | 26 |
+| `socomec_countis_eci3` | Countis ECi3 | Manufacturer table | 124 holding | 0 | 71 |
 
 Configuration follows the usual form; change `protocol_version` to the protocol you need.
 
 ``` ini
 [transport.socomec]
 transport = modbus_rtu
-protocol_version = socomec_countis_e63
+protocol_version = socomec_countis_eci3
 port = /dev/ttyUSB0
 baudrate = 9600
 address = 1
 read_interval = 10
 bridge = transport.mqtt
 device_manufacturer = Socomec
-device_model = Countis E63
+device_model = Countis ECi3
 ```
 
-### Accuracy and Limits
+Neither has been confirmed on hardware.
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+### Countis ECi3
+
+- Seven pulse or logical inputs, each read from its own block (37120, then every 128 registers), two analog inputs, ten event modes and the identity. Counts are raw; the weight and unit are published beside them.
+- The table states no word order or serial settings; high word first and 9600 baud are assumed.
+- The table also repeats totals in a summary block at 36864, the layout `socomec_countis_eci2` uses. That block, monthly counts, load curves, event logs and commands are not mapped.
+
+### Countis E63
+
+- A partial map: the third-party listing shows 50 of 134 registers. Three single-phase feeders share the meter, so `_l1` to `_l3` are the three circuits.
+- Reactive power, neutral current, reactive energy and the phase 3 power factor were not listed.
+- Socomec's E63 communication table was not found.
+
+### DIRIS Digiware D displays (use the module's protocol)
+
+Socomec's technical note says the D-50 and D-70 are gateways with no measurement register map of their own: each connected module answers on its own Modbus address. Use the protocol of that module (`socomec_diris_i31`, `socomec_diris_u10`, `_u20`, `_u30`, `socomec_diris_digiware_s135` or `socomec_diris_b10`).
+
+MPG therefore has no separate D-30, D-50 or D-70 protocol. The technical note does not name the D-30; it is pointed to the module maps on the same basis, which is not confirmed.
 
 ### Sources for These Protocols
 
-- qbs-attribution:socomec_countis_e63 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/countis-e63), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_countis_e63 -->
-- qbs-attribution:socomec_countis_eci3 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/countis-eci3), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_countis_eci3 -->
-- qbs-attribution:socomec_diris_d30_d50_d70 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (socomec/diris-d30-d50-d70), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:socomec_diris_d30_d50_d70 -->
-- `protocols/socomec/socomec_countis_e63.json` and its CSV map(s)
-- `protocols/socomec/socomec_countis_eci3.json` and its CSV map(s)
-- `protocols/socomec/socomec_diris_d30_d50_d70.json` and its CSV map(s)
+- Socomec, "MODBUS tables of Countis_ECI3", V 200.84 (2017-08), opened: <https://www.socomec.co.uk/sites/default/files/2021-05/COUNTIS-ECI3-MODBUS_COMMUNICATION-TABLE_2017-08_CMT_EN.html>
+- AGG Software, "Socomec (Countis E63) - Measurement Data", opened: <https://www.aggsoft.com/modbus-data-logging/socomec-1.htm>
+- Socomec, "COUNTIS E63" catalog pages, DCG143041 (2016-10), seen as search excerpts: <https://www.socomec.fr/sites/default/files/2020-11/COUNTIS-E63_CATALOGUE---PAGES_2016-10_DCG143041_FR-FR.pdf>
+- Socomec, "How to read measurement data via Modbus" technical note (2026-03), seen as search excerpts: <https://www.socomec.us/sites/default/files/2026-03/How-to-read-measurement-data-via-Modbus-_TECHNICAL-NOTE_2026-03-02-10-00-42_English---US_C-USA.pdf>
+- `protocols/socomec/socomec_countis_e63` and `socomec_countis_eci3` JSON and CSV files
