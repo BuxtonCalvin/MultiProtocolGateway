@@ -1225,16 +1225,16 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `schuco_whitelabeled` | Schüco SGI string inverters (Kaco standard protocol) | Kaco serial (RS485) |
 | `sel_351a` | SEL SEL-351A (partial preview map) | Modbus RTU |
 | `sel_710` | SEL SEL-710 (partial preview map) | Modbus RTU |
-| `sel_735` | SEL SEL-735 (partial preview map) | Modbus RTU |
-| `sel_751a` | SEL SEL-751A (partial preview map) | Modbus RTU |
-| `selec_em2m_1p` | Selec EM2M-1P (partial preview map) | Modbus RTU |
-| `selec_mfm383a` | Selec MFM383A (partial preview map) | Modbus RTU |
+| `sel_735` | SEL SEL-735 (partial map) | Modbus RTU |
+| `sel_751a` | SEL SEL-751A (partial map) | Modbus RTU |
+| `selec_em2m_1p` | Selec EM2M-1P-C-100A | Modbus RTU |
+| `selec_mfm383a` | Selec MFM383A-C | Modbus RTU |
 | `seplos_bms_v2` | Seplos V2 BMS | Bluetooth LE |
 | `siemens_pac2200` | Siemens SENTRON PAC2200 power monitoring device | Modbus TCP |
 | `siemens_pac3200` | Siemens SENTRON PAC3200 power monitoring device | Modbus TCP |
 | `siemens_pac3220` | Siemens SENTRON PAC3220 and PAC3120 power monitoring devices | Modbus TCP |
 | `siemens_pac4200` | Siemens SENTRON PAC4200 power monitoring device | Modbus TCP |
-| `siemens_sem3_series` | Siemens SEM3 Series (partial preview map) | Modbus RTU |
+| `siemens_sem3_series` | Siemens SEM3 Series (partial map) | Modbus RTU |
 | `siemens_sicam_p` | Siemens SICAM P | Modbus RTU |
 | `sigenergy_hybrid` | Sigenergy SigenStor hybrid / EC individual device data | Modbus TCP |
 | `sigenergy_plant` | Sigenergy SigenStor plant-level data (unit 247) | Modbus TCP |

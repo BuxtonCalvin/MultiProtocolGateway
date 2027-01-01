@@ -95,12 +95,5 @@ schneider_pm210
 schneider_pm8000
 schneider_symmetra_px
 schrack_na96
-sel_351a
-sel_710
-sel_735
-sel_751a
-selec_em2m_1p
-selec_mfm383a
-siemens_sem3_series
 
 

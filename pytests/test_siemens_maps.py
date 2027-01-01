@@ -41,3 +41,14 @@ def test_startup_rows() -> None:
         assert rows[name].read_at_startup
     assert not rows["voltage_l1_n"].read_at_startup
     assert_no_attribution("siemens", "siemens_sicam_p")
+
+
+def test_sem3_alarm_flag_blocks() -> None:
+    protocol: protocol_settings = protocol_settings("siemens_sem3_series")
+    entries: dict[str, registry_map_entry] = {
+        entry.variable_name: entry for entry in protocol.get_registry_map(Registry_Type.HOLDING)
+    }
+    assert len(entries) == 153
+    assert entries["single_phase_monitor_1_alarm_flags"].register == 0
+    assert entries["dual_phase_monitor_1_alarm_flags"].register == 100
+    assert entries["three_phase_monitor_50_alarm_flags"].register == 249

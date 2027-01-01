@@ -4,9 +4,9 @@
   "byteorder": "big",
   "batch_size": 4,
   "address": 1,
-  "send_holding_register": false,
+  "send_holding_register": true,
   "send_input_register": true,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Selec MFM383A: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Selec MFM383A-C: map from operating instructions OP624-V01. Factory settings 9600 baud, no parity, 1 stop bit, slave ID 1. Not confirmed on hardware."
 }

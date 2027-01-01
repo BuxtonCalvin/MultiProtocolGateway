@@ -257,8 +257,8 @@ SEL,SEL-351A,sel_351a,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGatewa
 SEL,SEL-710,sel_710,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SEL.md
 SEL,SEL-735,sel_735,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SEL.md
 SEL,SEL-751A,sel_751a,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SEL.md
-Selec,EM2M-1P,selec_em2m_1p,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Selec.md
-Selec,MFM383A,selec_mfm383a,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Selec.md
+Selec,EM2M-1P-C-100A,selec_em2m_1p,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Selec.md
+Selec,MFM383A-C,selec_mfm383a,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Selec.md
 Seplos,V2 BMS (Bluetooth),seplos_bms_v2,Bluetooth,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Seplos.md
 Siemens,SENTRON PAC2200 power monitoring device,siemens_pac2200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md
 Siemens,SENTRON PAC3200 power monitoring device,siemens_pac3200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Siemens.md

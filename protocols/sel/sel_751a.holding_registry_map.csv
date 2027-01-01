@@ -1,0 +1,10 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: SEL-751A Instruction Manual, date code 20100129, Table E.32 sheet 1 of 56 (ManualsLib copy, page 488).",,,,,,,,,,,,
+# PROTOCOL: Modbus RTU. FC03 holding registers; wire address = listed address (the table starts at 0).,,,,,,,,,,,,
+# SCOPE: PARTIAL MAP. General and group-selection settings from the first sheet only. Firmware after this manual may differ.,,,,,,,,,,,,
+# STATIC: all rows are read once at startup.,,,,,,,,,,,,
+261,phase_rotation,PHASE ROTATION,,USHORT,"{""0"": ""ABC"", ""1"": ""ACB""}",startup,R,,Manual lists the register as read/write; kept read only.,,,diagnostic
+262,rated_frequency,RATED FREQ.,,USHORT,"{""0"": ""50 Hz"", ""1"": ""60 Hz""}",startup,R,,Manual lists the register as read/write; kept read only.,,,diagnostic
+263,date_format,DATE FORMAT,,USHORT,"{""0"": ""MDY"", ""1"": ""YMD"", ""2"": ""DMY""}",startup,R,,Manual lists the register as read/write; kept read only.,,,diagnostic
+264,event_message_points_enabled,EVE MSG PTS EN,,USHORT,,startup,R,,"Manual lists the register as read/write; kept read only. 0 = none, else 1 to 32.",,,diagnostic
+265,group_change_delay,GRP CHG DELAY,s,USHORT,,startup,R,,Manual lists the register as read/write; kept read only.,,,diagnostic

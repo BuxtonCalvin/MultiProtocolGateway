@@ -1,0 +1,8 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Selec, EM2M-1P-C-100A operating instructions, OP639-V03. Order of the energy rows cross-checked against the AGG Software listing.",,,,,,,,,,,,
+# PROTOCOL: Modbus RTU over RS485. FC03 holding registers; wire address = 4xxxx number minus 40000.,,,,,,,,,,,,
+"# SCOPE: Demand settings only. Password, communication, pulse output and reset registers are left out.",,,,,,,,,,,,
+# STATIC: all rows are read once at startup.,,,,,,,,,,,,
+4,demand_interval_method,Demand Interval Method,,USHORT,"{""0"": ""Sliding"", ""1"": ""Fixed""}",startup,R,,,,,diagnostic
+5,demand_interval_duration,Demand Interval Duration,,USHORT,,startup,R,,,,,diagnostic
+6,demand_interval_length,Demand Interval Length,,USHORT,,startup,R,,,,,diagnostic

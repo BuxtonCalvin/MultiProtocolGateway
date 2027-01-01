@@ -1,12 +1,12 @@
 {
   "transport": "modbus_rtu",
   "baud": 9600,
-  "byteorder": "big",
+  "byteorder": "little_endian-CDAB",
   "batch_size": 4,
   "address": 1,
-  "send_holding_register": false,
+  "send_holding_register": true,
   "send_input_register": true,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Selec EM2M-1P: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Selec EM2M-1P-C-100A: map from operating instructions OP639-V03. Factory settings 9600 baud, no parity, 1 stop bit, slave ID 1. The MID version documents floats that are not swapped. Not confirmed on hardware."
 }

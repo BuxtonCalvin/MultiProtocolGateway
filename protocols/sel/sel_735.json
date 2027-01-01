@@ -8,5 +8,5 @@
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "SEL SEL-735: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "SEL SEL-735: partial map from a secondary listing and a public preview; not confirmed on hardware. Baud rate and unit ID are assumed."
 }

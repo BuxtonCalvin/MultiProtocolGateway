@@ -2,7 +2,7 @@
 
 > **Supported Models:** SEL-351A, SEL-710, SEL-735, SEL-751A
 > **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Status:** **Partial maps only.** Not confirmed on hardware  
 
 ---
 
@@ -23,10 +23,13 @@
 | --- | --- | --- | --- | --- | --- |
 | `sel_351a` | SEL-351A | Preview only (partial) | 3 input, 9 discrete | 8 | 0 |
 | `sel_710` | SEL-710 | Preview only (partial) | 12 input | 0 | 0 |
-| `sel_735` | SEL-735 | Preview only (partial) | 12 holding | 0 | 0 |
-| `sel_751a` | SEL-751A | Preview only (partial) | 12 input | 0 | 0 |
+| `sel_735` | SEL-735 | Secondary listing and preview (partial) | 53 holding | 0 | 0 |
+| `sel_751a` | SEL-751A | Manual settings and preview (partial) | 5 holding, 12 input | 0 | 5 |
 
 - `sel_351a`: The preview list is treated as 1-based (offset = number - 1).
+- `sel_351a` and `sel_710`: unchanged. SEL's product pages and web search results were checked; no SEL register table for either was opened.
+- `sel_735`: rows 350 to 454 follow the AGG Software listing (scale x0.01, engineering units not stated). It shows 50 of 181 registers. Its labels `Ucd rec` and `Qdc rec` break the naming pattern. Rows 500, 900 and 910 are still preview rows. SEL's instruction manual appendix E holds the full map but was not read.
+- `sel_751a`: rows 261 to 265 come from sheet 1 of 56 of Table E.32 in SEL's manual. The other sheets were not read. The preview row `BFActive` at input 267 sits in the manual's general settings area, so treat it with particular doubt.
 
 ---
 
@@ -76,6 +79,9 @@ device_model = SEL-351A
 
 ## 6. Source Documents
 
+- SEL, SEL-751A Instruction Manual, date code 20100129, [ManualsLib page 488](https://manualslib.com/manual/1458079/Sel-751a.html?page=488) (opened, that page only)
+- AGG Software, [SEL-735 registers](https://www.aggsoft.com/modbus-data-logging/schweitzer-engineering-laboratories.htm) (opened)
+- SEL, [Modbus register addressing white paper](https://selinc.com/api/download/114988) (search excerpt only: LONG100 is a 32-bit signed value scaled by 100)
 - qbs-attribution:sel_351a Register preview from Quantum Bit Solutions 'Modbus Device Maps' (sel/sel-351a), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:sel_351a -->
 - qbs-attribution:sel_710 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (sel/sel-710), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:sel_710 -->
 - qbs-attribution:sel_735 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (sel/sel-735), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:sel_735 -->

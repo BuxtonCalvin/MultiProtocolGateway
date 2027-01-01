@@ -1,0 +1,11 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: Selec, MFM383A series operating instructions, OP624-V01. Cross-checked against the AGG Software and EpiSensor register listings.",,,,,,,,,,,,
+# PROTOCOL: Modbus RTU over RS485. FC03 holding registers; wire address = 4xxxx number minus 40000.,,,,,,,,,,,,
+"# SCOPE: Wiring and transformer settings only. Password, communication, display and reset registers are left out.",,,,,,,,,,,,
+# STATIC: all rows are read once at startup.,,,,,,,,,,,,
+1,network_selection,N/W selection,,USHORT,"{""0"": ""3P-4W"", ""1"": ""3P-3W""}",startup,R,,,,,diagnostic
+2,ct_secondary,CT Secondary,A,USHORT,,startup,R,,,,,diagnostic
+3,ct_primary_5a,CT primary (CT Secondary = 5),A,USHORT,,startup,R,,Applies when the CT secondary is 5 A.,,,diagnostic
+4,ct_primary_1a,CT primary (CT Secondary = 1),A,USHORT,,startup,R,,Applies when the CT secondary is 1 A.,,,diagnostic
+5,pt_secondary,PT Secondary,V,USHORT,,startup,R,,,,,diagnostic
+6,pt_primary,PT primary,V,USHORT,,startup,R,,,,,diagnostic

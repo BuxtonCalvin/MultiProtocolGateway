@@ -239,8 +239,8 @@
 | [SATEC](SATEC.md) | Powermeters | RS485 | Modbus RTU (not hardware tested) | [SATEC.md](SATEC.md) |
 | [Schneider Electric](Schneider.md) | CM2000, EM4800, EM6400, EM7290, iEM3000, ION7400, ION7500 / ION7550, ION8800, PM200, PM210, PM5000 / PM5100 / PM5300, PM5500 / PM5560 / PM5580, PM5650 / PM5760, PM8000, Symmetra PX | RS485 | Modbus RTU (not hardware tested) | [Schneider.md](Schneider.md) |
 | [Schrack](Schrack.md) | NA96 | RS485 | Modbus RTU (not hardware tested) | [Schrack.md](Schrack.md) |
-| [Selec](Selec.md) | EM2M-1P, MFM383A | RS485 | Modbus RTU (not hardware tested) | [Selec.md](Selec.md) |
-| [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices; SICAM P; preview-based map for SEM3 Series | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
+| [Selec](Selec.md) | EM2M-1P-C-100A, MFM383A-C | RS485 | Modbus RTU (not hardware tested) | [Selec.md](Selec.md) |
+| [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices; SICAM P; partial map for SEM3 Series | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
 | [Sinotimer](Sinotimer.md) | DDS578 | RS485 | Modbus RTU (not hardware tested) | [Sinotimer.md](Sinotimer.md) |
 | [SmartProcess](SmartProcess.md) | SMARTRAIL X835 | RS485 | Modbus RTU (not hardware tested) | [SmartProcess.md](SmartProcess.md) |
 | [Socomec](Socomec.md) | DIRIS A-10, A-20, A14, A-40, A-100 (also with SunSpec), B-10 and Digiware S-135 multifunction meters, Digiware I-31 and U-10/20/30 modules, Masterys and NETYS/ITYS UPS, Multis L40, ATyS aM0 transfer switch controller; Countis E-series, ECi2 and P-series meters; Countis ECi3; Countis E63 (partial map); DIRIS D-30/D-50/D-70 displays (use the module maps) | RS485 / Ethernet / M-Bus | Modbus RTU / TCP, M-Bus | [Socomec.md](Socomec.md) |
