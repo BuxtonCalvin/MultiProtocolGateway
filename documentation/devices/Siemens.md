@@ -164,7 +164,7 @@ Pull requests adding these are welcome, and the Live Analysis tool can confirm t
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `siemens_sem3_series` | SEM3 Series | Secondary listing and preview (partial) | 153 holding | 0 | 0 |
+| `siemens_sem3_series` | SEM3 Series | SEM3 user manual | 8906 holding | 0 | 1297 |
 | `siemens_sicam_p` | SICAM P | Manufacturer manual | 90 holding | 0 | 8 |
 
 Configuration follows the usual form; change `protocol_version` to the protocol you need.
@@ -193,15 +193,17 @@ device_model = SICAM P
 
 ### SEM3 Series
 
-- `siemens_sem3_series` is a **partial** map. It reads the alarm flag words of monitors 1 to 50 for single pole (offsets 0 to 49), dual pole (100 to 149) and three pole (200 to 249) meters, from the AGG Software listing, plus three measurement rows (11900, 11906, 11930) from a device preview. Unconfigured monitors may read zero or be refused.
-- Siemens' user manual gives Modbus RTU defaults of address 126, 38400 baud, even parity and 1 stop bit, and Modbus TCP on port 502. Set `parity = E` in the transport section. The manual allows up to 45 meter modules per controller, while the listing shows 50 monitors.
-- The user manual's register tables (from about page 126) were **not reached**, so measurement registers, data types and alarm bit meanings are still missing. Supplying those pages, or the Modbus map downloaded from the controller's Tools menu, would allow a full map. Not confirmed on hardware.
+- `siemens_sem3_series` follows the register tables of Siemens' user manual: alarm flags, measurement blocks for 63 single-phase, 62 dual-phase and 61 three-phase monitor IDs, system, status and communication registers, and double-precision energy. Not confirmed on hardware.
+- **Limit what you read.** The map covers every monitor ID, so a full poll is very slow. List the variables you want in a [variable mask](../usage/protocols.md) file, one name per line, for example `three_phase_monitor_1_volts_phase_1`. Registers 20300 to 20303 (`monitor_status_1_to_16` and so on) show which monitors are communicating.
+- Modbus RTU defaults are address 126, 38400 baud, even parity and 1 stop bit; set `parity = E` in the transport section. Modbus TCP uses port 502.
+- Mini-monitor blocks (external 40301 to 42160) are not mapped: the manual gives their base addresses but no field layout. The write-only Global Resets register is not mapped.
+- The manual gives the double-precision energy block both as external 424000 and internal 24000. The map uses 24000. If those values look shifted, compare them with the single-precision energy of the same monitor.
+- The manual labels the apparent and reactive power resolution in VA and VAR but names the items Kilo-VAs and Kilo-VARs; the map uses kVA and kvar.
+- The manual does not state the word order; high word first is assumed.
 
 ### Sources for These Protocols
 
-- Siemens, [SEM3 Embedded Micro Metering Module User Manual](https://cache.industry.siemens.com/dl/files/928/109748928/att_924992/v1/SIE_MA16_SEM3UserManual_201707060739103020.pdf) (opened, read to about page 70)
-- AGG Software, [Siemens SEM3 registers](https://www.aggsoft.com/modbus-data-logging/siemens.htm) (opened; 50 rows per pole type shown)
-- qbs-attribution:siemens_sem3_series Register preview from Quantum Bit Solutions 'Modbus Device Maps' (siemens/sem3-series), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:siemens_sem3_series -->
+- Siemens, [SEM3 Embedded Micro Metering Module User Manual](https://cache.industry.siemens.com/dl/files/928/109748928/att_924992/v1/SIE_MA16_SEM3UserManual_201707060739103020.pdf) (opened; Modbus Information chapter read from a supplied copy)
 - Siemens, "Power Meter SICAM P Modbus Manual", E50417-B1076-C241-A5, release 11.2012, opened: <https://cache.industry.siemens.com/dl/files/374/109752374/att_934502/v1/MAN_SICAM_P_7KG775x_MODBUS_EN.pdf>
 - `protocols/siemens/siemens_sem3_series.json` and `siemens_sicam_p.json` with their CSV maps
 

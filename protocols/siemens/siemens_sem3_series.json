@@ -2,11 +2,11 @@
   "transport": "modbus_rtu",
   "baud": 38400,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 40,
   "address": 126,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Siemens SEM3: partial map (secondary listing plus public preview); not confirmed on hardware. Siemens' user manual gives 38400 baud, even parity, 1 stop bit and Modbus address 126 as defaults, and Modbus TCP on port 502."
+  "note": "Siemens SEM3: map from the SEM3 user manual; not confirmed on hardware. Defaults: 38400 baud, even parity, 1 stop bit, Modbus address 126; Modbus TCP on port 502. Large map: use a variable_mask."
 }

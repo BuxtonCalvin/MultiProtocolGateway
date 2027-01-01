@@ -1233,7 +1233,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `siemens_pac3200` | Siemens SENTRON PAC3200 power monitoring device | Modbus TCP |
 | `siemens_pac3220` | Siemens SENTRON PAC3220 and PAC3120 power monitoring devices | Modbus TCP |
 | `siemens_pac4200` | Siemens SENTRON PAC4200 power monitoring device | Modbus TCP |
-| `siemens_sem3_series` | Siemens SEM3 Series (partial map) | Modbus RTU |
+| `siemens_sem3_series` | Siemens SEM3 Series | Modbus RTU |
 | `siemens_sicam_p` | Siemens SICAM P | Modbus RTU |
 | `sigenergy_hybrid` | Sigenergy SigenStor hybrid / EC individual device data | Modbus TCP |
 | `sigenergy_plant` | Sigenergy SigenStor plant-level data (unit 247) | Modbus TCP |

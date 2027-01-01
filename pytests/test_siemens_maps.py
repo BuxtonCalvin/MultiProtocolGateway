@@ -43,12 +43,24 @@ def test_startup_rows() -> None:
     assert_no_attribution("siemens", "siemens_sicam_p")
 
 
-def test_sem3_alarm_flag_blocks() -> None:
+def test_sem3_anchors_types_and_startup() -> None:
     protocol: protocol_settings = protocol_settings("siemens_sem3_series")
     entries: dict[str, registry_map_entry] = {
         entry.variable_name: entry for entry in protocol.get_registry_map(Registry_Type.HOLDING)
     }
-    assert len(entries) == 153
-    assert entries["single_phase_monitor_1_alarm_flags"].register == 0
-    assert entries["dual_phase_monitor_1_alarm_flags"].register == 100
-    assert entries["three_phase_monitor_50_alarm_flags"].register == 249
+    expected: dict[str, int] = {
+        "single_phase_monitor_1_alarm_flags": 0,
+        "three_phase_monitor_61_alarm_flags": 260,
+        "single_phase_monitor_1_volts": 2200,
+        "dual_phase_monitor_1_volts_phase_1": 5700,
+        "three_phase_monitor_1_volts_phase_1": 11900,
+        "three_phase_monitor_61_active_alarms": 18121,
+        "serial_number": 20004,
+        "monitor_status_1_to_16": 20300,
+        "single_phase_monitor_1_energy_kilowatt_hours": 24000,
+        "three_phase_monitor_61_energy_kilo_var_hours": 27716,
+    }
+    assert {name: entries[name].register for name in expected} == expected
+    assert entries["single_phase_monitor_1_energy_kilowatt_hours"].data_type.name == "FLOAT64"
+    assert entries["serial_number"].read_at_startup
+    assert not entries["three_phase_monitor_1_volts_phase_1"].read_at_startup
