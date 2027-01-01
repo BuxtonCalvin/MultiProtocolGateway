@@ -208,4 +208,3 @@ device_model = SICAM P
 - `protocols/siemens/siemens_sem3_series.json` and `siemens_sicam_p.json` with their CSV maps
 
 ---
-

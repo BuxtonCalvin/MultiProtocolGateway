@@ -138,9 +138,7 @@ A map can only be built from a protocol document supplied by Schneider or an ins
 ## 10. Source Documents
 
 - Schneider Electric, *ComPacT NSX – Modbus Communication User Guide*, DOCA0213EN-02 (06/2024), and the online edition of DOCA0091EN (Modbus Registers Tables, Standard Dataset Common Registers, Measurement Parameters).
-- Schneider Electric, *PM700 Instruction Bulletin* 63230-501-201A3 (4/2004), Appendix C, opened: <https://www.luckinslive.com/data/d2b26e18-dc8c-4714-af34-7f35b4dd45b6/df2e5875-65af-4a5b-9ba3-3d3070ae93df.PDF> (`schneider_pm200`).
-- Schneider Electric, *PM200 series Installation and User Guide* 63230-510-200A1, search excerpts only: <https://manualzz.com/doc/en/5230450/schneider-electric-power-meter-pm200-user-guide>.
-- Schneider Electric FAQ FA221536, *How to read kWh value from PM200 and PM700 Modbus registers?*, search excerpt: <https://www.se.com/us/en/faqs/FA221536>.
+- Schneider Electric, *Series_PM200_PM700_Register_List.xls* (saved 12 February 2010), opened; offered at <https://www.se.com/us/en/faqs/FA212154/> (`schneider_pm200`).
 - Schneider Electric, *SunEzy 2000, 2800, 3000, 4000 and 400E* and *SunEzy 600E* instruction manuals (communication chapter).
 - `protocols/schneider/schneider_compact_nsxe.json` and `schneider_compact_nsxe.holding_registry_map.csv`.
 
@@ -158,7 +156,7 @@ A map can only be built from a protocol document supplied by Schneider or an ins
 | `schneider_ion7400` | ION7400 / ION9000 | Preview only (partial) | 12 holding | 0 | 2 |
 | `schneider_ion7500_ion7550` | ION7500 / ION7550 | Preview only (partial) | 12 holding | 0 | 0 |
 | `schneider_ion8800` | ION8800 | Preview only (partial) | 12 holding | 0 | 0 |
-| `schneider_pm200` | PM200 series (PM210) | Manufacturer sibling document; see [PM200 series](#pm200-series) | 126 holding | 0 | 21 |
+| `schneider_pm200` | PM200 series (PM210) | Manufacturer register list; see [PM200 series](#pm200-series) | 47 holding | 0 | 17 |
 | `schneider_pm5000_pm5100_pm5300` | PM5000 / PM5100 / PM5300 | Secondary-source block | 43 holding | 10 | 8 |
 | `schneider_pm5500_pm5560_pm5580` | PM5500 / PM5560 / PM5580 | Secondary-source block | 43 holding | 10 | 7 |
 | `schneider_pm5650_pm5760` | PM5650 / PM5760 | Secondary-source block | 43 holding | 10 | 7 |
@@ -173,14 +171,14 @@ A map can only be built from a protocol document supplied by Schneider or an ins
 
 ### PM200 Series
 
-`schneider_pm200` replaces the two preview maps `schneider_pm200` and `schneider_pm210`: Schneider publishes one instruction bulletin and one register list for the series. Only the **PM210** has an RS485 port; the PM200 and PM200P do not communicate.
+`schneider_pm200` replaces the two preview maps `schneider_pm200` and `schneider_pm210`: Schneider publishes one register list for the series. Only the **PM210** has an RS485 port; the PM200 and PM200P do not communicate.
 
-- **Source.** The rows follow the register list in the **PM700** bulletin (63230-501-201A3). The PM200 guide (63230-510-200A1) could only be read as search excerpts, which show the same layout and device ID 15201 (PM700: 15165). Check each value against the meter's display.
-- **Addresses.** Wire address = register number minus 1, the Schneider convention also used by `schneider_iem3000`. The bulletin does not state it. If values read one register off, shift the map.
-- **Scaling.** Registers 4105 to 4108 hold a power of ten (-4 to 4) for current, voltage, power and energy. They are read at startup and applied to the raw values, which are already primary values.
-- **Not mapped.** Schneider's floating-point block (registers from 1000) is listed in *Series_PM200_PM700_Register_List.xls* (Schneider FAQ FA212154), which was not opened, so the integer block is used. The command interface and the write-only reset register are left out.
-- **Removed preview rows.** The float row at register 1000 and the command rows from 7015 could not be confirmed.
-- **Disagreement.** The bulletin calls registers 4006 to 4104 unsigned, so power in reverse flow has no documented sign.
+- **Source.** Schneider's register list *Series_PM200_PM700_Register_List.xls*, which marks the registers each model has. The map holds the PM210 readings and setup.
+- **Floating point.** Energy, power, power factor, frequency, current, voltage and demand use the float registers from 1000, so no scale factors are needed. Signed energy and power cover reverse flow.
+- **Addresses.** Wire address = register number minus 1, the Schneider convention also used by `schneider_iem3000`. The list does not state it. If values read one register off, shift the map.
+- **Word order.** Floats are read most significant word first. The list does not state the order. If float readings are nonsense, add `{"Register_Endian":"little_endian-CDAB"}` to the adjustments of the float rows.
+- **Not on the PM210.** The list marks no averaged voltage or current, neutral current, per-phase power, THD or min/max values for this model.
+- **Not mapped.** The integer copies of the float readings, their scale factors, writes, reset commands and the command interface (7015 on). A block read may cross registers the PM210 does not have; if the meter rejects it, lower `batch_size`.
 
 Configuration follows the usual form; change `protocol_version` to the protocol you need.
 
