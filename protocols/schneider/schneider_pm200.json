@@ -8,14 +8,14 @@
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Schneider Electric PM200 series (PM210, the model with RS485). Rows from the PM700 bulletin 63230-501-201A3, which shares the layout; not confirmed on hardware. Wire address = register number - 1. Baud rate 9600, unit ID 1 and parity are assumed; check the meter's COM menu.",
+  "note": "Schneider Electric PM200 series (PM210, the model with RS485). From Schneider's PM200/PM700 register list; not confirmed on hardware. Wire address = register number - 1 and float word order are assumed. Baud rate 9600, unit ID 1 and parity are assumed; check the meter's COM menu.",
   "error_bitmap_codes": {
-    "b0": "Phase A voltage out of range",
-    "b1": "Phase B voltage out of range",
-    "b2": "Phase C voltage out of range",
-    "b3": "Phase A current out of range",
-    "b4": "Phase B current out of range",
-    "b5": "Phase C current out of range",
-    "b6": "Frequency out of range or no voltage on phase A"
+    "b0": "Phase A voltage clipping",
+    "b1": "Phase B voltage clipping",
+    "b2": "Phase C voltage clipping",
+    "b3": "Phase A current clipping",
+    "b4": "Phase B current clipping",
+    "b5": "Phase C current clipping",
+    "b6": "Frequency invalid"
   }
 }

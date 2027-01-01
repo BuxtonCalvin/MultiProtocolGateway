@@ -248,8 +248,6 @@ Separate pages manage gateway-wide settings: Read mode and dynamic configuration
 
 **Global Settings → Changelog** shows the installed version and the release history as a collapsible outline (major series → release → section → entry), with each entry's pull request number, author and commit linked to GitHub. On a build that is ahead of the last release it also has an **Unreleased** card listing the changes made since and the version they will get. Versions and notes are driven by git: commit messages (and squash-merged pull request titles) start with a keyword such as `feat:`, `fix:`, `patch:` or `chore:`, which decides the release-notes section and the `MAJOR.MINOR.PATCH` bump. See [`releasing.md`](documentation/usage/releasing.md) for the keywords, your commit-to-release routine in VS Code, how pull requests from other people fit in, and the Release workflow.
 
-[![Messages](classes/WebServer/static/screenshots/changelog.png)](classes/WebServer/static/screenshots/changelog.png)
-
 ### Log Viewer
 
 A dedicated page streams the live gateway log to the browser, making it easy to watch register reads, MQTT publishes, and error traces without SSH access.
