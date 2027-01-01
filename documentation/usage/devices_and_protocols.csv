@@ -245,7 +245,7 @@ Schneider Electric,ION7400,schneider_ion7400,ModBus,https://github.com/BuxtonCal
 Schneider Electric,ION7500 / ION7550,schneider_ion7500_ion7550,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,ION8800,schneider_ion8800,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,PM200,schneider_pm200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
-Schneider Electric,PM210,schneider_pm210,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,PM210,schneider_pm200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,PM5000 / PM5100 / PM5300,schneider_pm5000_pm5100_pm5300,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,PM5500 / PM5560 / PM5580,schneider_pm5500_pm5560_pm5580,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,PM5650 / PM5760,schneider_pm5650_pm5760,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md

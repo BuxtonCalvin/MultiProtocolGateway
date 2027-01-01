@@ -90,10 +90,7 @@ schneider_em7290
 schneider_ion7400
 schneider_ion7500_ion7550
 schneider_ion8800
-schneider_pm200
-schneider_pm210
 schneider_pm8000
 schneider_symmetra_px
-schrack_na96
 
 

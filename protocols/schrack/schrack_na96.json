@@ -2,11 +2,21 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 50,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Schrack NA96: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "output_relay_status_codes": {
+    "b0": "Alarm 0 active",
+    "b1": "Alarm 1 active",
+    "b2": "Alarm 2 active",
+    "b3": "Alarm 3 active"
+  },
+  "note": "Schrack NA96 / NA96+ with the RS485 or Modbus TCP module. Map from IME protocol PR106 (NEMO 96HD), which Schrack names for the NA96; not confirmed on hardware. Baud rate 9600, unit ID 1 and no parity are assumed; check the meter's menu.",
+  "context_variables": {
+    "power_scale": "0.01+0.99*(1-0**(({current_transformer_ratio}*{voltage_transformer_ratio})//5000))",
+    "energy_scale": "10**((1-0**(({current_transformer_ratio}*{voltage_transformer_ratio})//10))+(1-0**(({current_transformer_ratio}*{voltage_transformer_ratio})//100))+(1-0**(({current_transformer_ratio}*{voltage_transformer_ratio})//1000))+(1-0**(({current_transformer_ratio}*{voltage_transformer_ratio})//10000))-2)"
+  }
 }

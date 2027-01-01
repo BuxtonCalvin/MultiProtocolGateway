@@ -2,11 +2,20 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 40,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Schneider Electric PM200: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Schneider Electric PM200 series (PM210, the model with RS485). Rows from the PM700 bulletin 63230-501-201A3, which shares the layout; not confirmed on hardware. Wire address = register number - 1. Baud rate 9600, unit ID 1 and parity are assumed; check the meter's COM menu.",
+  "error_bitmap_codes": {
+    "b0": "Phase A voltage out of range",
+    "b1": "Phase B voltage out of range",
+    "b2": "Phase C voltage out of range",
+    "b3": "Phase A current out of range",
+    "b4": "Phase B current out of range",
+    "b5": "Phase C current out of range",
+    "b6": "Frequency out of range or no voltage on phase A"
+  }
 }

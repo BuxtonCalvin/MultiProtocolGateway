@@ -1214,14 +1214,13 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `schneider_ion7400` | Schneider Electric ION7400 (partial preview map) | Modbus RTU |
 | `schneider_ion7500_ion7550` | Schneider Electric ION7500 / ION7550 (partial preview map) | Modbus RTU |
 | `schneider_ion8800` | Schneider Electric ION8800 (partial preview map) | Modbus RTU |
-| `schneider_pm200` | Schneider Electric PM200 (partial preview map) | Modbus RTU |
-| `schneider_pm210` | Schneider Electric PM210 (partial preview map) | Modbus RTU |
+| `schneider_pm200` | Schneider Electric PM200 series, PM210 (not hardware tested) | Modbus RTU |
 | `schneider_pm5000_pm5100_pm5300` | Schneider Electric PM5000 / PM5100 / PM5300 (core block) | Modbus RTU |
 | `schneider_pm5500_pm5560_pm5580` | Schneider Electric PM5500 / PM5560 / PM5580 (core block) | Modbus RTU |
 | `schneider_pm5650_pm5760` | Schneider Electric PM5650 / PM5760 (core block) | Modbus RTU |
 | `schneider_pm8000` | Schneider Electric PM8000 (partial preview map) | Modbus RTU |
 | `schneider_symmetra_px` | Schneider Electric Symmetra PX (partial preview map) | Modbus RTU |
-| `schrack_na96` | Schrack NA96 (partial preview map) | Modbus RTU |
+| `schrack_na96` | Schrack NA96 / NA96+ (not hardware tested) | Modbus RTU |
 | `schuco_whitelabeled` | Schüco SGI string inverters (Kaco standard protocol) | Kaco serial (RS485) |
 | `sel_351a` | SEL SEL-351A (partial preview map) | Modbus RTU |
 | `sel_710` | SEL SEL-710 (partial preview map) | Modbus RTU |
