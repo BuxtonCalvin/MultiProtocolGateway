@@ -1,12 +1,5 @@
 # Preview-only protocols still waiting for research, one per line, in alphabetical order.
 # Remove a protocol once it has been researched, whatever the outcome.
-electropribor_shch_02_72_96_120
-elmeasure_basic
-elmeasure_energy_process_monitor
-elmeasure_little_genius_plus
-elmeasure_mps8000_mpu5110
-elmeasure_prepaid_1p_prepaid_3p
-elster_a110c_a1100
 elster_a1140_a1700
 enerdis_enerium_100_200
 enerdis_enerium_30

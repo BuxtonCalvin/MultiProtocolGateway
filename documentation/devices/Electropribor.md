@@ -1,47 +1,20 @@
 # Electropribor - Scraper Setup Guide
 
-> **Supported Models:** SHCH 02,72,96,120
-> **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Supported Models:** Shch02, Shch72, Shch96, Shch120 DC ammeters and voltmeters (listed as SHCH 02,72,96,120)
+> **Protocol:** Modbus RTU over RS485
+> **Status:** Built from the maker's manual. Not confirmed on hardware
 
----
+## Protocols
 
-## Table of Contents
+| Protocol | Basis | Rows | Startup |
+| --- | --- | --- | --- |
+| `electropribor_shch_02_72_96_120` | Maker manual | 20 input, 2 coil | 2 |
 
-1. [Protocols](#1-protocols)
-2. [Connection Settings](#2-connection-settings)
-3. [Startup (Static) Registers](#3-startup-static-registers)
-4. [MPG Configuration](#4-mpg-configuration)
-5. [Accuracy and Limits](#accuracy-and-limits)
-6. [Source Documents](#6-source-documents)
+## Connection Settings
 
----
+The manual gives factory settings of 9600 baud, 8 data bits, 1 stop bit, no parity and address 1. FC03 and FC04 read the same registers.
 
-## 1. Protocols
-
-| Protocol | Model | Basis | Rows | Read disabled | Startup |
-| --- | --- | --- | --- | --- | --- |
-| `electropribor_shch_02_72_96_120` | SHCH 02,72,96,120 | Preview only (partial) | 9 input | 0 | 0 |
-
----
-
-## 2. Connection Settings
-
-| Setting | Value |
-| --- | --- |
-| Interface | RS485 (some models also offer Modbus TCP) |
-| Baud | 9600 in the protocol file (assumed) |
-| Unit ID | 1 (assumed) |
-
----
-
-## 3. Startup (Static) Registers
-
-Identity and transformer-ratio rows are marked `startup` and read once per connection. The table above counts them; `0` means the source lists none.
-
----
-
-## 4. MPG Configuration
+## MPG Configuration
 
 ``` ini
 [transport.electropribor]
@@ -53,23 +26,20 @@ address = 1
 read_interval = 10
 bridge = transport.mqtt
 device_manufacturer = Electropribor
-device_model = SHCH 02,72,96,120
+device_model = Shch96
 ```
 
----
+## Notes and Limits
 
-## Accuracy and Limits
+- Addresses are the manual's DEC values, used as wire addresses. This assumption needs a hardware check.
+- The measurement has no fixed unit. It follows the input range the meter was ordered with.
+- `result_integer` is divided by `result_divisor`, read at startup.
+- Register 5 is reserved and registers 12-15 are not listed, but block reads span them. If the meter answers with exception 2, lower `batch_size` or disable rows.
+- A third-party listing (and the earlier preview) places other values at registers 9-15, such as frequencies and PWM. The manual does not, so they are not mapped.
+- The Shch**ch** frequency meters are a different series (manual 0PCh.140.325 RE) with their own layout. This protocol is not for them.
 
-- **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
-- If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
+## Source Documents
 
----
-
-## 6. Source Documents
-
-- qbs-attribution:electropribor_shch_02_72_96_120 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electropribor/shch-02-72-96-120), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:electropribor_shch_02_72_96_120 -->
-- `protocols/electropribor/electropribor_shch_02_72_96_120.json` and its CSV map(s)
+- OAO Elektropribor, operating manual 0PCh.140.343 RE (2017), appendix Zh.1. Opened. <https://www.elpribor.ru/upload/iblock/f87/frthawz4ec3fq5fkgbt7uywos915pkft/RE_Pribory_SHCH02_SHCH72_SHCH96_SHCH120.pdf>
+- OAO Elektropribor, frequency meter manual 0PCh.140.325 RE (2017). Opened, to tell the two series apart. <https://kipteh.ru/doc/dokument/E81.pdf>
+- AGG Software, Electropribor register listing. Opened. <https://www.aggsoft.com/modbus-data-logging/electropribor.htm>
