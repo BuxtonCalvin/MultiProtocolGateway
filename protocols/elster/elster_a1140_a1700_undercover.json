@@ -1,0 +1,12 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 9600,
+  "byteorder": "big",
+  "batch_size": 40,
+  "address": 1,
+  "send_holding_register": false,
+  "send_input_register": true,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "Elster A1140/A1700 through the PowerCom Undercover Modbus Unit; not tested on hardware. 9600 8N1 follows the manual's example code (the port is configurable); unit ID 1 is assumed (set by DIP switches)."
+}

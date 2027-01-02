@@ -8,5 +8,5 @@
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "ENTES EMM: from ENTES EMM Register Map V1.0; not confirmed on hardware. Check baud rate and unit ID on the device."
+  "note": "ENTES EMM, from the maker's register map; not tested on hardware. 9600 baud and unit ID 1 are assumed; the meter's setup selects them."
 }

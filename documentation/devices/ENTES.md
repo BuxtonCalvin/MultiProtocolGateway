@@ -2,7 +2,7 @@
 
 > **Supported Models:** EMM, EPM-07, EPR04, ES32, MPR1 Series, MPR60, MPR7 Series
 > **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** EMM built from the maker's register map and EPM-07 has a core block; the others are partial maps. Not confirmed on hardware
+> **Status:** EMM and EPM-07 built from register lists; the others are partial. Not confirmed on hardware
 
 ---
 
@@ -21,18 +21,13 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `entes_emm` | EMM | ENTES EMM Register Map V1.0 | 277 holding | 0 | 17 |
-| `entes_epm_07` | EPM-07 | Core block (ENTES EPM-07S map) | 68 holding | 12 | 0 |
+| `entes_emm` | EMM | Maker's register map | 93 holding | 0 | 11 |
+| `entes_epm_07` | EPM-07 | Maker's map and third-party list | 108 holding | 0 | 3 |
 | `entes_epr04` | EPR04 | Preview only (partial) | 12 holding | 0 | 2 |
 | `entes_es32` | ES32 | Preview only (partial) | 8 holding | 0 | 0 |
 | `entes_mpr1_series` | MPR1 Series / MPR2 Series / MPR3 Series,  MPR4 Series | Preview only (partial) | 12 holding | 0 | 0 |
 | `entes_mpr60` | MPR60 / MPR63 | Preview only (partial) | 12 holding | 0 | 0 |
 | `entes_mpr7` | MPR7 Series | Preview only (partial) | 12 holding | 0 | 0 |
-
----
-
-- `entes_emm`: EMM Register Map V1.0. Currents in the measurement block are in mA (scaled to A). CT and VT settings are read at startup and not applied again. Word order is assumed. The document lists no energy registers.
-- `entes_epm_07`: from the EPM-07S map A3919/Rev.2, applied to the EPM-07 (assumed). The copy opened ends at address 150, so the preview rows above it are read disabled. The 64-bit energy positions (86-117) are derived from the table layout; check them first. The preview shows 16-bit types for some rows where the maker's 2-register spacing indicates 32-bit.
 
 ---
 
@@ -71,6 +66,9 @@ device_model = EMM
 
 ## Accuracy and Limits
 
+- `entes_emm`: currents are in mA and powers in W, as the maker lists them. Energy registers were not in the sections of the register map that were read.
+- `entes_epm_07`: also covers the EPM-07S. Rows from 152 upward rest on a third-party list. The 64-bit energy addresses (86-117) are **unconfirmed**; if they read nonsense, try 88.
+- The other ENTES maps are still preview only.
 - **No map here has been confirmed on hardware.**
 - A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
 - A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
@@ -82,9 +80,10 @@ device_model = EMM
 
 ## 6. Source Documents
 
-- ENTES, EMM Register Map V1.0. Opened. <https://www.entes.com.tr/uploads/files/EMM_Register_Map_V1.0.pdf>
-- ENTES, EPM-07S Modbus Register Map, A3919/Rev.2. Opened (addresses 0-150). <https://www.entes.com.tr/uploads/files/EPM-07S_Multimeter_Modbus_Register_Map_EN.pdf>
-- qbs-attribution:entes_epm_07 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (entes/epm-07), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:entes_epm_07 -->
+- `entes_emm`: ENTES 'EMM Register Map' V1.0, https://www.entes.com.tr/uploads/files/EMM_Register_Map_V1.0.pdf
+- `entes_emm`: AGG Software ENTES list, https://www.aggsoft.com/modbus-data-logging/entes.htm
+- `entes_epm_07`: ENTES 'EPM-07S Modbus Register Map' A3919/Rev.2, page 1 (0-150), https://www.entes.com.tr/uploads/files/EPM-07S_Multimeter_Modbus_Register_Map_EN.pdf
+- `entes_epm_07`: AGG Software ENTES EPM-07 list (152 and above), https://www.aggsoft.com/modbus-data-logging/entes.htm
 - qbs-attribution:entes_epr04 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (entes/epr04), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:entes_epr04 -->
 - qbs-attribution:entes_es32 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (entes/es32), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:entes_es32 -->
 - qbs-attribution:entes_mpr1_series Register preview from Quantum Bit Solutions 'Modbus Device Maps' (entes/mpr1-series), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:entes_mpr1_series -->

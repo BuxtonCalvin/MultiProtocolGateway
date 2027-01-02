@@ -103,6 +103,7 @@ Elmeasure,"MPS8000,MPU5110",elmeasure_mps8000_mpu5110,ModBus,https://github.com/
 Elmeasure,"Prepaid 1P,Prepaid 3P",elmeasure_prepaid_1p_prepaid_3p,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elmeasure.md
 Elster,"A110C,A1100",elster_a110c_a1100,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elster.md
 Elster,"A1140,A1700",elster_a1140_a1700,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elster.md
+Elster,"A1140,A1700 (PowerCom Undercover unit)",elster_a1140_a1700_undercover,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Elster.md
 Enerdis,Enerium 100-200,enerdis_enerium_100_200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Enerdis.md
 Enerdis,Enerium 30,enerdis_enerium_30,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Enerdis.md
 Enerdis,Enerium 50-150,enerdis_enerium_50_150,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Enerdis.md

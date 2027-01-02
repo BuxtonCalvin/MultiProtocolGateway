@@ -8,5 +8,5 @@
   "send_input_register": true,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Elster A1140/A1700 through a Camax Powercom 3 module (9600 8N1, address set by DIP switch). Not confirmed on hardware."
+  "note": "Elster A1140/A1700 through a PowerCom Model 2 Modbus module; not tested on hardware. The module uses 8N1; 9600 baud and unit ID 1 are assumed (the ID is set by DIP switches)."
 }

@@ -194,7 +194,7 @@
 | [Electro Industries](Electro_Industries.md) | Shark 200 / 200T, Shark 50 | RS485 | Modbus RTU (not hardware tested) | [Electro_Industries.md](Electro_Industries.md) |
 | [Electropribor](Electropribor.md) | SHCH 02,72,96,120 | RS485 | Modbus RTU (not hardware tested) | [Electropribor.md](Electropribor.md) |
 | [Elmeasure](Elmeasure.md) | Basic Power Meters,Alpha Plus,Omega, Energy Process Monitor, Little Genius Plus, MPS8000,MPU5110, Prepaid 1P,Prepaid 3P | RS485 | Modbus RTU (not hardware tested) | [Elmeasure.md](Elmeasure.md) |
-| [Elster](Elster.md) | A110C,A1100, A1140,A1700 | RS485 | Modbus RTU (not hardware tested) | [Elster.md](Elster.md) |
+| [Elster](Elster.md) | A110C,A1100, A1140,A1700 (two converter modules) | RS485 | Modbus RTU (not hardware tested) | [Elster.md](Elster.md) |
 | [Enerdis](Enerdis.md) | Enerium 100-200, Enerium 30, Enerium 50-150, Enerium Power Monitor 100-200-300 | RS485 | Modbus RTU (not hardware tested) | [Enerdis.md](Enerdis.md) |
 | [ENTES](ENTES.md) | EMM, EPM-07, EPR04, ES32, MPR1 Series, MPR60, MPR7 Series | RS485 | Modbus RTU (not hardware tested) | [ENTES.md](ENTES.md) |
 | [F&F](FandF.md) | LE-03MQ | RS485 | Modbus RTU (not hardware tested) | [FandF.md](FandF.md) |

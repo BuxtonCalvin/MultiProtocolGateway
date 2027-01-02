@@ -8,5 +8,5 @@
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "ENTES EPM-07/07S: core block from secondary or partial sources; not confirmed on hardware. Check baud rate and unit ID on the meter."
+  "note": "ENTES EPM-07 / EPM-07S, from the maker's register map and a third-party list; not tested on hardware. 9600 baud and unit ID 1 are assumed."
 }
