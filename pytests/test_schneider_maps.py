@@ -119,3 +119,24 @@ def test_researched_maps_are_unattributed_and_ion7400_is_consolidated() -> None:
             text: str = path.read_text(encoding="utf-8")
             assert "qbs-attribution" not in text
             assert "PARTIAL MAP" not in text
+
+
+def test_ion_identity_and_ratio_rows() -> None:
+    for name in ("ion7500_ion7550", "ion8800"):
+        entries: dict[str, registry_map_entry] = _named(name)
+        assert entries["firmware_revision"].register == 1900
+        assert entries["ct_primary"].register == 6004
+        assert entries["ct_secondary"].register == 6006
+        assert entries["volts_mode"].register == 4000
+        for key in ("firmware_revision", "ct_primary", "ct_secondary", "volts_mode"):
+            assert entries[key].read_at_startup
+
+
+def test_inrow_rc_anchors_scaling_and_startup() -> None:
+    entries: dict[str, registry_map_entry] = _named("inrow_rc_acrc100")
+    assert entries["serial_num"].register == 182
+    assert entries["serial_num"].read_at_startup
+    assert entries["supply_temp"].register == 213
+    assert entries["supply_temp"].unit_mod == 0.1
+    assert entries["filter_dp"].unit_mod == 0.01
+    assert entries["flow_meter_comm_fault"].register == 424

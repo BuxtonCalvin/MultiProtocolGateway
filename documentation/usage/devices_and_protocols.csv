@@ -199,6 +199,7 @@ Metering Dynamics,SmartHub,metering_dynamics_smarthub,ModBus,https://github.com/
 Mikro,DPM380,mikro_dpm380,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mikro.md
 Mikro,DPM680,mikro_dpm680,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mikro.md
 Mikro,PFRLCD,mikro_pfrlcd,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mikro.md
+Mitsubishi Electric,9900A UPS,mitsubishi_9900a,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Mitsubishi.md
 National Meter Industries,"Series 3000, Series 4000",national_meter_series_3000_4000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/National_Meter_Industries.md
 Next Power,Victor NM RE,next_power_victor_nm_re,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Next_Power.md
 NIBE,F-series heat pumps,nibe_f_series_heatpump,Modbus RTU,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Nibe.md
@@ -241,7 +242,8 @@ Schneider Electric,EM4800,schneider_em4800,ModBus,https://github.com/BuxtonCalvi
 Schneider Electric,EM6400,schneider_em6400,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,EM7290,schneider_em7290,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,iEM3000,schneider_iem3000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
-Schneider Electric,ION7400,schneider_ion7400,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,InRow RC (ACRC100),schneider_inrow_rc_acrc100,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,ION7400,schneider_pm8000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,ION7500 / ION7550,schneider_ion7500_ion7550,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,ION8800,schneider_ion8800,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,PM200,schneider_pm200,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md

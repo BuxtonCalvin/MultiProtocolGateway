@@ -1,0 +1,12 @@
+{
+  "transport": "modbus_rtu",
+  "baud": 9600,
+  "byteorder": "big",
+  "batch_size": 20,
+  "address": 1,
+  "send_holding_register": true,
+  "send_input_register": false,
+  "send_coil_register": false,
+  "send_discrete_register": false,
+  "note": "APC InRow RC ACRC100, manufacturer map 990-2891G; not confirmed on hardware. Function code, word order, baud rate and unit ID are assumed."
+}

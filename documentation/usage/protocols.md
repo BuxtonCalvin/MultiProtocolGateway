@@ -1168,6 +1168,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `mikro_dpm380` | Mikro DPM380 (partial preview map) | Modbus RTU |
 | `mikro_dpm680` | Mikro DPM680 (partial preview map) | Modbus RTU |
 | `mikro_pfrlcd` | Mikro PFRLCD (partial preview map) | Modbus RTU |
+| `mitsubishi_9900a` | Mitsubishi Electric 9900A UPS | Modbus TCP |
 | `national_meter_series_3000_4000` | National Meter Industries Series 3000, Series 4000 (partial preview map) | Modbus RTU |
 | `next_power_victor_nm_re` | Next Power Victor NM RE | Modbus RTU |
 | `nibe_f_series_heatpump` | NIBE F-series heat pumps (MODBUS 40) | Modbus RTU |
@@ -1211,6 +1212,7 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `schneider_em6400` | Schneider Electric EM6400 (partial preview map) | Modbus RTU |
 | `schneider_em7290` | Schneider Electric EM7290 (partial preview map) | Modbus RTU |
 | `schneider_iem3000` | Schneider Electric iEM3000 (core block) | Modbus RTU |
+| `schneider_inrow_rc_acrc100` | Schneider Electric InRow RC (ACRC100) | Modbus RTU |
 | `schneider_ion7500_ion7550` | Schneider Electric ION7500 / ION7550 | Modbus RTU |
 | `schneider_ion8800` | Schneider Electric ION8800 | Modbus RTU |
 | `schneider_pm200` | Schneider Electric PM200 series, PM210 (not hardware tested) | Modbus RTU |

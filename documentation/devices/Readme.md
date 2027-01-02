@@ -225,6 +225,7 @@
 | [Metcom](Metcom.md) | MCS301 meter | COM350 / COM450 module | Modbus TCP / RTU (stub) | [Metcom.md](Metcom.md) |
 | [Metering Dynamics](Metering_Dynamics.md) | SmartHub | RS485 | Modbus RTU (not hardware tested) | [Metering_Dynamics.md](Metering_Dynamics.md) |
 | [Mikro](Mikro.md) | DPM380, DPM680, PFRLCD | RS485 | Modbus RTU (not hardware tested) | [Mikro.md](Mikro.md) |
+| [Mitsubishi Electric](Mitsubishi.md) | 9900A UPS | Ethernet | Modbus TCP (not hardware tested) | [Mitsubishi.md](Mitsubishi.md) |
 | [National Meter Industries](National_Meter_Industries.md) | Series 3000, Series 4000 | RS485 | Modbus RTU (not hardware tested) | [National_Meter_Industries.md](National_Meter_Industries.md) |
 | [Northern Design](Northern_Design.md) | Cube 350, Cube 400, Rail 350, Modbus, MultiCube Modbus, PM390 | RS485 | Modbus RTU (not hardware tested) | [Northern_Design.md](Northern_Design.md) |
 | [NZIF](NZIF.md) | SET-4TM | RS485 | Modbus RTU (not hardware tested) | [NZIF.md](NZIF.md) |
@@ -237,7 +238,7 @@
 | [Saci](Saci.md) | AHM1, ANG96, M2DL2, TCIL2 | RS485 | Modbus RTU (not hardware tested) | [Saci.md](Saci.md) |
 | [Saia Burgess (SBC)](Saia_Burgess.md) | ALD1, ALE3, AWD3 | RS485 | Modbus RTU (not hardware tested) | [Saia_Burgess.md](Saia_Burgess.md) |
 | [SATEC](SATEC.md) | Powermeters | RS485 | Modbus RTU (not hardware tested) | [SATEC.md](SATEC.md) |
-| [Schneider Electric](Schneider.md) | CM2000, EM4800, EM6400, EM7290, iEM3000, ION7400, ION7500 / ION7550, ION8800, PM200, PM210, PM5000 / PM5100 / PM5300, PM5500 / PM5560 / PM5580, PM5650 / PM5760, PM8000, Symmetra PX | RS485 | Modbus RTU (not hardware tested) | [Schneider.md](Schneider.md) |
+| [Schneider Electric](Schneider.md) | CM2000, EM4800, InRow RC, EM6400, EM7290, iEM3000, ION7400, ION7500 / ION7550, ION8800, PM200, PM210, PM5000 / PM5100 / PM5300, PM5500 / PM5560 / PM5580, PM5650 / PM5760, PM8000, Symmetra PX | RS485 | Modbus RTU (not hardware tested) | [Schneider.md](Schneider.md) |
 | [Schrack](Schrack.md) | NA96 | RS485 | Modbus RTU (not hardware tested) | [Schrack.md](Schrack.md) |
 | [Selec](Selec.md) | EM2M-1P-C-100A, MFM383A-C | RS485 | Modbus RTU (not hardware tested) | [Selec.md](Selec.md) |
 | [Siemens](Siemens.md) | SENTRON PAC2200, PAC3200, PAC3220 / PAC3120 and PAC4200 power monitoring devices; SICAM P; map for SEM3 Series | Ethernet | Modbus TCP | [Siemens.md](Siemens.md) |
@@ -408,6 +409,7 @@ Every manufacturer is listed. ✅ means the guide describes the interface; ❌ m
 | [Mennekes](Mennekes.md) | ✅ | ✅ (Xtra, Premium, Charge Control, or an RS485 to TCP gateway) | ❌ | ❌ |
 | [Metcom (stub)](Metcom.md) | ✅ (COM450 module) | ✅ (COM350 module) | ❌ | ❌ |
 | [MidTeQ (stub)](MidTeQ.md) | ✅ | ✅ | ❌ | ❌ |
+| [Mitsubishi Electric](Mitsubishi.md) | ❌ | ✅ | ❌ | ❌ |
 | [Motoma (stub)](Motoma.md) | ✅ (Modbus Card) | ❌ | ❌ | ❌ |
 | [Next Power](Next_Power.md) | ❌ (RS-232) | ❌ | ❌ | ❌ |
 | [NIBE](Nibe.md) | ✅ (MODBUS 40) | ❌ | ❌ | ❌ |

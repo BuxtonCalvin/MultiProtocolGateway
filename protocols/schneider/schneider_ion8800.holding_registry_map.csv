@@ -2,7 +2,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 "# SOURCES: Schneider Electric 'Modbus protocol and register map for ION devices', 70022-0124-01, 08/2011 (manufacturer), https://www.ccontrols.com/support/dp/ION_Meter_Modbus.pdf",,,,,,,,,,,,
 # PROTOCOL: Modbus RTU / TCP. FC03 only. Wire address = 4xxxx - 40001. 32-bit values high word first. Baud rate and unit ID are assumed. Not confirmed on hardware.,,,,,,,,,,,,
 # SCOPE: default Modbus Slave map. M10K energy and THD and the EN50160 rows above 41015 are not mapped.,,,,,,,,,,,,
-# STATIC: PT primary and secondary are read once at startup. They are not applied to readings.,,,,,,,,,,,,
+"# STATIC: Firmware revision, volts mode and PT and CT ratings are read once at startup. Ratios are not applied to readings.",,,,,,,,,,,,
 10,uln_1,Uln 1,0.1V,USHORT,,,R,,,voltage,measurement,
 11,uln_2,Uln 2,0.1V,USHORT,,,R,,,voltage,measurement,
 12,uln_3,Uln 3,0.1V,USHORT,,,R,,,voltage,measurement,
@@ -129,5 +129,9 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 1012,po_u3_mag_n,PO U3-MAG N,,USHORT,,,R,,EN50160 counter; ION8800A and ION8800B only,,,diagnostic
 1013,po_u3_mag_n1,PO U3-MAG N1,,USHORT,,,R,,EN50160 counter; ION8800A and ION8800B only,,,diagnostic
 1014,po_uunbal_n,PO Uunbal N,,USHORT,,,R,,EN50160 counter; ION8800A and ION8800B only,,,diagnostic
+1900,firmware_revision,FAC1 Revision,,ASCII.24,,startup,R,,,,,diagnostic
+4000,volts_mode,PM Volts Mode,,USHORT,"{""0"": ""4W wye"", ""1"": ""Delta"", ""2"": ""Single"", ""3"": ""Demo"", ""4"": ""3W wye"", ""5"": ""Direct delta"", ""6"": ""29S 4 wire wye""}",startup,R,,,,,diagnostic
 6000,pt_primary,PT Primary,,INT,,startup,R,,,,,diagnostic
 6002,pt_secondary,PT Secondary,,INT,,startup,R,,,,,diagnostic
+6004,ct_primary,PM CT Primary,,INT,,startup,R,,,,,diagnostic
+6006,ct_secondary,PM CT Secondary,,INT,,startup,R,,,,,diagnostic

@@ -153,8 +153,9 @@ A map can only be built from a protocol document supplied by Schneider or an ins
 | `schneider_em6400` | EM6400 | Preview only (partial) | 12 holding | 0 | 5 |
 | `schneider_em7290` | EM7290 | Preview only (partial) | 12 holding | 0 | 3 |
 | `schneider_iem3000` | iEM3000 | Secondary-source block | 38 holding | 5 | 4 |
-| `schneider_ion7500_ion7550` | ION7500 / ION7550 | Manufacturer default map; see [sources](#ion-pm8000-and-symmetra-px) | 113 holding | 0 | 2 |
-| `schneider_ion8800` | ION8800 | Manufacturer default map; see [sources](#ion-pm8000-and-symmetra-px) | 128 holding | 0 | 2 |
+| `schneider_ion7500_ion7550` | ION7500 / ION7550 | Manufacturer default map; see [sources](#ion-pm8000-and-symmetra-px) | 117 holding | 0 | 6 |
+| `schneider_ion8800` | ION8800 | Manufacturer default map; see [sources](#ion-pm8000-and-symmetra-px) | 132 holding | 0 | 6 |
+| `schneider_inrow_rc_acrc100` | InRow RC (ACRC100) | Manufacturer register map; see [sources](#inrow-rc) | 109 holding | 0 | 9 |
 | `schneider_pm200` | PM200 series (PM210) | Manufacturer register list; see [PM200 series](#pm200-series) | 47 holding | 0 | 17 |
 | `schneider_pm5000_pm5100_pm5300` | PM5000 / PM5100 / PM5300 | Secondary-source block | 43 holding | 10 | 8 |
 | `schneider_pm5500_pm5560_pm5580` | PM5500 / PM5560 / PM5580 | Secondary-source block | 43 holding | 10 | 7 |
@@ -174,6 +175,10 @@ A map can only be built from a protocol document supplied by Schneider or an ins
 - **`schneider_ion7500_ion7550` and `schneider_ion8800`.** Manufacturer source: *Modbus protocol and register map for ION devices*, 70022-0124-01, 08/2011 (<https://www.ccontrols.com/support/dp/ION_Meter_Modbus.pdf>). These are the factory default Modbus Slave maps; a meter can be reconfigured. Rows below wire address 150 in the ION7500 / ION7550 map are listed for the ION7500 only. Where the document gives a scale but marks it not enabled, the value is read unscaled. Check the 32-bit power rows against the display: the ION7500 / ION7550 unit is unconfirmed.
 - **`schneider_symmetra_px`.** Manufacturer source: *Modbus Register Map: Symmetra PX 250/500 kW*, 990-3936D (<https://www.ccontrols.com/support/dp/APC_RegMap.pdf>). The smaller Symmetra PX models have a different map (990-91054), which could not be opened and is not covered. The parallel-system load rows list "divide by 10" with "multiply by 1"; they are not mapped. An undefined register in a block read returns an illegal address error, so lower `batch_size` if reads fail.
 - Baud rate and unit ID are assumptions unless the source states them.
+
+### InRow RC
+
+Manufacturer source: APC *Modbus Register Map - InRow RC (ACRC100 Series)*, 990-2891G, 3/2011. Temperatures are in °F. The document does not state the function code, 32-bit word order, baud rate or unit ID: the map assumes FC03, high word first and 9600 baud. If 32-bit readings look wrong by a factor of 65536, the word order is the cause. Unsupported units return 0. Setpoints are writable on the unit but read only here.
 
 ### PM200 Series
 

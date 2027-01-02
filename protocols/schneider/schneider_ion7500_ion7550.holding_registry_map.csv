@@ -2,7 +2,7 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 "# SOURCES: Schneider Electric 'Modbus protocol and register map for ION devices', 70022-0124-01, 08/2011 (manufacturer), https://www.ccontrols.com/support/dp/ION_Meter_Modbus.pdf",,,,,,,,,,,,
 # PROTOCOL: Modbus RTU / TCP. FC03 only. Wire address = 4xxxx - 40001. 32-bit values high word first. Baud rate and unit ID are assumed. Not confirmed on hardware.,,,,,,,,,,,,
 "# SCOPE: default Modbus Slave map. Rows below wire 150 are listed for the ION7500 only. M10K energy and THD, and ION7600/ION7650 EN50160 rows, are not mapped.",,,,,,,,,,,,
-# STATIC: PT primary and secondary are read once at startup. They are not applied to readings.,,,,,,,,,,,,
+"# STATIC: Firmware revision, volts mode and PT and CT ratings are read once at startup. Ratios are not applied to readings.",,,,,,,,,,,,
 10,vln_a,Vln a,0.1V,USHORT,,,R,,ION7500 default map; not listed for the ION7550,voltage,measurement,
 11,vln_b,Vln b,0.1V,USHORT,,,R,,ION7500 default map; not listed for the ION7550,voltage,measurement,
 12,vln_c,Vln c,0.1V,USHORT,,,R,,ION7500 default map; not listed for the ION7550,voltage,measurement,
@@ -114,5 +114,9 @@ register,variable_name,documented_name,unit,data_type,values,read_interval,writa
 274,i1_crest_factor,I1 Crest Factor,0.01,SHORT,,,R,,,,,
 275,i2_crest_factor,I2 Crest Factor,0.01,SHORT,,,R,,,,,
 276,i3_crest_factor,I3 Crest Factor,0.01,SHORT,,,R,,,,,
+1900,firmware_revision,FAC1 Revision,,ASCII.24,,startup,R,,,,,diagnostic
+4000,volts_mode,PM Volts Mode,,USHORT,"{""0"": ""4W wye"", ""1"": ""Delta"", ""2"": ""Single"", ""3"": ""Demo"", ""4"": ""3W wye"", ""5"": ""Direct delta"", ""6"": ""29S 4 wire wye""}",startup,R,,,,,diagnostic
 6000,pt_primary,PT Primary,,INT,,startup,R,,,,,diagnostic
 6002,pt_secondary,PT Secondary,,INT,,startup,R,,,,,diagnostic
+6004,ct_primary,PM CT Primary,,INT,,startup,R,,,,,diagnostic
+6006,ct_secondary,PM CT Secondary,,INT,,startup,R,,,,,diagnostic
