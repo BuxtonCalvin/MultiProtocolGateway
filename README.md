@@ -129,7 +129,7 @@ The web UI is available at **`http://localhost:1717`** as soon as the gateway st
 | Capability | Details |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | **Input transports** (scrapers) | Modbus RTU, Modbus TCP, Modbus TLS, Modbus UDP, CAN bus, PACE BMS serial, Pylon serial, EG4 LL-S RS-485, Enphase REST (local HTTPS API) |
-| **Mitsubishi Electric** | 9900A UPS (`mitsubishi_9900a`, Modbus TCP); not hardware tested | **[`View Mitsubishi`](documentation/devices/Mitsubishi.md)** |
+| **Mitsubishi Electric** | 9900A UPS (`mitsubishi_9900a`, Modbus TCP); not hardware tested  **[`View Mitsubishi`](documentation/devices/Mitsubishi.md)** |
 | **Output transports** (bridges) | MQTT, Timescale DB (PostgreSQL hypertable), InfluxDB, InfluxDB3, Prometheus, JSON file |
 | **Web UI** | Full browser-based configuration and live management on port **1717** |
 | **Protocol library** | 88 manufacturers with register maps; 23 more with device metadata stubbed in and 171 with previews |
