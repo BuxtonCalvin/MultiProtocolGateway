@@ -1,0 +1,7 @@
+register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
+"# SOURCES: OAO Elektropribor operating manual 0PCh.140.343 RE (2017), appendix Zh.1, discrete signal registers.",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU, FC01. Read only.",,,,,,,,,,,,
+# SCOPE: the two discrete outputs. Not confirmed on hardware.,,,,,,,,,,,,
+# STATIC: none.,,,,,,,,,,,,
+0,discrete_output_1,Discrete output 1,,1BIT,"{""0"":""Open"",""1"":""Closed""}",,R,,,,,
+1,discrete_output_2,Discrete output 2,,1BIT,"{""0"":""Open"",""1"":""Closed""}",,R,,,,,

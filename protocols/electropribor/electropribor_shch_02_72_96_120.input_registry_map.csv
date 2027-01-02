@@ -1,15 +1,25 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:electropribor_shch_02_72_96_120 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (electropribor/shch-02-72-96-120), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 9 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-0,result_1,Result 1,,FLOAT32,,,R,,Preview row.,,,
-2,result_2,Result 2,,FLOAT32,,,R,,Preview row.,,,
-5,device_state,Device state,,USHORT,,,R,,Preview row.,,,
-6,eeprom_errors,EEPROM errors,,USHORT,,,R,,Preview row.,,,
-9,frequency_1,Frequency 1,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
-11,frequency_2,Frequency 2,Hz,FLOAT32,,,R,,Preview row.,frequency,measurement,
-12,adc,ADC,,UINT,,,R,,Preview row.,,,
-14,pwm1,PWM1,,USHORT,,,R,,Preview row.,,,
-15,pwm2,PWM2,,USHORT,,,R,,Preview row.,,,
+"# SOURCES: OAO Elektropribor operating manual 0PCh.140.343 RE (2017) for Shch02, Shch72, Shch96 and Shch120, appendix Zh.1 (Modbus RTU).",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU over RS485. The manual allows FC03 or FC04; FC04 is used. Addresses are the manual's DEC addresses, sent unchanged. F1032 floats are word-swapped (CDAB); F3210 floats are ABCD.",,,,,,,,,,,,
+# SCOPE: the manual's measurement and service registers. Register 5 is reserved and is left out. Discrete outputs are in the coil map (FC01). Not confirmed on hardware.,,,,,,,,,,,,
+# STATIC: the integer divisor and the program version are read once at startup.,,,,,,,,,,,,
+0,result,"Measurement result, float F1032",,FLOAT32,,,R,"{""Register_Endian"": ""little_endian-CDAB""}","unit follows the ordered input range (mV, V, mA or A)",,measurement,
+2,result_f3210,"Measurement result, float F3210",,FLOAT32,,,R,"{""Register_Endian"": ""big_endian-ABCD""}",same quantity as result in the other word order,,measurement,
+4,result_integer,"Measurement result, integer",,SHORT,,,R,"{""Context"": {""key"": ""result_divisor"", ""cases"": {""1"": ""x"", ""10"": ""x/10"", ""100"": ""x/100"", ""1000"": ""x/1000"", ""10000"": ""x/10000""}, ""default"": ""x""}}",divided by result_divisor (register 11),,measurement,
+6,error_code,Error code,,USHORT,,,R,,0 = no errors,,,diagnostic
+7,display_text,"Displayed value, ASCII",,ASCII.8,,,R,,,,,
+11,result_divisor,Divisor for register 0x0004,,USHORT,,startup,R,,,,,diagnostic
+16,result_maximum,"Maximum measured value, float F3210",,FLOAT32,,,R,"{""Register_Endian"": ""big_endian-ABCD""}",,,measurement,
+18,result_minimum,"Minimum measured value, float F3210",,FLOAT32,,,R,"{""Register_Endian"": ""big_endian-ABCD""}",,,measurement,
+20,result_maximum_f1032,"Maximum measured value, float F1032",,FLOAT32,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,,measurement,
+22,result_minimum_f1032,"Minimum measured value, float F1032",,FLOAT32,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,,measurement,
+24,adc_value,ADC value,,FLOAT32,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,,measurement,diagnostic
+26,analog_output_1,Calculated value of analog output 1,mA,FLOAT32,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,current,measurement,
+28,analog_output_2,Calculated value of analog output 2,mA,FLOAT32,,,R,"{""Register_Endian"": ""little_endian-CDAB""}",,current,measurement,
+30,clock_hours,Time (hours),,USHORT,,,R,,,,,diagnostic
+31,clock_minutes,Time (minutes),,USHORT,,,R,,,,,diagnostic
+32,clock_seconds,Time (seconds),,USHORT,,,R,,,,,diagnostic
+33,clock_day,Date (day),,USHORT,,,R,,,,,diagnostic
+34,clock_month,Date (month),,USHORT,,,R,,,,,diagnostic
+35,clock_year,Date (year),,USHORT,,,R,,,,,diagnostic
+256,firmware_version,Program version,,ASCII.20,,startup,R,,,,,diagnostic

@@ -2,11 +2,11 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 40,
   "address": 1,
   "send_holding_register": false,
   "send_input_register": true,
-  "send_coil_register": false,
+  "send_coil_register": true,
   "send_discrete_register": false,
-  "note": "Electropribor SHCH 02,72,96,120: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Electropribor Shch02/72/96/120 DC ammeters and voltmeters, from the maker's manual 0PCh.140.343 RE; not tested on hardware. Factory serial settings are 9600 8N1, unit ID 1."
 }

@@ -1064,13 +1064,13 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `electrex_flash_96` | Electrex Flash 96 | Modbus RTU |
 | `electro_industries_shark_200` | Electro Industries Shark 200 / 200T | Modbus RTU |
 | `electro_industries_shark_50` | Electro Industries Shark 50 | Modbus RTU |
-| `electropribor_shch_02_72_96_120` | Electropribor SHCH 02,72,96,120 (partial preview map) | Modbus RTU |
-| `elmeasure_basic` | Elmeasure Basic Power Meters,Alpha Plus,Omega (partial preview map) | Modbus RTU |
-| `elmeasure_energy_process_monitor` | Elmeasure Energy Process Monitor (partial preview map) | Modbus RTU |
-| `elmeasure_little_genius_plus` | Elmeasure Little Genius Plus (partial preview map) | Modbus RTU |
-| `elmeasure_mps8000_mpu5110` | Elmeasure MPS8000,MPU5110 (partial preview map) | Modbus RTU |
-| `elmeasure_prepaid_1p_prepaid_3p` | Elmeasure Prepaid 1P,Prepaid 3P (partial preview map) | Modbus RTU |
-| `elster_a110c_a1100` | Elster A110C,A1100 (partial preview map) | Modbus RTU |
+| `electropribor_shch_02_72_96_120` | Electropribor SHCH 02,72,96,120 | Modbus RTU |
+| `elmeasure_basic` | Elmeasure Basic Power Meters,Alpha Plus,Omega | Modbus RTU |
+| `elmeasure_energy_process_monitor` | Elmeasure Energy Process Monitor | Modbus RTU |
+| `elmeasure_little_genius_plus` | Elmeasure Little Genius Plus | Modbus RTU |
+| `elmeasure_mps8000_mpu5110` | Elmeasure MPS8000,MPU5110 | Modbus RTU |
+| `elmeasure_prepaid_1p_prepaid_3p` | Elmeasure Prepaid 1P,Prepaid 3P | Modbus RTU |
+| `elster_a110c_a1100` | Elster A110C,A1100 | Modbus RTU |
 | `elster_a1140_a1700` | Elster A1140,A1700 (partial preview map) | Modbus RTU |
 | `enerdis_enerium_100_200` | Enerdis Enerium 100-200 (partial preview map) | Modbus RTU |
 | `enerdis_enerium_30` | Enerdis Enerium 30 (partial preview map) | Modbus RTU |
