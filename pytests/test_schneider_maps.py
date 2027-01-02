@@ -59,3 +59,63 @@ def test_pm210_is_consolidated_and_unattributed() -> None:
         text: str = path.read_text(encoding="utf-8")
         assert "qbs-attribution" not in text
         assert "PARTIAL MAP" not in text
+
+
+def _named(name: str) -> dict[str, registry_map_entry]:
+    protocol: protocol_settings = protocol_settings(f"schneider_{name}")
+    return {
+        entry.variable_name: entry
+        for entry in protocol.get_registry_map(Registry_Type.HOLDING)
+    }
+
+
+def test_symmetra_px_anchors_scaling_and_startup() -> None:
+    entries: dict[str, registry_map_entry] = _named("symmetra_px")
+    assert entries["ups_serial_number"].register == 4145
+    assert entries["ups_serial_number"].read_at_startup
+    assert entries["battery_pos_voltage"].register == 4359
+    assert entries["battery_power"].unit_mod == 0.1
+    assert entries["battery_pos_current"].data_type == Data_Type.SHORT
+    assert entries["energy_meter"].register == 5167
+    assert entries["energy_meter"].data_type == Data_Type.UINT
+
+
+def test_pm8000_wire_addresses_are_register_number_minus_one() -> None:
+    entries: dict[str, registry_map_entry] = _named("pm8000")
+    assert entries["active_energy_delivered"].register == 2699
+    assert entries["current_a"].register == 2999
+    assert entries["frequency"].register == 3109
+    assert entries["active_power_total"].unit == "W"
+    assert entries["meter_name"].read_at_startup
+    assert entries["serial_number"].read_at_startup
+
+
+def test_ion7500_ion7550_rows() -> None:
+    entries: dict[str, registry_map_entry] = _named("ion7500_ion7550")
+    assert entries["vln_a"].register == 10
+    assert entries["vln_a"].unit_mod == 0.1
+    assert entries["i_a_amp_block"].register == 149
+    assert entries["kw_a_32bit"].register == 197
+    assert entries["kw_a_32bit"].unit_mod == 1
+    assert entries["pt_primary"].register == 6000
+    assert entries["pt_primary"].read_at_startup
+
+
+def test_ion8800_rows() -> None:
+    entries: dict[str, registry_map_entry] = _named("ion8800")
+    assert entries["uln_1"].register == 10
+    assert entries["uln_1_32bit"].register == 165
+    assert entries["kw_1_32bit"].unit_mod == 0.001
+    assert entries["pf_sign_1_hr"].unit_mod == 0.01
+    assert entries["po_u1_flck_n"].register == 999
+    assert entries["pt_secondary"].register == 6002
+    assert entries["pt_secondary"].read_at_startup
+
+
+def test_researched_maps_are_unattributed_and_ion7400_is_consolidated() -> None:
+    assert not list(PROTOCOLS.glob("schneider_ion7400.*"))
+    for name in ("symmetra_px", "pm8000", "ion7500_ion7550", "ion8800"):
+        for path in PROTOCOLS.glob(f"schneider_{name}.*"):
+            text: str = path.read_text(encoding="utf-8")
+            assert "qbs-attribution" not in text
+            assert "PARTIAL MAP" not in text

@@ -1,18 +1,123 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-# SOURCES: a public device preview.,,,,,,,,,,,,
-"# qbs-attribution:schneider_symmetra_px Register preview from Quantum Bit Solutions 'Modbus Device Maps' (schneider-electric/symmetra-px), https://github.com/Modbus-Monitor/modbus-device-maps, licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Adapted for MPG.",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU / TCP. FC03 reads holding and FC04 input registers. Address rule used here: offset = the display number's last five digits (zero-based). Word order is not published; high word first is assumed. If every value is off by one register, or floats are scrambled, adjust the map.",,,,,,,,,,,,
-# SCOPE: PARTIAL MAP. The preview lists only 12 representative registers. Nothing has been confirmed on hardware or against the maker's manual. Integer rows are raw because no scale is published.,,,,,,,,,,,,
-# STATIC: identity and transformer-ratio rows in the preview (if any) are read once at startup; all others are polled.,,,,,,,,,,,,
-0,ups_status,UPS Status,,USHORT,,,R,,"Preview row listed as BIT; the bit position is not published, so the whole register is read.",,,
-2,alarm_register,Alarm Register,,SHORT,,,R,,Preview row.,,,
-3,alarm_register_2,Alarm Register,,SHORT,,,R,,Preview row.,,,
-4,alarm_register_3,Alarm Register,,SHORT,,,R,,Preview row.,,,
-4145,ups_serial_number,UPS Serial Number:6,,ASCII.12,,startup,R,,Preview row. 6 registers.,,,diagnostic
-4352,time_on_battery,Time on battery,,UINT,,,R,,Preview row.,,,
-4359,battery_voltage,Battery Voltage,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in V).",,,
-4361,battery_current,Battery Current,,USHORT,,,R,,Preview row.,,,
-4367,batterysystem_temperature,BatterySystem Temperature,,SHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in °C).",,,
-4369,battery_power,Battery Power,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kW).",,,
-4608,frequency,Frequency,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in Hz).",,,
-5167,energy_meter_kwh,Energy Meter kwH,,USHORT,,,R,,"Preview row. Integer register: the scale is not published, so the raw value is shown (quantity in kWh).",,,
+"# SOURCES: APC Modbus Register Map Symmetra PX 250/500 kVA, part number 990-3936D (manufacturer), https://www.ccontrols.com/support/dp/APC_RegMap.pdf",,,,,,,,,,,,
+# PROTOCOL: Modbus RTU / TCP. FC03 or FC04. Wire address = Modicon register number - 40001. 32-bit values high word first. Baud rate and unit ID are assumed. Not confirmed on hardware.,,,,,,,,,,,,
+"# SCOPE: Symmetra PX 250/500 kW only. Per-module lifetime, relay setup and parallel-system current and power rows are not mapped.",,,,,,,,,,,,
+"# STATIC: identity strings, output rating and module counts are read once at startup.",,,,,,,,,,,,
+0,ups_status,UPS Status,,_16BIT_FLAGS,,,R,,"b0 on battery, b1 low battery, b2 bypass, b3 self test, b4 load not powered, b7 abnormal, b8 power module failure, b9 battery failure, b10 IM alarm, b11 static switch failure, b12 PSU failure, b14 warning, b15 critical",,,
+2,alarm_register_40003,Alarm Register 3,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+3,alarm_register_40004,Alarm Register 4,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+4,alarm_register_40005,Alarm Register 5,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+5,alarm_register_40006,Alarm Register 6,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+6,alarm_register_40007,Alarm Register 7,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+7,alarm_register_40008,Alarm Register 8,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+8,alarm_register_40009,Alarm Register 9,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+9,alarm_register_40010,Alarm Register 10,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+10,alarm_register_40011,Alarm Register 11,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+11,alarm_register_40012,Alarm Register 12,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+12,alarm_register_40013,Alarm Register 13,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+13,alarm_register_40014,Alarm Register 14,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+14,alarm_register_40015,Alarm Register 15,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+15,alarm_register_40016,Alarm Register 16,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+16,alarm_register_40017,Alarm Register 17,,_16BIT_FLAGS,,,R,,Bit meanings are listed in 990-3936D,,,diagnostic
+4096,nmc_model_number,NMC Model Number,,ASCII.18,,startup,R,,,,,diagnostic
+4105,nmc_serial_number,NMC Serial Number,,ASCII.16,,startup,R,,,,,diagnostic
+4113,nmc_firmware_revision_app,NMC Firmware Revision APP,,ASCII.18,,startup,R,,,,,diagnostic
+4122,nmc_hardware_revision,NMC Hardware Revision,,ASCII.18,,startup,R,,,,,diagnostic
+4131,nmc_date_of_manufacture,NMC Date of Manufacture,,ASCII.12,,startup,R,,,,,diagnostic
+4137,ups_model_name,UPS Model Name,,ASCII.16,,startup,R,,,,,diagnostic
+4145,ups_serial_number,UPS Serial Number,,ASCII.12,,startup,R,,,,,diagnostic
+4151,ups_firmware_version,UPS Firmware Version,,ASCII.24,,startup,R,,,,,diagnostic
+4163,ups_name,UPS Name,,ASCII.8,,startup,R,,,,,diagnostic
+4167,parallel_system_name,Parallel System Name,,ASCII.8,,startup,R,,,,,diagnostic
+4352,time_on_battery,Time on Battery,s,UINT,,,R,,,,,
+4354,runtime_remaining,Runtime Remaining,s,UINT,,,R,,,,,
+4356,estimated_charge_time,Estimated Charge Time,s,UINT,,,R,,,,,
+4358,estimated_charge,Estimated Charge,%,USHORT,,,R,,,,,
+4359,battery_pos_voltage,Battery (+) Voltage,V,USHORT,,,R,,,voltage,measurement,
+4360,battery_neg_voltage,Battery (-) Voltage,V,USHORT,,,R,,,voltage,measurement,
+4361,battery_pos_current,Battery (+) Current,A,SHORT,,,R,,,current,measurement,
+4362,battery_neg_current,Battery (-) Current,A,SHORT,,,R,,,current,measurement,
+4363,total_time_on_battery,Total Time on Battery,s,UINT,,,R,,,,,
+4365,total_number_of_times_on_battery,Total Number of Times on Battery,,USHORT,,,R,,,,,
+4366,battery_breaker_status,Battery Breaker Status,,_16BIT_FLAGS,,,R,,"0 = open, 1 = closed; b0-b7 = frames 0-7",,,
+4367,battery_system_temperature,Battery System Temperature,°C,USHORT,,,R,,,temperature,measurement,
+4368,battery_charger_status,Battery Charger Status,,_16BIT_FLAGS,,,R,,"User supplied battery system. b0 float, b1 boost, b2 normal, b3 resting, b4 discharging, b5 equalizing",,,
+4369,battery_power,Battery Power,0.1kW,SHORT,,,R,,,power,measurement,
+4370,available_amp_hours,Available Amp Hours,Ah,USHORT,,,R,,,,,
+4371,last_battery_replacement,Last Battery Replacement,,ASCII.8,,startup,R,,,,,diagnostic
+4608,frequency_input,Frequency (input),0.1Hz,USHORT,,,R,,,frequency,measurement,
+4609,voltage_l1_2_input,Voltage L1-2 (input),V,USHORT,,,R,,,voltage,measurement,
+4610,voltage_l2_3_input,Voltage L2-3 (input),V,USHORT,,,R,,,voltage,measurement,
+4611,voltage_l3_1_input,Voltage L3-1 (input),V,USHORT,,,R,,,voltage,measurement,
+4612,current_l1_input,Current L1 (input),A,USHORT,,,R,,,current,measurement,
+4613,current_l2_input,Current L2 (input),A,USHORT,,,R,,,current,measurement,
+4614,current_l3_input,Current L3 (input),A,USHORT,,,R,,,current,measurement,
+4615,active_power_l1_input,Active Power L1 (input),kW,USHORT,,,R,,,power,measurement,
+4616,active_power_l2_input,Active Power L2 (input),kW,USHORT,,,R,,,power,measurement,
+4617,active_power_l3_input,Active Power L3 (input),kW,USHORT,,,R,,,power,measurement,
+4618,apparent_power_l1_input,Apparent Power L1 (input),kVA,USHORT,,,R,,,apparent_power,measurement,
+4619,apparent_power_l2_input,Apparent Power L2 (input),kVA,USHORT,,,R,,,apparent_power,measurement,
+4620,apparent_power_l3_input,Apparent Power L3 (input),kVA,USHORT,,,R,,,apparent_power,measurement,
+4621,total_active_power_input,Total Active Power (input),kW,USHORT,,,R,,,power,measurement,
+4622,total_apparent_power_input,Total Apparent Power (input),kVA,USHORT,,,R,,,apparent_power,measurement,
+4864,frequency_bypass,Frequency (bypass),0.1Hz,USHORT,,,R,,,frequency,measurement,
+4865,voltage_l1_2_bypass,Voltage L1-2 (bypass),V,USHORT,,,R,,,voltage,measurement,
+4866,voltage_l2_3_bypass,Voltage L2-3 (bypass),V,USHORT,,,R,,,voltage,measurement,
+4867,voltage_l3_1_bypass,Voltage L3-1 (bypass),V,USHORT,,,R,,,voltage,measurement,
+4868,current_l1_bypass,Current L1 (bypass),A,USHORT,,,R,,,current,measurement,
+4869,current_l2_bypass,Current L2 (bypass),A,USHORT,,,R,,,current,measurement,
+4870,current_l3_bypass,Current L3 (bypass),A,USHORT,,,R,,,current,measurement,
+4871,active_power_l1_bypass,Active Power L1 (bypass),kW,USHORT,,,R,,,power,measurement,
+4872,active_power_l2_bypass,Active Power L2 (bypass),kW,USHORT,,,R,,,power,measurement,
+4873,active_power_l3_bypass,Active Power L3 (bypass),kW,USHORT,,,R,,,power,measurement,
+4874,apparent_power_l1_bypass,Apparent Power L1 (bypass),kVA,USHORT,,,R,,,apparent_power,measurement,
+4875,apparent_power_l2_bypass,Apparent Power L2 (bypass),kVA,USHORT,,,R,,,apparent_power,measurement,
+4876,apparent_power_l3_bypass,Apparent Power L3 (bypass),kVA,USHORT,,,R,,,apparent_power,measurement,
+4877,total_active_power_bypass,Total Active Power (bypass),kW,USHORT,,,R,,,power,measurement,
+4878,total_apparent_power_bypass,Total Apparent Power (bypass),kVA,USHORT,,,R,,,apparent_power,measurement,
+5120,nominal_apparent_output_rating,Nominal Apparent Output Rating,kVA,USHORT,,startup,R,,,apparent_power,measurement,diagnostic
+5121,frequency_output,Frequency (output),0.1Hz,USHORT,,,R,,,frequency,measurement,
+5122,voltage_l1_2_output,Voltage L1-2 (output),V,USHORT,,,R,,,voltage,measurement,
+5123,voltage_l2_3_output,Voltage L2-3 (output),V,USHORT,,,R,,,voltage,measurement,
+5124,voltage_l3_1_output,Voltage L3-1 (output),V,USHORT,,,R,,,voltage,measurement,
+5125,current_l1_output,Current L1 (output),A,USHORT,,,R,,,current,measurement,
+5126,current_l2_output,Current L2 (output),A,USHORT,,,R,,,current,measurement,
+5127,current_l3_output,Current L3 (output),A,USHORT,,,R,,,current,measurement,
+5128,peak_current_l1_output,Peak Current L1 (output),A,UINT,,,R,,,current,measurement,
+5130,peak_current_l2_output,Peak Current L2 (output),A,UINT,,,R,,,current,measurement,
+5132,peak_current_l3_output,Peak Current L3 (output),A,UINT,,,R,,,current,measurement,
+5134,active_power_l1_output,Active Power L1 (output),kW,USHORT,,,R,,,power,measurement,
+5135,active_power_l2_output,Active Power L2 (output),kW,USHORT,,,R,,,power,measurement,
+5136,active_power_l3_output,Active Power L3 (output),kW,USHORT,,,R,,,power,measurement,
+5137,apparent_power_l1_output,Apparent Power L1 (output),kVA,USHORT,,,R,,,apparent_power,measurement,
+5138,apparent_power_l2_output,Apparent Power L2 (output),kVA,USHORT,,,R,,,apparent_power,measurement,
+5139,apparent_power_l3_output,Apparent Power L3 (output),kVA,USHORT,,,R,,,apparent_power,measurement,
+5140,load_l1,Load L1,0.1%,USHORT,,,R,,,,,
+5141,load_l2,Load L2,0.1%,USHORT,,,R,,,,,
+5142,load_l3,Load L3,0.1%,USHORT,,,R,,,,,
+5143,total_active_power_output,Total Active Power (output),kW,USHORT,,,R,,,power,measurement,
+5144,total_apparent_power_output,Total Apparent Power (output),kVA,USHORT,,,R,,,apparent_power,measurement,
+5145,total_percent_load,Total Percent Load,0.1%,USHORT,,,R,,,,,
+5146,power_factor_l1_output,Power Factor L1 (output),0.1,USHORT,,,R,,,,,
+5147,power_factor_l2_output,Power Factor L2 (output),0.1,USHORT,,,R,,,,,
+5148,power_factor_l3_output,Power Factor L3 (output),0.1,USHORT,,,R,,,,,
+5149,current_crest_factor_l1_output,Current Crest Factor L1 (output),0.1,USHORT,,,R,,,,,
+5150,current_crest_factor_l2_output,Current Crest Factor L2 (output),0.1,USHORT,,,R,,,,,
+5151,current_crest_factor_l3_output,Current Crest Factor L3 (output),0.1,USHORT,,,R,,,,,
+5167,energy_meter,Energy Meter,kWh,UINT,,,R,,,energy,total_increasing,
+5169,ups_installation_load_standalone,UPS Installation Load Standalone,0.1%,USHORT,,,R,,,,,
+5170,ups_installation_load_parallel,UPS Installation Load Parallel,0.1%,USHORT,,,R,,,,,
+5376,ambient_temperature,Ambient Temperature,°C,USHORT,,,R,,,temperature,measurement,
+5377,switchgear_status,Switchgear Status,,_16BIT_FLAGS,,,R,,"0 = open, 1 = closed; b0 Q1, b1 Q2, b2 Q3, b4 Q5",,,
+5378,ups_mode,UPS Mode,,USHORT,"{""0"": ""NMC cannot communicate with IM"", ""1"": ""Normal"", ""2"": ""On battery"", ""3"": ""Battery test"", ""4"": ""Requested bypass"", ""5"": ""Temporary bypass"", ""6"": ""Bypass (Q3 activated)"", ""7"": ""Off"", ""9"": ""Hot standby""}",,R,,,,,
+5379,number_of_active_alarms,Number of Active Alarms,,USHORT,,,R,,,,,
+5380,highest_alarm_severity,Highest Alarm Severity,,USHORT,"{""0"": ""None"", ""1"": ""Informational"", ""2"": ""Warning"", ""3"": ""Critical""}",,R,,,,,
+5381,system_mode,System Mode,,USHORT,"{""1"": ""Normal or battery"", ""2"": ""Requested bypass"", ""3"": ""Forced bypass"", ""4"": ""All UPS off"", ""5"": ""NMC connecting to display"", ""6"": ""Q3 closed""}",,R,,,,,
+5382,input_contact_status,Input Contact Status,,_16BIT_FLAGS,,,R,,b0-b15 = contacts 1-16; 1 = alarm,,,
+5384,redundancy_status,Redundancy Status,,USHORT,,,R,,,,,
+8192,number_of_power_modules,Number of Power Modules,,USHORT,,startup,R,,,,,diagnostic
+8193,number_of_battery_monitor_boards,Number of Battery Monitor Boards,,USHORT,,startup,R,,,,,diagnostic
+8194,number_of_battery_breaker_motors,Number of Battery Breaker Motors,,USHORT,,startup,R,,,,,diagnostic
+8195,number_of_battery_modules,Number of Battery Modules,,USHORT,,startup,R,,,,,diagnostic
+8197,number_of_battery_enclosures,Number of Battery Enclosures,,USHORT,,startup,R,,,,,diagnostic
+8198,number_of_psus,Number of PSUs,,USHORT,,startup,R,,,,,diagnostic

@@ -250,7 +250,7 @@ Schneider Electric,PM5000 / PM5100 / PM5300,schneider_pm5000_pm5100_pm5300,ModBu
 Schneider Electric,PM5500 / PM5560 / PM5580,schneider_pm5500_pm5560_pm5580,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,PM5650 / PM5760,schneider_pm5650_pm5760,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schneider Electric,PM8000,schneider_pm8000,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
-Schneider Electric,Symmetra PX,schneider_symmetra_px,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
+Schneider Electric,Symmetra PX 250/500 kW,schneider_symmetra_px,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schneider.md
 Schrack,NA96,schrack_na96,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schrack.md
 Schüco,SGI string inverters (Kaco protocol),schuco_whitelabeled,Serial,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/Schuco.md
 SEL,SEL-351A,sel_351a,ModBus,https://github.com/BuxtonCalvin/MultiProtocolGateway/blob/main/documentation/devices/SEL.md

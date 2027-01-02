@@ -2,11 +2,11 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 6,
+  "batch_size": 20,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Schneider Electric Symmetra PX: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "APC / Schneider Symmetra PX 250/500 kW, manufacturer map 990-3936D; not confirmed on hardware. Baud rate and unit ID are assumed."
 }

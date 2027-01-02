@@ -80,10 +80,5 @@ schneider_cm2000
 schneider_em4800
 schneider_em6400
 schneider_em7290
-schneider_ion7400
-schneider_ion7500_ion7550
-schneider_ion8800
-schneider_pm8000
-schneider_symmetra_px
 
 

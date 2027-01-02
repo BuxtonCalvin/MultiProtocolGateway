@@ -2,11 +2,11 @@
   "transport": "modbus_rtu",
   "baud": 9600,
   "byteorder": "big",
-  "batch_size": 4,
+  "batch_size": 40,
   "address": 1,
   "send_holding_register": true,
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Schneider Electric PM8000: partial map from a 12-register public preview; not confirmed on hardware. Check the baud rate and unit ID on the device."
+  "note": "Schneider PM8000 / ION7400: secondary-source block; not confirmed on hardware. Power is in W. Check the baud rate and unit ID."
 }
