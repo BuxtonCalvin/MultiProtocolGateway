@@ -2,7 +2,7 @@
 
 > **Supported Models:** Enerium 100-200, Enerium 30, Enerium 50-150, Enerium Power Monitor 100-200-300
 > **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** Enerium 100-200 built from the maker's manual; the others are core blocks. Not confirmed on hardware
+> **Status:** 100-200 built from the maker's manual; the others are partial. Not confirmed on hardware
 
 ---
 
@@ -21,18 +21,10 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `enerdis_enerium_100_200` | Enerium 100-200 | Enerdis manual MS0-7377 | 229 holding | 0 | 10 |
-| `enerdis_enerium_30` | Enerium 30 | Core block (third-party listing) | 60 holding | 10 | 0 |
-| `enerdis_enerium_50_150` | Enerium 50-150 | Core block (manual excerpts and listing) | 70 holding | 8 | 4 |
-| `enerdis_enerium_power_monitor_100_200_300` | Enerium Power Monitor 100-200-300 | Core block (third-party listing) | 58 holding | 8 | 4 |
-
----
-
-- `enerdis_enerium_100_200`: from manual MS0-7377 (FC03, primary values as the meter reports them; ratios are not applied). Each energy is split into a units row and a mega row: total = mega x 1000000 + units. Harmonics, alarm and curve blocks are omitted.
-- `enerdis_enerium_30`: no Enerdis document could be opened. Frequency is at 1348 here (1349 on the 100-200).
-- `enerdis_enerium_50_150`: the maker's MS0-7388 could only be read as search excerpts. Power factor scale is 0.0001 (0.01 on the 100-200). I1-I3 were in neither source.
-- `enerdis_enerium_power_monitor_100_200_300`: the maker's MS0-7423 could not be opened. Rows 1280-1348 agree with the 100-200 manual; the preview lists energy at 2454 where that manual has 2566.
-- In the three core maps, preview rows that no opened source confirms are read disabled (RD).
+| `enerdis_enerium_100_200` | Enerium 100-200 | Maker's Modbus manual | 188 holding | 0 | 8 |
+| `enerdis_enerium_30` | Enerium 30 | Third-party list (partial) | 50 holding | 0 | 0 |
+| `enerdis_enerium_50_150` | Enerium 50-150 | Manual excerpts and third-party list (partial) | 82 holding | 0 | 0 |
+| `enerdis_enerium_power_monitor_100_200_300` | Enerium Power Monitor 100-200-300 | Third-party list (partial) | 50 holding | 0 | 4 |
 
 ---
 
@@ -71,23 +63,26 @@ device_model = Enerium 100-200
 
 ## Accuracy and Limits
 
+- Harmonic arrays, alarms, recording curves and option-board settings are omitted from `enerdis_enerium_100_200`.
+- Energies are published as the meter holds them: one register pair in Wh (or varh, VAh) and one in MWh (or Mvarh, MVAh). They are not added together.
+- Transformer ratios are read at startup for reference. No reading is rescaled.
+- The Enerium 30, 50-150 and Power Monitor maps are incomplete. Harmonics, dates and extremes vary by model. Ask Chauvin Arnoux for MS0-7388 (50/150) or MS0-7423 (100/200/300).
+- The PF scale is 0.01% in most lists and 0.0001 for the 50-150 in the third-party list; check it on the meter.
+- The Power Monitor map shares nearly all its rows with the 100-200 map. It is kept separate until the V2 register list confirms they are the same.
 - **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
+- Baud rate and unit ID are assumed.
 - If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
-- The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
 
 ---
 
 ## 6. Source Documents
 
-- Enerdis, MS0-7377 01 (01/2007), Definition of the Modbus interface, Enerium 100-200. Opened. <http://www.enerdis.cn/sites/default/files/PDF/User_Guide_ENERIUM_MODBUS_PROTOCOL_EN.pdf>
-- Chauvin Arnoux, MS0-7388 Ed04, Enerium 50/150 Modbus interface. Search excerpts only, not opened in full. <https://www.chauvin-arnoux-energy.com/sites/default/files/download/ms0_7388_mapping_enerium_50_150_ed04.pdf>
-- AGG Software, Enerdis register listing (first 50 rows per model). Opened. <https://www.aggsoft.com/modbus-data-logging/enerdis.htm>
-- qbs-attribution:enerdis_enerium_30 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (enerdis/enerium-30), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:enerdis_enerium_30 -->
-- qbs-attribution:enerdis_enerium_50_150 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (enerdis/enerium-50-150), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:enerdis_enerium_50_150 -->
-- qbs-attribution:enerdis_enerium_power_monitor_100_200_300 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (enerdis/enerium-power-monitor-100-200-300), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:enerdis_enerium_power_monitor_100_200_300 -->
+- `enerdis_enerium_100_200`: Enerdis 'Definition of the Modbus interface: Power monitor Enerium 100-200' MS0-7377 01 (01/2007), appendix 3, http://www.enerdis.cn/sites/default/files/PDF/User_Guide_ENERIUM_MODBUS_PROTOCOL_EN.pdf
+- `enerdis_enerium_100_200`: AGG Software 'Enerdis' MODBUS register map, https://www.aggsoft.com/modbus-data-logging/enerdis.htm
+- `enerdis_enerium_30`: AGG Software 'Enerdis' MODBUS register map, https://www.aggsoft.com/modbus-data-logging/enerdis.htm (third party; first 50 of 134 registers).
+- `enerdis_enerium_50_150`: Enerdis 'Interface ModBus Enerium 50/150' MS0-7388 Ed04 (search excerpts only; the PDF could not be fetched), https://www.chauvin-arnoux.co.uk/sites/default/files/download/ms0_7388_mapping_enerium_50_150_ed04.pdf
+- `enerdis_enerium_50_150`: AGG Software 'Enerdis' MODBUS register map, https://www.aggsoft.com/modbus-data-logging/enerdis.htm (third party; first 50 of 388 registers).
+- `enerdis_enerium_power_monitor_100_200_300`: AGG Software 'Enerdis' MODBUS register map, https://www.aggsoft.com/modbus-data-logging/enerdis.htm (third party; first 50 of 481 registers).
 - `protocols/enerdis/enerdis_enerium_100_200.json` and its CSV map(s)
 - `protocols/enerdis/enerdis_enerium_30.json` and its CSV map(s)
 - `protocols/enerdis/enerdis_enerium_50_150.json` and its CSV map(s)

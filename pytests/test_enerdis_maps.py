@@ -1,6 +1,8 @@
-"""Anchor checks for the Enerdis Enerium maps."""
+"""Anchor, scaling and startup checks for the Enerdis maps."""
 
 from pathlib import Path
+
+import pytest
 
 from classes.protocol_settings import (
     Registry_Type,
@@ -9,41 +11,60 @@ from classes.protocol_settings import (
 )
 
 
-def _rows(protocol: str) -> dict[int, registry_map_entry]:
-    return {
-        e.register: e
-        for e in protocol_settings(protocol).get_registry_map(Registry_Type.HOLDING)
-    }
+def _rows(name: str, registry: Registry_Type) -> dict[int, registry_map_entry]:
+    return {e.register: e for e in protocol_settings(name).get_registry_map(registry)}
 
 
-def _text(brand: str, protocol: str) -> str:
-    folder: Path = Path(__file__).resolve().parent.parent / "protocols" / brand
-    return (folder / f"{protocol}.holding_registry_map.csv").read_text(encoding="utf-8")
+def _assert_no_attribution(folder: str, name: str) -> None:
+    for path in Path("protocols", folder).glob(f"{name}.*"):
+        text = path.read_text()
+        assert "qbs-attribution" not in text
+        assert "PARTIAL MAP" not in text
 
 
-def test_enerium_100_200_manual_map() -> None:
-    rows = _rows("enerdis_enerium_100_200")
-    assert rows[1280].unit_mod == 0.01
-    assert rows[1294].unit_mod == 0.0001
-    assert rows[2566].data_type.name == "UINT"
-    assert rows[2568].unit == "MWh"
-    assert rows[26628].read_at_startup
-    text: str = _text("enerdis", "enerdis_enerium_100_200")
-    assert "qbs-attribution" not in text
-    assert "PARTIAL MAP" not in text
+@pytest.mark.parametrize(
+    ("name", "register", "variable", "data_type", "scale"),
+    [
+        ("enerdis_enerium_100_200", 1280, "v1", "UINT", 0.01),
+        ("enerdis_enerium_100_200", 1294, "i1", "UINT", 0.0001),
+        ("enerdis_enerium_100_200", 1308, "p", "INT", 1),
+        ("enerdis_enerium_100_200", 2566, "active_energy_receiver_mode_wh", "UINT", 1),
+        ("enerdis_enerium_30", 1348, "frequency", "USHORT", 0.01),
+        ("enerdis_enerium_50_150", 1326, "pf1", "SHORT", 0.0001),
+        ("enerdis_enerium_50_150", 2454, "active_energy_receiver_32_bit", "UINT", 1),
+        ("enerdis_enerium_power_monitor_100_200_300", 1326, "pf1", "SHORT", 0.01),
+    ],
+)
+def test_enerium_anchors(name: str, register: int, variable: str, data_type: str, scale: float) -> None:
+    entry = _rows(name, Registry_Type.HOLDING)[register]
+    assert entry.variable_name == variable
+    assert entry.data_type.name == data_type
+    assert entry.unit_mod == pytest.approx(scale)
 
 
-def test_enerium_mixed_maps_keep_preview_rows_disabled() -> None:
-    for protocol, preview_register in (
-        ("enerdis_enerium_30", 2013),
-        ("enerdis_enerium_50_150", 2454),
-        ("enerdis_enerium_power_monitor_100_200_300", 2454),
-    ):
-        assert _rows(protocol)[preview_register].write_mode.name == "READDISABLED"
-        assert f"qbs-attribution:{protocol}" in _text("enerdis", protocol)
+def test_enerdis_enerium_100_200_startup_and_attribution() -> None:
+    rows = _rows("enerdis_enerium_100_200", Registry_Type.HOLDING)
+    assert {r for r, e in rows.items() if e.ha_entity_category == "diagnostic"} == {2, 10, 21, 22, 23, 24, 25, 26624, 26626, 26628, 26630, 26632}
+    assert all(not e.adjustments for e in rows.values())
+    _assert_no_attribution("enerdis", "enerdis_enerium_100_200")
 
 
-def test_enerium_model_differences() -> None:
-    assert _rows("enerdis_enerium_30")[1348].variable_name == "frequency"
-    assert _rows("enerdis_enerium_50_150")[1326].unit_mod == 0.0001
-    assert _rows("enerdis_enerium_power_monitor_100_200_300")[27798].read_at_startup
+def test_enerdis_enerium_30_startup_and_attribution() -> None:
+    rows = _rows("enerdis_enerium_30", Registry_Type.HOLDING)
+    assert {r for r, e in rows.items() if e.ha_entity_category == "diagnostic"} == set()
+    assert all(not e.adjustments for e in rows.values())
+    _assert_no_attribution("enerdis", "enerdis_enerium_30")
+
+
+def test_enerdis_enerium_50_150_startup_and_attribution() -> None:
+    rows = _rows("enerdis_enerium_50_150", Registry_Type.HOLDING)
+    assert {r for r, e in rows.items() if e.ha_entity_category == "diagnostic"} == set()
+    assert all(not e.adjustments for e in rows.values())
+    _assert_no_attribution("enerdis", "enerdis_enerium_50_150")
+
+
+def test_enerdis_enerium_power_monitor_100_200_300_startup_and_attribution() -> None:
+    rows = _rows("enerdis_enerium_power_monitor_100_200_300", Registry_Type.HOLDING)
+    assert {r for r, e in rows.items() if e.ha_entity_category == "diagnostic"} == {27798, 27800, 27802, 27803}
+    assert all(not e.adjustments for e in rows.values())
+    _assert_no_attribution("enerdis", "enerdis_enerium_power_monitor_100_200_300")

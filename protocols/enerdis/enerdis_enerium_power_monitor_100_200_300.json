@@ -8,5 +8,5 @@
   "send_input_register": false,
   "send_coil_register": false,
   "send_discrete_register": false,
-  "note": "Enerdis Enerium Power Monitor 100-200-300: core block from secondary or partial sources; not confirmed on hardware. Check baud rate and unit ID on the meter."
+  "note": "Enerdis Enerium Power Monitor 100-200-300, core rows from a third-party list. 9600 baud and unit ID 1 are assumed; not tested on hardware."
 }
