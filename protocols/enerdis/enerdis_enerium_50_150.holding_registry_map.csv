@@ -1,6 +1,6 @@
 register,variable_name,documented_name,unit,data_type,values,read_interval,writable,adjustments,note,ha_device_class,ha_state_class,ha_entity_category
-"# SOURCES: Enerdis 'Interface ModBus Enerium 50/150' MS0-7388 Ed04 (search excerpts only; the PDF could not be fetched), https://www.chauvin-arnoux.co.uk/sites/default/files/download/ms0_7388_mapping_enerium_50_150_ed04.pdf ; AGG Software 'Enerdis' MODBUS register map, https://www.aggsoft.com/modbus-data-logging/enerdis.htm (third party; first 50 of 388 registers).",,,,,,,,,,,,
-"# PROTOCOL: Modbus RTU (RS485) or Modbus TCP. FC03 holding registers (per AGG Software). Wire addresses, as listed. Big-endian, high word first.",,,,,,,,,,,,
+"# SOURCES: Chauvin Arnoux 'Operating Manual Enerium 50-150' MS1_7385 Ed02 (settings and units only; no register table) ; Enerdis 'Interface ModBus Enerium 50/150' MS0-7388 Ed04 (search excerpts only; the PDF could not be fetched), https://www.chauvin-arnoux.co.uk/sites/default/files/download/ms0_7388_mapping_enerium_50_150_ed04.pdf ; AGG Software 'Enerdis' MODBUS register map, https://www.aggsoft.com/modbus-data-logging/enerdis.htm (third party; first 50 of 388 registers).",,,,,,,,,,,,
+"# PROTOCOL: Modbus RTU (RS485) or Modbus TCP. FC03 holding registers (per AGG Software). Wire addresses, as listed. Big-endian, high word first. Factory serial settings: 9600 8N1, address 1. Readings are primary-side values.",,,,,,,,,,,,
 # SCOPE: core measurement rows confirmed by the sources above. The maker's full list was not read.,,,,,,,,,,,,
 # STATIC: the source lists no identity or ratio registers; all rows are polled.,,,,,,,,,,,,
 1280,v1,V1,0.01V,UINT,,,R,,,voltage,measurement,

@@ -70,7 +70,11 @@ device_model = Enerium 100-200
 - The PF scale is 0.01% in most lists and 0.0001 for the 50-150 in the third-party list; check it on the meter.
 - The Power Monitor map shares nearly all its rows with the 100-200 map. It is kept separate until the V2 register list confirms they are the same.
 - **No map here has been confirmed on hardware.**
-- Baud rate and unit ID are assumed.
+- Enerium 50/150 serial settings, from the operating manual: factory default 9600 baud, no parity, 1 stop bit, address 1. Selectable: 2400 to 115200 baud, no/odd/even parity, 1 or 2 stop bits, address 1-247. Response delay 0-500 ms (default 50). RS485 and Ethernet cannot be used together.
+- Enerium 50/150 over Ethernet: port 502. The manual calls it Modbus/TCP "in RTU mode", so check which framing your unit expects.
+- Enerium 50/150 readings are primary-side values (the meter applies its own VT and CT settings), so do not add ratios in `adjustments`.
+- The Enerium 50/150 screen shows each energy total as an MWh part plus a kWh part.
+- Baud rate and unit ID for the other models are assumed.
 - If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
 
 ---
@@ -80,6 +84,7 @@ device_model = Enerium 100-200
 - `enerdis_enerium_100_200`: Enerdis 'Definition of the Modbus interface: Power monitor Enerium 100-200' MS0-7377 01 (01/2007), appendix 3, http://www.enerdis.cn/sites/default/files/PDF/User_Guide_ENERIUM_MODBUS_PROTOCOL_EN.pdf
 - `enerdis_enerium_100_200`: AGG Software 'Enerdis' MODBUS register map, https://www.aggsoft.com/modbus-data-logging/enerdis.htm
 - `enerdis_enerium_30`: AGG Software 'Enerdis' MODBUS register map, https://www.aggsoft.com/modbus-data-logging/enerdis.htm (third party; first 50 of 134 registers).
+- `enerdis_enerium_50_150`: Chauvin Arnoux 'Operating Manual Enerium 50-150' MS1_7385 Ed02, chapters 10, 14, 22 and 24. Gives settings and units, no register addresses.
 - `enerdis_enerium_50_150`: Enerdis 'Interface ModBus Enerium 50/150' MS0-7388 Ed04 (search excerpts only; the PDF could not be fetched), https://www.chauvin-arnoux.co.uk/sites/default/files/download/ms0_7388_mapping_enerium_50_150_ed04.pdf
 - `enerdis_enerium_50_150`: AGG Software 'Enerdis' MODBUS register map, https://www.aggsoft.com/modbus-data-logging/enerdis.htm (third party; first 50 of 388 registers).
 - `enerdis_enerium_power_monitor_100_200_300`: AGG Software 'Enerdis' MODBUS register map, https://www.aggsoft.com/modbus-data-logging/enerdis.htm (third party; first 50 of 481 registers).
