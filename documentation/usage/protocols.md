@@ -1071,15 +1071,15 @@ MPG ships with pre-built protocols for the following devices. All protocols are 
 | `elmeasure_mps8000_mpu5110` | Elmeasure MPS8000,MPU5110 | Modbus RTU |
 | `elmeasure_prepaid_1p_prepaid_3p` | Elmeasure Prepaid 1P,Prepaid 3P | Modbus RTU |
 | `elster_a110c_a1100` | Elster A110C,A1100 | Modbus RTU |
-| `elster_a1140_a1700` | Elster A1140,A1700 (partial preview map) | Modbus RTU |
-| `enerdis_enerium_100_200` | Enerdis Enerium 100-200 (partial preview map) | Modbus RTU |
-| `enerdis_enerium_30` | Enerdis Enerium 30 (partial preview map) | Modbus RTU |
-| `enerdis_enerium_50_150` | Enerdis Enerium 50-150 (partial preview map) | Modbus RTU |
-| `enerdis_enerium_power_monitor_100_200_300` | Enerdis Enerium Power Monitor 100-200-300 (partial preview map) | Modbus RTU |
+| `elster_a1140_a1700` | Elster A1140,A1700 | Modbus RTU |
+| `enerdis_enerium_100_200` | Enerdis Enerium 100-200 | Modbus RTU |
+| `enerdis_enerium_30` | Enerdis Enerium 30 (core block) | Modbus RTU |
+| `enerdis_enerium_50_150` | Enerdis Enerium 50-150 (core block) | Modbus RTU |
+| `enerdis_enerium_power_monitor_100_200_300` | Enerdis Enerium Power Monitor 100-200-300 (core block) | Modbus RTU |
 | `enphase_iq_gateway_rest` | Enphase IQ Gateway local REST API | Enphase REST |
 | `enphase_iq_gateway_sunspec` | Enphase IQ Gateway SunSpec | Modbus TCP |
-| `entes_emm` | ENTES EMM (partial preview map) | Modbus RTU |
-| `entes_epm_07` | ENTES EPM-07 (partial preview map) | Modbus RTU |
+| `entes_emm` | ENTES EMM | Modbus RTU |
+| `entes_epm_07` | ENTES EPM-07 (core block) | Modbus RTU |
 | `entes_epr04` | ENTES EPR04 (partial preview map) | Modbus RTU |
 | `entes_es32` | ENTES ES32 (partial preview map) | Modbus RTU |
 | `entes_mpr1_series` | ENTES MPR1 Series (partial preview map) | Modbus RTU |

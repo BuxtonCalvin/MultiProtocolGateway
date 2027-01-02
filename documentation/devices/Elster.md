@@ -2,7 +2,7 @@
 
 > **Supported Models:** A110C,A1100, A1140,A1700
 > **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** A110C/A1100 built from module documentation; A1140/A1700 is a partial preview map. Not confirmed on hardware
+> **Status:** A110C/A1100 and A1140/A1700 built from communication module documents. Not confirmed on hardware
 
 ---
 
@@ -22,10 +22,10 @@
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
 | `elster_a110c_a1100` | A110C,A1100 | PowerCom module register list | 16 input | 0 | 0 |
-| `elster_a1140_a1700` | A1140,A1700 | Preview only (partial) | 12 input | 0 | 0 |
+| `elster_a1140_a1700` | A1140,A1700 | Camax Powercom 3 module manual | 88 input | 0 | 5 |
 
 - `elster_a110c_a1100`: needs a PowerCom serial to Modbus module on the meter's IrDA port. Wire address is the module's location minus 1 (assumed); a third-party listing uses the location number unchanged. If values read one register off, add 1 to every address. Word order (high first) comes from that listing. Floats are kWh; integer rows are raw (divide by 10 for whole-current, 100 for CT meters). CT meters need the CT ratio applied to both; add it in `adjustments`. The module uses 8N1; 9600 baud is assumed.
-- `elster_a1140_a1700`: The preview list is treated as 1-based (offset = number - 1).
+- `elster_a1140_a1700`: applies to a meter read through a Camax Powercom 3 (Undercover Modbus Unit); the address (1-31) is set by DIP switch and the baud rate by command (9600 8N1 assumed). FC04, high word first. Energies are 64-bit floats in Wh/varh/VAh. Units for TOU, maximum demand and multi-utility values are not stated. The manual's register table lists the serial number at 420, 422, 424, 426 but its example code reads 420-423; check on the meter. Third-party logger listings show a different layout (values from offset 1, integer energies) for an unidentified interface; it is not used.
 
 ---
 
@@ -65,9 +65,7 @@ device_model = A110C,A1100
 ## Accuracy and Limits
 
 - **No map here has been confirmed on hardware.**
-- A *preview only* map holds just the representative registers that a public device preview publishes (usually 12). It is a starting point, not a complete map. Integer values are published raw, without units, because the preview gives no scale.
-- A *secondary-source block* map covers a core measurement block taken from an open-source driver, a shared MPG layout or a layout match. See the notes for each protocol.
-- The preview does not state word order, baud rate or unit ID. High word first, 9600 baud and unit ID 1 are assumptions.
+- Baud rate and unit ID in the protocol files are starting values; check the module or meter settings.
 - If every value reads one register off, or floats look scrambled, adjust the CSV. The [Live Analysis tool](../../README.md#live-device-analysis) helps.
 - The manufacturer's own register manual was not reviewed for these maps unless the notes say so. Request it from the maker to finish a map.
 
@@ -75,8 +73,8 @@ device_model = A110C,A1100
 
 ## 6. Source Documents
 
+- Camax UK, Undercover Modbus Unit (Powercom 3) user manual, revision 02. Opened. <https://www.camax.co.uk/downloads/Powercom-3-rev-1.pdf>
 - PowerCom, Model 2 serial to Modbus module procedures, P4.1.1.8 'A1100 and A100C Modbus Registers' v1.00 (2013-04-10). Opened. <https://www.camax.co.uk/downloads/Power-com-2-module-manual.pdf>
 - AGG Software, Elster register listing. Opened. <https://www.aggsoft.com/modbus-data-logging/elster.htm>
-- qbs-attribution:elster_a1140_a1700 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (elster/a1140-a1700), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:elster_a1140_a1700 -->
 - `protocols/elster/elster_a110c_a1100.json` and its CSV map(s)
 - `protocols/elster/elster_a1140_a1700.json` and its CSV map(s)

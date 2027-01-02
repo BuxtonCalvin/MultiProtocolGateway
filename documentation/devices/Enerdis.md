@@ -2,7 +2,7 @@
 
 > **Supported Models:** Enerium 100-200, Enerium 30, Enerium 50-150, Enerium Power Monitor 100-200-300
 > **Protocol:** Modbus RTU over RS485 (assumed; check your model)
-> **Status:** **Partial maps only.** Not confirmed on hardware
+> **Status:** Enerium 100-200 built from the maker's manual; the others are core blocks. Not confirmed on hardware
 
 ---
 
@@ -21,10 +21,18 @@
 
 | Protocol | Model | Basis | Rows | Read disabled | Startup |
 | --- | --- | --- | --- | --- | --- |
-| `enerdis_enerium_100_200` | Enerium 100-200 | Preview only (partial) | 12 holding | 0 | 0 |
-| `enerdis_enerium_30` | Enerium 30 | Preview only (partial) | 12 holding | 0 | 0 |
-| `enerdis_enerium_50_150` | Enerium 50-150 | Preview only (partial) | 12 holding | 0 | 0 |
-| `enerdis_enerium_power_monitor_100_200_300` | Enerium Power Monitor 100-200-300 | Preview only (partial) | 12 holding | 0 | 0 |
+| `enerdis_enerium_100_200` | Enerium 100-200 | Enerdis manual MS0-7377 | 229 holding | 0 | 10 |
+| `enerdis_enerium_30` | Enerium 30 | Core block (third-party listing) | 60 holding | 10 | 0 |
+| `enerdis_enerium_50_150` | Enerium 50-150 | Core block (manual excerpts and listing) | 70 holding | 8 | 4 |
+| `enerdis_enerium_power_monitor_100_200_300` | Enerium Power Monitor 100-200-300 | Core block (third-party listing) | 58 holding | 8 | 4 |
+
+---
+
+- `enerdis_enerium_100_200`: from manual MS0-7377 (FC03, primary values as the meter reports them; ratios are not applied). Each energy is split into a units row and a mega row: total = mega x 1000000 + units. Harmonics, alarm and curve blocks are omitted.
+- `enerdis_enerium_30`: no Enerdis document could be opened. Frequency is at 1348 here (1349 on the 100-200).
+- `enerdis_enerium_50_150`: the maker's MS0-7388 could only be read as search excerpts. Power factor scale is 0.0001 (0.01 on the 100-200). I1-I3 were in neither source.
+- `enerdis_enerium_power_monitor_100_200_300`: the maker's MS0-7423 could not be opened. Rows 1280-1348 agree with the 100-200 manual; the preview lists energy at 2454 where that manual has 2566.
+- In the three core maps, preview rows that no opened source confirms are read disabled (RD).
 
 ---
 
@@ -74,7 +82,9 @@ device_model = Enerium 100-200
 
 ## 6. Source Documents
 
-- qbs-attribution:enerdis_enerium_100_200 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (enerdis/enerium-100-200), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:enerdis_enerium_100_200 -->
+- Enerdis, MS0-7377 01 (01/2007), Definition of the Modbus interface, Enerium 100-200. Opened. <http://www.enerdis.cn/sites/default/files/PDF/User_Guide_ENERIUM_MODBUS_PROTOCOL_EN.pdf>
+- Chauvin Arnoux, MS0-7388 Ed04, Enerium 50/150 Modbus interface. Search excerpts only, not opened in full. <https://www.chauvin-arnoux-energy.com/sites/default/files/download/ms0_7388_mapping_enerium_50_150_ed04.pdf>
+- AGG Software, Enerdis register listing (first 50 rows per model). Opened. <https://www.aggsoft.com/modbus-data-logging/enerdis.htm>
 - qbs-attribution:enerdis_enerium_30 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (enerdis/enerium-30), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:enerdis_enerium_30 -->
 - qbs-attribution:enerdis_enerium_50_150 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (enerdis/enerium-50-150), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:enerdis_enerium_50_150 -->
 - qbs-attribution:enerdis_enerium_power_monitor_100_200_300 Register preview from Quantum Bit Solutions 'Modbus Device Maps' (enerdis/enerium-power-monitor-100-200-300), <https://github.com/Modbus-Monitor/modbus-device-maps>, licensed CC BY 4.0 (<https://creativecommons.org/licenses/by/4.0/>). Adapted for MPG. <!-- qbs-attribution:enerdis_enerium_power_monitor_100_200_300 -->

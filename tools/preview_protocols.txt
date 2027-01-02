@@ -1,12 +1,5 @@
 # Preview-only protocols still waiting for research, one per line, in alphabetical order.
 # Remove a protocol once it has been researched, whatever the outcome.
-elster_a1140_a1700
-enerdis_enerium_100_200
-enerdis_enerium_30
-enerdis_enerium_50_150
-enerdis_enerium_power_monitor_100_200_300
-entes_emm
-entes_epm_07
 entes_epr04
 entes_es32
 entes_mpr1_series
